@@ -1,0 +1,84 @@
+# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
+# This file intentionally contains no executable code. It is the implementation
+# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+#
+# File: apps/api/app/main.py
+# Module: Platform & Core (shared)
+# Owner: Member 1 — Fahad · role: Team Leader · Platform, core backend & infrastructure
+# Branch: feature/platform-foundation
+# WBS Task ID: 1.1.2 Monorepo scaffold: web, api, Docker Compose, CI (P0, 3.5 h); 1.2.1 API core:
+#   config, PostgreSQL, projects API (P0, 3.5 h); 5.1.1 Merge feature branches into develop (P0, 2.5
+#   h)
+# Priority: P0
+# Scheduled Date: Tue 1 Dec – Sun 6 Dec 2026 (Days 1–6) · includes Friday 4 Dec half day (~4 h at
+#   own time, no meetings)
+# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+#
+# Purpose: FastAPI application factory: mounts the core routers (projects, files, events,
+#   approvals) and the three module routers (discovery, data, wmw), CORS, error handlers, request
+#   ids and /health.
+#
+# Responsibilities:
+#   - Create the FastAPI app with title "Tali'a API" and OpenAPI enabled.
+#   - Register core routers from app/routers and module routers from
+#     app/modules/{discovery,data,wmw}/router.py (module routers registered on Day 6, 5.1.1; until
+#     then each owner registers locally in their branch only).
+#   - Install error handlers from core/errors.py that return the ApiError envelope.
+#   - Startup: create_all tables (core/db.py); no auth middleware by design.
+#   - GET /health returning ok + mode (LLM_MODE, LLM_PROVIDER).
+#
+# Implementation Steps:
+#   1. Create the app factory function.
+#   2. Add CORS for the web origin from settings.
+#   3. Add a request-id middleware (requestId echoed in every envelope).
+#   4. Include core routers under /api.
+#   5. Include module routers under /api (after merge).
+#   6. Add the startup hook that calls db.create_all().
+#   7. Smoke test: TestClient GET /health and OpenAPI lists endpoints.
+#
+# Required Technologies:
+#   - Python 3.12 (uv)
+#   - FastAPI
+#   - Pydantic v2
+#   - uvicorn
+#
+# Expected Interfaces:
+#   - create_app() -> FastAPI
+#   - module-level app for uvicorn "app.main:app"
+#   - GET /health
+#
+# Dependencies:
+#   - [WBS 1.2.1 depends on] 1.1.3
+#   - [WBS 5.1.1 depends on] All module P0
+#
+# Independent Development Strategy: Member 1 is the upstream for shared services, so this file is
+#   built first and released in the shared releases (0.1 D1 18:00, 0.2 D2 18:00, 0.3 D3 18:00).
+#   Until a dependency inside the platform is ready, use in-memory adapters and the fixtures each
+#   module already ships; never block on module code — integration with modules happens on Day 6
+#   through their public.py / index.ts only.
+#
+# Edge Cases:
+#   - A module router failing to import must not take down the whole API in development — log and
+#     continue (decide with team).
+#   - No /login, /register or auth routes may ever be added.
+#
+# Acceptance Criteria:
+#   - [WBS 1.1.2] pnpm dev and uvicorn run on a clean clone; `docker compose up` starts web + api;
+#     CI runs lint/type-check/tests for both; pushed by 11:00.
+#   - [WBS 1.2.1] OpenAPI lists all project endpoints; envelope matches contract; data survives
+#     container restarts (named volume).
+#   - [WBS 5.1.1] All merged by 13:00; CI green; no edits inside other members’ folders.
+#   - OpenAPI lists all project, files, events, approvals and module endpoints after Day 6.
+#
+# Testing Instructions:
+#   - [WBS 1.1.2] Clean-clone check by another member.
+#   - [WBS 1.2.1] pytest for CRUD and errors.
+#   - [WBS 5.1.1] Build + both test suites after each merge.
+#
+# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
+#
+# Ownership Boundary: Shared file owned by Member 1 (feature/platform-foundation). Other members
+#   never edit it directly: they open an integration request (a PR to M1, labelled
+#   "integration-request", or "contracts" for contract changes) as described in
+#   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
+#   modules plug in through their own routers, features and public APIs.

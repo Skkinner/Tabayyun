@@ -1,0 +1,63 @@
+# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
+# This file intentionally contains no executable code. It is the implementation
+# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+#
+# File: apps/api/app/core/config.py
+# Module: Platform & Core (shared)
+# Owner: Member 1 — Fahad · role: Team Leader · Platform, core backend & infrastructure
+# Branch: feature/platform-foundation
+# WBS Task ID: 1.2.1 API core: config, PostgreSQL, projects API (P0, 3.5 h)
+# Priority: P0
+# Scheduled Date: Wed 2 Dec 2026 (Day 2)
+# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+#
+# Purpose: Typed settings via pydantic-settings, read from apps/api/.env (server only).
+#
+# Responsibilities:
+#   - DATABASE_URL (PostgreSQL 16; SQLite only in unit tests).
+#   - ANTHROPIC_API_KEY (server only, never sent to the browser).
+#   - LLM_MODE=mock|live (mock default in development and CI); LLM_PROVIDER=claude|ollama;
+#     OLLAMA_BASE_URL and model names.
+#   - LLM_MODEL=claude-opus-5-5.
+#   - STORAGE_DIR (private volume), upload limits.
+#   - SANDBOX_PROVIDER=docker|e2b, sandbox image name, limits (no network, 512 MB, 1 CPU, 30 s).
+#   - CORS origins, environment name.
+#
+# Implementation Steps:
+#   1. Define a Settings class with defaults safe for development (mock mode).
+#   2. Expose a cached get_settings().
+#   3. Document every variable in the root .env.example.
+#
+# Required Technologies:
+#   - pydantic-settings
+#
+# Expected Interfaces:
+#   - get_settings() -> Settings
+#
+# Dependencies:
+#   - [WBS 1.2.1 depends on] 1.1.3
+#
+# Independent Development Strategy: Member 1 is the upstream for shared services, so this file is
+#   built first and released in the shared releases (0.1 D1 18:00, 0.2 D2 18:00, 0.3 D3 18:00).
+#   Until a dependency inside the platform is ready, use in-memory adapters and the fixtures each
+#   module already ships; never block on module code — integration with modules happens on Day 6
+#   through their public.py / index.ts only.
+#
+# Edge Cases:
+#   - Missing ANTHROPIC_API_KEY → force LLM_MODE=mock and log a warning.
+#   - Never log secret values.
+#
+# Acceptance Criteria:
+#   - [WBS 1.2.1] OpenAPI lists all project endpoints; envelope matches contract; data survives
+#     container restarts (named volume).
+#
+# Testing Instructions:
+#   - [WBS 1.2.1] pytest for CRUD and errors.
+#
+# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
+#
+# Ownership Boundary: Shared file owned by Member 1 (feature/platform-foundation). Other members
+#   never edit it directly: they open an integration request (a PR to M1, labelled
+#   "integration-request", or "contracts" for contract changes) as described in
+#   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
+#   modules plug in through their own routers, features and public APIs.
