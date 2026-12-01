@@ -47,6 +47,8 @@ Required fields: businessObjective, painPoints, decisionToImprove, decisionMaker
 | `mock` (default) | `agents/scripted.py` over `fixtures/interview_script.json` | `simulated` |
 | `live` | `complete_structured(schema, prompt, route="interview" \| "interview_summary", effort="medium", module="discovery")` | `ai` with M1's gateway; `simulated` while the stub replays `fixtures/llm/*.json` |
 
+`LLM_MODE` is read from the environment first, then from `core.config.get_settings()`. The module never reads `ANTHROPIC_API_KEY`; the key lives only in `apps/api/.env` and is used by M1's gateway.
+
 ## Prompts
 
 `prompts/interview.v1.md` and `prompts/interview_summary.v1.md`. They follow `core/prompts/README.md`: role, inputs, output schema, guardrails, language rule, few-shot examples. The prompt version (or the script version in mock mode) is stored with every agent message.

@@ -37,6 +37,11 @@ except ImportError:
     core_engine = None
 
 try:
+    from app.core.config import get_settings as core_get_settings
+except ImportError:
+    core_get_settings = None
+
+try:
     from app.core.prompts.registry import get_prompt as core_get_prompt
 except ImportError:
     core_get_prompt = None
@@ -70,8 +75,22 @@ def read(item, key):
     return getattr(item, key, None)
 
 
+def setting(name):
+    if core_get_settings is None:
+        return None
+    try:
+        settings = core_get_settings()
+    except Exception:
+        return None
+    value = getattr(settings, name.lower(), None)
+    if value is None:
+        value = getattr(settings, name, None)
+    return getattr(value, "value", value)
+
+
 def llm_mode():
-    return os.getenv("LLM_MODE", "mock").strip().lower()
+    value = os.getenv("LLM_MODE") or setting("LLM_MODE") or "mock"
+    return str(value).strip().lower()
 
 
 def is_live():
