@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/layout/LanguageSwitch.tsx
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  *   shell: sidebar, header, breadcrumbs, language switch (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec – Thu 3 Dec 2026 (Days 1–3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented early for 1.1.4 (locale switch); styling refined in 1.3.1
  *
  * Purpose: LanguageSwitch: EN/AR toggle that sets the locale cookie, lang and dir.
  *
@@ -79,3 +78,41 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useTransition } from "react";
+import { type AppLocale, dirOf, localeCookie, resolveLocale } from "@/i18n/config";
+
+/** Persists the locale in a cookie (no locale routes) and re-renders server components. */
+export function setLocalePreference(locale: AppLocale): void {
+  document.cookie = `${localeCookie}=${locale}; path=/; max-age=31536000; samesite=lax`;
+  document.documentElement.lang = locale;
+  document.documentElement.dir = dirOf(locale);
+}
+
+export function LanguageSwitch() {
+  const t = useTranslations("platform.language");
+  const locale = resolveLocale(useLocale());
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const next: AppLocale = locale === "ar" ? "en" : "ar";
+
+  return (
+    <button
+      type="button"
+      lang={next}
+      aria-label={`${t("label")}: ${t("switchTo")}`}
+      disabled={pending}
+      onClick={() => {
+        setLocalePreference(next);
+        startTransition(() => router.refresh());
+      }}
+      className="rounded-sm border border-border px-3 py-1 text-sm hover:bg-accent disabled:opacity-60"
+    >
+      {t("switchTo")}
+    </button>
+  );
+}

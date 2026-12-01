@@ -1,0 +1,71 @@
+{
+  "projectSuccess": {
+    "ok": true,
+    "origin": "user",
+    "requestId": "req_8f2c",
+    "data": {
+      "id": "prj_001",
+      "name": "Hajj season ER demand",
+      "organization": "Makkah Health Cluster",
+      "industry": "Healthcare",
+      "initialProblem": "Emergency rooms are overcrowded during Hajj.",
+      "desiredOutcome": "Forecast daily ER visits per hospital two weeks ahead.",
+      "notes": "Demo A",
+      "status": "interviewing",
+      "currentStage": "interview",
+      "stages": {
+        "interview": "in_progress",
+        "problem": "not_started",
+        "data": "not_started",
+        "quality": "not_started",
+        "cleaning": "not_started",
+        "integration": "skipped",
+        "feasibility": "not_started",
+        "report": "not_started"
+      },
+      "createdAt": "2026-12-01T09:00:00Z",
+      "updatedAt": "2026-12-01T09:30:00Z",
+      "demo": "A"
+    }
+  },
+  "originsSuccess": [
+    { "ok": true, "origin": "simulated", "requestId": "req_1", "data": { "module": "discovery", "active": 2, "pendingReviews": 1 } },
+    { "ok": true, "origin": "computed", "requestId": "req_2", "data": { "module": "data", "active": 1, "pendingReviews": 0, "lastActivityAt": "2026-12-01T10:00:00Z" } },
+    { "ok": true, "origin": "user", "requestId": "req_3", "data": { "module": "wmw", "active": 0, "pendingReviews": 0 } },
+    { "ok": true, "origin": "ai", "requestId": "req_4", "data": { "module": "discovery", "active": 3, "pendingReviews": 2 } }
+  ],
+  "error": {
+    "ok": false,
+    "requestId": "req_91aa",
+    "error": {
+      "code": "UNSUPPORTED_FILE",
+      "message": "visits.numbers is not CSV, XLSX or PDF",
+      "details": { "fileName": "visits.numbers" }
+    }
+  },
+  "agentEvent": {
+    "id": "evt_001",
+    "agent": "cleaning",
+    "scope": { "projectId": "prj_001" },
+    "action": "Convert Hijri dates",
+    "status": "awaiting_approval",
+    "progress": 0.6,
+    "artifact": { "label": "Cleaning plan", "href": "/projects/prj_001/cleaning" },
+    "message": "12 ambiguous dates need a decision",
+    "approvalRequestId": "apr_001",
+    "at": "2026-12-01T10:05:00Z",
+    "simulated": true
+  },
+  "approvalRequest": {
+    "id": "apr_001",
+    "agent": "cleaning",
+    "scope": { "projectId": "prj_001" },
+    "title": "Ambiguous dates",
+    "question": "Treat 1445-12-10 as Hijri?",
+    "options": [
+      { "value": "hijri", "label": "Hijri" },
+      { "value": "gregorian", "label": "Gregorian" }
+    ],
+    "status": "pending"
+  }
+}

@@ -1,6 +1,5 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+# TALI'A (طليعة) — implementation brief (kept for reference).
+# Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
 #
 # File: apps/api/pyproject.toml
 # Module: Platform & Core (shared)
@@ -9,7 +8,7 @@
 # WBS Task ID: 1.1.2 Monorepo scaffold: web, api, Docker Compose, CI (P0, 3.5 h)
 # Priority: P0
 # Scheduled Date: Tue 1 Dec 2026 (Day 1)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+# Status: Implemented — WBS 1.1.2 (Day 1)
 #
 # Purpose: Python project definition for the API (uv). All dependencies are agreed and added on
 #   Day 1; nobody else edits this file during the sprint.
@@ -63,3 +62,78 @@
 #   "integration-request", or "contracts" for contract changes) as described in
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
+
+[project]
+name = "talia-api"
+version = "0.1.0"
+description = "Tali'a API: FastAPI core plus the Discovery, Data Intelligence and Watch Me Work modules."
+requires-python = ">=3.12"
+# Core: what `uv run uvicorn app.main:app` needs on a clean clone.
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlmodel>=0.0.22",
+    "psycopg[binary]>=3.2",
+    "python-multipart>=0.0.12",
+    "anthropic>=0.40",
+    "ollama>=0.4",
+]
+
+[project.optional-dependencies]
+# Module libraries agreed on Day 1. Installed in the API Docker image and by module owners
+# locally (`uv sync --extra modules`); kept out of the core install so the API starts fast.
+modules = [
+    "langgraph",
+    "pandas",
+    "openpyxl",
+    "hijridate",
+    "camel-tools",
+    "pandera",
+    "rapidfuzz",
+    "presidio-analyzer",
+    "presidio-anonymizer",
+    "pdfplumber",
+    "scikit-learn",
+    "xgboost",
+    "sentence-transformers",
+    "faiss-cpu",
+    "opencv-python-headless",
+    "scenedetect",
+    "playwright",
+]
+# Heavy ML stack: worker image only (Dockerfile.worker), never the default install (risk R16).
+# OmniParser dependencies are added with 4.4.x once M4 pins them.
+ml = [
+    "paddleocr",
+    "autogluon.tabular",
+    "prophet",
+    "tensorflow-cpu",
+    "ydata-profiling",
+    "splink",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "httpx>=0.28",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "app/modules"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["bench/datasets", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "W"]
+ignore = ["B008"] # FastAPI's Depends() in defaults

@@ -1,0 +1,11 @@
+# Keep the web build context small (context is the repo root).
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+.git
+apps/api
+sandbox
+docs
+**/.env
+**/.env.local

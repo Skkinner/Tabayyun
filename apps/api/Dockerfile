@@ -1,6 +1,5 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+# TALI'A (طليعة) — implementation brief (kept for reference).
+# Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
 #
 # File: apps/api/Dockerfile
 # Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
 # Priority: P0
 # Scheduled Date: Tue 1 Dec – Mon 7 Dec 2026 (Days 1–7) · includes Friday 4 Dec half day (~4 h at
 #   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+# Status: Implemented — WBS 1.1.2 (Day 1)
 #
 # Purpose: API image (small): python:3.12-slim + uv sync without the "ml" extra; runs uvicorn
 #   app.main:app.
@@ -61,3 +60,27 @@
 #   "integration-request", or "contracts" for contract changes) as described in
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
+
+# syntax=docker/dockerfile:1
+# Build: docker build -t talia-api apps/api   (or `docker compose build api`)
+ARG EXTRAS=""
+
+FROM python:3.12-slim AS build
+COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+ARG EXTRAS
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+# EXTRAS="--extra modules" once the module routers are wired (Day 6).
+RUN uv sync --frozen --no-dev ${EXTRAS}
+COPY app ./app
+
+FROM python:3.12-slim AS runtime
+RUN useradd --create-home --uid 1000 talia
+WORKDIR /app
+COPY --from=build --chown=talia:talia /app /app
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 STORAGE_DIR=/data/storage
+RUN mkdir -p /data/storage && chown -R talia:talia /data
+USER talia
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

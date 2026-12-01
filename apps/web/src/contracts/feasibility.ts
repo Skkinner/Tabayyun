@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/contracts/feasibility.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.1.3 Contracts v1: TypeScript + Pydantic (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.1.3 Contracts v1 (Day 1)
  *
  * Purpose: Shared TypeScript contract file (Contracts v1, frozen Tue 1 Dec 13:00). The TS file is
  *   the specification; Pydantic models mirror it 1:1 with camelCase on the wire.
@@ -77,3 +76,71 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type { DataOrigin, ID, ISODate, Locale } from "./common";
+import type { AiTask } from "./discovery";
+
+export interface ModelEvaluation {
+  model:
+    | "naive_seasonal"
+    | "rule_based"
+    | "linear_regression"
+    | "gradient_boosting"
+    | "xgboost"
+    | "autogluon"
+    | "lstm"
+    | "prophet"; // extra models: Q02
+  label: string;
+  metric: "MAE" | "MAPE" | "F1";
+  value: number;
+  deltaVsNaive?: number;
+  illustrative: boolean; // Q02: false for measured results
+}
+export interface FeasibilityResult {
+  projectId: ID;
+  decision: "go" | "no_go" | "needs_more_data";
+  criteria: {
+    key:
+      | "data_available"
+      | "target_defined"
+      | "history_sufficient"
+      | "features_relevant"
+      | "business_fit"
+      | "rule_alternative";
+    status: "pass" | "warn" | "fail";
+    note: string;
+  }[];
+  suggestedTask: AiTask;
+  recommendedBaseline: string;
+  ruleAlternative: string;
+  evaluations: ModelEvaluation[];
+  limitations: string[];
+  nextSteps: string[];
+  origin: DataOrigin;
+}
+export interface DiagnosticReport {
+  id: ID;
+  projectId: ID;
+  locale: Locale;
+  status: "draft" | "approved";
+  generatedAt: ISODate;
+  approvedAt?: ISODate;
+  origin: DataOrigin;
+  sections: {
+    key:
+      | "executive_summary"
+      | "problem"
+      | "context"
+      | "quality"
+      | "cleaning"
+      | "integration"
+      | "feasibility"
+      | "evaluation"
+      | "risks"
+      | "next_steps"
+      | "evidence";
+    title: string;
+    body: string;
+    evidenceRefs: string[];
+  }[];
+}

@@ -1,6 +1,5 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+# TALI'A (طليعة) — implementation brief (kept for reference).
+# Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
 #
 # File: apps/api/tests/core/test_contracts_fixtures.py
 # Module: Platform & Core (shared)
@@ -9,7 +8,7 @@
 # WBS Task ID: 1.1.3 Contracts v1: TypeScript + Pydantic (P0, 2 h)
 # Priority: P0
 # Scheduled Date: Tue 1 Dec 2026 (Day 1)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+# Status: Implemented — WBS 1.1.3 (Day 1)
 #
 # Purpose: Core backend test placeholder: Shared JSON fixtures validate against common Pydantic
 #   models (TS/Python parity).
@@ -54,3 +53,58 @@
 #   "integration-request", or "contracts" for contract changes) as described in
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
+
+"""Contracts v1 parity: the shared JSON fixture (apps/web/src/contracts/fixtures/contracts-v1.json)
+validates against the Pydantic mirror and round-trips to identical camelCase JSON."""
+
+import pytest
+from pydantic import ValidationError
+
+from app.schemas.common import (
+    AgentEvent,
+    ApiError,
+    ApiSuccess,
+    HumanApprovalRequest,
+    ModuleSummary,
+    Project,
+)
+
+
+def _roundtrip(model, payload: dict) -> dict:
+    return model.model_validate(payload).model_dump(by_alias=True, exclude_none=True)
+
+
+def test_project_envelope(contracts_fixture):
+    payload = contracts_fixture["projectSuccess"]
+    parsed = ApiSuccess[Project].model_validate(payload)
+    assert parsed.data.initial_problem.startswith("Emergency rooms")
+    assert parsed.data.stages["integration"] == "skipped"
+    assert _roundtrip(ApiSuccess[Project], payload) == payload
+
+
+def test_error_envelope(contracts_fixture):
+    payload = contracts_fixture["error"]
+    assert ApiError.model_validate(payload).error.code == "UNSUPPORTED_FILE"
+    assert _roundtrip(ApiError, payload) == payload
+
+
+def test_agent_event_and_approval(contracts_fixture):
+    for model, key in ((AgentEvent, "agentEvent"), (HumanApprovalRequest, "approvalRequest")):
+        payload = contracts_fixture[key]
+        assert _roundtrip(model, payload) == payload
+
+
+def test_every_data_origin(contracts_fixture):
+    payloads = contracts_fixture["originsSuccess"]
+    origins = {ApiSuccess[ModuleSummary].model_validate(p).origin for p in payloads}
+    assert origins == {"simulated", "computed", "user", "ai"}
+
+
+def test_unknown_enum_values_are_rejected(contracts_fixture):
+    bad = {**contracts_fixture["agentEvent"], "status": "done"}
+    with pytest.raises(ValidationError):
+        AgentEvent.model_validate(bad)
+
+    bad_error = {**contracts_fixture["error"], "error": {"code": "TEAPOT", "message": "x"}}
+    with pytest.raises(ValidationError):
+        ApiError.model_validate(bad_error)

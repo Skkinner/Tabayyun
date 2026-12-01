@@ -1,3 +1,27 @@
 {
-  "_placeholder": "NOT IMPLEMENTED — platform English messages. See README.md in this folder."
+  "app": {
+    "name": "Tali'a",
+    "description": "The first week of every AI project, done by an agent."
+  },
+  "language": {
+    "label": "Language",
+    "switchTo": "العربية"
+  },
+  "shell": {
+    "breadcrumbs": "Breadcrumbs",
+    "actions": "Page actions"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "automations": "Watch Me Work",
+    "settings": "Settings"
+  },
+  "landing": {
+    "headline": "The first week of every AI project, done by an agent.",
+    "enterWorkspace": "Enter workspace"
+  },
+  "placeholder": {
+    "comingSoon": "This page arrives in a later shared release."
+  }
 }

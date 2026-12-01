@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/i18n/request.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.1.4 Design tokens, i18n/RTL, ModuleShell, event stub (P0, 2.5 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.1.4 (Day 1, shared release 0.1)
  *
  * Purpose: next-intl getRequestConfig: reads the locale cookie and merges message namespaces from
  *   src/messages/platform and each feature's messages folder.
@@ -60,3 +59,19 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import { cookies } from "next/headers";
+import { getRequestConfig } from "next-intl/server";
+import { resolveLocale, localeCookie } from "./config";
+import { loadMessages } from "./messages";
+
+export default getRequestConfig(async () => {
+  const store = await cookies();
+  const locale = resolveLocale(store.get(localeCookie)?.value);
+  return {
+    locale,
+    messages: await loadMessages(locale),
+    // A missing key renders as "namespace.key" so it is obvious in dev; a test checks AR/EN key parity.
+    getMessageFallback: ({ namespace, key }) => [namespace, key].filter(Boolean).join("."),
+  };
+});
