@@ -1,64 +1,225 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/discovery/services/problem.py
-# Module: AI Discovery & Feasibility
-# Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
-# Branch: feature/ai-discovery
-# WBS Task ID: 2.4.1 Problem statement review, edit, approve (front + back) (P0, 2.5 h)
-# Priority: P0
-# Scheduled Date: Thu 3 Dec 2026 (Day 3)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Problem statement service: get/update with versioning and the approval gate before data
-#   work.
-#
-# Responsibilities:
-#   - PUT creates a new version; editing after approval → v2 and later stages set to needs_review
-#     (Project.stages).
-#   - approve() sets status approved + approvedAt and project status problem_approved.
-#   - Versions stored in the database (module table).
-#
-# Implementation Steps:
-#   1. Define the module SQLModel table for problem versions.
-#   2. Implement get/update/approve.
-#   3. Update project stages through the projects API/core (not by editing core code).
-#   4. API + UI tests.
-#
-# Required Technologies:
-#   - SQLModel
-#   - Pydantic v2
-#
-# Expected Interfaces:
-#   - get_problem(project_id)
-#   - update_problem(project_id, patch) -> ProblemStatement
-#   - approve_problem(project_id) -> ProblemStatement
-#
-# Dependencies:
-#   - [WBS 2.4.1 depends on] 2.3.1
-#
-# Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
-#   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
-#   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
-#   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
-#   change only. Train and test on apps/api/data/demo_a clean fixture until
-#   data.public.get_clean_dataset() is wired on Day 6.
-#
-# Edge Cases:
-#   - Approve with missing mandatory fields → VALIDATION listing them.
-#   - Concurrent edits → version conflict error.
-#
-# Acceptance Criteria:
-#   - [WBS 2.4.1] Approval required to continue; versions stored in DB.
-#
-# Testing Instructions:
-#   - [WBS 2.4.1] API + UI tests.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
-#   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
-#   cross-module data is read only through data.public (backend) or the other feature's index.ts
-#   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
-#   pyproject.toml) are requested from M1 as integration requests.
+import uuid
+
+from app.modules.discovery import core_bridge, repository
+from app.modules.discovery.core_bridge import AppError
+from app.modules.discovery.schemas import ProblemPatch, ProblemStatement, ProblemStatementFields, ProblemVersion
+from app.modules.discovery.services import fields as field_rules
+
+FIELD_KEYS = list(field_rules.empty_fields().keys())
+CONTENT_KEYS = FIELD_KEYS + ["summary", "assumptions", "missingInformation", "initialRecommendation"]
+APPROVAL_HANDLER_KEY = "discovery.problem.approve"
+
+
+def latest_row(project_id):
+    rows = repository.list_problem_rows(project_id)
+    if len(rows) == 0:
+        return None
+    return rows[-1]
+
+
+def get_latest(project_id):
+    row = latest_row(project_id)
+    if row is None:
+        return None
+    return row["data"]
+
+
+def get_problem(project_id):
+    latest = get_latest(project_id)
+    if latest is None:
+        raise AppError("NOT_FOUND", "No problem statement exists for this project yet. Finish the interview first.")
+    return latest
+
+
+def get_approved(project_id):
+    approved = None
+    for row in repository.list_problem_rows(project_id):
+        if row["data"]["status"] == "approved":
+            approved = row["data"]
+    return approved
+
+
+def fields_of(problem):
+    result = {}
+    for key in FIELD_KEYS:
+        result[key] = problem.get(key)
+    return ProblemStatementFields.model_validate(result).model_dump(by_alias=True)
+
+
+def content_of(problem):
+    result = {}
+    for key in CONTENT_KEYS:
+        result[key] = problem.get(key)
+    return result
+
+
+def validate(problem):
+    return ProblemStatement.model_validate(problem).model_dump(by_alias=True)
+
+
+def store(problem):
+    clean = validate(problem)
+    repository.save_problem_row(clean, core_bridge.now_iso())
+    return clean
+
+
+def ensure_approval_request(project_id):
+    row = latest_row(project_id)
+    if row is None or row["approval_request_id"] or row["data"]["status"] == "approved":
+        return None
+    problem = row["data"]
+    request_id = core_bridge.request_approval(
+        project_id,
+        "Approve problem statement (version " + str(problem["version"]) + ")",
+        "Is this the right problem to solve? Approving unlocks the data stage.",
+        [{"value": "approved", "label": "Approve"}, {"value": "rejected", "label": "Needs changes"}],
+        APPROVAL_HANDLER_KEY,
+    )
+    repository.set_approval_request(project_id, problem["version"], request_id)
+    return request_id
+
+
+def start_new_version(latest, problem):
+    problem["version"] = latest["version"] + 1
+    problem["status"] = "needs_review"
+    problem["approvedAt"] = None
+    return problem
+
+
+def save_from_interview(project_id, fields, summary, origin, locale):
+    latest = get_latest(project_id)
+    new_content = {}
+    for key in FIELD_KEYS:
+        new_content[key] = fields.get(key)
+    new_content["missingInformation"] = field_rules.missing_labels(fields, locale)
+    if summary is not None:
+        new_content["summary"] = summary["summary"]
+        new_content["assumptions"] = summary["assumptions"]
+        new_content["initialRecommendation"] = summary["initial_recommendation"]
+    if latest is None:
+        problem = {
+            "id": "prob_" + uuid.uuid4().hex[:10],
+            "projectId": project_id,
+            "version": 1,
+            "summary": "",
+            "assumptions": [],
+            "initialRecommendation": "",
+            "status": "draft",
+            "approvedAt": None,
+            "origin": origin,
+        }
+        problem.update(new_content)
+        return store(problem)
+    changed = False
+    for key in new_content:
+        if latest.get(key) != new_content[key]:
+            changed = True
+    if not changed:
+        return latest
+    problem = dict(latest)
+    problem.update(new_content)
+    problem["origin"] = origin
+    if latest["status"] == "approved":
+        problem = start_new_version(latest, problem)
+    saved = store(problem)
+    if latest["status"] == "approved":
+        mark_later_stages_for_review(project_id, saved["version"])
+        ensure_approval_request(project_id)
+    return saved
+
+
+def update_problem(project_id, patch: ProblemPatch):
+    latest = get_problem(project_id)
+    if patch.version is not None and patch.version != latest["version"]:
+        raise AppError(
+            "VALIDATION",
+            "This problem statement changed since you opened it. Reload to see version " + str(latest["version"]) + ".",
+            {"conflict": True, "latestVersion": latest["version"]},
+        )
+    changes = patch.model_dump(by_alias=True, exclude_unset=True)
+    changes.pop("version", None)
+    merged = dict(latest)
+    merged.update(changes)
+    if content_of(latest) == content_of(merged):
+        return latest
+    merged["origin"] = "user"
+    if latest["status"] == "approved":
+        merged = start_new_version(latest, merged)
+    saved = store(merged)
+    if latest["status"] == "approved":
+        mark_later_stages_for_review(project_id, saved["version"])
+        ensure_approval_request(project_id)
+    return saved
+
+
+def missing_for_approval(problem):
+    missing = []
+    for name in field_rules.MANDATORY_FOR_APPROVAL:
+        if not field_rules.is_filled(problem, name):
+            missing.append(name)
+    return missing
+
+
+def approve_problem(project_id):
+    row = latest_row(project_id)
+    if row is None:
+        raise AppError("NOT_FOUND", "No problem statement exists for this project yet. Finish the interview first.")
+    latest = row["data"]
+    if latest["status"] == "approved":
+        return latest
+    missing = missing_for_approval(latest)
+    if len(missing) > 0:
+        raise AppError(
+            "VALIDATION",
+            "Fill the mandatory fields before approving: " + ", ".join(missing) + ".",
+            {"missing": missing},
+        )
+    problem = dict(latest)
+    problem["status"] = "approved"
+    problem["approvedAt"] = core_bridge.now_iso()
+    saved = store(problem)
+    core_bridge.decide_approval(row["approval_request_id"], "approved")
+    core_bridge.update_project(project_id, {"status": "problem_approved", "currentStage": "data"})
+    core_bridge.emit_event(
+        project_id,
+        "Problem statement approved (version " + str(saved["version"]) + ")",
+        "succeeded",
+        simulated=False,
+    )
+    return saved
+
+
+def mark_later_stages_for_review(project_id, version):
+    core_bridge.update_project(project_id, {"problemNeedsReview": True, "currentStage": "problem"})
+    core_bridge.emit_event(
+        project_id,
+        "Problem statement changed after approval: version " + str(version) + " needs review",
+        "warning",
+        simulated=False,
+    )
+
+
+def on_approval_decided(request):
+    scope = core_bridge.read(request, "scope")
+    project_id = core_bridge.read(scope, "projectId") or core_bridge.read(scope, "project_id")
+    if project_id is None or core_bridge.read(request, "status") != "approved":
+        return
+    try:
+        approve_problem(project_id)
+    except AppError as error:
+        core_bridge.emit_event(project_id, "Approval could not be applied", "failed", str(error), simulated=False)
+
+
+def list_versions(project_id):
+    result = []
+    for row in repository.list_problem_rows(project_id):
+        data = row["data"]
+        version = ProblemVersion(
+            version=data["version"],
+            status=data["status"],
+            approved_at=data.get("approvedAt"),
+            updated_at=row["updated_at"],
+            origin=data["origin"],
+        )
+        result.append(version.model_dump(by_alias=True))
+    return result

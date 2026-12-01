@@ -1,0 +1,195 @@
+{
+  "version": "interview-script.v1",
+  "maxTurns": 8,
+  "questions": [
+    {
+      "key": "objective",
+      "fields": ["businessObjective", "painPoints"],
+      "en": "What business problem do you want to solve, and what goes wrong today because of it?",
+      "ar": "ما المشكلة التي تريدون حلها، وما الذي يتعطل اليوم بسببها؟",
+      "suggestions": {
+        "A": {
+          "en": ["We want a dashboard to manage emergency departments during Hajj. Some hospitals are overwhelmed on peak days while others are quiet, and we only find out on the day."],
+          "ar": ["نريد لوحة متابعة لإدارة أقسام الطوارئ خلال الحج. بعض المستشفيات تزدحم في أيام الذروة بينما غيرها هادئ، ولا نعرف ذلك إلا في اليوم نفسه."]
+        },
+        "C": {
+          "en": ["Use AI to predict which building permits will be delayed. Applicants complain about delays and staff spend hours answering status calls."],
+          "ar": ["نريد استخدام الذكاء الاصطناعي للتنبؤ بتراخيص البناء التي ستتأخر. المتقدمون يشتكون من التأخير، والموظفون يقضون ساعات في الرد على اتصالات الاستفسار."]
+        }
+      }
+    },
+    {
+      "key": "decision",
+      "fields": ["decisionToImprove", "decisionMaker"],
+      "en": "Which decision would a better answer help you make, and who makes that decision?",
+      "ar": "ما القرار الذي ستساعدكم إجابة أفضل في اتخاذه، ومن يتخذ هذا القرار؟",
+      "suggestions": {
+        "A": {
+          "en": ["How many nurses and doctors to put on each ER shift in each hospital. The Makkah health cluster operations director makes that call."],
+          "ar": ["عدد الممرضين والأطباء في كل وردية طوارئ لكل مستشفى. يتخذ القرار مدير العمليات في تجمع مكة الصحي."]
+        },
+        "C": {
+          "en": ["Which permits to escalate early each morning. The permits office manager decides."],
+          "ar": ["أي التراخيص نصعّدها مبكرًا كل صباح. يقرر ذلك مدير مكتب التراخيص."]
+        }
+      }
+    },
+    {
+      "key": "process",
+      "fields": ["currentProcess"],
+      "en": "How is that decision made today, step by step?",
+      "ar": "كيف يُتخذ هذا القرار اليوم، خطوة بخطوة؟",
+      "suggestions": {
+        "A": {
+          "en": ["Each hospital sends last season's visit counts by email, and the operations team builds the shift roster in Excel two weeks before Hajj."],
+          "ar": ["يرسل كل مستشفى أعداد زيارات الموسم الماضي بالبريد، ثم يعد فريق العمليات جدول الورديات في إكسل قبل الحج بأسبوعين."]
+        },
+        "C": {
+          "en": ["Staff check each file by hand and chase missing approvals by phone."],
+          "ar": ["يراجع الموظفون كل ملف يدويًا ويتابعون الموافقات الناقصة بالهاتف."]
+        }
+      }
+    },
+    {
+      "key": "frequency",
+      "fields": ["decisionFrequency"],
+      "en": "How often is this decision made, and how far ahead do you need to know?",
+      "ar": "كم مرة يُتخذ هذا القرار، وكم من الوقت مسبقًا تحتاجون أن تعرفوا؟",
+      "suggestions": {
+        "A": {
+          "en": ["Rosters are set every day for the next 14 days during the Hajj season."],
+          "ar": ["تُحدَّد الجداول يوميًا للأيام الأربعة عشر القادمة خلال موسم الحج."]
+        },
+        "C": {
+          "en": ["Every working day, for about 15 new permit applications."],
+          "ar": ["كل يوم عمل، لنحو ١٥ طلب ترخيص جديد."]
+        }
+      }
+    },
+    {
+      "key": "target",
+      "fields": ["targetVariable", "potentialAiTask"],
+      "en": "If you could know one number or outcome in advance, what exactly would it be?",
+      "ar": "لو أمكنكم معرفة رقم أو نتيجة واحدة مسبقًا، فما هي بالضبط؟",
+      "suggestions": {
+        "A": {
+          "en": ["The number of ER visits per hospital per shift, 14 days ahead."],
+          "ar": ["عدد زيارات الطوارئ لكل مستشفى في كل وردية قبل ١٤ يومًا."]
+        },
+        "C": {
+          "en": ["Whether a permit will be delayed or not, yes or no."],
+          "ar": ["هل سيتأخر الترخيص أم لا."]
+        }
+      }
+    },
+    {
+      "key": "success",
+      "fields": ["successCriteria"],
+      "en": "How will you know this worked? What result would count as success?",
+      "ar": "كيف ستعرفون أن الحل نجح؟ وما النتيجة التي تعدّونها نجاحًا؟",
+      "suggestions": {
+        "A": {
+          "en": ["Forecast error low enough to plan shifts, fewer overcrowded shifts than last season, rosters ready 14 days ahead."],
+          "ar": ["خطأ توقع منخفض يكفي لتخطيط الورديات، ورديات مزدحمة أقل من الموسم الماضي، جداول جاهزة قبل ١٤ يومًا."]
+        },
+        "C": {
+          "en": ["Fewer permits delayed past 30 days, fewer status calls from applicants."],
+          "ar": ["تراخيص أقل تتأخر أكثر من ٣٠ يومًا، اتصالات استفسار أقل من المتقدمين."]
+        }
+      }
+    },
+    {
+      "key": "constraints",
+      "fields": ["constraints"],
+      "en": "What limits must any solution respect, such as privacy, systems, budget or deadlines?",
+      "ar": "ما القيود التي يجب أن يلتزم بها أي حل، مثل الخصوصية أو الأنظمة أو الميزانية أو المواعيد؟",
+      "suggestions": {
+        "A": {
+          "en": ["Patient data cannot leave the ministry, it must work with the Excel files we already have, results are needed before 1 Dhu al-Hijjah."],
+          "ar": ["بيانات المرضى لا تخرج من الوزارة، يجب أن يعمل الحل مع ملفات إكسل الحالية، النتائج مطلوبة قبل الأول من ذي الحجة."]
+        },
+        "C": {
+          "en": ["We only have 4 months of records, there is no budget for new systems."],
+          "ar": ["لدينا سجلات أربعة أشهر فقط، لا توجد ميزانية لأنظمة جديدة."]
+        }
+      }
+    },
+    {
+      "key": "impact",
+      "fields": ["stakeholders", "businessImpact"],
+      "en": "Who else is affected, and what happens if nothing changes?",
+      "ar": "من المتأثرون أيضًا، وماذا يحدث إن بقي الوضع كما هو؟",
+      "suggestions": {
+        "A": {
+          "en": ["Hospital ER managers, nursing supervisors, and the cluster operations team. Overcrowded emergency rooms mean longer waits and exhausted staff during the busiest week of the year."],
+          "ar": ["مديرو أقسام الطوارئ، مشرفو التمريض، فريق عمليات التجمع الصحي. ازدحام الطوارئ يعني انتظارًا أطول وإرهاقًا للكوادر في أكثر أسابيع السنة ضغطًا."]
+        },
+        "C": {
+          "en": ["Applicants, engineering offices, and the civil defense liaison. Delays hurt investor trust in the municipality."],
+          "ar": ["المتقدمون، المكاتب الهندسية، منسق الدفاع المدني. التأخير يضعف ثقة المستثمرين في البلدية."]
+        }
+      }
+    }
+  ],
+  "clarification": {
+    "en": "I want to get this right. Could you give a concrete example, with the team, the numbers or the dates involved?",
+    "ar": "أريد أن أفهم بدقة. هل يمكنكم إعطاء مثال محدد يذكر الفريق أو الأرقام أو التواريخ؟"
+  },
+  "vagueMarkers": ["not sure", "dont know", "don t know", "no idea", "maybe", "i guess", "it depends", "لا اعرف", "ما اعرف", "مدري", "ربما", "مو متاكد", "لست متاكدا", "لست متاكده"],
+  "aiTaskKeywords": [
+    {"task": "rule_based", "words": ["simple rule", "a rule", "قاعده"]},
+    {"task": "automation", "words": ["automate", "copy", "re enter", "اتمته", "نسخ"]},
+    {"task": "classification", "words": ["whether", "yes or no", "or not", "which ones", "هل", "ام لا"]},
+    {"task": "forecasting", "words": ["how many", "number of", "ahead", "forecast", "عدد", "مسبقا", "توقع"]},
+    {"task": "regression", "words": ["how much", "amount", "price", "مبلغ", "سعر"]},
+    {"task": "clustering", "words": ["group", "segment", "شرائح", "تجميع"]}
+  ],
+  "recommendations": {
+    "forecasting": {
+      "en": "Compare a naive seasonal baseline with simple models on a time-ordered holdout before building anything else.",
+      "ar": "قارن خط أساس موسمي بسيط مع نماذج بسيطة على بيانات اختبار مرتبة زمنيًا قبل بناء أي شيء آخر."
+    },
+    "classification": {
+      "en": "Check whether a simple rule explains most cases before training a classifier.",
+      "ar": "تحقق مما إذا كانت قاعدة بسيطة تفسر معظم الحالات قبل تدريب نموذج تصنيف."
+    },
+    "regression": {
+      "en": "Compare a mean baseline with a linear model before trying complex models.",
+      "ar": "قارن خط أساس بالمتوسط مع نموذج خطي قبل تجربة نماذج معقدة."
+    },
+    "clustering": {
+      "en": "Agree on how the groups will be used before clustering the data.",
+      "ar": "اتفقوا على طريقة استخدام المجموعات قبل تجميع البيانات."
+    },
+    "rule_based": {
+      "en": "Start with a clear rule and measure how many cases it handles.",
+      "ar": "ابدأ بقاعدة واضحة وقس عدد الحالات التي تعالجها."
+    },
+    "automation": {
+      "en": "Automate the repeated steps first; machine learning may not be needed.",
+      "ar": "أتمت الخطوات المتكررة أولًا، فقد لا تحتاجون إلى تعلم الآلة."
+    },
+    "unknown": {
+      "en": "Clarify the decision and the target before choosing a method.",
+      "ar": "وضحوا القرار والمتغير المستهدف قبل اختيار الطريقة."
+    }
+  },
+  "assumptions": {
+    "en": [
+      "The people interviewed describe how the decision is really made today.",
+      "The data mentioned in the interview can be shared with the team for analysis."
+    ],
+    "ar": [
+      "الأشخاص الذين تمت مقابلتهم يصفون طريقة اتخاذ القرار فعليًا اليوم.",
+      "البيانات المذكورة في المقابلة يمكن مشاركتها مع الفريق للتحليل."
+    ]
+  },
+  "summaryReply": {
+    "en": "Thank you. Here is what I understood: {summary} Please review the problem statement and approve it before we look at the data.",
+    "ar": "شكرًا لكم. هذا ما فهمته: {summary} يرجى مراجعة تعريف المشكلة واعتماده قبل أن ننتقل إلى البيانات."
+  },
+  "missingReply": {
+    "en": "Still missing: {missing}.",
+    "ar": "ما زال ناقصًا: {missing}."
+  }
+}

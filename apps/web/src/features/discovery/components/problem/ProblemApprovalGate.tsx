@@ -1,77 +1,60 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/discovery/components/problem/ProblemApprovalGate.tsx
- * Module: AI Discovery & Feasibility
- * Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
- * Branch: feature/ai-discovery
- * WBS Task ID: 2.4.1 Problem statement review, edit, approve (front + back) (P0, 2.5 h)
- * Priority: P0
- * Scheduled Date: Thu 3 Dec 2026 (Day 3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: ProblemApprovalGate — Approval gate (uses shared HumanApprovalPanel styling) that must
- *   be passed before data work. Used on /projects/[id]/problem (Problem statement review).
- *
- * Responsibilities:
- *   - Approval gate (uses shared HumanApprovalPanel styling) that must be passed before data work.
- *   - Page context (P06): Let the client correct and approve the problem before any data work.
- *
- * Implementation Steps:
- *   1. Define ProblemApprovalGateProps using types from contracts/discovery.ts,
- *      contracts/feasibility.ts, contracts/project.ts; do not redefine contract types locally.
- *   2. Render: Approval gate (uses shared HumanApprovalPanel styling) that must be passed before
- *      data work.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "discovery" next-intl namespace (features/discovery/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/discovery/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function ProblemApprovalGate(props: ProblemApprovalGateProps)
- *
- * Dependencies:
- *   - [WBS 2.4.1 depends on] 2.3.1
- *   - features/discovery/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
- *   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
- *   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
- *   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
- *   change only. Train and test on apps/api/data/demo_a clean fixture until
- *   data.public.get_clean_dataset() is wired on Day 6.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 2.4.1] Approval required to continue; versions stored in DB.
- *   - [Page spec P06] Approval required to continue; editing after approval creates v2 and flags
- *     later stages.
- *
- * Testing Instructions:
- *   - [WBS 2.4.1] API + UI tests.
- *   - Component test for ProblemApprovalGate: renders with fixture data in EN and AR; key
- *     interactions fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
- *   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
- *   cross-module data is read only through data.public (backend) or the other feature's index.ts
- *   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
- *   pyproject.toml) are requested from M1 as integration requests.
- */
+'use client';
+
+import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+import type { ProblemStatement } from '@/contracts/discovery';
+import { formatDate } from '../../lib/format';
+import type { FieldName } from '../../types';
+import { primaryButtonClass, warningPanelClass } from '../shared/styles';
+
+export interface ProblemApprovalGateProps {
+  problem: ProblemStatement;
+  missingMandatory: FieldName[];
+  editing: boolean;
+  approving: boolean;
+  onApprove: () => void;
+  dataHref: string;
+}
+
+export function ProblemApprovalGate({ problem, missingMandatory, editing, approving, onApprove, dataHref }: ProblemApprovalGateProps) {
+  const t = useTranslations('discovery');
+  const locale = useLocale();
+
+  if (problem.status === 'approved') {
+    return (
+      <section className="flex flex-col gap-3 rounded-[10px] border border-primary/40 bg-accent p-4 text-sm" aria-labelledby="approval-title">
+        <h2 id="approval-title" className="font-semibold">
+          {t('problem.status.approved')}
+        </h2>
+        <p>
+          {t('problem.approvedOn', { date: formatDate(problem.approvedAt, locale) })} {t('problem.approvedEditNote')}
+        </p>
+        <Link href={dataHref} className={primaryButtonClass}>
+          {t('problem.continueToData')}
+        </Link>
+      </section>
+    );
+  }
+
+  const missingCount = problem.missingInformation?.length ?? 0;
+  const blocked = missingMandatory.length > 0 || editing;
+  return (
+    <section className={warningPanelClass} aria-labelledby="approval-title">
+      <h2 id="approval-title" className="text-sm font-semibold">
+        {t('problem.approvalTitle')}
+      </h2>
+      <p className="mb-3 mt-1 text-sm">{t('problem.approvalQuestion')}</p>
+      {missingMandatory.length > 0 ? (
+        <p className="mb-3 text-sm font-medium" role="alert">
+          {t('problem.mandatoryMissing', { fields: missingMandatory.map((name) => t(`fields.${name}`)).join(locale === 'ar' ? '، ' : ', ') })}
+        </p>
+      ) : missingCount > 0 ? (
+        <p className="mb-3 text-sm">{t('problem.missingWarning', { count: missingCount })}</p>
+      ) : null}
+      {editing ? <p className="mb-3 text-sm font-medium">{t('problem.finishEditing')}</p> : null}
+      <button type="button" className={primaryButtonClass} onClick={onApprove} disabled={blocked || approving}>
+        {approving ? t('problem.approving') : t('problem.approve')}
+      </button>
+    </section>
+  );
+}

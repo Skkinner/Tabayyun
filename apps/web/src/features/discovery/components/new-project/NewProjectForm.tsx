@@ -1,79 +1,192 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/discovery/components/new-project/NewProjectForm.tsx
- * Module: AI Discovery & Feasibility
- * Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
- * Branch: feature/ai-discovery
- * WBS Task ID: 2.2.1 Create AI project form (P0, 1.5 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: NewProjectForm — Form: project name, organization, industry (Select), initial business
- *   problem (textarea), desired outcome, notes; inline AR/EN validation; "Begin discovery" submits.
- *   Used on /projects/new (Create AI project).
- *
- * Responsibilities:
- *   - Form: project name, organization, industry (Select), initial business problem (textarea),
- *     desired outcome, notes; inline AR/EN validation; "Begin discovery" submits.
- *   - Page context (P04): Capture the client’s initial request in plain language.
- *
- * Implementation Steps:
- *   1. Define NewProjectFormProps using types from contracts/discovery.ts,
- *      contracts/feasibility.ts, contracts/project.ts; do not redefine contract types locally.
- *   2. Render: Form: project name, organization, industry (Select), initial business problem
- *      (textarea), desired outcome, notes; inline AR/EN validation; "Begin discovery" submits.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "discovery" next-intl namespace (features/discovery/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/discovery/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function NewProjectForm(props: NewProjectFormProps)
- *
- * Dependencies:
- *   - [WBS 2.2.1 depends on] Contracts v1
- *   - features/discovery/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
- *   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
- *   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
- *   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
- *   change only. Train and test on apps/api/data/demo_a clean fixture until
- *   data.public.get_clean_dataset() is wired on Day 6.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 2.2.1] Required fields validated AR/EN; creates project with status interviewing.
- *   - [Page spec P04] Required fields validated inline; Arabic input; creates project and opens
- *     interview.
- *
- * Testing Instructions:
- *   - [WBS 2.2.1] Form tests.
- *   - Component test for NewProjectForm: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
- *   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
- *   cross-module data is read only through data.public (backend) or the other feature's index.ts
- *   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
- *   pyproject.toml) are requested from M1 as integration requests.
- */
+'use client';
+
+import { useLocale, useTranslations } from 'next-intl';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import type { Locale } from '@/contracts/common';
+import type { NewProjectInput } from '@/contracts/project';
+import { PREFILL } from '../../mocks';
+import { PageHeader } from '../shared/StateViews';
+import { cardClass, inputClass, labelClass, primaryButtonClass } from '../shared/styles';
+import { DemoPrefillButton } from './DemoPrefillButton';
+
+export const INDUSTRIES = ['healthcare', 'government', 'finance', 'retail', 'energy', 'education', 'transport', 'other'] as const;
+
+export const LIMITS = { name: 120, organization: 120, initialProblem: 1000, desiredOutcome: 500, notes: 1000 };
+
+export interface NewProjectValues {
+  name: string;
+  organization: string;
+  industry: string;
+  initialProblem: string;
+  desiredOutcome: string;
+  notes: string;
+}
+
+type FieldKey = keyof NewProjectValues;
+type ErrorKey = 'nameRequired' | 'organizationRequired' | 'industryRequired' | 'initialProblemRequired' | 'desiredOutcomeRequired' | 'tooLong';
+
+const EMPTY: NewProjectValues = { name: '', organization: '', industry: '', initialProblem: '', desiredOutcome: '', notes: '' };
+
+export function validateNewProject(values: NewProjectValues): Partial<Record<FieldKey, ErrorKey>> {
+  const errors: Partial<Record<FieldKey, ErrorKey>> = {};
+  if (!values.name.trim()) errors.name = 'nameRequired';
+  if (!values.organization.trim()) errors.organization = 'organizationRequired';
+  if (!values.industry) errors.industry = 'industryRequired';
+  if (values.initialProblem.trim().length < 20) errors.initialProblem = 'initialProblemRequired';
+  if (!values.desiredOutcome.trim()) errors.desiredOutcome = 'desiredOutcomeRequired';
+  for (const key of Object.keys(LIMITS) as (keyof typeof LIMITS)[]) {
+    if (!errors[key] && values[key].length > LIMITS[key]) errors[key] = 'tooLong';
+  }
+  return errors;
+}
+
+export interface NewProjectFormProps {
+  onSubmit: (input: NewProjectInput, demo?: 'A' | 'C') => void;
+  submitting: boolean;
+  failed: boolean;
+}
+
+export function NewProjectForm({ onSubmit, submitting, failed }: NewProjectFormProps) {
+  const t = useTranslations('discovery.newProject');
+  const locale = useLocale() as Locale;
+  const [values, setValues] = useState<NewProjectValues>(EMPTY);
+  const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [demo, setDemo] = useState<'A' | 'C' | undefined>(undefined);
+
+  const errors = validateNewProject(values);
+  const visibleError = (key: FieldKey) => (submitted || touched[key] ? errors[key] : undefined);
+  const errorText = (key: FieldKey) => {
+    const code = visibleError(key);
+    if (!code) return undefined;
+    return code === 'tooLong' ? t('errors.tooLong', { max: LIMITS[key as keyof typeof LIMITS] }) : t(`errors.${code}`);
+  };
+
+  function change(key: FieldKey, value: string) {
+    setValues((previous) => ({ ...previous, [key]: value }));
+  }
+
+  function prefill(choice: 'A' | 'C') {
+    const data = PREFILL[choice][locale];
+    setValues({ ...EMPTY, ...data, notes: data.notes ?? '' });
+    setTouched({});
+    setDemo(choice);
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    setSubmitted(true);
+    if (Object.keys(errors).length > 0) {
+      const first = Object.keys(errors)[0];
+      document.getElementById(`np-${first}`)?.focus();
+      return;
+    }
+    onSubmit(
+      {
+        name: values.name.trim(),
+        organization: values.organization.trim(),
+        industry: values.industry,
+        initialProblem: values.initialProblem.trim(),
+        desiredOutcome: values.desiredOutcome.trim(),
+        notes: values.notes.trim() ? values.notes.trim() : undefined,
+      },
+      demo,
+    );
+  }
+
+  function field(key: FieldKey, label: string, control: (props: Record<string, unknown>) => ReactNode, hint?: string, optional = false) {
+    const message = errorText(key);
+    const describedBy = [hint ? `np-${key}-hint` : '', message ? `np-${key}-error` : ''].filter(Boolean).join(' ') || undefined;
+    return (
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`np-${key}`} className={labelClass}>
+          {label}
+          {optional ? null : <span className="text-destructive" aria-hidden="true"> *</span>}
+        </label>
+        {control({
+          id: `np-${key}`,
+          name: key,
+          value: values[key],
+          'aria-invalid': message ? true : undefined,
+          'aria-describedby': describedBy,
+          'aria-required': optional ? undefined : true,
+          onBlur: () => setTouched((previous) => ({ ...previous, [key]: true })),
+          disabled: submitting,
+        })}
+        {hint ? (
+          <p id={`np-${key}-hint`} className="text-xs text-muted-foreground">
+            {hint}
+          </p>
+        ) : null}
+        {message ? (
+          <p id={`np-${key}-error`} className="text-xs font-medium text-destructive">
+            {message}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <PageHeader
+        eyebrow={t('eyebrow')}
+        title={t('title')}
+        description={t('description')}
+        actions={
+          <div className="flex flex-wrap items-center gap-2" aria-label={t('prefill')} role="group">
+            <span className="text-xs text-muted-foreground">{t('prefill')}:</span>
+            <DemoPrefillButton demo="A" onPrefill={prefill} disabled={submitting} />
+            <DemoPrefillButton demo="C" onPrefill={prefill} disabled={submitting} />
+          </div>
+        }
+      />
+      <form noValidate onSubmit={submit} className={`${cardClass} flex flex-col gap-5`}>
+        <div className="grid gap-5 sm:grid-cols-2">
+          {field('name', t('name'), (props) => (
+            <input {...props} className={inputClass} dir="auto" maxLength={LIMITS.name + 20} onChange={(event) => change('name', event.target.value)} />
+          ))}
+          {field('organization', t('organization'), (props) => (
+            <input {...props} className={inputClass} dir="auto" onChange={(event) => change('organization', event.target.value)} />
+          ))}
+          {field('industry', t('industry'), (props) => (
+            <select {...props} className={inputClass} onChange={(event) => change('industry', event.target.value)}>
+              <option value="">{t('industryPlaceholder')}</option>
+              {INDUSTRIES.map((industry) => (
+                <option key={industry} value={industry}>
+                  {t(`industries.${industry}`)}
+                </option>
+              ))}
+            </select>
+          ))}
+          {field('desiredOutcome', t('desiredOutcome'), (props) => (
+            <input {...props} className={inputClass} dir="auto" onChange={(event) => change('desiredOutcome', event.target.value)} />
+          ))}
+        </div>
+        {field(
+          'initialProblem',
+          t('initialProblem'),
+          (props) => <textarea {...props} rows={4} className={inputClass} dir="auto" onChange={(event) => change('initialProblem', event.target.value)} />,
+          t('initialProblemHint'),
+        )}
+        {field(
+          'notes',
+          t('notes'),
+          (props) => <textarea {...props} rows={2} className={inputClass} dir="auto" onChange={(event) => change('notes', event.target.value)} />,
+          undefined,
+          true,
+        )}
+        {failed ? (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {t('errors.createFailed')}
+          </p>
+        ) : null}
+        <div className="flex justify-end">
+          <button type="submit" className={primaryButtonClass} disabled={submitting} aria-busy={submitting || undefined}>
+            {submitting ? t('submitting') : t('submit')}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

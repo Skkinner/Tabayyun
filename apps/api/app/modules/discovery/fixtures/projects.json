@@ -1,0 +1,50 @@
+[
+  {
+    "id": "proj_demo_a",
+    "name": "Hajj ER staffing 1446",
+    "organization": "Makkah Health Cluster",
+    "industry": "healthcare",
+    "initialProblem": "We want a dashboard to manage emergency departments during Hajj.",
+    "desiredOutcome": "Fewer overcrowded emergency departments during the Hajj season.",
+    "notes": "Demo A",
+    "status": "interviewing",
+    "currentStage": "interview",
+    "stages": {
+      "interview": "in_progress",
+      "problem": "not_started",
+      "data": "not_started",
+      "quality": "not_started",
+      "cleaning": "not_started",
+      "integration": "not_started",
+      "feasibility": "not_started",
+      "report": "not_started"
+    },
+    "createdAt": "2026-12-01T07:00:00Z",
+    "updatedAt": "2026-12-01T07:00:00Z",
+    "demo": "A"
+  },
+  {
+    "id": "proj_demo_c",
+    "name": "Building permit delays",
+    "organization": "Municipal permits office",
+    "industry": "government",
+    "initialProblem": "Use AI to predict which building permits will be delayed.",
+    "desiredOutcome": "Fewer delayed permits and fewer status calls.",
+    "notes": "Demo C",
+    "status": "interviewing",
+    "currentStage": "interview",
+    "stages": {
+      "interview": "in_progress",
+      "problem": "not_started",
+      "data": "not_started",
+      "quality": "not_started",
+      "cleaning": "not_started",
+      "integration": "not_started",
+      "feasibility": "not_started",
+      "report": "not_started"
+    },
+    "createdAt": "2026-12-01T07:05:00Z",
+    "updatedAt": "2026-12-01T07:05:00Z",
+    "demo": "C"
+  }
+]

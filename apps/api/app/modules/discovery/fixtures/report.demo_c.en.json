@@ -1,0 +1,21 @@
+{
+  "id": "rep_demo_c_en",
+  "projectId": "proj_demo_c",
+  "locale": "en",
+  "status": "draft",
+  "generatedAt": "2026-12-01T07:40:00Z",
+  "origin": "simulated",
+  "sections": [
+    {"key": "executive_summary", "title": "Executive summary", "body": "The office asked for AI to predict delayed permits. Machine learning is not recommended now: a fixed rule explains almost all delays, and no delayed outcome is recorded.", "evidenceRefs": ["feasibility.decision"]},
+    {"key": "problem", "title": "Problem", "body": "The permits office manager decides each morning which permits to escalate. Staff check files by hand and chase approvals by phone.", "evidenceRefs": ["problem.v1"]},
+    {"key": "context", "title": "Context and governance", "body": "Applicant contact details are personal data and are masked before any AI step.", "evidenceRefs": ["problem.v1.constraints"]},
+    {"key": "quality", "title": "Data quality", "body": "About 380 permits over 4 months, with no column that records a delay.", "evidenceRefs": ["feasibility.criteria.data_available"]},
+    {"key": "cleaning", "title": "Cleaning", "body": "No cleaning is needed to reach this decision.", "evidenceRefs": []},
+    {"key": "integration", "title": "Integration", "body": "Integration was skipped.", "evidenceRefs": []},
+    {"key": "feasibility", "title": "Feasibility", "body": "Decision: No-Go for machine learning now. A missing civil defense approval causes a fixed 21-day hold.", "evidenceRefs": ["feasibility.criteria.rule_alternative"]},
+    {"key": "evaluation", "title": "Baseline evaluation", "body": "The civil defense rule reaches an F1 of 0.9 on the recorded cases (illustrative).", "evidenceRefs": ["feasibility.evaluations"]},
+    {"key": "risks", "title": "Risks", "body": "The rule may miss delays with other causes. Four months of data may hide seasonal effects.", "evidenceRefs": ["feasibility.limitations"]},
+    {"key": "next_steps", "title": "Next steps", "body": "Apply the rule at submission, email applicants automatically, and collect 12 months of data with a delayed field.", "evidenceRefs": ["feasibility.nextSteps"]},
+    {"key": "evidence", "title": "Evidence", "body": "Every statement links to the feasibility checks it came from.", "evidenceRefs": ["feasibility.criteria"]}
+  ]
+}

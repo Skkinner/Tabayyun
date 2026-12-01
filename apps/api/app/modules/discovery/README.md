@@ -1,65 +1,99 @@
-# Discovery module (backend) — README
+# Discovery module (backend)
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+Owner: Member 2 · branch `feature/ai-discovery` · done so far: WBS 2.1.1, 2.1.2, 2.2.1 (front end), 2.3.1, 2.3.2 (front end), 2.4.1.
 
-**File:** `apps/api/app/modules/discovery/README.md`  
-**Module:** AI Discovery & Feasibility  
-**Owner:** Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)  
-**Branch:** feature/ai-discovery  
-**WBS Task ID:** 5.2.4 Discovery regression and README (P0, 1.5 h)  
-**Priority:** P0  
-**Scheduled Date:** Mon 7 Dec 2026 (Day 7)  
-**Status:** Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)  
+## Endpoints
 
-## Purpose
+All responses use the `ApiResponse` envelope `{ ok, data, origin, requestId }`, or `{ ok: false, error: { code, message, details? }, requestId }` on failure.
 
-Module README (DoD): endpoints, prompts, fixtures, how to test, eval results. Final version written in 5.2.4.
+| Method | Path | Body / query | Returns |
+|---|---|---|---|
+| GET | `/api/projects/{id}/interview` | | `InterviewState` (messages, problem, progress, finished), used to resume |
+| POST | `/api/projects/{id}/interview/messages` | `{ action: "start" \| "answer" \| "finish", text?, locale, project? }` | `{ reply, problem, userMessage, progress, finished }` |
+| GET | `/api/projects/{id}/problem` | | latest `ProblemStatement`, or `NOT_FOUND` before the interview |
+| PUT | `/api/projects/{id}/problem` | `{ version, ...changed fields }` (partial) | `ProblemStatement`; editing an approved version creates version N+1 with status `needs_review` |
+| POST | `/api/projects/{id}/problem/approve` | | approved `ProblemStatement`, or `VALIDATION` with `details.missing` |
+| GET | `/api/projects/{id}/problem/versions` | | `ProblemVersion[]` |
+| GET | `/api/projects/{id}/feasibility` | `?scenario=go\|no_go\|needs_more_data` | fixture until 2.5.1 |
+| GET / POST | `/api/projects/{id}/report` | `?locale=en\|ar` | fixture until 2.6.1 |
+| GET | `/api/discovery/summary` | | `ModuleSummary` for the dashboard (path to confirm with M1, Q08) |
 
-## Responsibilities
+HTTP status by error code: `VALIDATION` 422, `NOT_FOUND` 404, `UNKNOWN` 503 (with `details.retry = true`). A failed model call saves nothing, so the client can resend the same answer.
 
-- Endpoints table.
-- Agents: Discovery Agent (interview), Feasibility Agent (checks + LLM judgment), Reporting Agent (grounded writer).
-- Prompts and versions.
-- ML models and how to reproduce metrics (fixed seed).
-- RAG corpus sources (NDMO standards, MOH data-governance policy, Deloitte NDMO summary).
-- Eval results: role-play rubric, grounding %, Go/No-Go accuracy, time-saved study.
+## Discovery Agent (2.3.1)
 
-## Implementation Steps
+`agents/interview.py` builds a LangGraph graph that runs once per turn:
 
-1. Update daily; finalize Mon 7 Dec.
+`START → extract → check_missing → ask | clarify | summarize → END` (`finish` goes straight to `summarize`).
 
-## Required Technologies
+- `extract`: one structured call (`InterviewTurn`: reply, kind, answer_was_vague, problem_patch, missing, suggested_answers, reply_language). Each `problem_patch` item carries a `quote`.
+- `check_missing`: computes the 10 required fields in plain code (the model's own `missing` list is not trusted).
+- `ask`, `clarify`, `summarize`: write the reply. `summarize` makes one more call (`InterviewSummary`) at the end.
+- `run_turn(project_id, user_text, locale, action, project)` runs the graph, saves the messages and the problem version, and opens an approval request when the interview ends.
 
-- Markdown
+Guardrails:
 
-## Expected Interfaces
+- **Quote check:** an update is kept only if its quote appears in the client's own words (answers plus the project form), after Arabic letter normalization. `potentialAiTask` is the only field the agent sets from its own judgement.
+- **Masking:** phones, national ID / Iqama numbers and emails are masked before any text reaches the model.
+- **Turn limit:** at most 8 answers. One clarification at a time.
+- **Language:** replies follow the client's language.
 
-- —
+Required fields: businessObjective, painPoints, decisionToImprove, decisionMaker, currentProcess, decisionFrequency, targetVariable, potentialAiTask, successCriteria, constraints. Optional: stakeholders, businessImpact. Mandatory before approval: businessObjective, decisionToImprove, decisionMaker.
 
-## Dependencies
+## Modes
 
-- [WBS 5.2.4 depends on] 5.5.1
+| `LLM_MODE` | Brain | `origin` |
+|---|---|---|
+| `mock` (default) | `agents/scripted.py` over `fixtures/interview_script.json` | `simulated` |
+| `live` | `complete_structured(schema, prompt, route="interview" \| "interview_summary", effort="medium", module="discovery")` | `ai` with M1's gateway; `simulated` while the stub replays `fixtures/llm/*.json` |
 
-## Independent Development Strategy
+## Prompts
 
-Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals until M1 releases them (D2/D3) — same function names and signatures, so switching is an import change only. Train and test on apps/api/data/demo_a clean fixture until data.public.get_clean_dataset() is wired on Day 6.
+`prompts/interview.v1.md` and `prompts/interview_summary.v1.md`. They follow `core/prompts/README.md`: role, inputs, output schema, guardrails, language rule, few-shot examples. The prompt version (or the script version in mock mode) is stored with every agent message.
 
-## Edge Cases
+## Problem statement (2.4.1)
 
-- Report weak eval results honestly.
+`services/problem.py`:
 
-## Acceptance Criteria
+- **Versions:** the interview creates version 1 as a draft; edits before approval update the same version (`origin: "user"`); edits after approval create version N+1 with status `needs_review` and a new approval request; saving without real changes never creates a version.
+- **Approval:** approving needs the mandatory fields, closes the pending approval request and sets the project to `problem_approved`.
+- **Conflicts:** a `PUT` with an outdated `version` returns `VALIDATION` with `details: { conflict: true, latestVersion }`.
+- **Approval handler:** `discovery.problem.approve` is registered with core approvals, so deciding the request from the dashboard also approves the statement.
 
-- [WBS 5.2.4] README complete; demos pass on production.
+## Connection to Member 1's code
 
-## Testing Instructions
+`core_bridge.py` is the only file that imports M1's code. It tries each of these and uses `stubs.py` until it exists:
 
-- [WBS 5.2.4] Regression checklist.
+- `core.llm.complete_structured`
+- `core.events.emit` and `schemas.common.AgentEvent`
+- `core.approvals.create_request` / `decide` / `register_handler`
+- `core.db.engine`
+- `core.prompts.registry.get_prompt`
+- `core.errors.AppError`
+- `schemas.common.CamelModel`
 
-## Integration Notes
+Nothing needs editing when M1 releases. Delete `stubs.py` after Day 6.
 
-Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
+## Fixtures
 
-## Ownership Boundary
+See `fixtures/README.md`. To re-record the transcripts and copy every fixture to the web app, run this from `apps/api`:
 
-Owned exclusively by Member 2 (feature/ai-discovery). It must not import internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work; cross-module data is read only through data.public (backend) or the other feature's index.ts (frontend). Changes needed in shared files (contracts, core, components, lib, package.json, pyproject.toml) are requested from M1 as integration requests.
+```
+uv run python -m app.modules.discovery.sync_fixtures
+```
+
+## Run and test
+
+```
+cd apps/api
+LLM_MODE=mock uv run python -m pytest app/modules/discovery/tests -q
+LLM_MODE=mock uv run uvicorn app.modules.discovery.dev_app:app --port 8000
+```
+
+`dev_app.py` runs only this module until M1 mounts the router in `app/main.py` on Day 6.
+
+## Evaluation status
+
+- Demo A reaches the real need within 8 answers in English and Arabic (scripted mode).
+- The recorded Claude session drops an invented field (quote check) and reaches the summary in 5 answers.
+- The live role-play evaluation (5 clients, task 5.2.2) needs M1's gateway and an API key.

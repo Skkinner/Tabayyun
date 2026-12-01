@@ -1,75 +1,48 @@
 # features/discovery
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+Frontend half of the Member 2 slice. Pages in `src/app/projects/...` stay thin and import only from `index.ts`.
 
-**File:** `apps/web/src/features/discovery/README.md`  
-**Module:** AI Discovery & Feasibility  
-**Owner:** Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)  
-**Branch:** feature/ai-discovery  
-**WBS Task ID:** 2.1.2 Routes, router and schemas skeleton (P0, 1.5 h); 5.2.4 Discovery regression and README (P0, 1.5 h)  
-**Priority:** P0  
-**Scheduled Date:** Tue 1 Dec – Mon 7 Dec 2026 (Days 1–7) · includes Friday 4 Dec half day (~4 h at own time, no meetings)  
-**Status:** Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)  
+## Structure
 
-## Purpose
+- `components/new-project/`: `NewProjectForm` (validation EN/AR), `DemoPrefillButton`, `NewProjectScreen` (wires the form to `useCreateProject` and opens the interview).
+- `components/interview/`: `ChatPanel`, `SuggestedAnswers`, `InterviewProgress`, `LiveProblemPanel`, `MissingInfoList`, `InterviewScreen` (wires them to `useInterview`).
+- `components/problem/`:
+  - `EditableField`: inline edit with save/cancel.
+  - `ListEditor`.
+  - `ProblemStatementEditor`.
+  - `ProblemApprovalGate`.
+  - `VersionBadge`.
+  - `ProblemScreen`: wires them to `useProblemStatement` and confirms before creating a new version after approval.
+- `components/feasibility/FeasibilityPreview.tsx`, `components/report/ReportPreview.tsx`: fixture previews so the routes work (2.1.2). The other files in those folders are placeholders for 2.5.3 and 2.6.2.
+- `components/shared/`: `AiBadge`, loading/empty/error blocks and class names. Swap for M1's shared components after release 0.3.
+- `hooks/`:
+  - `useInterview`, `useProblemStatement`, `useFeasibility`, `useReport`: return `{ data, status, error, actions }` and ignore late results after unmount.
+  - `useProject`, `useCreateProject`.
+- `services/`:
+  - `discovery.service.ts`: interface and the mock/api switch.
+  - `discovery.api.ts`: calls the backend.
+  - `discovery.mock.ts`: runs `scripted-interviewer.ts` in the browser.
+  - All three return `ApiResponse` envelopes and never throw.
+  - `project-repository.ts` is used until M1's `lib/project-repository.ts` exists.
+- `store/interview.store.ts`: Zustand session state (messages, draft problem, progress, highlighted fields). Reset on every visit.
+- `lib/`: field rules, project stage changes, date formatting.
+- `mocks/`: typed imports of the shared JSON fixtures.
+- `messages/`: `discovery` namespace, identical keys in `en.json` and `ar.json`.
 
-Frontend half of the M2 vertical slice. Structure (section 14): components hooks services mocks store messages tests index.ts.
+## Configuration
 
-## Responsibilities
+```
+NEXT_PUBLIC_DATA_SOURCE_DISCOVERY=mock|api   (falls back to NEXT_PUBLIC_DATA_SOURCE, default mock)
+NEXT_PUBLIC_DATA_SOURCE_PLATFORM=mock|api    (project repository)
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+```
 
-- components/<page>/ — one sub-folder per page.
-- hooks/ — data hooks used by pages.
-- services/ — mock and API implementations behind one interface.
-- mocks/ — fixtures (documented, created by owner).
-- store/ — Zustand UI state.
-- messages/ — en/ar strings.
-- tests/ — Vitest tests.
-- index.ts — the only public import surface.
+Variable names will follow M1's decision on open question Q07.
 
-## Implementation Steps
+## Tests
 
-1. Start in mock mode on Day 1; flip to API by config when your backend endpoints return real results (Day 3 goal).
-2. Keep pages in src/app thin.
+```
+pnpm vitest run src/features/discovery
+```
 
-## Required Technologies
-
-- Next.js
-- Tailwind
-- next-intl
-- Zustand
-- Vitest
-
-## Expected Interfaces
-
-- index.ts
-
-## Dependencies
-
-- [WBS 2.1.2 depends on] 1.1.2
-- [WBS 5.2.4 depends on] 5.5.1
-
-## Independent Development Strategy
-
-Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals until M1 releases them (D2/D3) — same function names and signatures, so switching is an import change only. Train and test on apps/api/data/demo_a clean fixture until data.public.get_clean_dataset() is wired on Day 6.
-
-## Edge Cases
-
-- Never import from another feature's internals.
-
-## Acceptance Criteria
-
-- [WBS 2.1.2] Routes reachable; OpenAPI shows discovery endpoints.
-- [WBS 5.2.4] README complete; demos pass on production.
-
-## Testing Instructions
-
-- [WBS 2.1.2] Render + API smoke tests.
-- [WBS 5.2.4] Regression checklist.
-
-## Integration Notes
-
-Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-
-## Ownership Boundary
-
-Owned exclusively by Member 2 (feature/ai-discovery). It must not import internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work; cross-module data is read only through data.public (backend) or the other feature's index.ts (frontend). Changes needed in shared files (contracts, core, components, lib, package.json, pyproject.toml) are requested from M1 as integration requests.
+Industry options on /projects/new (Q28, owner M2): healthcare, government, finance, retail, energy, education, transport, other.

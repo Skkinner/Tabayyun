@@ -1,65 +1,56 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/discovery/services/discovery.mock.ts
- * Module: AI Discovery & Feasibility
- * Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
- * Branch: feature/ai-discovery
- * WBS Task ID: 2.1.1 Discovery fixtures and mock services (P0, 2 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: discovery.mock: Mock implementation returning the discovery fixtures with origin
- *   "simulated" (scripted interview questions + keyword extraction rules for the live panel).
- *
- * Responsibilities:
- *   - Mock implementation returning the discovery fixtures with origin "simulated" (scripted
- *     interview questions + keyword extraction rules for the live panel).
- *   - Return ApiResponse<T> envelopes in both mock and API mode so callers handle one shape.
- *   - Mock results carry origin "simulated".
- *
- * Implementation Steps:
- *   1. Define the service interface (one method per endpoint the feature uses).
- *   2. Implement it for this mode.
- *   3. Load fixtures from ../mocks (mock) or call lib/api.ts (API).
- *   4. Test that mock and API shapes are identical.
- *
- * Required Technologies:
- *   - TypeScript
- *   - lib/api.ts
- *
- * Expected Interfaces:
- *   - Named exports for the service interface/implementation (see Responsibilities).
- *
- * Dependencies:
- *   - [WBS 2.1.1 depends on] Contracts draft
- *   - lib/api.ts (M1)
- *   - contracts/discovery.ts, contracts/feasibility.ts, contracts/project.ts
- *
- * Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
- *   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
- *   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
- *   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
- *   change only. Train and test on apps/api/data/demo_a clean fixture until
- *   data.public.get_clean_dataset() is wired on Day 6.
- *
- * Edge Cases:
- *   - Fixture missing for a scenario → return ApiError NOT_FOUND, never throw.
- *
- * Acceptance Criteria:
- *   - [WBS 2.1.1] Fixtures type-check; the same JSON feeds frontend mocks and backend MOCK mode.
- *
- * Testing Instructions:
- *   - [WBS 2.1.1] Service unit tests.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
- *   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
- *   cross-module data is read only through data.public (backend) or the other feature's index.ts
- *   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
- *   pyproject.toml) are requested from M1 as integration requests.
- */
+import type { ApiResponse, Locale } from '@/contracts/common';
+import { DEMO_PROJECTS, FEASIBILITY, REPORTS } from '../mocks';
+import type { FeasibilityScenario } from '../types';
+import type { DiscoveryService } from './discovery.service';
+import {
+  EngineError,
+  loadRecord,
+  mockApproveProblem,
+  mockGetInterview,
+  mockGetProblem,
+  mockProblemVersions,
+  mockSendInterview,
+  mockUpdateProblem,
+} from './scripted-interviewer';
+
+export const MOCK_DELAY_MS = process.env.NODE_ENV === 'test' ? 0 : 350;
+
+function respond<T>(work: () => T): Promise<ApiResponse<T>> {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const requestId = 'mock_' + Math.random().toString(16).slice(2, 10);
+      try {
+        resolve({ ok: true, data: work(), origin: 'simulated', requestId });
+      } catch (caught) {
+        if (caught instanceof EngineError) {
+          resolve({ ok: false, error: { code: caught.code, message: caught.message, details: caught.details }, requestId });
+          return;
+        }
+        resolve({ ok: false, error: { code: 'UNKNOWN', message: 'Mock service error', details: { retry: true } }, requestId });
+      }
+    }, MOCK_DELAY_MS);
+  });
+}
+
+function demoOf(projectId: string): 'A' | 'C' | undefined {
+  return loadRecord(projectId).project?.demo ?? DEMO_PROJECTS.find((project) => project.id === projectId)?.demo;
+}
+
+export const mockDiscoveryService: DiscoveryService = {
+  getInterview: (projectId) => respond(() => mockGetInterview(projectId)),
+  sendInterview: (projectId, body) => respond(() => mockSendInterview(projectId, body)),
+  getProblem: (projectId) => respond(() => mockGetProblem(projectId)),
+  updateProblem: (projectId, patch) => respond(() => mockUpdateProblem(projectId, patch)),
+  approveProblem: (projectId) => respond(() => mockApproveProblem(projectId)),
+  getProblemVersions: (projectId) => respond(() => mockProblemVersions(projectId)),
+  getFeasibility: (projectId, scenario?: FeasibilityScenario) =>
+    respond(() => {
+      const chosen = scenario ?? (demoOf(projectId) === 'C' ? 'no_go' : 'go');
+      return { ...FEASIBILITY[chosen], projectId };
+    }),
+  getReport: (projectId, locale: Locale) =>
+    respond(() => {
+      const demo = demoOf(projectId) === 'C' ? 'C' : 'A';
+      return { ...REPORTS[demo][locale], projectId };
+    }),
+};

@@ -1,0 +1,30 @@
+{
+  "projectId": "proj_demo_a",
+  "decision": "go",
+  "criteria": [
+    {"key": "data_available", "status": "pass", "note": "ER visits for 5 Hajj seasons (1441 to 1445) across 46 hospitals."},
+    {"key": "target_defined", "status": "pass", "note": "ER visits per hospital per shift."},
+    {"key": "history_sufficient", "status": "pass", "note": "Five seasons cover the yearly Hajj peak pattern."},
+    {"key": "features_relevant", "status": "pass", "note": "Day of Dhu al-Hijjah, hospital, region and recent visit counts are available."},
+    {"key": "business_fit", "status": "pass", "note": "The forecast feeds the daily roster decision 14 days ahead."},
+    {"key": "rule_alternative", "status": "warn", "note": "Last season's visits per shift is a reasonable rule; any model must clearly beat it."}
+  ],
+  "suggestedTask": "forecasting",
+  "recommendedBaseline": "Gradient boosting on 5 Hajj seasons",
+  "ruleAlternative": "Use last season's visits per shift for the same Hijri day.",
+  "evaluations": [
+    {"model": "naive_seasonal", "label": "Naive seasonal (same Hijri day last season)", "metric": "MAE", "value": 41.0, "illustrative": true},
+    {"model": "linear_regression", "label": "Linear regression", "metric": "MAE", "value": 33.5, "deltaVsNaive": -7.5, "illustrative": true},
+    {"model": "gradient_boosting", "label": "Gradient boosting", "metric": "MAE", "value": 24.8, "deltaVsNaive": -16.2, "illustrative": true}
+  ],
+  "limitations": [
+    "Tali'a forecasts patient demand, not staffing. Turning visits into staff numbers needs staffing rules from the client.",
+    "These numbers are illustrative until the models are measured in task 2.5.2."
+  ],
+  "nextSteps": [
+    "Confirm the staffing rule (patients per nurse per shift) with the cluster.",
+    "Measure the baselines on a time-ordered holdout.",
+    "Review the forecast with two hospital ER managers before Hajj."
+  ],
+  "origin": "simulated"
+}

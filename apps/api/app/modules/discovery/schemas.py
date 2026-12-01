@@ -1,62 +1,241 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/discovery/schemas.py
-# Module: AI Discovery & Feasibility
-# Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
-# Branch: feature/ai-discovery
-# WBS Task ID: 2.1.2 Routes, router and schemas skeleton (P0, 1.5 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec 2026 (Day 1)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Pydantic models for discovery types mirroring contracts/discovery.ts and
-#   contracts/feasibility.ts (InterviewMessage, AiTask, ProblemStatementFields, ProblemStatement,
-#   ModelEvaluation, FeasibilityResult, DiagnosticReport) plus internal agent I/O models.
-#
-# Responsibilities:
-#   - Public models: exact mirror of the TS spec, camelCase aliases via the shared base model.
-#   - Agent output model for each interview turn: { reply, kind, fieldsUpdated, problemPatch,
-#     missing[] }.
-#   - Report section output model with evidenceRefs.
-#
-# Implementation Steps:
-#   1. Transcribe the TS spec into Pydantic models on Day 1.
-#   2. Write a test that loads each shared JSON fixture and validates it.
-#   3. Mirror kickoff decision Q02 exactly (model enum incl. xgboost, autogluon, lstm, prophet;
-#      illustrative: bool). Any further contract additions go to M1 via a "contracts" PR.
-#
-# Required Technologies:
-#   - Pydantic v2
-#
-# Expected Interfaces:
-#   - Pydantic models listed in Purpose.
-#
-# Dependencies:
-#   - [WBS 2.1.2 depends on] 1.1.2
-#
-# Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
-#   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
-#   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
-#   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
-#   change only. Train and test on apps/api/data/demo_a clean fixture until
-#   data.public.get_clean_dataset() is wired on Day 6.
-#
-# Edge Cases:
-#   - Kickoff decision Q02: the model enum includes xgboost, autogluon, lstm and prophet, and
-#     illustrative is a boolean (false for every measured result).
-#
-# Acceptance Criteria:
-#   - [WBS 2.1.2] Routes reachable; OpenAPI shows discovery endpoints.
-#
-# Testing Instructions:
-#   - [WBS 2.1.2] Render + API smoke tests.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
-#   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
-#   cross-module data is read only through data.public (backend) or the other feature's index.ts
-#   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
-#   pyproject.toml) are requested from M1 as integration requests.
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field
+
+from app.modules.discovery.core_bridge import CamelModel
+
+DataOrigin = Literal["simulated", "computed", "user", "ai"]
+Locale = Literal["en", "ar"]
+AiTask = Literal["forecasting", "classification", "regression", "clustering", "rule_based", "automation", "unknown"]
+MessageRole = Literal["agent", "user"]
+MessageKind = Literal["question", "answer", "clarification", "summary"]
+ProblemStatus = Literal["draft", "approved", "needs_review"]
+FieldName = Literal[
+    "businessObjective",
+    "decisionMaker",
+    "decisionToImprove",
+    "currentProcess",
+    "constraints",
+    "decisionFrequency",
+    "successCriteria",
+    "potentialAiTask",
+    "targetVariable",
+    "stakeholders",
+    "painPoints",
+    "businessImpact",
+]
+ModelName = Literal[
+    "naive_seasonal",
+    "rule_based",
+    "linear_regression",
+    "gradient_boosting",
+    "xgboost",
+    "autogluon",
+    "lstm",
+    "prophet",
+]
+
+
+class ProjectContext(CamelModel):
+    id: str
+    name: str = ""
+    organization: str = ""
+    industry: str = ""
+    initial_problem: str = ""
+    desired_outcome: str = ""
+    notes: Optional[str] = None
+    demo: Optional[Literal["A", "C"]] = None
+
+
+class ProblemStatementFields(CamelModel):
+    business_objective: str = ""
+    decision_maker: str = ""
+    decision_to_improve: str = ""
+    current_process: str = ""
+    constraints: list[str] = Field(default_factory=list)
+    decision_frequency: str = ""
+    success_criteria: list[str] = Field(default_factory=list)
+    potential_ai_task: AiTask = "unknown"
+    target_variable: Optional[str] = None
+    stakeholders: list[str] = Field(default_factory=list)
+    pain_points: list[str] = Field(default_factory=list)
+    business_impact: str = ""
+
+
+class ProblemStatement(ProblemStatementFields):
+    id: str
+    project_id: str
+    version: int = 1
+    summary: str = ""
+    assumptions: list[str] = Field(default_factory=list)
+    missing_information: list[str] = Field(default_factory=list)
+    initial_recommendation: str = ""
+    status: ProblemStatus = "draft"
+    approved_at: Optional[str] = None
+    origin: DataOrigin = "simulated"
+
+
+class ProblemPatch(CamelModel):
+    version: Optional[int] = None
+    business_objective: Optional[str] = None
+    decision_maker: Optional[str] = None
+    decision_to_improve: Optional[str] = None
+    current_process: Optional[str] = None
+    constraints: Optional[list[str]] = None
+    decision_frequency: Optional[str] = None
+    success_criteria: Optional[list[str]] = None
+    potential_ai_task: Optional[AiTask] = None
+    target_variable: Optional[str] = None
+    stakeholders: Optional[list[str]] = None
+    pain_points: Optional[list[str]] = None
+    business_impact: Optional[str] = None
+    summary: Optional[str] = None
+    assumptions: Optional[list[str]] = None
+    missing_information: Optional[list[str]] = None
+    initial_recommendation: Optional[str] = None
+
+
+class ProblemVersion(CamelModel):
+    version: int
+    status: ProblemStatus
+    approved_at: Optional[str] = None
+    updated_at: str
+    origin: DataOrigin
+
+
+class InterviewMessage(CamelModel):
+    id: str
+    project_id: str
+    role: MessageRole
+    kind: MessageKind
+    text: str
+    suggested_answers: Optional[list[str]] = None
+    fields_updated: Optional[list[FieldName]] = None
+    created_at: str
+    origin: DataOrigin
+
+
+class InterviewRequest(CamelModel):
+    action: Literal["start", "answer", "finish"] = "answer"
+    text: str = ""
+    locale: Locale = "en"
+    project: Optional[ProjectContext] = None
+
+
+class InterviewProgress(CamelModel):
+    filled: int
+    required: int
+    missing: list[FieldName]
+    user_turns: int
+    max_turns: int
+
+
+class InterviewTurnResult(CamelModel):
+    reply: InterviewMessage
+    problem: ProblemStatement
+    user_message: Optional[InterviewMessage] = None
+    progress: InterviewProgress
+    finished: bool
+
+
+class InterviewState(CamelModel):
+    messages: list[InterviewMessage]
+    problem: Optional[ProblemStatement] = None
+    progress: InterviewProgress
+    finished: bool
+
+
+class ModelEvaluation(CamelModel):
+    model: ModelName
+    label: str
+    metric: Literal["MAE", "MAPE", "F1"]
+    value: float
+    delta_vs_naive: Optional[float] = None
+    illustrative: bool
+
+
+class FeasibilityCriterion(CamelModel):
+    key: Literal[
+        "data_available",
+        "target_defined",
+        "history_sufficient",
+        "features_relevant",
+        "business_fit",
+        "rule_alternative",
+    ]
+    status: Literal["pass", "warn", "fail"]
+    note: str
+
+
+class FeasibilityResult(CamelModel):
+    project_id: str
+    decision: Literal["go", "no_go", "needs_more_data"]
+    criteria: list[FeasibilityCriterion]
+    suggested_task: AiTask
+    recommended_baseline: str
+    rule_alternative: str
+    evaluations: list[ModelEvaluation]
+    limitations: list[str]
+    next_steps: list[str]
+    origin: DataOrigin
+
+
+class ReportSection(CamelModel):
+    key: Literal[
+        "executive_summary",
+        "problem",
+        "context",
+        "quality",
+        "cleaning",
+        "integration",
+        "feasibility",
+        "evaluation",
+        "risks",
+        "next_steps",
+        "evidence",
+    ]
+    title: str
+    body: str
+    evidence_refs: list[str]
+
+
+class DiagnosticReport(CamelModel):
+    id: str
+    project_id: str
+    locale: Locale
+    status: Literal["draft", "approved"]
+    generated_at: str
+    approved_at: Optional[str] = None
+    origin: DataOrigin
+    sections: list[ReportSection]
+
+
+class ModuleSummary(CamelModel):
+    module: Literal["discovery", "data", "wmw"]
+    active: int
+    pending_reviews: int
+    last_activity_at: Optional[str] = None
+
+
+class FieldPatch(BaseModel):
+    field: FieldName
+    value: str
+    quote: str
+
+
+class InterviewTurn(BaseModel):
+    reply: str
+    kind: Literal["question", "clarification"]
+    answer_was_vague: bool
+    problem_patch: list[FieldPatch]
+    missing: list[FieldName]
+    suggested_answers: list[str]
+    reply_language: Locale
+
+
+class InterviewSummary(BaseModel):
+    reply: str
+    summary: str
+    assumptions: list[str]
+    initial_recommendation: str
+    potential_ai_task: AiTask

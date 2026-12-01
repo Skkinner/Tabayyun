@@ -1,0 +1,310 @@
+{
+  "project": {
+    "id": "proj_demo_c",
+    "name": "Building permit delays",
+    "organization": "Municipal permits office",
+    "industry": "government",
+    "initialProblem": "Use AI to predict which building permits will be delayed.",
+    "desiredOutcome": "Fewer delayed permits and fewer status calls.",
+    "notes": "Demo C",
+    "status": "interviewing",
+    "currentStage": "interview",
+    "stages": {
+      "interview": "in_progress",
+      "problem": "not_started",
+      "data": "not_started",
+      "quality": "not_started",
+      "cleaning": "not_started",
+      "integration": "not_started",
+      "feasibility": "not_started",
+      "report": "not_started"
+    },
+    "createdAt": "2026-12-01T07:05:00Z",
+    "updatedAt": "2026-12-01T07:05:00Z",
+    "demo": "C"
+  },
+  "locale": "en",
+  "answers": [
+    "Use AI to predict which building permits will be delayed. Applicants complain about delays and staff spend hours answering status calls.",
+    "Which permits to escalate early each morning. The permits office manager decides.",
+    "Staff check each file by hand and chase missing approvals by phone.",
+    "Every working day, for about 15 new permit applications.",
+    "Whether a permit will be delayed or not, yes or no.",
+    "Fewer permits delayed past 30 days, fewer status calls from applicants.",
+    "We only have 4 months of records, there is no budget for new systems.",
+    "Applicants, engineering offices, and the civil defense liaison. Delays hurt investor trust in the municipality."
+  ],
+  "messages": [
+    {
+      "id": "msg_c_en_01",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "What business problem do you want to solve, and what goes wrong today because of it?",
+      "suggestedAnswers": [
+        "Use AI to predict which building permits will be delayed. Applicants complain about delays and staff spend hours answering status calls."
+      ],
+      "fieldsUpdated": [],
+      "createdAt": "2026-12-01T07:01:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_en_02",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "Use AI to predict which building permits will be delayed. Applicants complain about delays and staff spend hours answering status calls.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:02:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_en_03",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "Which decision would a better answer help you make, and who makes that decision?",
+      "suggestedAnswers": [
+        "Which permits to escalate early each morning. The permits office manager decides."
+      ],
+      "fieldsUpdated": [
+        "businessObjective",
+        "painPoints"
+      ],
+      "createdAt": "2026-12-01T07:03:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_en_04",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "Which permits to escalate early each morning. The permits office manager decides.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:04:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_en_05",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "How is that decision made today, step by step?",
+      "suggestedAnswers": [
+        "Staff check each file by hand and chase missing approvals by phone."
+      ],
+      "fieldsUpdated": [
+        "decisionToImprove",
+        "decisionMaker"
+      ],
+      "createdAt": "2026-12-01T07:05:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_en_06",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "Staff check each file by hand and chase missing approvals by phone.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:06:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_en_07",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "How often is this decision made, and how far ahead do you need to know?",
+      "suggestedAnswers": [
+        "Every working day, for about 15 new permit applications."
+      ],
+      "fieldsUpdated": [
+        "currentProcess"
+      ],
+      "createdAt": "2026-12-01T07:07:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_en_08",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "Every working day, for about 15 new permit applications.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:08:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_en_09",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "If you could know one number or outcome in advance, what exactly would it be?",
+      "suggestedAnswers": [
+        "Whether a permit will be delayed or not, yes or no."
+      ],
+      "fieldsUpdated": [
+        "decisionFrequency"
+      ],
+      "createdAt": "2026-12-01T07:09:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_en_10",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "Whether a permit will be delayed or not, yes or no.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:10:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_en_11",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "How will you know this worked? What result would count as success?",
+      "suggestedAnswers": [
+        "Fewer permits delayed past 30 days, fewer status calls from applicants."
+      ],
+      "fieldsUpdated": [
+        "targetVariable",
+        "potentialAiTask"
+      ],
+      "createdAt": "2026-12-01T07:11:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_en_12",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "Fewer permits delayed past 30 days, fewer status calls from applicants.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:12:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_en_13",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "What limits must any solution respect, such as privacy, systems, budget or deadlines?",
+      "suggestedAnswers": [
+        "We only have 4 months of records, there is no budget for new systems."
+      ],
+      "fieldsUpdated": [
+        "successCriteria"
+      ],
+      "createdAt": "2026-12-01T07:13:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_en_14",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "We only have 4 months of records, there is no budget for new systems.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:14:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_en_15",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "Who else is affected, and what happens if nothing changes?",
+      "suggestedAnswers": [
+        "Applicants, engineering offices, and the civil defense liaison. Delays hurt investor trust in the municipality."
+      ],
+      "fieldsUpdated": [
+        "constraints"
+      ],
+      "createdAt": "2026-12-01T07:15:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_en_16",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "Applicants, engineering offices, and the civil defense liaison. Delays hurt investor trust in the municipality.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:16:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_en_17",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "summary",
+      "text": "Thank you. Here is what I understood: Business objective: Use AI to predict which building permits will be delayed. Decision to improve: Which permits to escalate early each morning. Target variable: Whether a permit will be delayed or not, yes or no. Please review the problem statement and approve it before we look at the data.",
+      "suggestedAnswers": [],
+      "fieldsUpdated": [
+        "stakeholders",
+        "businessImpact"
+      ],
+      "createdAt": "2026-12-01T07:17:00Z",
+      "origin": "simulated"
+    }
+  ],
+  "problem": {
+    "businessObjective": "Use AI to predict which building permits will be delayed",
+    "decisionMaker": "The permits office manager decides",
+    "decisionToImprove": "Which permits to escalate early each morning",
+    "currentProcess": "Staff check each file by hand and chase missing approvals by phone",
+    "constraints": [
+      "We only have 4 months of records",
+      "there is no budget for new systems"
+    ],
+    "decisionFrequency": "Every working day, for about 15 new permit applications",
+    "successCriteria": [
+      "Fewer permits delayed past 30 days",
+      "fewer status calls from applicants"
+    ],
+    "potentialAiTask": "classification",
+    "targetVariable": "Whether a permit will be delayed or not, yes or no",
+    "stakeholders": [
+      "Applicants",
+      "engineering offices",
+      "the civil defense liaison"
+    ],
+    "painPoints": [
+      "Applicants complain about delays",
+      "staff spend hours answering status calls"
+    ],
+    "businessImpact": "Delays hurt investor trust in the municipality",
+    "id": "prob_demo_c",
+    "projectId": "proj_demo_c",
+    "version": 1,
+    "summary": "Business objective: Use AI to predict which building permits will be delayed. Decision to improve: Which permits to escalate early each morning. Target variable: Whether a permit will be delayed or not, yes or no.",
+    "assumptions": [
+      "The people interviewed describe how the decision is really made today.",
+      "The data mentioned in the interview can be shared with the team for analysis."
+    ],
+    "missingInformation": [],
+    "initialRecommendation": "Check whether a simple rule explains most cases before training a classifier.",
+    "status": "draft",
+    "approvedAt": null,
+    "origin": "simulated"
+  },
+  "progress": {
+    "filled": 10,
+    "required": 10,
+    "missing": [],
+    "userTurns": 8,
+    "maxTurns": 8
+  },
+  "finished": true
+}

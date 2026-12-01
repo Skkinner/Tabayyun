@@ -1,0 +1,25 @@
+{
+  "projectId": "proj_demo_c",
+  "decision": "needs_more_data",
+  "criteria": [
+    {"key": "data_available", "status": "pass", "note": "Permit records are available and can be shared."},
+    {"key": "target_defined", "status": "fail", "note": "The delayed outcome is not recorded in the data."},
+    {"key": "history_sufficient", "status": "warn", "note": "Only 4 months of history."},
+    {"key": "features_relevant", "status": "warn", "note": "Some useful fields are missing for older records."},
+    {"key": "business_fit", "status": "pass", "note": "The decision is clear and made every working day."},
+    {"key": "rule_alternative", "status": "warn", "note": "A simple rule covers many cases but not all."}
+  ],
+  "suggestedTask": "classification",
+  "recommendedBaseline": "Rule-based flag until a delayed field exists",
+  "ruleAlternative": "Flag permits with missing approvals at submission.",
+  "evaluations": [],
+  "limitations": [
+    "A model cannot be evaluated without a recorded target."
+  ],
+  "nextSteps": [
+    "Add a delayed yes or no field to the permit system.",
+    "Collect at least 12 months of records.",
+    "Reassess feasibility with the new data."
+  ],
+  "origin": "simulated"
+}

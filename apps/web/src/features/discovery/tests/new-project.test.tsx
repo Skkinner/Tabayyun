@@ -1,58 +1,76 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/discovery/tests/new-project.test.tsx
- * Module: AI Discovery & Feasibility
- * Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
- * Branch: feature/ai-discovery
- * WBS Task ID: 2.2.1 Create AI project form (P0, 1.5 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: Frontend test placeholder: Required fields validated AR/EN; submit creates project.
- *
- * Responsibilities:
- *   - Required fields validated AR/EN; submit creates project.
- *
- * Implementation Steps:
- *   1. Write Vitest + Testing Library tests against the mock service.
- *   2. Render in both locales (dir ltr/rtl).
- *   3. Run in CI with tsc and lint.
- *
- * Required Technologies:
- *   - Vitest
- *   - Testing Library
- *
- * Expected Interfaces:
- *   - describe/it test suites (no production exports).
- *
- * Dependencies:
- *   - [WBS 2.2.1 depends on] Contracts v1
- *
- * Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
- *   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
- *   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
- *   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
- *   change only. Train and test on apps/api/data/demo_a clean fixture until
- *   data.public.get_clean_dataset() is wired on Day 6.
- *
- * Edge Cases:
- *   - Avoid real network calls; use the mock service.
- *
- * Acceptance Criteria:
- *   - [WBS 2.2.1] Required fields validated AR/EN; creates project with status interviewing.
- *
- * Testing Instructions:
- *   - [WBS 2.2.1] Form tests.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
- *   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
- *   cross-module data is read only through data.public (backend) or the other feature's index.ts
- *   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
- *   pyproject.toml) are requested from M1 as integration requests.
- */
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { NewProjectForm } from '../components/new-project/NewProjectForm';
+import { NewProjectScreen } from '../components/new-project/NewProjectScreen';
+import { memoryProjectRepository } from '../services/project-repository';
+import { renderWithIntl } from './render';
+
+const push = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
+
+describe('NewProjectForm', () => {
+  beforeEach(() => push.mockReset());
+
+  it('shows required-field errors in English and does not submit', async () => {
+    const onSubmit = vi.fn();
+    renderWithIntl(<NewProjectForm onSubmit={onSubmit} submitting={false} failed={false} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Begin discovery' }));
+    expect(screen.getByText('Project name is required.')).toBeInTheDocument();
+    expect(screen.getByText('Organization is required.')).toBeInTheDocument();
+    expect(screen.getByText('Choose an industry.')).toBeInTheDocument();
+    expect(screen.getByText('Describe the problem in at least 20 characters.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Project name/)).toHaveAttribute('aria-invalid', 'true');
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('shows errors in Arabic', async () => {
+    renderWithIntl(<NewProjectForm onSubmit={vi.fn()} submitting={false} failed={false} />, 'ar');
+    await userEvent.click(screen.getByRole('button', { name: 'ابدأ الاكتشاف' }));
+    expect(screen.getByText('اسم المشروع مطلوب.')).toBeInTheDocument();
+  });
+
+  it('sends the values and the chosen demo through the callback', async () => {
+    const onSubmit = vi.fn();
+    renderWithIntl(<NewProjectForm onSubmit={onSubmit} submitting={false} failed={false} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Demo C · permits' }));
+    expect(screen.getByLabelText(/Project name/)).toHaveValue('Building permit delays');
+    await userEvent.click(screen.getByRole('button', { name: 'Begin discovery' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ name: 'Building permit delays', industry: 'government' }), 'C');
+  });
+
+  it('shows the failure message from the parent', () => {
+    renderWithIntl(<NewProjectForm onSubmit={vi.fn()} submitting={false} failed={true} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('The project could not be created');
+  });
+});
+
+describe('NewProjectScreen', () => {
+  beforeEach(() => push.mockReset());
+
+  it('creates an interviewing project from Arabic input and opens the interview', async () => {
+    renderWithIntl(<NewProjectScreen />, 'ar');
+    await userEvent.type(screen.getByLabelText(/اسم المشروع/), 'مشروع الطوارئ');
+    await userEvent.type(screen.getByLabelText(/الجهة/), 'تجمع مكة الصحي');
+    await userEvent.selectOptions(screen.getByLabelText(/القطاع/), 'healthcare');
+    await userEvent.type(screen.getByLabelText(/المشكلة الأولية/), 'نريد لوحة متابعة لإدارة أقسام الطوارئ خلال الحج');
+    await userEvent.type(screen.getByLabelText(/النتيجة المرغوبة/), 'تقليل الازدحام');
+    await userEvent.click(screen.getByRole('button', { name: 'ابدأ الاكتشاف' }));
+    await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+    const target = push.mock.calls[0][0] as string;
+    expect(target).toMatch(/^\/projects\/proj_[a-f0-9]+\/interview$/);
+    const project = await memoryProjectRepository.get(target.split('/')[2]);
+    expect(project?.status).toBe('interviewing');
+    expect(project?.stages.interview).toBe('in_progress');
+    expect(project?.name).toBe('مشروع الطوارئ');
+  });
+
+  it('tags a prefilled project with its demo', async () => {
+    renderWithIntl(<NewProjectScreen />);
+    await userEvent.click(screen.getByRole('button', { name: 'Demo A · Hajj ER' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Begin discovery' }));
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    const id = (push.mock.calls[0][0] as string).split('/')[2];
+    expect((await memoryProjectRepository.get(id))?.demo).toBe('A');
+  });
+});

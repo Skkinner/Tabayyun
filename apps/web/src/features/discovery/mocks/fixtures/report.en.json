@@ -1,0 +1,21 @@
+{
+  "id": "rep_demo_a_en",
+  "projectId": "proj_demo_a",
+  "locale": "en",
+  "status": "draft",
+  "generatedAt": "2026-12-01T07:30:00Z",
+  "origin": "simulated",
+  "sections": [
+    {"key": "executive_summary", "title": "Executive summary", "body": "The cluster asked for an emergency department dashboard. The real need is to forecast ER visits per hospital per shift 14 days ahead during Hajj, so rosters can be planned before peak days.", "evidenceRefs": ["problem.v1"]},
+    {"key": "problem", "title": "Problem", "body": "The operations director sets ER rosters every day for the next 14 days. Today the roster is built in Excel from last season's counts, and overcrowding is only seen on the day.", "evidenceRefs": ["problem.v1.currentProcess", "problem.v1.painPoints"]},
+    {"key": "context", "title": "Context and governance", "body": "Patient data must stay inside the ministry. Personal data is masked before any AI step, in line with the data management standards.", "evidenceRefs": ["problem.v1.constraints"]},
+    {"key": "quality", "title": "Data quality", "body": "The ER visits file has 3,412 rows. The prototype quality score is 71 before cleaning, with mixed Hijri and Gregorian dates, Arabic-Indic digits and an aggregate total row.", "evidenceRefs": ["quality.score", "quality.issues"]},
+    {"key": "cleaning", "title": "Cleaning", "body": "Approved operations raise the prototype score to 89. The original file is unchanged and every change is listed with its rule.", "evidenceRefs": ["cleaning.qualityAfter"]},
+    {"key": "integration", "title": "Integration", "body": "Hospital names in the visits file were matched to the hospital directory. Uncertain matches were reviewed by a person.", "evidenceRefs": ["integration.matches"]},
+    {"key": "feasibility", "title": "Feasibility", "body": "Decision: Go for demand forecasting. Staffing numbers stay rule-based until the cluster supplies its staffing rule.", "evidenceRefs": ["feasibility.decision"]},
+    {"key": "evaluation", "title": "Baseline evaluation", "body": "Gradient boosting reached an MAE of 24.8 visits per shift against 41.0 for the naive seasonal guess (illustrative).", "evidenceRefs": ["feasibility.evaluations"]},
+    {"key": "risks", "title": "Risks", "body": "Forecasts can be wrong in unusual seasons. The forecast predicts demand, not staff numbers.", "evidenceRefs": ["feasibility.limitations"]},
+    {"key": "next_steps", "title": "Next steps", "body": "Confirm the staffing rule, measure the models on a time-ordered holdout, and review results with two ER managers.", "evidenceRefs": ["feasibility.nextSteps"]},
+    {"key": "evidence", "title": "Evidence", "body": "Every number in this report links to the stage output it came from.", "evidenceRefs": ["problem.v1", "quality.score", "cleaning.qualityAfter", "feasibility.evaluations"]}
+  ]
+}

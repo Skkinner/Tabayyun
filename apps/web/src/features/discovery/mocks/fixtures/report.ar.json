@@ -1,0 +1,21 @@
+{
+  "id": "rep_demo_a_ar",
+  "projectId": "proj_demo_a",
+  "locale": "ar",
+  "status": "draft",
+  "generatedAt": "2026-12-01T07:30:00Z",
+  "origin": "simulated",
+  "sections": [
+    {"key": "executive_summary", "title": "الملخص التنفيذي", "body": "طلب التجمع لوحة متابعة لأقسام الطوارئ. الحاجة الحقيقية هي توقع عدد زيارات الطوارئ لكل مستشفى في كل وردية قبل ١٤ يومًا خلال الحج، لتخطيط الجداول قبل أيام الذروة.", "evidenceRefs": ["problem.v1"]},
+    {"key": "problem", "title": "المشكلة", "body": "يحدد مدير العمليات جداول الطوارئ يوميًا للأيام الأربعة عشر القادمة. تُبنى الجداول اليوم في إكسل من أعداد الموسم الماضي، ولا يظهر الازدحام إلا في اليوم نفسه.", "evidenceRefs": ["problem.v1.currentProcess", "problem.v1.painPoints"]},
+    {"key": "context", "title": "السياق والحوكمة", "body": "يجب أن تبقى بيانات المرضى داخل الوزارة. تُخفى البيانات الشخصية قبل أي خطوة ذكاء اصطناعي، بما يتوافق مع معايير إدارة البيانات.", "evidenceRefs": ["problem.v1.constraints"]},
+    {"key": "quality", "title": "جودة البيانات", "body": "يحتوي ملف زيارات الطوارئ على 3,412 صفًا. درجة الجودة التجريبية 71 قبل التنظيف، مع تواريخ هجرية وميلادية مختلطة وأرقام هندية وصف إجمالي.", "evidenceRefs": ["quality.score", "quality.issues"]},
+    {"key": "cleaning", "title": "التنظيف", "body": "رفعت العمليات المعتمدة درجة الجودة التجريبية إلى 89. الملف الأصلي لم يتغير وكل تعديل مسجل مع قاعدته.", "evidenceRefs": ["cleaning.qualityAfter"]},
+    {"key": "integration", "title": "الربط", "body": "رُبطت أسماء المستشفيات في ملف الزيارات بدليل المستشفيات، وراجع شخص المطابقات غير المؤكدة.", "evidenceRefs": ["integration.matches"]},
+    {"key": "feasibility", "title": "الجدوى", "body": "القرار: نمضي في توقع الطلب. تبقى أعداد الكوادر قائمة على القواعد حتى يقدم التجمع قاعدة التوظيف.", "evidenceRefs": ["feasibility.decision"]},
+    {"key": "evaluation", "title": "تقييم النماذج الأساسية", "body": "حقق نموذج التعزيز التدريجي متوسط خطأ مطلق 24.8 زيارة لكل وردية مقابل 41.0 للتخمين الموسمي البسيط (أرقام توضيحية).", "evidenceRefs": ["feasibility.evaluations"]},
+    {"key": "risks", "title": "المخاطر", "body": "قد تخطئ التوقعات في المواسم غير المعتادة. التوقع يخص الطلب وليس عدد الكوادر.", "evidenceRefs": ["feasibility.limitations"]},
+    {"key": "next_steps", "title": "الخطوات التالية", "body": "تأكيد قاعدة التوظيف، وقياس النماذج على بيانات اختبار مرتبة زمنيًا، ومراجعة النتائج مع مديرين من أقسام الطوارئ.", "evidenceRefs": ["feasibility.nextSteps"]},
+    {"key": "evidence", "title": "الأدلة", "body": "كل رقم في هذا التقرير مرتبط بمخرج المرحلة الذي جاء منه.", "evidenceRefs": ["problem.v1", "quality.score", "cleaning.qualityAfter", "feasibility.evaluations"]}
+  ]
+}
