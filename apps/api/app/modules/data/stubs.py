@@ -1,58 +1,76 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/stubs.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.1.1 Data fixtures (Demo A) (P0, 2 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec 2026 (Day 1)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Local stubs with the same signatures as core.storage (temp folder), core.events.emit()
-#   and core.approvals.
-#
-# Responsibilities:
-#   - Temp-folder storage.
-#   - Logging emit.
-#   - In-memory approvals.
-#   - Delete after Day 6.
-#
-# Implementation Steps:
-#   1. Write on Day 1; swap imports on release 0.3.
-#
-# Required Technologies:
-#   - Python
-#
-# Expected Interfaces:
-#   - save/open/delete
-#   - emit
-#   - create_request/decide
-#
-# Dependencies:
-#   - [WBS 3.1.1 depends on] Contracts draft
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Keep signatures in sync with core.
-#
-# Acceptance Criteria:
-#   - [WBS 3.1.1] Raw and clean versions align row by row.
-#
-# Testing Instructions:
-#   - [WBS 3.1.1] Fixture checks.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""Local stand-ins for Member 1's core services (WBS 3.1.1 · Member 3). Delete after Day 6.
+
+Same roles as core.storage (temp folder), core.events.emit() and core.approvals, so the data
+module runs on its own until shared release 0.3 (Day 3). Swap the imports then; keep the
+signatures in sync with core.
+"""
+from __future__ import annotations
+
+import logging
+import tempfile
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+
+log = logging.getLogger("talia.data.stubs")
+
+# ---------------------------------------------------------------- storage (temp folder)
+_ROOT = Path(tempfile.gettempdir()) / "talia-data-stub"
+
+
+@dataclass(frozen=True)
+class StoredFile:
+    id: str
+    path: Path
+    file_name: str
+    size_bytes: int
+
+
+def save(project_id: str, file_name: str, content: bytes) -> StoredFile:
+    folder = _ROOT / project_id
+    folder.mkdir(parents=True, exist_ok=True)
+    file_id = f"file_{uuid.uuid4().hex[:10]}"
+    path = folder / f"{file_id}_{Path(file_name).name}"
+    path.write_bytes(content)
+    return StoredFile(file_id, path, file_name, len(content))
+
+
+def open_file(stored: StoredFile) -> bytes:
+    return stored.path.read_bytes()
+
+
+def delete(stored: StoredFile) -> None:
+    stored.path.unlink(missing_ok=True)
+
+
+# ---------------------------------------------------------------- events (log only)
+def emit(project_id: str, agent: str, message: str, **data: object) -> None:
+    log.info("event project=%s agent=%s %s %s", project_id, agent, message, data or "")
+
+
+# ---------------------------------------------------------------- approvals (in memory)
+@dataclass
+class ApprovalRequest:
+    id: str
+    project_id: str
+    question: str
+    options: list[str]
+    decision: str | None = None
+    context: dict = field(default_factory=dict)
+
+
+_APPROVALS: dict[str, ApprovalRequest] = {}
+
+
+def create_request(project_id: str, question: str, options: list[str], **context: object) -> ApprovalRequest:
+    req = ApprovalRequest(f"apr_{uuid.uuid4().hex[:10]}", project_id, question, options, context=dict(context))
+    _APPROVALS[req.id] = req
+    return req
+
+
+def decide(request_id: str, decision: str) -> ApprovalRequest:
+    req = _APPROVALS[request_id]
+    if decision not in req.options:
+        raise ValueError(f"{decision!r} is not one of {req.options}")
+    req.decision = decision
+    return req

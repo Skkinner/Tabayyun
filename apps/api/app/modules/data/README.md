@@ -1,64 +1,19 @@
-# Data Intelligence module (backend) — README
+# Data Intelligence module (Member 3)
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+Final version on Mon 7 Dec (WBS 5.3.3). Decisions recorded so far:
 
-**File:** `apps/api/app/modules/data/README.md`  
-**Module:** Data Intelligence  
-**Owner:** Member 3 — Data Intelligence · role: Data Intelligence (full stack)  
-**Branch:** feature/data-intelligence  
-**WBS Task ID:** 5.3.3 Data regression and README (P0, 1.5 h)  
-**Priority:** P0  
-**Scheduled Date:** Mon 7 Dec 2026 (Day 7)  
-**Status:** Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)  
+## The 8 Saudi issue types (open question Q09, decided by M3)
 
-## Purpose
+`IssueType` has 10 values. The 8 Saudi-specific types are:
+`mixed_calendar`, `arabic_indic_digits`, `region_name_variant`, `hospital_name_variant`,
+`arabic_normalization`, `aggregate_row`, `missing_as_text`, `pii`.
+`duplicate` and `type_mismatch` are generic; they are still detected and reported.
 
-Module README (DoD): rules list, score formula, endpoints, fixtures, benchmark results.
+## Endpoints
 
-## Responsibilities
+See the docstring of `router.py`. Day 1: fixtures with `origin: "simulated"`.
 
-- Rules library catalogue with rule ids.
-- Quality score formula and weights (prototype, not NDMO certification).
-- Cleaning engine guarantees (original untouched, script reproduces output).
-- Matching confidence bands (≥ 0.9 auto, 0.7–0.9 review, < 0.7 unmatched).
-- Benchmark results with baselines.
+## Public API for other modules
 
-## Implementation Steps
-
-1. Finalize Mon 7 Dec (5.3.3).
-
-## Required Technologies
-
-- Markdown
-
-## Expected Interfaces
-
-- —
-
-## Dependencies
-
-- [WBS 5.3.3 depends on] 5.5.1
-
-## Independent Development Strategy
-
-The rules library and profiling are pure Python and testable from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder), core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead of the approved ProblemStatement from Discovery. The frontend reads features/data-intelligence/mocks until the API is live (per-module data-source switch in lib/api.ts).
-
-## Edge Cases
-
-- Report failures honestly.
-
-## Acceptance Criteria
-
-- [WBS 5.3.3] README complete.
-
-## Testing Instructions
-
-- [WBS 5.3.3] Regression checklist.
-
-## Integration Notes
-
-Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-
-## Ownership Boundary
-
-Owned exclusively by Member 3 (feature/data-intelligence). It must not import internals of modules/discovery or modules/wmw; other modules consume data results only through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes (contracts, core, components, dependencies) go to M1 as integration requests.
+`public.py`: `get_clean_dataset(project_id) -> Path | None`, `get_summary(project_id) -> DataSummary`,
+`get_module_summary()`.

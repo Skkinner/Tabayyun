@@ -1,3 +1,48 @@
 {
-  "_placeholder": "NOT IMPLEMENTED — data-intelligence Arabic messages (namespace \"data\"). See messages/README.md."
+  "pages": {
+    "data": "مصادر البيانات",
+    "quality": "جودة البيانات",
+    "cleaning": "استوديو التنظيف",
+    "integration": "ربط البيانات",
+    "comingSoon": "هذه الصفحة قيد البناء."
+  },
+  "sources": {
+    "subtitle": "ارفع ملفات العميل، وستفحصها «طليعة» بحثًا عن المشكلات الخاصة بالبيانات السعودية قبل أي تغيير.",
+    "dropHint": "أفلت ملفات CSV أو Excel أو PDF هنا، أو اختر من جهازك",
+    "limits": "حتى 25 ميجابايت لكل ملف",
+    "uploading": "جارٍ الرفع…",
+    "rows": "{rows} صف · {columns} عمود",
+    "simulated": "محاكاة",
+    "preview": "الأعمدة",
+    "column": "العمود",
+    "type": "النوع",
+    "sample": "قيم نموذجية",
+    "start": "ابدأ التحليل",
+    "startHint": "ارفع ملفًا واحدًا على الأقل، وأصلح الملفات التي فشل رفعها أو احذفها أولًا.",
+    "remove": "إزالة",
+    "retry": "إعادة المحاولة",
+    "empty": "لا توجد ملفات بعد. أفلت ملفات العميل في الأعلى للبدء.",
+    "pii": {
+      "not_checked": "لم يُفحص",
+      "none_found": "لا توجد بيانات شخصية",
+      "found": "توجد بيانات شخصية · سيتم إخفاؤها",
+      "masked": "أُخفيت البيانات الشخصية"
+    },
+    "types": {
+      "string": "نص",
+      "number": "رقم",
+      "date": "تاريخ",
+      "hijri_date": "تاريخ هجري",
+      "mixed_date": "تواريخ مختلطة",
+      "category": "فئة",
+      "id": "معرّف"
+    },
+    "errors": {
+      "UNSUPPORTED_FILE": "الملفات المدعومة هي CSV وXLSX وPDF فقط.",
+      "FILE_TOO_LARGE": "حجم هذا الملف أكبر من 25 ميجابايت.",
+      "UPLOAD_FAILED": "فشل الرفع. حاول مرة أخرى.",
+      "NOT_FOUND": "لم يُعثر على الملف.",
+      "UNKNOWN": "حدث خطأ. حاول مرة أخرى."
+    }
+  }
 }

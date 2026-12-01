@@ -1,86 +1,138 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/router.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.1.2 Routes, router and schemas skeleton (P0, 1 h); 3.2.2 Profiling and quality
-#   scoring service (P0, 5 h); 3.4.1 Cleaning engine (backend) (P0, 4 h); 3.5.1 Matching service:
-#   RapidFuzz + Splink (P0, 3 h); 3.6.1 Benchmark: error injection and scoring (P0, 4.5 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Sun 6 Dec 2026 (Days 1–6) · includes Friday 4 Dec half day (~4 h at
-#   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: FastAPI router for data endpoints. Day 1 returns fixtures; services wired as they land.
-#
-# Responsibilities:
-#   - POST /api/projects/{id}/datasets → Dataset (upload via core storage; profiling as background
-#     task).
-#   - GET /api/datasets/{id}/quality → QualityReport.
-#   - GET /api/datasets/{id}/cleaning, POST /cleaning/decisions, GET /cleaning/export →
-#     CleaningResult / CSV.
-#   - POST /api/projects/{id}/integration → IntegrationResult.
-#   - GET /api/bench/results → benchmark JSON.
-#   - GET /api/data/summary → ModuleSummary (path to confirm with M1).
-#
-# Implementation Steps:
-#   1. Create APIRouter tag "data".
-#   2. Day 1: fixture responses with origin simulated.
-#   3. Wire profiling, cleaning, matching, OCR services.
-#   4. Long work → background tasks + events.emit() (Profiling, Cleaning, Matching agents).
-#   5. Smoke test OpenAPI.
-#
-# Required Technologies:
-#   - Python 3.12
-#   - FastAPI
-#   - Pydantic v2
-#
-# Expected Interfaces:
-#   - router: APIRouter
-#
-# Dependencies:
-#   - [WBS 3.1.2 depends on] 1.1.2
-#   - [WBS 3.2.2 depends on] 3.2.1, 3.1.3
-#   - [WBS 3.4.1 depends on] 3.2.1, 1.2.4 (approvals; local stub before)
-#   - [WBS 3.5.1 depends on] 3.2.1
-#   - [WBS 3.6.1 depends on] 3.2.2, 3.4.1, 3.5.1
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Upload of unsupported type → UNSUPPORTED_FILE; > 25 MB → FILE_TOO_LARGE.
-#   - Export before any decision → exports original with no ops applied (decide and document).
-#
-# Acceptance Criteria:
-#   - [WBS 3.1.2] Routes reachable; OpenAPI shows data endpoints.
-#   - [WBS 3.2.2] Demo A file produces all 8 Saudi issue types with correct counts; score formula
-#     documented and labeled prototype (not NDMO certification).
-#   - [WBS 3.4.1] Original file never modified; generated script reproduces the cleaned file
-#     exactly (test).
-#   - [WBS 3.5.1] Demo A hospital names match the directory; uncertain matches create approval
-#     requests.
-#   - [WBS 3.6.1] Reproducible with one command and a fixed seed; results table committed; honest
-#     about failures.
-#   - OpenAPI shows data endpoints.
-#
-# Testing Instructions:
-#   - [WBS 3.1.2] Smoke tests.
-#   - [WBS 3.2.2] pytest on Demo A.
-#   - [WBS 3.4.1] Script-reproduction test.
-#   - [WBS 3.5.1] pytest with labeled pairs.
-#   - [WBS 3.6.1] The benchmark is the test.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""FastAPI router for the data module (WBS 3.1.2 · Member 3).
+
+Day 1: every endpoint returns the Demo A fixtures with origin "simulated".
+Services replace the fixture calls as they land (profiling 3.2.2, cleaning 3.4.1, matching 3.5.1,
+benchmark 3.6.1); the paths and shapes do not change.
+
+  POST /api/projects/{id}/datasets            → Dataset              (multipart upload)
+  GET  /api/projects/{id}/datasets            → Dataset[]
+  GET  /api/datasets/{id}/quality             → QualityReport
+  GET  /api/datasets/{id}/cleaning            → CleaningResult
+  POST /api/datasets/{id}/cleaning/decisions  → CleaningResult
+  GET  /api/datasets/{id}/cleaning/export     → CSV
+  POST /api/projects/{id}/integration         → IntegrationResult
+  GET  /api/bench/results                     → benchmark JSON
+  GET  /api/data/summary                      → module summary (path to confirm with M1)
+
+Member 1 mounts it on Day 6: app.include_router(data_router, prefix="/api").
+Until then, mount it locally in your branch only.
+"""
+from __future__ import annotations
+
+import json
+import uuid
+from functools import lru_cache
+from pathlib import Path
+
+from fastapi import APIRouter, File, UploadFile
+from fastapi.responses import JSONResponse, Response
+
+from app.modules.data import stubs
+from app.modules.data.schemas import (
+    CleaningDecision,
+    CleaningResult,
+    Dataset,
+    IntegrationRequest,
+    IntegrationResult,
+    QualityReport,
+)
+
+router = APIRouter(tags=["data"])
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+DEMO_A = Path(__file__).resolve().parents[3] / "data" / "demo_a"
+MAX_BYTES = 25 * 1024 * 1024
+ALLOWED = {"csv", "xlsx", "pdf"}
+
+
+@lru_cache
+def fixture(name: str) -> object:
+    return json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def ok(data: object, origin: str = "simulated") -> dict:
+    return {"ok": True, "data": data, "origin": origin, "requestId": f"req_{uuid.uuid4().hex[:8]}"}
+
+
+def error(status: int, code: str, message: str, **details: object) -> JSONResponse:
+    body = {"ok": False, "error": {"code": code, "message": message, "details": details or None},
+            "requestId": f"req_{uuid.uuid4().hex[:8]}"}
+    return JSONResponse(body, status_code=status)
+
+
+def dump(model) -> dict:
+    return model.model_dump(by_alias=True, mode="json")
+
+
+# ------------------------------------------------------------------ datasets
+@router.post("/projects/{project_id}/datasets")
+async def upload_dataset(project_id: str, file: UploadFile = File(...)):
+    name = file.filename or "upload"
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    if ext not in ALLOWED:
+        return error(415, "UNSUPPORTED_FILE", f"{name} is not CSV, XLSX or PDF.", fileName=name)
+    content = await file.read()
+    if len(content) > MAX_BYTES:
+        return error(413, "FILE_TOO_LARGE", f"{name} is larger than 25 MB.", fileName=name)
+    stored = stubs.save(project_id, name, content)
+    stubs.emit(project_id, "profiling", "file uploaded", fileName=name)
+    # Day 1: answer with the Demo A dataset shape; profiling (3.2.2) fills the real schema.
+    base = next(d for d in fixture("datasets.demo_a") if d["uploadStatus"] == "uploaded")
+    data = dict(base, id=stored.id, projectId=project_id, name=name, fileName=name, kind=ext,
+                sizeBytes=stored.size_bytes, ocrStatus="pending" if ext == "pdf" else "not_required")
+    return ok(dump(Dataset.model_validate(data)))
+
+
+@router.get("/projects/{project_id}/datasets")
+async def list_datasets(project_id: str):
+    items = [dict(d, projectId=project_id) for d in fixture("datasets.demo_a")]
+    return ok([dump(Dataset.model_validate(d)) for d in items])
+
+
+# ------------------------------------------------------------------ quality
+@router.get("/datasets/{dataset_id}/quality")
+async def get_quality(dataset_id: str):
+    return ok(dump(QualityReport.model_validate(dict(fixture("quality.demo_a"), datasetId=dataset_id))))
+
+
+# ------------------------------------------------------------------ cleaning
+@router.get("/datasets/{dataset_id}/cleaning")
+async def get_cleaning(dataset_id: str):
+    return ok(dump(CleaningResult.model_validate(dict(fixture("cleaning.demo_a"), datasetId=dataset_id))))
+
+
+@router.post("/datasets/{dataset_id}/cleaning/decisions")
+async def post_decisions(dataset_id: str, decisions: list[CleaningDecision]):
+    result = CleaningResult.model_validate(dict(fixture("cleaning.demo_a"), datasetId=dataset_id))
+    by_id = {d.operation_id: d.decision for d in decisions}
+    for op in result.operations:
+        op.decision = by_id.get(op.id, op.decision)
+    return ok(dump(result))
+
+
+@router.get("/datasets/{dataset_id}/cleaning/export")
+async def export_cleaned(dataset_id: str):
+    # Day 1: the model-ready Demo A file. From 3.4.1 the engine writes the real cleaned copy.
+    content = (DEMO_A / "er_visits_model_ready.csv").read_bytes()
+    return Response(content, media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{dataset_id}_clean.csv"'})
+
+
+# ------------------------------------------------------------------ integration
+@router.post("/projects/{project_id}/integration")
+async def post_integration(project_id: str, req: IntegrationRequest):
+    data = dict(fixture("integration.demo_a"), leftDatasetId=req.left_dataset_id, rightDatasetId=req.right_dataset_id)
+    if req.skip:
+        data.update(matches=[], matchedCount=0, unmatchedCount=0, skipped=True, mergedPreview=[])
+    return ok(dump(IntegrationResult.model_validate(data)))
+
+
+# ------------------------------------------------------------------ benchmark and summary
+@router.get("/bench/results")
+async def get_bench_results():
+    return ok(fixture("bench.results"))
+
+
+@router.get("/data/summary")
+async def get_data_summary():
+    return ok(fixture("summary"))

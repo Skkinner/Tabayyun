@@ -1,3 +1,48 @@
 {
-  "_placeholder": "NOT IMPLEMENTED — data-intelligence English messages (namespace \"data\"). See messages/README.md."
+  "pages": {
+    "data": "Data sources",
+    "quality": "Data quality",
+    "cleaning": "Cleaning studio",
+    "integration": "Data integration",
+    "comingSoon": "This page is being built."
+  },
+  "sources": {
+    "subtitle": "Upload the client's files. Tali'a checks them for Saudi-specific problems before anything is changed.",
+    "dropHint": "Drop CSV, Excel or PDF files here, or browse",
+    "limits": "Up to 25 MB per file",
+    "uploading": "Uploading…",
+    "rows": "{rows} rows · {columns} columns",
+    "simulated": "Simulated",
+    "preview": "Columns",
+    "column": "Column",
+    "type": "Type",
+    "sample": "Sample values",
+    "start": "Start analysis",
+    "startHint": "Upload at least one file and fix or remove failed ones first.",
+    "remove": "Remove",
+    "retry": "Retry",
+    "empty": "No files yet. Drop the client's files above to start.",
+    "pii": {
+      "not_checked": "Not checked",
+      "none_found": "No personal data",
+      "found": "Personal data found · will be masked",
+      "masked": "Personal data masked"
+    },
+    "types": {
+      "string": "Text",
+      "number": "Number",
+      "date": "Date",
+      "hijri_date": "Hijri date",
+      "mixed_date": "Mixed dates",
+      "category": "Category",
+      "id": "ID"
+    },
+    "errors": {
+      "UNSUPPORTED_FILE": "Only CSV, XLSX and PDF files are supported.",
+      "FILE_TOO_LARGE": "This file is larger than 25 MB.",
+      "UPLOAD_FAILED": "The upload failed. Try again.",
+      "NOT_FOUND": "The file was not found.",
+      "UNKNOWN": "Something went wrong. Try again."
+    }
+  }
 }
