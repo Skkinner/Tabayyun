@@ -1,63 +1,31 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/data-intelligence/services/data.service.ts
- * Module: Data Intelligence
- * Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
- * Branch: feature/data-intelligence
- * WBS Task ID: 3.1.1 Data fixtures (Demo A) (P0, 2 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: data.service: Interface + factory choosing data.mock or data.api via
- *   dataSource("data").
- *
- * Responsibilities:
- *   - Interface + factory choosing data.mock or data.api via dataSource("data").
- *   - Return ApiResponse<T> envelopes in both mock and API mode so callers handle one shape.
- *   - Mock results carry origin "simulated".
- *
- * Implementation Steps:
- *   1. Define the service interface (one method per endpoint the feature uses).
- *   2. Implement it for this mode.
- *   3. Load fixtures from ../mocks (mock) or call lib/api.ts (API).
- *   4. Test that mock and API shapes are identical.
- *
- * Required Technologies:
- *   - TypeScript
- *   - lib/api.ts
- *
- * Expected Interfaces:
- *   - Named exports for the service interface/implementation (see Responsibilities).
- *
- * Dependencies:
- *   - [WBS 3.1.1 depends on] Contracts draft
- *   - lib/api.ts (M1)
- *   - contracts/data.ts
- *
- * Independent Development Strategy: The rules library and profiling are pure Python and testable
- *   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
- *   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
- *   of the approved ProblemStatement from Discovery. The frontend reads
- *   features/data-intelligence/mocks until the API is live (per-module data-source switch in
- *   lib/api.ts).
- *
- * Edge Cases:
- *   - Fixture missing for a scenario → return ApiError NOT_FOUND, never throw.
- *
- * Acceptance Criteria:
- *   - [WBS 3.1.1] Raw and clean versions align row by row.
- *
- * Testing Instructions:
- *   - [WBS 3.1.1] Fixture checks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
- *   import internals of modules/discovery or modules/wmw; other modules consume data results only
- *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
- *   (contracts, core, components, dependencies) go to M1 as integration requests.
- */
+// data.service — interface + factory choosing data.mock or data.api (WBS 3.1.1 · Member 3).
+// Both implementations return ApiResponse<T> envelopes so callers handle one shape.
+import type { ApiResponse } from "@/contracts/common";
+import type { CleaningResult, Dataset, IntegrationResult, QualityReport } from "@/contracts/data";
+
+import { dataApi } from "./data.api";
+import { dataMock } from "./data.mock";
+
+export type CleaningDecisionInput = { operationId: string; decision: "approved" | "rejected" };
+export type BenchResults = { status: string; seed?: number; rows: unknown[]; baselines?: string[]; note?: string };
+
+export interface DataService {
+  listDatasets(projectId: string): Promise<ApiResponse<Dataset[]>>;
+  uploadDataset(projectId: string, file: File): Promise<ApiResponse<Dataset>>;
+  getQuality(datasetId: string): Promise<ApiResponse<QualityReport>>;
+  getCleaning(datasetId: string): Promise<ApiResponse<CleaningResult>>;
+  decide(datasetId: string, decisions: CleaningDecisionInput[]): Promise<ApiResponse<CleaningResult>>;
+  integrate(projectId: string, leftDatasetId: string, rightDatasetId: string, skip?: boolean): Promise<ApiResponse<IntegrationResult>>;
+  getBenchResults(): Promise<ApiResponse<BenchResults>>;
+  exportUrl(datasetId: string): string;
+}
+
+// TODO(release 0.1): replace with `import { dataSource } from "@/lib/api"` → dataSource("data").
+function dataSource(): "mock" | "api" {
+  const v = process.env.NEXT_PUBLIC_DATA_SOURCE_DATA ?? process.env.NEXT_PUBLIC_DATA_SOURCE ?? "mock";
+  return v === "api" ? "api" : "mock";
+}
+
+export function getDataService(): DataService {
+  return dataSource() === "api" ? dataApi : dataMock;
+}

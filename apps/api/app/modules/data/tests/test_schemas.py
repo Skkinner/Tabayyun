@@ -1,53 +1,39 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/tests/test_schemas.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.1.2 Routes, router and schemas skeleton (P0, 1 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec 2026 (Day 1)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Data test placeholder: Fixtures validate against data Pydantic models.
-#
-# Responsibilities:
-#   - Fixtures validate against data Pydantic models.
-#
-# Implementation Steps:
-#   1. Write pytest tests (Arabic cases included).
-#   2. Run in CI.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - [WBS 3.1.2 depends on] 1.1.2
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Heavy OCR tests marked slow / worker-only.
-#
-# Acceptance Criteria:
-#   - [WBS 3.1.2] Routes reachable; OpenAPI shows data endpoints.
-#
-# Testing Instructions:
-#   - [WBS 3.1.2] Smoke tests.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""WBS 3.1.2 · the JSON fixtures validate against the data Pydantic models."""
+import json
+from pathlib import Path
+
+from app.modules.data.schemas import CleaningResult, Dataset, IntegrationResult, QualityReport
+
+FIX = Path(__file__).resolve().parents[1] / "fixtures"
+
+
+def load(name):
+    return json.loads((FIX / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def test_datasets_fixture():
+    items = [Dataset.model_validate(d) for d in load("datasets.demo_a")]
+    assert len(items) == 5 and [d.upload_status for d in items].count("failed") == 1
+
+
+def test_quality_fixture_covers_all_issue_types():
+    q = QualityReport.model_validate(load("quality.demo_a"))
+    assert {i.type for i in q.issues} >= {"mixed_calendar", "arabic_indic_digits", "region_name_variant",
+                                          "hospital_name_variant", "arabic_normalization", "aggregate_row",
+                                          "missing_as_text", "pii"}
+
+
+def test_cleaning_fixture_has_8_operations_2_ambiguous():
+    c = CleaningResult.model_validate(load("cleaning.demo_a"))
+    assert len(c.operations) == 8 and sum(op.kind == "ambiguous" for op in c.operations) == 2
+    assert all(op.question for op in c.operations if op.kind == "ambiguous")
+
+
+def test_integration_fixture_has_12_candidates():
+    r = IntegrationResult.model_validate(load("integration.demo_a"))
+    assert len(r.matches) == 12
+
+
+def test_camel_case_on_the_wire():
+    d = Dataset.model_validate(load("datasets.demo_a")[0]).model_dump(by_alias=True)
+    assert "projectId" in d and "rowCount" in d and "schema" in d

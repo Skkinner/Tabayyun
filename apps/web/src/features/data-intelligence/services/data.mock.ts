@@ -1,64 +1,85 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/data-intelligence/services/data.mock.ts
- * Module: Data Intelligence
- * Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
- * Branch: feature/data-intelligence
- * WBS Task ID: 3.1.1 Data fixtures (Demo A) (P0, 2 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: data.mock: Mock implementation returning the Demo A fixtures (4 files + failure case,
- *   quality report with 8 Saudi issues, 8 cleaning ops incl. 2 ambiguous, 12 match candidates).
- *
- * Responsibilities:
- *   - Mock implementation returning the Demo A fixtures (4 files + failure case, quality report
- *     with 8 Saudi issues, 8 cleaning ops incl. 2 ambiguous, 12 match candidates).
- *   - Return ApiResponse<T> envelopes in both mock and API mode so callers handle one shape.
- *   - Mock results carry origin "simulated".
- *
- * Implementation Steps:
- *   1. Define the service interface (one method per endpoint the feature uses).
- *   2. Implement it for this mode.
- *   3. Load fixtures from ../mocks (mock) or call lib/api.ts (API).
- *   4. Test that mock and API shapes are identical.
- *
- * Required Technologies:
- *   - TypeScript
- *   - lib/api.ts
- *
- * Expected Interfaces:
- *   - Named exports for the service interface/implementation (see Responsibilities).
- *
- * Dependencies:
- *   - [WBS 3.1.1 depends on] Contracts draft
- *   - lib/api.ts (M1)
- *   - contracts/data.ts
- *
- * Independent Development Strategy: The rules library and profiling are pure Python and testable
- *   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
- *   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
- *   of the approved ProblemStatement from Discovery. The frontend reads
- *   features/data-intelligence/mocks until the API is live (per-module data-source switch in
- *   lib/api.ts).
- *
- * Edge Cases:
- *   - Fixture missing for a scenario → return ApiError NOT_FOUND, never throw.
- *
- * Acceptance Criteria:
- *   - [WBS 3.1.1] Raw and clean versions align row by row.
- *
- * Testing Instructions:
- *   - [WBS 3.1.1] Fixture checks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
- *   import internals of modules/discovery or modules/wmw; other modules consume data results only
- *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
- *   (contracts, core, components, dependencies) go to M1 as integration requests.
- */
+// data.mock — MOCK mode: returns the Demo A fixtures with origin "simulated" (WBS 3.1.1 · Member 3).
+// Same JSON as apps/api/app/modules/data/fixtures (single source). A missing fixture returns
+// ApiError NOT_FOUND; this service never throws.
+import type { ApiResponse } from "@/contracts/common";
+import type { CleaningResult, Dataset, IntegrationResult, QualityReport } from "@/contracts/data";
+
+import bench from "../mocks/bench.results.json";
+import cleaning from "../mocks/cleaning.demo_a.json";
+import datasets from "../mocks/datasets.demo_a.json";
+import integration from "../mocks/integration.demo_a.json";
+import quality from "../mocks/quality.demo_a.json";
+import type { BenchResults, CleaningDecisionInput, DataService } from "./data.service";
+
+const DEMO_DATASETS = datasets as unknown as Dataset[];
+const WITH_REPORTS = "ds_er_visits"; // the only Demo A file with quality and cleaning fixtures
+
+function ok<T>(data: T): Promise<ApiResponse<T>> {
+  return Promise.resolve({ ok: true, data, origin: "simulated", requestId: "mock" } as ApiResponse<T>);
+}
+
+function notFound<T>(what: string): Promise<ApiResponse<T>> {
+  return Promise.resolve({
+    ok: false,
+    error: { code: "NOT_FOUND", message: `No mock fixture for ${what}.` },
+    requestId: "mock",
+  } as ApiResponse<T>);
+}
+
+export const dataMock: DataService = {
+  listDatasets(projectId) {
+    return ok(DEMO_DATASETS.map((d) => ({ ...d, projectId })));
+  },
+
+  uploadDataset(projectId, file) {
+    const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+    const base = DEMO_DATASETS[0];
+    return ok({
+      ...base,
+      id: `ds_mock_${Date.now()}`,
+      projectId,
+      name: file.name,
+      fileName: file.name,
+      kind: (ext === "xlsx" || ext === "pdf" ? ext : "csv") as Dataset["kind"],
+      sizeBytes: file.size,
+      ocrStatus: ext === "pdf" ? "pending" : "not_required",
+    });
+  },
+
+  getQuality(datasetId) {
+    if (datasetId !== WITH_REPORTS) return notFound(`quality of ${datasetId}`);
+    return ok({ ...(quality as unknown as QualityReport), datasetId });
+  },
+
+  getCleaning(datasetId) {
+    if (datasetId !== WITH_REPORTS) return notFound(`cleaning of ${datasetId}`);
+    return ok({ ...(cleaning as unknown as CleaningResult), datasetId });
+  },
+
+  decide(datasetId, decisions: CleaningDecisionInput[]) {
+    if (datasetId !== WITH_REPORTS) return notFound(`cleaning of ${datasetId}`);
+    const base = cleaning as unknown as CleaningResult;
+    const operations = base.operations.map((op) => {
+      const d = decisions.find((x) => x.operationId === op.id);
+      return d ? { ...op, decision: d.decision } : op;
+    });
+    return ok({ ...base, datasetId, operations });
+  },
+
+  integrate(_projectId, leftDatasetId, rightDatasetId, skip = false) {
+    const base = integration as unknown as IntegrationResult;
+    return ok(
+      skip
+        ? { ...base, leftDatasetId, rightDatasetId, matches: [], matchedCount: 0, unmatchedCount: 0, skipped: true, mergedPreview: [] }
+        : { ...base, leftDatasetId, rightDatasetId },
+    );
+  },
+
+  getBenchResults() {
+    return ok(bench as unknown as BenchResults);
+  },
+
+  exportUrl(datasetId) {
+    return `/api/datasets/${datasetId}/cleaning/export`;
+  },
+};

@@ -1,0 +1,11 @@
+{
+  "status": "not_run",
+  "seed": 1445,
+  "note": "Filled by bench/cli.py in WBS 3.6.1.",
+  "rows": [],
+  "baselines": [
+    "no_rules",
+    "ydata_alerts"
+  ],
+  "origin": "simulated"
+}

@@ -1,0 +1,133 @@
+{
+  "leftDatasetId": "ds_er_visits",
+  "rightDatasetId": "ds_hospitals",
+  "joinKeys": [
+    {
+      "left": "hospital",
+      "right": "name_en"
+    }
+  ],
+  "matches": [
+    {
+      "id": "m_01",
+      "leftValue": "Al Noor Specialist Hospital",
+      "rightValue": "Al Noor Specialist Hospital",
+      "rightKey": "H-0151",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_02",
+      "leftValue": "Ajyad Emergency Hospital",
+      "rightValue": "Ajyad Emergency Hospital",
+      "rightKey": "H-0168",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_03",
+      "leftValue": "Hera General Hospital",
+      "rightValue": "Hera General Hospital",
+      "rightKey": "H-0185",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_04",
+      "leftValue": "King Abdullah Medical City",
+      "rightValue": "King Abdullah Medical City",
+      "rightKey": "H-0219",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_05",
+      "leftValue": "مستشفى الملك عبدالعزيز",
+      "rightValue": "King Abdulaziz Hospital",
+      "rightKey": "H-0117",
+      "confidence": 0.96,
+      "method": "fuzzy",
+      "status": "auto"
+    },
+    {
+      "id": "m_06",
+      "leftValue": "مستشفى الملك فيصل",
+      "rightValue": "King Faisal Hospital",
+      "rightKey": "H-0134",
+      "confidence": 0.96,
+      "method": "fuzzy",
+      "status": "auto"
+    },
+    {
+      "id": "m_07",
+      "leftValue": "مستشفى أجياد للطوارئ",
+      "rightValue": "Ajyad Emergency Hospital",
+      "rightKey": "H-0168",
+      "confidence": 0.96,
+      "method": "fuzzy",
+      "status": "auto"
+    },
+    {
+      "id": "m_08",
+      "leftValue": "KAH - Makkah",
+      "rightValue": "King Abdulaziz Hospital",
+      "rightKey": "H-0117",
+      "confidence": 0.82,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_09",
+      "leftValue": "KFH - Makkah",
+      "rightValue": "King Faisal Hospital",
+      "rightKey": "H-0134",
+      "confidence": 0.82,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_10",
+      "leftValue": "MCH - Makkah",
+      "rightValue": "Maternity and Children Hospital Makkah",
+      "rightKey": "H-0202",
+      "confidence": 0.82,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_11",
+      "leftValue": "مستشفي الملك عبدالعزيز",
+      "rightValue": null,
+      "rightKey": null,
+      "confidence": 0.61,
+      "method": "fuzzy",
+      "status": "unmatched"
+    },
+    {
+      "id": "m_12",
+      "leftValue": "مستشفى الولاده والأطفال بمكه",
+      "rightValue": null,
+      "rightKey": null,
+      "confidence": 0.61,
+      "method": "fuzzy",
+      "status": "unmatched"
+    }
+  ],
+  "matchedCount": 7,
+  "unmatchedCount": 5,
+  "skipped": false,
+  "mergedPreview": [
+    {
+      "visit_date": "2024-06-15",
+      "hospital_id": "H-0117",
+      "region_code": "02",
+      "er_visits": 1240,
+      "beds": 430
+    }
+  ],
+  "origin": "simulated"
+}

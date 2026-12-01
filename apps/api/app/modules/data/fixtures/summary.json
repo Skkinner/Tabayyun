@@ -1,0 +1,50 @@
+{
+  "projectId": "prj_demo_a",
+  "qualityScore": 87.2,
+  "rows": 3412,
+  "issues": [
+    {
+      "type": "mixed_calendar",
+      "affectedRows": 1111
+    },
+    {
+      "type": "arabic_indic_digits",
+      "affectedRows": 455
+    },
+    {
+      "type": "region_name_variant",
+      "affectedRows": 1239
+    },
+    {
+      "type": "hospital_name_variant",
+      "affectedRows": 1199
+    },
+    {
+      "type": "arabic_normalization",
+      "affectedRows": 344
+    },
+    {
+      "type": "aggregate_row",
+      "affectedRows": 10
+    },
+    {
+      "type": "missing_as_text",
+      "affectedRows": 306
+    },
+    {
+      "type": "pii",
+      "affectedRows": 3360
+    },
+    {
+      "type": "duplicate",
+      "affectedRows": 42
+    },
+    {
+      "type": "type_mismatch",
+      "affectedRows": 95
+    }
+  ],
+  "operationsPending": 8,
+  "matchedCount": 7,
+  "origin": "simulated"
+}

@@ -1,0 +1,192 @@
+{
+  "datasetId": "ds_er_visits",
+  "operations": [
+    {
+      "id": "op_01",
+      "issueId": "iss_01",
+      "title": "Convert Hijri and day-first dates to ISO (Umm al-Qura).",
+      "rule": "convert_hijri",
+      "kind": "deterministic",
+      "affectedCells": 1111,
+      "decision": "pending",
+      "code": "df = rules.convert_hijri(df)  # generated in WBS 3.4.1"
+    },
+    {
+      "id": "op_02",
+      "issueId": "iss_02",
+      "title": "Convert Arabic-Indic digits to Western digits.",
+      "rule": "normalize_digits",
+      "kind": "deterministic",
+      "affectedCells": 566,
+      "decision": "pending",
+      "code": "df = rules.normalize_digits(df)  # generated in WBS 3.4.1"
+    },
+    {
+      "id": "op_03",
+      "issueId": "iss_03",
+      "title": "Map region spellings to the 13 official regions.",
+      "rule": "map_region",
+      "kind": "deterministic",
+      "affectedCells": 1239,
+      "decision": "pending",
+      "code": "df = rules.map_region(df)  # generated in WBS 3.4.1"
+    },
+    {
+      "id": "op_04",
+      "issueId": "iss_04",
+      "title": "Map hospital names to hospital_id from the directory.",
+      "rule": "map_hospital",
+      "kind": "ambiguous",
+      "affectedCells": 1543,
+      "decision": "pending",
+      "code": "df = rules.map_hospital(df)  # generated in WBS 3.4.1",
+      "question": "Some hospital names match the directory with 70–90% confidence. Confirm each match?"
+    },
+    {
+      "id": "op_05",
+      "issueId": "iss_06",
+      "title": "Remove total rows (المجموع / Total / الإجمالي).",
+      "rule": "drop_aggregate_row",
+      "kind": "deterministic",
+      "affectedCells": 10,
+      "decision": "pending",
+      "code": "df = rules.drop_aggregate_row(df)  # generated in WBS 3.4.1"
+    },
+    {
+      "id": "op_06",
+      "issueId": "iss_07",
+      "title": "Convert '-', 'لا يوجد', 'N/A' to null; ask about 0.",
+      "rule": "text_to_null",
+      "kind": "ambiguous",
+      "affectedCells": 311,
+      "decision": "pending",
+      "code": "df = rules.text_to_null(df)  # generated in WBS 3.4.1",
+      "question": "Does 0 in staff_on_shift mean zero staff or missing?"
+    },
+    {
+      "id": "op_07",
+      "issueId": "iss_09",
+      "title": "Remove exact duplicate rows.",
+      "rule": "drop_duplicate",
+      "kind": "deterministic",
+      "affectedCells": 42,
+      "decision": "pending",
+      "code": "df = rules.drop_duplicate(df)  # generated in WBS 3.4.1"
+    },
+    {
+      "id": "op_08",
+      "issueId": "iss_08",
+      "title": "Mask names and mobile numbers before any LLM call.",
+      "rule": "mask_pii",
+      "kind": "deterministic",
+      "affectedCells": 6720,
+      "decision": "pending",
+      "code": "df = rules.mask_pii(df)  # generated in WBS 3.4.1"
+    }
+  ],
+  "changes": [
+    {
+      "row": 1,
+      "column": "visit_date",
+      "before": "1441/12/01",
+      "after": "2020-07-22",
+      "operationId": "op_01"
+    },
+    {
+      "row": 1,
+      "column": "region",
+      "before": "مكه المكرمه",
+      "after": "Makkah",
+      "operationId": "op_03"
+    },
+    {
+      "row": 1,
+      "column": "hospital",
+      "before": "KAH - Makkah",
+      "after": "H-0117",
+      "operationId": "op_04"
+    },
+    {
+      "row": 2,
+      "column": "hospital",
+      "before": "مستشفى الملك عبدالعزيز",
+      "after": "H-0117",
+      "operationId": "op_04"
+    },
+    {
+      "row": 3,
+      "column": "visit_date",
+      "before": "22/7/2020",
+      "after": "2020-07-22",
+      "operationId": "op_01"
+    },
+    {
+      "row": 3,
+      "column": "region",
+      "before": "مكة المكرمة",
+      "after": "Makkah",
+      "operationId": "op_03"
+    },
+    {
+      "row": 3,
+      "column": "hospital",
+      "before": "مستشفي الملك عبدالعزيز",
+      "after": "H-0117",
+      "operationId": "op_04"
+    },
+    {
+      "row": 6,
+      "column": "er_visits",
+      "before": "٢٥",
+      "after": "25",
+      "operationId": "op_02"
+    },
+    {
+      "row": 8,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_06"
+    },
+    {
+      "row": 18,
+      "column": "hospital",
+      "before": "مستشفى الولاده والأطفال بمكه",
+      "after": "H-0202",
+      "operationId": "op_04"
+    },
+    {
+      "row": 21,
+      "column": "admitted",
+      "before": "لا يوجد",
+      "after": null,
+      "operationId": "op_06"
+    },
+    {
+      "row": 29,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٢",
+      "after": "2020-07-22",
+      "operationId": "op_02"
+    },
+    {
+      "row": 1628,
+      "column": "er_visits",
+      "before": "1,243",
+      "after": "1243",
+      "operationId": "op_02"
+    },
+    {
+      "row": 1644,
+      "column": "er_visits",
+      "before": "1,302",
+      "after": "1302",
+      "operationId": "op_02"
+    }
+  ],
+  "qualityBefore": 87.2,
+  "qualityAfter": 97.5,
+  "script": "import pandas as pd\n\n# Generated by the cleaning engine (WBS 3.4.1).\n",
+  "history": [],
+  "origin": "simulated"
+}
