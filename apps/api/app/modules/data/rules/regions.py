@@ -95,8 +95,24 @@ def canonicalize_region(value: str) -> tuple[str | None, float]:
     return (m.region.name_en if m.region else None, m.score)
 
 
+# Five-sector split used by some agencies (e.g. Saudi Red Crescent): not the 13 regions.
+SECTORS = {region_key(s) for s in ("الوسطى", "الغربية", "الشمالية", "الجنوبية", "المنطقة الوسطى", "المنطقة الغربية",
+                                    "المنطقة الشمالية", "المنطقة الجنوبية", "Central", "Western", "Northern", "Southern",
+                                    "Central Region", "Western Region", "Northern Region", "Southern Region")}
+
+
+def uses_sectors(values) -> bool:
+    """True when the column names sectors (الوسطى, الغربية …). Then "الشرقية" is a sector too, not the region."""
+    return any(region_key(str(v)) in SECTORS for v in values if not is_blank(v))
+
+
 def check_regions(df: pd.DataFrame, column: str) -> RuleResult:
     result = RuleResult()
+    if uses_sectors(df[column]):
+        for idx, value in df[column].items():
+            if not is_blank(value):
+                result.findings.append(Finding(int(idx), column, str(value), "sector_not_region"))
+        return result
     for idx, value in df[column].items():
         if is_blank(value):
             continue
@@ -121,3 +137,20 @@ def map_regions(df: pd.DataFrame, column: str) -> list[Change]:
 def find_region_questions(df: pd.DataFrame, column: str) -> list[Finding]:
     """Values the user must confirm (places, close spellings) or that matched nothing."""
     return check_regions(df, column).findings
+
+
+def region_conflicts(df: pd.DataFrame, region_column: str, place_column: str) -> list[Finding]:
+    """Rows whose place belongs to another region than the one written next to it.
+
+    Real MEWA dams file: "حفر الباطن" is under "الرياض" in 2026, but under "الشرقية" in 2025
+    (it is in the Eastern Province). Only places listed in region_aliases.csv can be checked.
+    """
+    findings: list[Finding] = []
+    for idx, row in df.iterrows():
+        if is_blank(row[region_column]) or is_blank(row[place_column]):
+            continue
+        place, region = match_region(str(row[place_column])), match_region(str(row[region_column]))
+        if place.method == "place" and region.region and region.method == "region" and place.region != region.region:
+            findings.append(Finding(int(idx), region_column, str(row[region_column]), "place_in_other_region",
+                                    suggestion=place.region.name_en))
+    return findings

@@ -12,8 +12,8 @@ Two levels, on purpose:
    the correct display spelling.
 
 2. `normalize_column(df, column)` fixes the DISPLAY value. Values that share a key are spelling
-   variants of one value; every variant is changed to the most frequent spelling in the column:
-     "مستشفي الملك فهد" (9×) and "مستشفى الملك فهد" (50×) → "مستشفى الملك فهد"
+   variants of one value; every variant is changed to one spelling: the one with hamza / taa marbuta
+   ("احد رفيده" → "أحد رفيدة"), else the most frequent ("مستشفي" (9×) → "مستشفى" (50×)).
    Trailing spaces, tatweel and diacritics are cleaned as part of the same change.
 """
 from __future__ import annotations
@@ -51,11 +51,13 @@ def same_text(a: str, b: str) -> bool:
 
 
 def _preferred(spellings: Counter) -> str:
-    # Most frequent first; on a tie prefer the spelling with more "marked" letters (ة ى أ إ آ),
-    # which is usually the correct one, then alphabetical so the result is stable.
-    def rank(s: str) -> tuple[int, int, str]:
-        marked = sum(s.count(ch) for ch in "ةىأإآ")
-        return (-spellings[s], -marked, s)
+    # Prefer the spelling with hamza and taa marbuta (أ إ آ ة): "أحد رفيدة" over "احد رفيده", even when
+    # the plain one is more frequent (real MEWA dams file). ى/ي is not ranked: both occur in correct
+    # names ("الزلفي", "مستشفى"), so frequency decides; on a tie the ي spelling wins (official place
+    # names: "الزلفي", "الدوادمي", "بني"). Then alphabetical, so the result is stable.
+    def rank(s: str) -> tuple[int, int, int, str]:
+        marked = sum(s.count(ch) for ch in "ةأإآ")
+        return (-marked, -spellings[s], s.count("ى"), s)
     return sorted(spellings, key=rank)[0]
 
 

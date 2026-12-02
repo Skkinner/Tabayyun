@@ -6,7 +6,7 @@ They double every sum, so they are removed, but as a logged Change (column "*"),
 A row is a total when one of its text cells is ONLY a total word (an optional year may follow:
 "Total 1445"). "Total Care Hospital" is a hospital, not a total, so it is not matched.
 `verify_total` then checks the numbers: each numeric cell must equal the sum of the rows above it
-(since the previous total). All three real MOH files pass this check. A total whose sums do not
+(since the previous total); a percentage must equal their mean (plain, or weighted by a count column). All three real MOH files pass this check. A total whose sums do not
 match is still removed, but it is also reported (it may be a partial or a wrong total).
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ import re
 import pandas as pd
 
 from .arabic_normalization import normalize_arabic
-from .digits import parse_number
+from .digits import parse_number, parse_percent
 from .duplicates import detect_duplicates
 from .types import ROW, Change, Finding, RuleResult, is_blank
 
@@ -65,6 +65,13 @@ def verify_total(df: pd.DataFrame, row: int, previous_total: int | None = None) 
     block = block.drop(index=list(repeated))
     checked = False
     for col in df.columns:
+        pct = parse_percent(df.at[row, col])
+        if pct is not None:
+            ok = _percent_total_ok(block, col, pct)
+            if ok is False:
+                return False
+            checked = checked or ok is True
+            continue
         total = parse_number(df.at[row, col])
         if total is None:
             continue
@@ -76,6 +83,22 @@ def verify_total(df: pd.DataFrame, row: int, previous_total: int | None = None) 
         if abs(sum(numbers) - total) > 1e-6:
             return False
     return True if checked else None
+
+
+def _percent_total_ok(block: pd.DataFrame, col: str, total: float, tolerance: float = 0.05) -> bool | None:
+    """A percentage total is the plain mean of the rows, or their mean weighted by a count column."""
+    values = [parse_percent(v) for v in block[col]]
+    if not values or any(v is None for v in values):
+        return None
+    if abs(sum(values) / len(values) - total) <= tolerance:
+        return True
+    for other in block.columns:
+        weights = [parse_number(v) for v in block[other]]
+        if other != col and weights and all(w is not None and w > 0 for w in weights):
+            weighted = sum(v * w for v, w in zip(values, weights)) / sum(weights)
+            if abs(weighted - total) <= tolerance:
+                return True
+    return False
 
 
 def check_aggregate_rows(df: pd.DataFrame, column: str | None = None) -> RuleResult:

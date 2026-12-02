@@ -24,7 +24,7 @@ import pandas as pd
 from .. import stubs
 from ..rules import aggregate_rows, duplicates, hospitals, missing_values, pii, regions
 from ..rules.arabic_normalization import normalize_column
-from ..rules.digits import has_arabic_digits, parse_number, to_western_digits
+from ..rules.digits import has_arabic_digits, parse_number, parse_percent, to_western_digits
 from ..rules.hijri import split_date
 from ..rules.types import is_blank
 from ..schemas import DataQualityIssue, QualityReport
@@ -47,13 +47,14 @@ ISSUE_INFO = {  # type: (severity, dimension, recommended fix)
     "missing_as_text": ("high", "completeness", "Convert '-', 'لا يوجد', 'N/A' to null; ask about 0."),
     "pii": ("critical", "validity", "Mask names and mobile numbers before any LLM call."),
     "duplicate": ("medium", "uniqueness", "Remove exact duplicate rows."),
-    "type_mismatch": ("low", "validity", "Remove thousands separators before casting to numbers."),
+    "type_mismatch": ("low", "validity", "Remove thousands separators and % signs before casting to numbers."),
 }
 
 MIN_ROWS = 30
 MAX_STATS_COLUMNS = 50
 MATCH_SHARE = 0.8   # share of values that must match regions / hospitals for the column to be one
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_ARABIC = re.compile("[\u0600-\u06FF]")
 
 
 @dataclass
@@ -95,7 +96,8 @@ def infer_column_type(series: pd.Series, name: str = "") -> str:
         if hijri == len(dated):
             return "hijri_date"
         return "mixed_date"
-    numbers = sum(parse_number(v) is not None or missing_values.is_missing_token(v) for v in values)
+    numbers = sum(parse_number(v) is not None or parse_percent(v) is not None or missing_values.is_missing_token(v)
+                  for v in values)
     if numbers >= 0.8 * n:
         return "number"
     distinct = len(set(values))
@@ -153,6 +155,7 @@ def detect_issues(df: pd.DataFrame, directory: pd.DataFrame | None = None,
         issue("duplicate").add(i, None, "")
     body = no_totals.drop(index=dup_rows)
     types = types or column_types(body)
+    personal = set(pii.pii_columns(body))
 
     for col in body.columns:
         t = types.get(col, "string")
@@ -165,15 +168,26 @@ def detect_issues(df: pd.DataFrame, directory: pd.DataFrame | None = None,
             w = to_western_digits(v).strip()
             if t in ("hijri_date", "mixed_date") and not _ISO.match(w) and split_date(w) is not None:
                 issue("mixed_calendar").add(i, col, v)
-            if t == "number" and "," in w and parse_number(w) is not None:
+            if t == "number" and (("," in w and parse_number(w) is not None) or parse_percent(w) is not None):
                 issue("type_mismatch").add(i, col, v)
-        if t != "category":
+        if t not in ("category", "string") or col in personal:
             continue
         texts = [v for _, v in values]
+        if t == "string":   # free text with many distinct values: only spelling variants are checked
+            for c in normalize_column(body, col):
+                issue("arabic_normalization").add(c.row, col, c.before)
+            continue
+        if regions.uses_sectors(texts):
+            continue
         if _match_share(texts, lambda v: regions.match_region(v).score >= regions.AUTO) >= MATCH_SHARE:
+            # The official name in the column's main language is correct; anything else is a variant.
+            arabic = sum(bool(_ARABIC.search(v)) for v in texts) > len(texts) / 2
             for i, v in values:
                 m = regions.match_region(v)
-                if m.region and m.score >= regions.AUTO and v != m.region.name_en:
+                official = (m.region.name_ar if arabic else m.region.name_en) if m.region else None
+                if m.region and m.score >= regions.AUTO and v != official:
+                    issue("region_name_variant").add(i, col, v)
+                elif m.region and m.score < regions.AUTO:   # a city or a close spelling in a region column
                     issue("region_name_variant").add(i, col, v)
         elif _hospital_column(texts, directory):
             _hospital_issues(values, col, directory, issue)

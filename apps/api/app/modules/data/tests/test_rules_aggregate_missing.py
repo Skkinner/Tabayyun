@@ -80,3 +80,10 @@ def test_key_columns_keep_two_shifts_apart():
     df = pd.DataFrame({"hospital": ["H-0117"] * 2, "shift": ["morning", "evening"], "visits": ["40", "40"]})
     assert du.detect_duplicates(df) == []
     assert du.detect_duplicates(df, ["hospital", "visits"]) == [[0, 1]]
+
+
+def test_percentage_totals_are_means():
+    df = pd.DataFrame({"sector": ["A", "B", "Total"], "calls": ["100", "300", "400"], "rate": ["90%", "50%", "60%"]})
+    assert ag.verify_total(df, 2) is True            # weighted by calls: (90×100 + 50×300) / 400 = 60
+    df.loc[2, "rate"] = "95%"
+    assert ag.verify_total(df, 2) is False

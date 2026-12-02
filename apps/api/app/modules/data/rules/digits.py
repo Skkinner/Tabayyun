@@ -91,3 +91,14 @@ def normalize_numbers(df: pd.DataFrame, column: str) -> list[Change]:
         if after != value:
             changes.append(Change(row=int(idx), column=column, before=value, after=after, rule_id=RULE_ID))
     return changes
+
+
+_PERCENT = re.compile(r"^\s*([+-]?\d+(?:\.\d+)?)\s*[%٪]\s*$")
+
+
+def parse_percent(value: object) -> float | None:
+    """"98.37%" → 98.37, "٩٨٫٣٧٪" → 98.37. None for anything that is not a percentage."""
+    if not isinstance(value, str):
+        return None
+    m = _PERCENT.match(to_western_digits(value))
+    return float(m.group(1)) if m else None

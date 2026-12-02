@@ -61,3 +61,11 @@ def test_normalize_numbers_strips_thousands_only_in_numbers():
     changes = normalize_numbers(df, "x")
     assert [(c.row, c.after) for c in changes] == [(0, "1243"), (1, "1240"), (2, "2024-06-15")]
     assert all(c.rule_id == RULE_ID for c in changes)
+
+
+from app.modules.data.rules.digits import parse_percent  # noqa: E402
+
+
+@pytest.mark.parametrize("value, expected", [("98.37%", 98.37), ("٩٨٫٣٧٪", 98.37), (" 5 % ", 5.0), ("98.37", None), (98.0, None)])
+def test_parse_percent(value, expected):
+    assert parse_percent(value) == expected
