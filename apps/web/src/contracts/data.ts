@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/contracts/data.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.1.3 Contracts v1: TypeScript + Pydantic (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.1.3 Contracts v1 (Day 1)
  *
  * Purpose: Shared TypeScript contract file (Contracts v1, frozen Tue 1 Dec 13:00). The TS file is
  *   the specification; Pydantic models mirror it 1:1 with camelCase on the wire.
@@ -78,3 +77,126 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type { Confidence, DataOrigin, ID, ISODate } from "./common";
+
+export type FileKind = "csv" | "xlsx" | "pdf";
+export type ColumnType = "string" | "number" | "date" | "hijri_date" | "mixed_date" | "category" | "id";
+export interface DatasetSchema {
+  columns: {
+    name: string;
+    type: ColumnType;
+    nullable: boolean;
+    pii?: "national_id" | "phone" | "name" | "email";
+    sample: string[];
+  }[];
+}
+export interface Dataset {
+  id: ID;
+  projectId: ID;
+  name: string;
+  fileName: string;
+  kind: FileKind;
+  sizeBytes: number;
+  rowCount: number;
+  columnCount: number;
+  schema: DatasetSchema;
+  uploadStatus: "queued" | "uploading" | "uploaded" | "failed";
+  piiStatus: "not_checked" | "none_found" | "found" | "masked";
+  ocrStatus: "not_required" | "pending" | "done" | "failed";
+  origin: DataOrigin;
+}
+export type QualityDimension = "completeness" | "validity" | "consistency" | "uniqueness" | "timeliness";
+export type IssueType =
+  | "mixed_calendar"
+  | "arabic_indic_digits"
+  | "region_name_variant"
+  | "arabic_normalization"
+  | "aggregate_row"
+  | "missing_as_text"
+  | "hospital_name_variant"
+  | "pii"
+  | "duplicate"
+  | "type_mismatch";
+export interface DataQualityIssue {
+  id: ID;
+  datasetId: ID;
+  column?: string;
+  type: IssueType;
+  severity: "low" | "medium" | "high" | "critical";
+  dimension: QualityDimension;
+  affectedRows: number;
+  examples: string[];
+  recommendedFix: string;
+  origin: DataOrigin;
+}
+export interface QualityReport {
+  datasetId: ID;
+  score: number;
+  dimensionScores: Record<QualityDimension, number>;
+  weights: Record<QualityDimension, number>;
+  rows: number;
+  columns: number;
+  missingCells: number;
+  duplicateRows: number;
+  invalidValues: number;
+  issues: DataQualityIssue[];
+  origin: DataOrigin;
+}
+export interface CleaningOperation {
+  id: ID;
+  issueId: ID;
+  title: string;
+  rule:
+    | "convert_hijri"
+    | "normalize_digits"
+    | "map_region"
+    | "normalize_arabic"
+    | "drop_aggregate_row"
+    | "text_to_null"
+    | "map_hospital"
+    | "mask_pii"
+    | "drop_duplicate";
+  kind: "deterministic" | "ambiguous";
+  affectedCells: number;
+  decision: "pending" | "approved" | "rejected";
+  question?: string;
+  code: string;
+}
+export interface CellChange {
+  row: number;
+  column: string;
+  before: string;
+  after: string | null;
+  operationId: ID;
+}
+export interface CleaningResult {
+  datasetId: ID;
+  operations: CleaningOperation[];
+  changes: CellChange[];
+  qualityBefore: number;
+  qualityAfter: number;
+  script: string;
+  history: { at: ISODate; operationId: ID; decision: "approved" | "rejected" | "undone" }[];
+  origin: DataOrigin;
+}
+export interface DatasetMatch {
+  id: ID;
+  leftValue: string;
+  rightValue?: string;
+  rightKey?: string;
+  confidence: Confidence;
+  method: "exact" | "code" | "fuzzy";
+  status: "auto" | "needs_review" | "accepted" | "rejected" | "unmatched";
+}
+export interface IntegrationResult {
+  leftDatasetId: ID;
+  rightDatasetId: ID;
+  joinKeys: { left: string; right: string }[];
+  matches: DatasetMatch[];
+  matchedCount: number;
+  unmatchedCount: number;
+  skipped: boolean;
+  mergedPreview: Record<string, string | number | null>[];
+  origin: DataOrigin;
+}

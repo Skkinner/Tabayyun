@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/tests/drawer.test.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.5 Agent activity drawer (live SSE) (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: In progress — 1.1.4 event stub tests done (Day 1); drawer UI tests with 1.3.5
  *
  * Purpose: Frontend test placeholder: AgentActivityDrawer with mocked EventSource.
  *
@@ -55,3 +54,33 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { clearAgentEvents, emitAgentEvent, getAgentEvents, subscribeAgentEvents } from "@/lib/agent-events";
+
+// Day 1 (1.1.4): the event stub. The drawer UI tests are added with 1.3.5.
+describe("emitAgentEvent stub", () => {
+  afterEach(() => clearAgentEvents());
+
+  it("accepts an AgentEvent without id/at and stores it newest first with both filled in", () => {
+    emitAgentEvent({ agent: "profiling", scope: { projectId: "p1" }, action: "Profiling", status: "running", simulated: true });
+    emitAgentEvent({ agent: "cleaning", scope: { projectId: "p1" }, action: "Cleaning", status: "queued", simulated: true });
+
+    const [latest, first] = getAgentEvents();
+    expect(latest.agent).toBe("cleaning");
+    expect(first.agent).toBe("profiling");
+    expect(latest.id).not.toBe(first.id);
+    expect(Number.isNaN(Date.parse(latest.at))).toBe(false);
+  });
+
+  it("notifies subscribers until they unsubscribe", () => {
+    const listener = vi.fn();
+    const unsubscribe = subscribeAgentEvents(listener);
+    emitAgentEvent({ agent: "automation", scope: { workflowId: "w1" }, action: "Run", status: "succeeded", simulated: false });
+    unsubscribe();
+    emitAgentEvent({ agent: "automation", scope: { workflowId: "w1" }, action: "Run", status: "failed", simulated: false });
+
+    expect(listener).toHaveBeenCalledOnce();
+    expect(listener.mock.calls[0][0][0].status).toBe("succeeded");
+  });
+});

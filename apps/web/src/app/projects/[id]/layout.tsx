@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/app/projects/[id]/layout.tsx
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  *   shell: sidebar, header, breadcrumbs, language switch (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec – Thu 3 Dec 2026 (Days 1–3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Day-1 pass-through; stepper added in 1.3.1
  *
  * Purpose: Shared layout for every /projects/[id]/* stage page: project header, 8-stage Stepper
  *   and the agent activity drawer slot. Owned by M1 so M2 and M3 stage pages render inside one
@@ -75,3 +74,8 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+// Day 1: pass-through. 1.3.1 adds the project stepper around module pages.
+export default function ProjectLayout({ children }: { children: React.ReactNode }) {
+  return children;
+}

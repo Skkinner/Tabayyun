@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/layout/ModuleShell.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.1.4 Design tokens, i18n/RTL, ModuleShell, event stub (P0, 2.5 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.1.4 (Day 1, shared release 0.1)
  *
  * Purpose: ModuleShell: Day-1 lightweight wrapper every module renders in before AppShell exists
  *   (shared release 0.1). Defines the props contract AppShell keeps.
@@ -74,3 +73,89 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { LanguageSwitch } from "./LanguageSwitch";
+
+export interface Breadcrumb {
+  /** Already-translated label. */
+  label: string;
+  /** Omit for the current page. */
+  href?: string;
+}
+
+/**
+ * Props contract frozen with shared release 0.1. AppShell (1.3.1) keeps the same props, so
+ * pages written against ModuleShell need zero changes when the full shell lands.
+ */
+export interface ModuleShellProps {
+  /** Page heading, already translated. */
+  title: string;
+  /** Optional one-line description under the heading. */
+  description?: string;
+  breadcrumbs?: Breadcrumb[];
+  /** Page-level actions (buttons, links) shown at the end of the header row. */
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}
+
+export function ModuleShell({ title, description, breadcrumbs, actions, children, className }: ModuleShellProps) {
+  const t = useTranslations("platform");
+
+  return (
+    <div className="min-h-dvh bg-background">
+      <header className="border-b border-border bg-surface">
+        <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-6 py-3">
+          <Link href="/dashboard" className="font-display text-lg font-extrabold text-primary">
+            {t("app.name")}
+          </Link>
+          <LanguageSwitch />
+        </div>
+      </header>
+
+      <main id="content" className={cn("mx-auto max-w-content px-6 py-8", className)}>
+        {breadcrumbs && breadcrumbs.length > 0 && (
+          <nav aria-label={t("shell.breadcrumbs")} className="mb-4">
+            <ol className="flex flex-wrap items-center gap-1 text-sm text-muted">
+              {breadcrumbs.map((crumb, i) => {
+                const last = i === breadcrumbs.length - 1;
+                return (
+                  <li key={`${crumb.label}-${i}`} className="flex items-center gap-1">
+                    {crumb.href && !last ? (
+                      <Link href={crumb.href} className="hover:text-text hover:underline">
+                        {crumb.label}
+                      </Link>
+                    ) : (
+                      <span aria-current={last ? "page" : undefined} className={last ? "text-text" : undefined}>
+                        {crumb.label}
+                      </span>
+                    )}
+                    {!last && <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+        )}
+
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-display">{title}</h1>
+            {description && <p className="mt-1 text-muted">{description}</p>}
+          </div>
+          {actions && (
+            <div role="group" aria-label={t("shell.actions")} className="flex flex-wrap items-center gap-2">
+              {actions}
+            </div>
+          )}
+        </div>
+
+        {children}
+      </main>
+    </div>
+  );
+}

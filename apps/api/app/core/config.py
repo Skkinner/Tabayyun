@@ -1,6 +1,5 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+# TALI'A (طليعة) — implementation brief (kept for reference).
+# Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
 #
 # File: apps/api/app/core/config.py
 # Module: Platform & Core (shared)
@@ -9,7 +8,7 @@
 # WBS Task ID: 1.2.1 API core: config, PostgreSQL, projects API (P0, 3.5 h)
 # Priority: P0
 # Scheduled Date: Wed 2 Dec 2026 (Day 2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+# Status: In progress — Day-1 subset for 1.1.2 (mode, CORS); 1.2.1 completes it
 #
 # Purpose: Typed settings via pydantic-settings, read from apps/api/.env (server only).
 #
@@ -61,3 +60,43 @@
 #   "integration-request", or "contracts" for contract changes) as described in
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
+
+"""Typed settings read from apps/api/.env (server only). Day 1 subset; 1.2.1 adds the rest."""
+
+import logging
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+log = logging.getLogger(__name__)
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    environment: Literal["development", "test", "staging", "production"] = "development"
+    database_url: str = "sqlite:///./talia.db"
+
+    # LLM (1.2.2). Mock is the safe default in development and CI.
+    llm_mode: Literal["mock", "live"] = "mock"
+    llm_provider: Literal["claude", "ollama"] = "claude"
+    llm_model: str = "claude-opus-5-5"
+    anthropic_api_key: str | None = None
+    ollama_base_url: str = "http://localhost:11434"
+
+    storage_dir: str = "./storage"
+    cors_origins: list[str] = ["http://localhost:3000"]
+
+    @model_validator(mode="after")
+    def _force_mock_without_key(self) -> "Settings":
+        if self.llm_mode == "live" and self.llm_provider == "claude" and not self.anthropic_api_key:
+            log.warning("LLM_MODE=live but ANTHROPIC_API_KEY is missing; falling back to mock mode.")
+            self.llm_mode = "mock"
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
