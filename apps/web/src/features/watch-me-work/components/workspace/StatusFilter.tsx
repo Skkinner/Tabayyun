@@ -27,14 +27,14 @@ export function StatusFilter({ value, onChange }: StatusFilterProps) {
   const id = useId();
   return (
     <div className="flex items-center gap-2 text-sm">
-      <label htmlFor={id} className="text-muted-foreground">
+      <label htmlFor={id} className="text-muted">
         {t('workspace.filterLabel')}
       </label>
       <select
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value as WorkflowStatus | 'all')}
-        className="rounded-md border border-input bg-background px-2 py-1.5 focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded-md border border-border bg-background px-2 py-1.5 focus-visible:ring-2 focus-visible:ring-ring"
       >
         <option value="all">{t('workspace.filterAll')}</option>
         {STATUSES.map((s) => (

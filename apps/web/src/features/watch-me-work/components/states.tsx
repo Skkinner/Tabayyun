@@ -12,7 +12,7 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div aria-busy="true" className="flex flex-col gap-2">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="h-10 animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />
+        <div key={i} className="h-10 animate-pulse rounded-lg bg-muted/15 motion-reduce:animate-none" />
       ))}
     </div>
   );
@@ -22,7 +22,7 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
   return (
     <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border px-6 py-12 text-center">
       <h2 className="text-lg font-semibold">{title}</h2>
-      {body && <p className="max-w-md text-sm text-muted-foreground">{body}</p>}
+      {body && <p className="max-w-md text-sm text-muted">{body}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );
@@ -31,10 +31,10 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
 export function ErrorState({ code, onRetry }: { code: ErrorCode; onRetry?: () => void }) {
   const t = useTranslations('wmw');
   return (
-    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive px-4 py-3">
-      <p className="text-sm text-destructive">{t(`errors.${code}`)}</p>
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error px-4 py-3">
+      <p className="text-sm text-error">{t(`errors.${code}`)}</p>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="rounded-md border border-input px-3 py-1 text-sm hover:border-primary">
+        <button type="button" onClick={onRetry} className="rounded-md border border-border px-3 py-1 text-sm hover:border-primary">
           {t('common.retry')}
         </button>
       )}

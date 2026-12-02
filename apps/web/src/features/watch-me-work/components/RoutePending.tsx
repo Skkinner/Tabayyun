@@ -13,7 +13,7 @@ export function RoutePending({ route, workflowId }: { route: PendingRoute; workf
   const t = useTranslations('wmw');
   return (
     <div className="flex flex-col gap-4">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+      <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <Link href="/automations" className="hover:underline">
           {t('title')}
         </Link>
@@ -25,7 +25,7 @@ export function RoutePending({ route, workflowId }: { route: PendingRoute; workf
         </span>
       </nav>
       <h1 className="text-2xl font-bold">{t(`routes.${route}`)}</h1>
-      <p className="max-w-prose rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+      <p className="max-w-prose rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted">
         {t('common.notYet')}
       </p>
     </div>

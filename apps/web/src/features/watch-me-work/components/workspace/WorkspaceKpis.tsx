@@ -21,11 +21,11 @@ export function WorkspaceKpis({ workflows }: WorkspaceKpisProps) {
     { label: t('kpiApproved'), value: fmt.format(workflows.filter((w) => w.status === 'approved').length) },
   ];
   return (
-    <dl className="grid gap-3 sm:grid-cols-3">
+    <dl className="grid gap-3 tablet:grid-cols-3">
       {items.map((k) => (
         <div key={k.label} className="rounded-xl border border-border bg-card px-4 py-3">
           <dd className="text-2xl font-bold tabular-nums">{k.value}</dd>
-          <dt className="mt-1 text-xs text-muted-foreground">{k.label}</dt>
+          <dt className="mt-1 text-xs text-muted">{k.label}</dt>
         </div>
       ))}
     </dl>

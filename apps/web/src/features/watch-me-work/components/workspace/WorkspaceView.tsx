@@ -28,7 +28,7 @@ export function WorkspaceView() {
           <h1 className="flex items-center gap-2 text-2xl font-bold">
             {t('heading')} <OriginBadge origin={origin} />
           </h1>
-          <p className="text-sm text-muted-foreground">{t('intro')}</p>
+          <p className="text-sm text-muted">{t('intro')}</p>
         </div>
         {newButton}
       </header>

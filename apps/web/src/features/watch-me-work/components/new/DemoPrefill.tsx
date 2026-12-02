@@ -12,7 +12,7 @@ export function DemoPrefill({ onPrefill }: DemoPrefillProps) {
     <button
       type="button"
       onClick={onPrefill}
-      className="rounded-lg border border-dashed border-input px-3 py-1.5 text-sm text-muted-foreground hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2"
+      className="rounded-lg border border-dashed border-border px-3 py-1.5 text-sm text-muted hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2"
     >
       {t('prefill')}
     </button>

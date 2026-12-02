@@ -30,7 +30,7 @@ export function NewWorkflowView() {
     <div className="flex flex-col gap-5">
       <header>
         <h1 className="text-2xl font-bold">{t('new.heading')}</h1>
-        <p className="text-sm text-muted-foreground">{t('new.intro')}</p>
+        <p className="text-sm text-muted">{t('new.intro')}</p>
       </header>
       <NewWorkflowForm submitting={submitting} submitError={submitError} onSubmit={onSubmit} />
     </div>

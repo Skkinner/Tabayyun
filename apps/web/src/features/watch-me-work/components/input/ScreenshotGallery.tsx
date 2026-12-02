@@ -1,80 +1,98 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/input/ScreenshotGallery.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.3.1 Input studio UI (P0, 5.5 h)
- * Priority: P0
- * Scheduled Date: Wed 2 Dec – Thu 3 Dec 2026 (Days 2–3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: ScreenshotGallery — Ordered thumbnails (object URLs revoked on remove), move up/down
- *   (drag P1), remove, replace, description per screenshot. Used on /automations/[id]/input (Watch
- *   Me Work input studio).
- *
- * Responsibilities:
- *   - Ordered thumbnails (object URLs revoked on remove), move up/down (drag P1), remove, replace,
- *     description per screenshot.
- *   - Section 12 spec "Screenshot gallery": grid/list, 160 px thumbnails with index badge; order
- *     runs right-to-left in RTL; alt text from description.
- *   - Page context (P14): Collect any combination of text, screenshots and video for one task.
- *
- * Implementation Steps:
- *   1. Define ScreenshotGalleryProps using types from contracts/watch-me-work.ts; do not
- *      redefine contract types locally.
- *   2. Render: Ordered thumbnails (object URLs revoked on remove), move up/down (drag P1),
- *      remove, replace, description per screenshot.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function ScreenshotGallery(props: ScreenshotGalleryProps)
- *
- * Dependencies:
- *   - [WBS 4.3.1 depends on] 4.2.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.3.1] All 7 combinations can be submitted; invalid files rejected with reason; object
- *     URLs revoked.
- *   - [Page spec P14] Any combination allowed; Analyze rules; validation; summary accurate;
- *     privacy acknowledged.
- *
- * Testing Instructions:
- *   - [WBS 4.3.1] Validation + combo tests.
- *   - Component test for ScreenshotGallery: renders with fixture data in EN and AR; key
- *     interactions fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * ScreenshotGallery — ordered thumbnails with index badge, move up/down, remove, replace and a
+ * description per screenshot. Order follows reading direction (right-to-left in Arabic).
+ * WBS 4.3.1. Owner: Member 4. Object URLs are revoked by the draft helpers on remove/replace.
  */
+import { ArrowDown, ArrowUp, ImageIcon, Replace, Trash2 } from 'lucide-react';
+import { useId } from 'react';
+import { useTranslations } from 'next-intl';
+import { formatBytes, IMAGE_TYPES, type ShotDraft } from '../../services/inputDraft';
+import { fieldCls } from './TextDescriptionInput';
+
+export interface ScreenshotGalleryProps {
+  items: ShotDraft[];
+  onMove(key: string, delta: -1 | 1): void;
+  onRemove(key: string): void;
+  onReplace(key: string, file: File): void;
+  onDescribe(key: string, description: string): void;
+}
+
+const iconBtn =
+  'rounded-md border border-border p-1.5 hover:border-primary disabled:opacity-40 focus-visible:outline focus-visible:outline-2';
+
+export function ScreenshotGallery({ items, onMove, onRemove, onReplace, onDescribe }: ScreenshotGalleryProps) {
+  const t = useTranslations('wmw.input.screenshots');
+  const id = useId();
+  if (!items.length) return <p className="text-sm text-muted">{t('empty')}</p>;
+
+  return (
+    <ol className="grid gap-3 tablet:grid-cols-2 desktop:grid-cols-3" aria-label={t('galleryLabel')}>
+      {items.map((s, i) => {
+        const n = i + 1;
+        return (
+          <li key={s.key} className="flex flex-col gap-2 rounded-xl border border-border p-2">
+            <div className="relative flex h-40 items-center justify-center overflow-hidden rounded-lg bg-muted/15">
+              {s.previewUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
+                <img src={s.previewUrl} alt={s.description || t('alt', { n })} className="h-full w-full object-contain" />
+              ) : (
+                <ImageIcon aria-label={t('stored')} className="size-8 text-muted" />
+              )}
+              <span className="absolute start-2 top-2 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
+                {n}
+              </span>
+            </div>
+            <p className="truncate text-xs text-muted" dir="auto" title={s.fileName}>
+              {s.fileName} · <span dir="ltr">{formatBytes(s.sizeBytes)}</span>
+            </p>
+            <label htmlFor={`${id}-${s.key}`} className="sr-only">
+              {t('describe', { n })}
+            </label>
+            <textarea
+              id={`${id}-${s.key}`}
+              rows={2}
+              dir="auto"
+              maxLength={1000}
+              className={fieldCls}
+              placeholder={t('describePlaceholder')}
+              value={s.description}
+              onChange={(e) => onDescribe(s.key, e.target.value)}
+            />
+            <div className="flex items-center gap-1">
+              <button type="button" className={iconBtn} disabled={i === 0} onClick={() => onMove(s.key, -1)} aria-label={t('moveEarlier', { n })}>
+                <ArrowUp aria-hidden className="size-4" />
+              </button>
+              <button
+                type="button"
+                className={iconBtn}
+                disabled={i === items.length - 1}
+                onClick={() => onMove(s.key, 1)}
+                aria-label={t('moveLater', { n })}
+              >
+                <ArrowDown aria-hidden className="size-4" />
+              </button>
+              <label className={`${iconBtn} ms-auto cursor-pointer`} title={t('replace', { n })}>
+                <Replace aria-hidden className="size-4" />
+                <span className="sr-only">{t('replace', { n })}</span>
+                <input
+                  type="file"
+                  accept={IMAGE_TYPES.join(',')}
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) onReplace(s.key, f);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              <button type="button" className={iconBtn} onClick={() => onRemove(s.key)} aria-label={t('remove', { n })}>
+                <Trash2 aria-hidden className="size-4" />
+              </button>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

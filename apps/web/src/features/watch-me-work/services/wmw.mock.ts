@@ -31,6 +31,7 @@ import runPassed from '../mocks/test-run.passed.json';
 import workflowsFixture from '../mocks/workflows.json';
 import { computeSavings, MIN_TEXT_CHARS } from './savings';
 import type { AnalysisResult, NewWorkflow, WmwService, WorkflowPatch } from './wmw.service';
+import { analyzeBlockers, toWorkflowInput, type InputDraft } from './inputDraft';
 
 const ANALYSIS: Record<string, unknown> = {
   text: analysisText,
@@ -122,6 +123,23 @@ export const wmwMockService: WmwService = {
     w.status = 'input_ready';
     w.updatedAt = now();
     return later(ok(clone(input)));
+  },
+
+  async uploadInputs(workflowId: ID, draft: InputDraft) {
+    const w = find(workflowId);
+    if (!w) return later(fail<WorkflowInput>('NOT_FOUND', 'Workflow not found'));
+    const blockers = analyzeBlockers(draft).filter((b) => b !== 'textTooShort');
+    if (blockers.length) return later(fail<WorkflowInput>('VALIDATION', `Inputs are not complete: ${blockers.join(', ')}`));
+    const input = toWorkflowInput(workflowId, draft);
+    inputs.set(workflowId, clone(input));
+    w.status = 'input_ready';
+    w.updatedAt = now();
+    return later(ok(clone(input)), 600);
+  },
+
+  async getInputs(workflowId: ID) {
+    const inp = inputs.get(workflowId);
+    return later(inp ? ok(clone(inp)) : fail<WorkflowInput>('NOT_FOUND', 'No inputs saved for this workflow yet.'));
   },
 
   async analyze(id: ID) {

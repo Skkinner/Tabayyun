@@ -10,7 +10,7 @@ import { estimateWeeklyHours, nextRoute, STATUS_PROGRESS } from '../../services/
 import { SavingsChip } from './SavingsChip';
 
 const STATUS_TONE: Record<Workflow['status'], string> = {
-  draft: 'text-muted-foreground',
+  draft: 'text-muted',
   input_ready: 'text-primary',
   analyzing: 'text-primary',
   analyzed: 'text-primary',
@@ -18,8 +18,8 @@ const STATUS_TONE: Record<Workflow['status'], string> = {
   automation_proposed: 'text-warning',
   testing: 'text-primary',
   approved: 'text-success',
-  not_feasible: 'text-muted-foreground',
-  rejected: 'text-destructive',
+  not_feasible: 'text-muted',
+  rejected: 'text-error',
 };
 
 export interface WorkflowTableProps {
@@ -31,7 +31,7 @@ export function WorkflowTable({ workflows }: WorkflowTableProps) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
       <table className="w-full min-w-[720px] border-collapse text-sm">
-        <thead className="bg-muted text-xs text-muted-foreground">
+        <thead className="bg-muted/15 text-xs text-muted">
           <tr>
             <th scope="col" className="px-3 py-2 text-start font-semibold">{t('workspace.colName')}</th>
             <th scope="col" className="px-3 py-2 text-start font-semibold">{t('workspace.colCategory')}</th>
@@ -51,7 +51,7 @@ export function WorkflowTable({ workflows }: WorkflowTableProps) {
                     {w.name}
                   </Link>
                   {w.applications.length > 0 && (
-                    <div className="text-xs text-muted-foreground" dir="auto">{w.applications.join(' · ')}</div>
+                    <div className="text-xs text-muted" dir="auto">{w.applications.join(' · ')}</div>
                   )}
                 </td>
                 <td className="px-3 py-2.5">{t(`category.${w.category}`)}</td>
@@ -68,7 +68,7 @@ export function WorkflowTable({ workflows }: WorkflowTableProps) {
                     aria-valuemax={100}
                     aria-valuenow={pct}
                     aria-label={t('workspace.progressLabel', { percent: pct })}
-                    className="h-2 w-28 overflow-hidden rounded-full bg-muted"
+                    className="h-2 w-28 overflow-hidden rounded-full bg-muted/15"
                   >
                     <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
                   </div>
@@ -79,7 +79,7 @@ export function WorkflowTable({ workflows }: WorkflowTableProps) {
                 <td className="px-3 py-2.5 text-end">
                   <Link
                     href={nextRoute(w)}
-                    className="rounded-md border border-input px-3 py-1 text-xs font-medium hover:border-primary focus-visible:outline focus-visible:outline-2"
+                    className="rounded-md border border-border px-3 py-1 text-xs font-medium hover:border-primary focus-visible:outline focus-visible:outline-2"
                   >
                     {t('workspace.open')}
                   </Link>

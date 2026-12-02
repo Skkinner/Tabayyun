@@ -97,5 +97,124 @@
     "opportunities": "Automation opportunities",
     "test": "Automation lab",
     "results": "Automation results"
+  },
+  "input": {
+    "heading": "Show how you do the task",
+    "intro": "Use any mix of a written description, screenshots and a screen recording. More sources give a more accurate map of the steps.",
+    "breadcrumb": "Breadcrumb",
+    "perDay": "{count, plural, one {# time a day} other {# times a day}}",
+    "prefill": "Use the invoice example",
+    "analyze": "Analyze workflow",
+    "saving": "Uploading…",
+    "modes": {
+      "legend": "How will you show the task?",
+      "hint": "Choose one or more.",
+      "text": "Text",
+      "screenshots": "Screenshots",
+      "video": "Video"
+    },
+    "text": {
+      "title": "Describe the task",
+      "hint": "Write the steps as you would explain them to a new colleague.",
+      "description": "Description",
+      "descriptionPlaceholder": "Every day I open … then I copy … into …",
+      "minChars": "{count} of at least {min} characters",
+      "chars": "{count} characters",
+      "tools": "Tools used",
+      "toolsHint": "Press Enter or comma after each one.",
+      "toolsPlaceholder": "Outlook, Excel…",
+      "inputs": "Inputs",
+      "inputsPlaceholder": "e.g. PDF invoices from email",
+      "expectedOutput": "Expected output",
+      "expectedOutputPlaceholder": "e.g. one row per invoice in Excel"
+    },
+    "screenshots": {
+      "title": "Screenshots",
+      "hint": "Add them in the order the steps happen. PNG, JPEG or WebP.",
+      "pick": "Choose screenshots or drop them here",
+      "limits": "{count} of {max} · up to 10 MB each",
+      "empty": "No screenshots yet.",
+      "galleryLabel": "Screenshots in step order",
+      "alt": "Screenshot {n}",
+      "stored": "Saved screenshot",
+      "describe": "Description of screenshot {n}",
+      "describePlaceholder": "What happens on this screen?",
+      "moveEarlier": "Move screenshot {n} earlier",
+      "moveLater": "Move screenshot {n} later",
+      "replace": "Replace screenshot {n}",
+      "remove": "Remove screenshot {n}",
+      "overall": "What do these screenshots show together?",
+      "overallPlaceholder": "Optional, but it helps when there are only a few screenshots."
+    },
+    "video": {
+      "title": "Screen recording",
+      "hint": "Record yourself doing the task a few times. The recording is deleted after the steps are extracted.",
+      "preview": "Recording preview",
+      "stored": "Saved recording (no preview after saving)",
+      "readingDuration": "Reading duration…",
+      "duration": "Duration {time}",
+      "remove": "Remove",
+      "replace": "Choose another recording",
+      "pick": "Choose a recording or drop it here",
+      "limits": "One MP4 or WebM file, up to 200 MB."
+    },
+    "supporting": {
+      "title": "Sample files",
+      "hint": "Optional. Example inputs or the expected result, used later to test the automation.",
+      "remove": "Remove {name}",
+      "pick": "Add sample files",
+      "limits": "Up to {max} files · PDF, Excel, CSV, Word or text · 10 MB each"
+    },
+    "frequency": {
+      "title": "How often and how long",
+      "hint": "Used to estimate the time you could save.",
+      "perDay": "Times per day",
+      "secondsPerRun": "Seconds per time (manual)"
+    },
+    "privacy": {
+      "title": "Screens may show personal data",
+      "point1": "Blur or crop names, ID numbers and phone numbers before uploading when you can.",
+      "point2": "Files stay on this server and are only used to map this task.",
+      "point3": "The screen recording is deleted automatically once the steps are extracted.",
+      "acknowledge": "I understand and have permission to share these screens."
+    },
+    "summary": {
+      "title": "Input summary",
+      "textDetail": "{count} characters",
+      "screenshotsDetail": "{count, plural, one {# screenshot} other {# screenshots}}",
+      "videoDetail": "recording {time}",
+      "videoNone": "no recording yet",
+      "supportingDetail": "{count, plural, one {# sample file} other {# sample files}}",
+      "off": "not used",
+      "mode": {
+        "text": "Text",
+        "screenshots": "Screenshots",
+        "video": "Video"
+      },
+      "state": {
+        "off": "not used",
+        "empty": "empty",
+        "tooShort": "too short",
+        "ready": "ready"
+      },
+      "blockedTitle": "Before you can analyze:",
+      "blocked": {
+        "noMode": "Choose at least one way to show the task.",
+        "modeEmpty": "Add content to every method you chose, or switch it off.",
+        "textTooShort": "Write at least 40 characters in the description.",
+        "videoDuration": "Wait until the recording's duration is read.",
+        "privacy": "Acknowledge the privacy notice.",
+        "frequency": "Enter times per day as a number.",
+        "duration": "Enter seconds per time as a number."
+      },
+      "ready": "Ready to analyze."
+    },
+    "rejected": {
+      "notImage": "not a PNG, JPEG or WebP image",
+      "notVideo": "not an MP4 or WebM video",
+      "notSupporting": "use PDF, Excel, CSV, Word or text",
+      "tooLarge": "file is too large",
+      "tooMany": "limit reached"
+    }
   }
 }

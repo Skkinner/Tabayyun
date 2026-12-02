@@ -16,6 +16,7 @@ import type {
 
 type WorkflowStatus = Workflow['status'];
 import type { AnalysisResult, NewWorkflow, WmwService, WorkflowPatch } from './wmw.service';
+import { filesToUpload, toUploadMeta, type InputDraft } from './inputDraft';
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8004';
 
@@ -23,7 +24,8 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<Api
   try {
     const res = await fetch(`${BASE}${path}`, {
       ...init,
-      headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+      // FormData sets its own multipart boundary; only JSON bodies get the JSON header.
+      headers: init?.body instanceof FormData ? init?.headers : { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
     });
     const body = (await res.json()) as ApiResponse<T>;
     if (typeof body === 'object' && body !== null && 'ok' in body) return body;
@@ -51,6 +53,19 @@ export const wmwApiService: WmwService = {
       method: 'POST',
       ...json(input),
     }),
+  uploadInputs: (workflowId: ID, draft: InputDraft) => {
+    const form = new FormData();
+    form.append('meta', JSON.stringify(toUploadMeta(draft)));
+    const files = filesToUpload(draft);
+    for (const f of files.screenshots) form.append('screenshots', f, f.name);
+    if (files.video) form.append('video', files.video, files.video.name);
+    for (const f of files.supporting) form.append('supportingFiles', f, f.name);
+    return apiFetch<WorkflowInput>(`/api/workflows/${encodeURIComponent(workflowId)}/inputs`, {
+      method: 'POST',
+      body: form,
+    });
+  },
+  getInputs: (workflowId: ID) => apiFetch<WorkflowInput>(`/api/workflows/${encodeURIComponent(workflowId)}/inputs`),
   analyze: (id: ID) => apiFetch<AnalysisResult>(`/api/workflows/${encodeURIComponent(id)}/analyze`, { method: 'POST' }),
   getOpportunities: (id: ID) =>
     apiFetch<AutomationOpportunity[]>(`/api/workflows/${encodeURIComponent(id)}/opportunities`),

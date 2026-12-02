@@ -45,7 +45,7 @@ export function TagInput({ label, hint, placeholder, value, onChange, max = 12, 
       </label>
       <div
         className={`flex min-h-10 flex-wrap items-center gap-1.5 rounded-lg border bg-background px-2 py-1.5 focus-within:ring-2 focus-within:ring-ring ${
-          error ? 'border-destructive' : 'border-input'
+          error ? 'border-error' : 'border-border'
         }`}
       >
         <ul className="contents" aria-label={label}>
@@ -79,12 +79,12 @@ export function TagInput({ label, hint, placeholder, value, onChange, max = 12, 
         />
       </div>
       {hint && (
-        <small id={`${id}-hint`} className="text-xs text-muted-foreground">
+        <small id={`${id}-hint`} className="text-xs text-muted">
           {hint}
         </small>
       )}
       {error && (
-        <small id={`${id}-err`} className="text-xs text-destructive" role="alert">
+        <small id={`${id}-err`} className="text-xs text-error" role="alert">
           {error}
         </small>
       )}

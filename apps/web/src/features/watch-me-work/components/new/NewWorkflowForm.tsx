@@ -47,11 +47,11 @@ function Field({
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-semibold">
         {label}
-        {optional && <span className="ms-1 font-normal text-muted-foreground">({optional})</span>}
+        {optional && <span className="ms-1 font-normal text-muted">({optional})</span>}
       </label>
       {children}
       {error && (
-        <small id={`${id}-err`} className="text-xs text-destructive" role="alert">
+        <small id={`${id}-err`} className="text-xs text-error" role="alert">
           {error}
         </small>
       )}
@@ -78,7 +78,7 @@ export function NewWorkflowForm({ initial, submitting = false, submitError, onSu
     'aria-invalid': show(k) ? true : undefined,
     'aria-describedby': show(k) ? `${id}-${k}-err` : undefined,
   });
-  const border = (k: FieldKey) => (show(k) ? 'border-destructive' : 'border-input');
+  const border = (k: FieldKey) => (show(k) ? 'border-error' : 'border-border');
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -92,7 +92,7 @@ export function NewWorkflowForm({ initial, submitting = false, submitError, onSu
         <DemoPrefill onPrefill={() => setValues(DEMO_B_VALUES)} />
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-5 tablet:grid-cols-2">
         <Field id={`${id}-name`} label={t('new.name')} error={msg('name')}>
           <input
             id={`${id}-name`}
@@ -137,7 +137,7 @@ export function NewWorkflowForm({ initial, submitting = false, submitError, onSu
         error={msg('applications')}
       />
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-5 tablet:grid-cols-2">
         <Field id={`${id}-perDay`} label={t('new.perDay')} error={msg('perDay')}>
           <input
             id={`${id}-perDay`}
@@ -178,7 +178,7 @@ export function NewWorkflowForm({ initial, submitting = false, submitError, onSu
       </Field>
 
       {submitError && (
-        <p role="alert" className="rounded-lg border border-destructive px-3 py-2 text-sm text-destructive">
+        <p role="alert" className="rounded-lg border border-error px-3 py-2 text-sm text-error">
           {submitError}
         </p>
       )}

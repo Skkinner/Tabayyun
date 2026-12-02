@@ -16,6 +16,7 @@ import type {
   Workflow,
   WorkflowInput,
 } from '@/contracts/watch-me-work';
+import type { InputDraft } from './inputDraft';
 
 export type WorkflowStatus = Workflow['status'];
 export type WorkflowCategory = Workflow['category'];
@@ -55,7 +56,12 @@ export interface WmwService {
   getWorkflow(id: ID): Promise<ApiResponse<Workflow>>;
   createWorkflow(input: NewWorkflow): Promise<ApiResponse<Workflow>>;
   updateWorkflow(id: ID, patch: WorkflowPatch): Promise<ApiResponse<Workflow>>;
+  /** Metadata only (JSON). Kept for fixtures and tests; the studio uses uploadInputs. */
   saveInputs(input: WorkflowInput): Promise<ApiResponse<WorkflowInput>>;
+  /** Multipart upload of the studio draft: new files + meta (WBS 4.3.1 / 4.3.2). */
+  uploadInputs(workflowId: ID, draft: InputDraft): Promise<ApiResponse<WorkflowInput>>;
+  /** Saved inputs; NOT_FOUND when nothing was saved yet. */
+  getInputs(workflowId: ID): Promise<ApiResponse<WorkflowInput>>;
   analyze(id: ID): Promise<ApiResponse<AnalysisResult>>;
   getOpportunities(id: ID): Promise<ApiResponse<AutomationOpportunity[]>>;
   generateScript(id: ID): Promise<ApiResponse<AutomationScript>>;

@@ -4,6 +4,7 @@
  */
 export { WorkspaceView } from './components/workspace/WorkspaceView';
 export { NewWorkflowView } from './components/new/NewWorkflowView';
+export { InputStudioView } from './components/input/InputStudioView';
 export { RoutePending, type PendingRoute } from './components/RoutePending';
 export { useWorkflows } from './hooks/useWorkflows';
 export { computeSavings } from './services/savings';
