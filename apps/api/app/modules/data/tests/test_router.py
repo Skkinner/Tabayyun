@@ -39,3 +39,9 @@ def test_decisions_and_integration():
 def test_openapi_lists_data_endpoints():
     paths = client.get("/openapi.json").json()["paths"]
     assert "/api/datasets/{dataset_id}/quality" in paths
+
+
+def test_demo_a_quality_is_computed_by_the_profiler():
+    body = client.get("/api/datasets/ds_er_visits/quality").json()
+    assert body["ok"] and body["origin"] == "computed"
+    assert len(body["data"]["issues"]) == 10

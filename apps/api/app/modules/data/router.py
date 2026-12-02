@@ -28,6 +28,7 @@ from fastapi import APIRouter, File, UploadFile
 from fastapi.responses import JSONResponse, Response
 
 from app.modules.data import stubs
+from app.modules.data.services import profiling
 from app.modules.data.schemas import (
     CleaningDecision,
     CleaningResult,
@@ -91,7 +92,13 @@ async def list_datasets(project_id: str):
 
 # ------------------------------------------------------------------ quality
 @router.get("/datasets/{dataset_id}/quality")
-async def get_quality(dataset_id: str):
+def get_quality(dataset_id: str):
+    """Computed by the profiler for datasets with a file (Demo A); the fixture for the others.
+
+    A plain `def`: profiling is CPU work, so FastAPI runs it in a worker thread.
+    """
+    if dataset_id in profiling.DATASET_FILES:
+        return ok(dump(profiling.profile(dataset_id)), origin="computed")
     return ok(dump(QualityReport.model_validate(dict(fixture("quality.demo_a"), datasetId=dataset_id))))
 
 

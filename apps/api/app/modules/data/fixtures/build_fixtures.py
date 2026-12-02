@@ -15,6 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from app.modules.data.schemas import CleaningResult, Dataset, IntegrationResult, QualityReport
+from app.modules.data.services.profiling import profile_frame
 
 API = Path(__file__).resolve().parents[4]                       # apps/api
 DEMO = API / "data" / "demo_a"
@@ -95,30 +96,14 @@ def build() -> dict[str, object]:
          "uploadStatus": "failed", "piiStatus": "not_checked", "ocrStatus": "not_required", "origin": SIM},
     ]
 
-    # ---------------- quality report (prototype formula, not NDMO certification)
+    # ---------------- quality report: computed by the real profiler (WBS 3.2.2), so mock = API
     n = Counter(errors["error_type"])
-    rows_by_type = errors.groupby("error_type")["row_id"].nunique().to_dict()
-    missing = n["missing_as_text"] + int((raw == "").sum().sum())
-    invalid = n["mixed_calendar"] + n["arabic_indic_digits"] + n["type_mismatch"] + n["aggregate_row"]
-    variants = n["region_name_variant"] + n["hospital_name_variant"] + n["arabic_normalization"]
-    dims = {"completeness": round(100 * (1 - missing / (rows * cols)), 1),
-            "validity": round(100 * (1 - invalid / (rows * 3)), 1),
-            "consistency": round(100 * (1 - variants / (rows * 2)), 1),
-            "uniqueness": round(100 * (1 - n["duplicate"] / rows), 1),
-            "timeliness": 100.0}
-    weights = {"completeness": 0.25, "validity": 0.25, "consistency": 0.2, "uniqueness": 0.15, "timeliness": 0.15}
-    score = round(sum(dims[d] * w for d, w in weights.items()), 1)
-    issues = []
-    for i, (t, (col, sev, dim, fix)) in enumerate(ISSUES.items(), start=1):
-        ex = [e for e in errors.loc[errors["error_type"] == t, "raw_value"].drop_duplicates().head(3) if e]
-        if t == "pii":
-            ex = ["+9665•••••••"]
-        issues.append({"id": f"iss_{i:02d}", "datasetId": "ds_er_visits", "column": col, "type": t, "severity": sev,
-                       "dimension": dim, "affectedRows": int(rows_by_type.get(t, 0)), "examples": ex or ["(whole row)"],
-                       "recommendedFix": fix, "origin": SIM})
-    quality = {"datasetId": "ds_er_visits", "score": score, "dimensionScores": dims, "weights": weights,
-               "rows": rows, "columns": cols, "missingCells": missing, "duplicateRows": n["duplicate"],
-               "invalidValues": invalid, "issues": issues, "origin": SIM}
+    raw_numbered = raw.copy()
+    raw_numbered.index = range(1, rows + 1)
+    report = profile_frame(raw_numbered, "ds_er_visits", origin=SIM)
+    quality = report.model_dump(by_alias=True, mode="json")
+    issues = quality["issues"]
+    score = quality["score"]
 
     # ---------------- cleaning: 8 operations, 2 ambiguous, sample cell changes
     issue_id = {iss["type"]: iss["id"] for iss in issues}

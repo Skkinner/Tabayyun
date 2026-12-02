@@ -1,10 +1,10 @@
 {
   "datasetId": "ds_er_visits",
-  "score": 87.2,
+  "score": 91.0,
   "dimensionScores": {
     "completeness": 98.8,
-    "validity": 83.5,
-    "consistency": 59.2,
+    "validity": 87.6,
+    "consistency": 72.8,
     "uniqueness": 98.8,
     "timeliness": 100.0
   },
@@ -46,9 +46,9 @@
       "dimension": "validity",
       "affectedRows": 455,
       "examples": [
-        "٢٥",
         "٢٠٢٠-٠٧-٢٢",
-        "١٨"
+        "٢٠٢٠-٠٧-٢٣",
+        "٢٠٢٠-٠٧-٢٤"
       ],
       "recommendedFix": "Convert Arabic-Indic digits to Western digits.",
       "origin": "simulated"
@@ -126,9 +126,9 @@
       "dimension": "completeness",
       "affectedRows": 306,
       "examples": [
-        "0",
         "لا يوجد",
-        "-"
+        "-",
+        "N/A"
       ],
       "recommendedFix": "Convert '-', 'لا يوجد', 'N/A' to null; ask about 0.",
       "origin": "simulated"
@@ -136,13 +136,13 @@
     {
       "id": "iss_08",
       "datasetId": "ds_er_visits",
-      "column": "supervisor_mobile",
+      "column": "supervisor_name",
       "type": "pii",
       "severity": "critical",
       "dimension": "validity",
       "affectedRows": 3360,
       "examples": [
-        "+9665•••••••"
+        "•••"
       ],
       "recommendedFix": "Mask names and mobile numbers before any LLM call.",
       "origin": "simulated"
