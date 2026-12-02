@@ -11,13 +11,19 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 
+ROW = "*"  # Change.column for row-level operations (drop a total or duplicate row)
+
+
 @dataclass(frozen=True)
 class Change:
-    """One changed cell. `row` is the DataFrame index label of the row."""
+    """One changed cell. `row` is the DataFrame index label of the row.
+
+    Row-level operations use column == ROW ("*") and after = None: the whole row is dropped.
+    """
 
     row: int
     column: str
-    before: str
+    before: str | None
     after: str | None
     rule_id: str
 
@@ -30,6 +36,7 @@ class Finding:
     column: str
     value: str
     reason: str
+    suggestion: str | None = None  # best guess shown to the user when the rule asks instead of changing
 
 
 @dataclass
@@ -52,6 +59,11 @@ def is_blank(value: object) -> bool:
 def apply_changes(df: pd.DataFrame, changes: list[Change]) -> pd.DataFrame:
     """Return a COPY of df with the changes applied. The input is never modified."""
     out = df.copy()
+    drop: list[int] = []
     for c in changes:
-        out.at[c.row, c.column] = c.after
-    return out
+        if c.column == ROW:
+            if c.row not in drop:
+                drop.append(c.row)
+        else:
+            out.at[c.row, c.column] = c.after
+    return out.drop(index=drop) if drop else out

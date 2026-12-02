@@ -1,66 +1,77 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/rules/arabic_normalization.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.2.1 Saudi data rules library (Python) (P0, 7 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Wed 2 Dec 2026 (Days 1–2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Arabic text normalization with CAMeL Tools: أ/إ/ا, ة/ه, ى/ي, diacritics, tatweel. Part
-#   of the Saudi data rules library: pure functions that return changes (row, column, before, after,
-#   rule id) and never mutate their input.
-#
-# Responsibilities:
-#   - Normalize text values used for matching and grouping.
-#   - Keep the original for display; normalization used as key.
-#
-# Implementation Steps:
-#   1. Define the detection function (returns matches with row/column).
-#   2. Define the conversion/normalization function returning Change records.
-#   3. Register the rule id in registry.py.
-#   4. Write unit tests including Arabic text (counts toward the ≥ 40 test target).
-#
-# Required Technologies:
-#   - CAMeL Tools
-#
-# Expected Interfaces:
-#   - normalize_arabic(text) -> str
-#   - normalize_column(df, column) -> list[Change]
-#
-# Dependencies:
-#   - None beyond the shared contracts.
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Names where ة/ه distinction matters — normalization only for keys, never overwrite without
-#     an operation.
-#
-# AI / ML Design Notes:
-#   - Agent / model purpose: Deterministic Python — no LLM is used in profiling, cleaning or
-#     matching (section 13.3), which keeps results testable.
-#   - Privacy and security: Runs locally; no data leaves the server.
-#
-# Acceptance Criteria:
-#   - [WBS 3.2.1] ≥ 40 unit tests; each rule returns changes with row, column, before, after, rule
-#     id; never mutates input.
-#
-# Testing Instructions:
-#   - [WBS 3.2.1] pytest (≥ 40 cases incl. Arabic).
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""Rule normalize_arabic (WBS 3.2.1 · Member 3).
+
+Two levels, on purpose:
+
+1. `normalize_arabic(text)` builds a MATCHING KEY. It folds the letters people write
+   interchangeably, so different spellings of one name compare equal:
+     أ إ آ ٱ → ا      ى → ي      ة → ه      diacritics (تشكيل) and tatweel (ـ) removed
+     Arabic-Indic digits → Western, extra spaces collapsed, Latin text lower-cased.
+   These are the same foldings as CAMeL Tools' normalize_alef_ar / normalize_alef_maksura_ar /
+   normalize_teh_marbuta_ar / dediac_ar, written out here so the rule has no heavy dependency.
+   The key is never written back to the data: "مكة" and "مكه" share a key, but "مكه" is not
+   the correct display spelling.
+
+2. `normalize_column(df, column)` fixes the DISPLAY value. Values that share a key are spelling
+   variants of one value; every variant is changed to the most frequent spelling in the column:
+     "مستشفي الملك فهد" (9×) and "مستشفى الملك فهد" (50×) → "مستشفى الملك فهد"
+   Trailing spaces, tatweel and diacritics are cleaned as part of the same change.
+"""
+from __future__ import annotations
+
+import re
+from collections import Counter, defaultdict
+
+import pandas as pd
+
+from .digits import to_western_digits
+from .types import Change, is_blank
+
+RULE_ID = "normalize_arabic"
+
+_DIACRITICS = re.compile("[ً-ْٰ۟-ۨ]")
+_TATWEEL = "ـ"
+_KEY_TABLE = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ة": "ه"})
+_SPACES = re.compile(r"\s+")
+
+
+def clean_display(text: str) -> str:
+    """Safe display clean-up: no diacritics, no tatweel, single spaces, trimmed. Letters are kept."""
+    t = _DIACRITICS.sub("", text).replace(_TATWEEL, "")
+    return _SPACES.sub(" ", t).strip()
+
+
+def normalize_arabic(text: str) -> str:
+    """Matching key for a value (never shown to the user)."""
+    return to_western_digits(clean_display(text)).translate(_KEY_TABLE).lower()
+
+
+def same_text(a: str, b: str) -> bool:
+    """True when two values are spelling variants of each other."""
+    return normalize_arabic(a) == normalize_arabic(b)
+
+
+def _preferred(spellings: Counter) -> str:
+    # Most frequent first; on a tie prefer the spelling with more "marked" letters (ة ى أ إ آ),
+    # which is usually the correct one, then alphabetical so the result is stable.
+    def rank(s: str) -> tuple[int, int, str]:
+        marked = sum(s.count(ch) for ch in "ةىأإآ")
+        return (-spellings[s], -marked, s)
+    return sorted(spellings, key=rank)[0]
+
+
+def normalize_column(df: pd.DataFrame, column: str) -> list[Change]:
+    """Change every spelling variant in `column` to the column's preferred spelling. `df` is not modified."""
+    groups: dict[str, Counter] = defaultdict(Counter)
+    cells: list[tuple[int, str]] = []
+    for idx, value in df[column].items():
+        if is_blank(value) or not isinstance(value, str):
+            continue
+        cells.append((int(idx), value))
+        groups[normalize_arabic(value)][clean_display(value)] += 1
+    preferred = {key: _preferred(c) for key, c in groups.items()}
+    changes: list[Change] = []
+    for idx, value in cells:
+        target = preferred[normalize_arabic(value)]
+        if value != target:
+            changes.append(Change(row=idx, column=column, before=value, after=target, rule_id=RULE_ID))
+    return changes

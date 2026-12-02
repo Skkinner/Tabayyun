@@ -1,0 +1,153 @@
+alias,code,kind
+Riyadh,01,region
+Riyadh Region,01,region
+Ar Riyad,01,region
+Al Riyadh,01,region
+Riyad,01,region
+الرياض,01,region
+منطقة الرياض,01,region
+Makkah,02,region
+Makka,02,region
+Makkah Al Mukarramah,02,region
+Mecca,02,region
+Makkah Region,02,region
+The Holy Capital,02,region
+Holy Capital,02,region
+مكة,02,region
+مكة المكرمة,02,region
+منطقة مكة المكرمة,02,region
+العاصمة المقدسة,02,region
+Madinah,03,region
+Madina,03,region
+Medina,03,region
+Al-Madinah,03,region
+Al Madinah,03,region
+Al Madinah Al Munawwarah,03,region
+Madinah Region,03,region
+المدينة,03,region
+المدينة المنورة,03,region
+منطقة المدينة المنورة,03,region
+Eastern,04,region
+Eastern Province,04,region
+Eastern Region,04,region
+Ash Sharqiyah,04,region
+Sharqiyah,04,region
+الشرقية,04,region
+المنطقة الشرقية,04,region
+Qassim,05,region
+Al Qassim,05,region
+Al-Qassim,05,region
+Gassim,05,region
+Qassim Region,05,region
+القصيم,05,region
+منطقة القصيم,05,region
+Hail,06,region
+Ha'il,06,region
+Hael,06,region
+Hail Region,06,region
+حائل,06,region
+منطقة حائل,06,region
+Tabuk,07,region
+Tabouk,07,region
+Tabuk Region,07,region
+تبوك,07,region
+منطقة تبوك,07,region
+Northern Borders,08,region
+Northern Border,08,region
+Al Hudud ash Shamaliyah,08,region
+الحدود الشمالية,08,region
+منطقة الحدود الشمالية,08,region
+Jazan,09,region
+Jizan,09,region
+Gizan,09,region
+Jazan Region,09,region
+جازان,09,region
+جيزان,09,region
+منطقة جازان,09,region
+Najran,10,region
+Najran Region,10,region
+نجران,10,region
+منطقة نجران,10,region
+Al Baha,11,region
+Al-Baha,11,region
+Baha,11,region
+Al Bahah,11,region
+الباحة,11,region
+منطقة الباحة,11,region
+Al Jouf,12,region
+Al-Jouf,12,region
+Jouf,12,region
+Al Jawf,12,region
+الجوف,12,region
+منطقة الجوف,12,region
+Asir,14,region
+Aseer,14,region
+'Asir,14,region
+Asir Region,14,region
+عسير,14,region
+منطقة عسير,14,region
+Al Kharj,01,place
+الخرج,01,place
+Al Majmaah,01,place
+المجمعة,01,place
+Jeddah,02,place
+Jedda,02,place
+جدة,02,place
+Taif,02,place
+Al Taif,02,place
+الطائف,02,place
+Qunfudah,02,place
+Al Qunfudhah,02,place
+القنفذة,02,place
+Rabigh,02,place
+رابغ,02,place
+Mina,02,place
+Mena,02,place
+منى,02,place
+Arafat,02,place
+عرفات,02,place
+Muzdalifah,02,place
+Mozdalifah,02,place
+مزدلفة,02,place
+Arafat and Muzdalifah,02,place
+Arafat and Mozdalifah,02,place
+عرفات ومزدلفة,02,place
+Yanbu,03,place
+ينبع,03,place
+Al Ula,03,place
+AlUla,03,place
+العلا,03,place
+Al Ahsa,04,place
+Al-Ahsa,04,place
+Al Hasa,04,place
+الأحساء,04,place
+Hafr Al Batin,04,place
+Hafar Al Batin,04,place
+حفر الباطن,04,place
+Dammam,04,place
+الدمام,04,place
+Al Khobar,04,place
+الخبر,04,place
+Jubail,04,place
+الجبيل,04,place
+Qatif,04,place
+القطيف,04,place
+Buraidah,05,place
+Buraydah,05,place
+بريدة,05,place
+Unaizah,05,place
+عنيزة,05,place
+Arar,08,place
+عرعر,08,place
+Qurayyat,12,place
+Al Qurayyat,12,place
+القريات,12,place
+Sakaka,12,place
+سكاكا,12,place
+Bishah,14,place
+Bisha,14,place
+بيشة,14,place
+Abha,14,place
+أبها,14,place
+Khamis Mushait,14,place
+خميس مشيط,14,place

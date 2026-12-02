@@ -23,9 +23,20 @@ def test_rules_off_switch(monkeypatch):
     assert registry.all_rules() == []
 
 
+def test_all_nine_contract_rules_are_registered():
+    assert {r.id for r in registry.all_rules()} == registry.CONTRACT_RULE_IDS
+    assert {r.id for r in registry.all_rules() if r.scope == "row"} == {"drop_aggregate_row", "drop_duplicate"}
+
+
+def test_run_rule_calls_row_rules_once():
+    df = pd.DataFrame({"region": ["Makkah", "Makkah", "Total"], "visits": ["5", "5", "10"]})
+    rule = registry.get_rule("drop_duplicate")
+    assert [c.row for c in registry.run_rule(rule, df)] == [1]
+
+
 def test_apply_changes_returns_a_copy():
     df = pd.DataFrame({"d": ["1445/12/09"], "n": ["١٣"]})
-    changes = [c for r in registry.all_rules() for col in df.columns for c in r.fn(df, col)]
+    changes = [c for r in registry.all_rules() for c in registry.run_rule(r, df)]
     out = apply_changes(df, changes)
     assert out.iloc[0].tolist() == ["2024-06-15", "13"]
     assert df.iloc[0].tolist() == ["1445/12/09", "١٣"]

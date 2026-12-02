@@ -41,3 +41,23 @@ def test_detect_returns_rows_and_column():
     df = pd.DataFrame({"x": ["12", "١٢", "abc"]}, index=[10, 11, 12])
     found = detect_arabic_digits(df, "x")
     assert [(f.row, f.column, f.value) for f in found] == [(11, "x", "١٢")]
+
+
+# ---- Day 2: numbers stored as text (real MOH files: "8,707") ----
+
+from app.modules.data.rules.digits import normalize_numbers, parse_number  # noqa: E402
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("8,707", 8707), ("45,180", 45180), ("١٬٢٤٠", 1240), ("١٢٫٥", 12.5), ("13", 13), (7, 7),
+    ("12 beds", None), ("1,24", None), ("", None), (None, None), (True, None),
+])
+def test_parse_number(value, expected):
+    assert parse_number(value) == expected
+
+
+def test_normalize_numbers_strips_thousands_only_in_numbers():
+    df = pd.DataFrame({"x": ["1,243", "١٬٢٤٠", "٢٠٢٤-٠٦-١٥", "Riyadh, Makkah", "12"]})
+    changes = normalize_numbers(df, "x")
+    assert [(c.row, c.after) for c in changes] == [(0, "1243"), (1, "1240"), (2, "2024-06-15")]
+    assert all(c.rule_id == RULE_ID for c in changes)

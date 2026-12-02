@@ -84,3 +84,30 @@ def test_input_is_not_modified():
     df = pd.DataFrame({"d": ["1445/12/09"]})
     convert_hijri(df, "d")
     assert df["d"].tolist() == ["1445/12/09"]
+
+
+# ---- Day 2: year labels from the real MOH files ("1440H\n(2019G)") ----
+
+from app.modules.data.rules.hijri import YearLabel, parse_year_label, year_label_consistent  # noqa: E402
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("1440H\n(2019G)", YearLabel(1440, 2019)),
+    ("1445هـ (2024م)", YearLabel(1445, 2024)),
+    ("2020G", YearLabel(None, 2020)),
+    ("١٤٤٥", YearLabel(1445, None)),
+    ("Region", None),
+    ("1440H patients", None),
+])
+def test_parse_year_label(text, expected):
+    assert parse_year_label(text) == expected
+
+
+def test_year_label_consistency():
+    assert year_label_consistent(YearLabel(1440, 2019)) is True     # 1440 = Sep 2018 – Aug 2019
+    assert year_label_consistent(YearLabel(1440, 2021)) is False
+    assert year_label_consistent(YearLabel(1440, None)) is None
+
+
+def test_year_only_is_reported_not_guessed():
+    assert to_iso("1440H") == (None, "year_only")

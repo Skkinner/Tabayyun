@@ -9,6 +9,8 @@ Arabic-Indic and Eastern Arabic-Indic digits → Western digits, incl. Arabic se
 """
 from __future__ import annotations
 
+import re
+
 import pandas as pd
 
 from .types import Change, Finding, is_blank
@@ -46,4 +48,46 @@ def normalize_digits(df: pd.DataFrame, column: str) -> list[Change]:
             continue
         changes.append(Change(row=int(idx), column=column, before=value,
                               after=to_western_digits(value), rule_id=RULE_ID))
+    return changes
+
+
+# --- Numbers stored as text (Day 2, from the real MOH files: "8,707") ------------------------------
+
+_THOUSANDS = re.compile(r"^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$")
+_PLAIN = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)$")
+
+
+def parse_number(value: object) -> int | float | None:
+    """A number from a cell, or None. Handles Arabic digits and thousands separators.
+
+    "8,707" → 8707    "١٬٢٤٠" → 1240    "12.5" → 12.5    3 → 3    "12 beds" → None    True → None
+    """
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return None if pd.isna(value) else value
+    t = to_western_digits(str(value)).strip()
+    if _THOUSANDS.match(t):
+        t = t.replace(",", "")
+    if not _PLAIN.match(t):
+        return None
+    n = float(t)
+    return int(n) if n.is_integer() and "." not in t else n
+
+
+def normalize_numbers(df: pd.DataFrame, column: str) -> list[Change]:
+    """normalize_digits plus thousands separators in cells that are only a number.
+
+    "١٣٠٢" → "1302"    "1,243" → "1243"    "١٬٢٤٠" → "1240"    "٢٠٢٤-٠٦-١٥" → "2024-06-15" (not a number)
+    Same rule id as normalize_digits. `df` is not modified.
+    """
+    changes: list[Change] = []
+    for idx, value in df[column].items():
+        if is_blank(value) or not isinstance(value, str):
+            continue
+        after = to_western_digits(value)
+        if _THOUSANDS.match(after.strip()):
+            after = after.strip().replace(",", "")
+        if after != value:
+            changes.append(Change(row=int(idx), column=column, before=value, after=after, rule_id=RULE_ID))
     return changes

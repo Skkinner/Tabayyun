@@ -1,66 +1,123 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/rules/regions.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.2.1 Saudi data rules library (Python) (P0, 7 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Wed 2 Dec 2026 (Days 1–2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Region and city canonicalization against the Saudi regions/cities list (13 regions)
-#   with RapidFuzz (e.g. مكة المكرمة / Makka / Makkah → Makkah). Part of the Saudi data rules
-#   library: pure functions that return changes (row, column, before, after, rule id) and never
-#   mutate their input.
-#
-# Responsibilities:
-#   - Load the reference list (rules/reference).
-#   - Map variants to canonical names with score.
-#
-# Implementation Steps:
-#   1. Define the detection function (returns matches with row/column).
-#   2. Define the conversion/normalization function returning Change records.
-#   3. Register the rule id in registry.py.
-#   4. Write unit tests including Arabic text (counts toward the ≥ 40 test target).
-#
-# Required Technologies:
-#   - RapidFuzz
-#
-# Expected Interfaces:
-#   - canonicalize_region(value) -> (canonical, score)
-#   - map_regions(df, column) -> list[Change]
-#
-# Dependencies:
-#   - None beyond the shared contracts.
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Low-score values become ambiguous operations, not silent changes.
-#
-# AI / ML Design Notes:
-#   - Agent / model purpose: Deterministic Python — no LLM is used in profiling, cleaning or
-#     matching (section 13.3), which keeps results testable.
-#   - Privacy and security: Runs locally; no data leaves the server.
-#
-# Acceptance Criteria:
-#   - [WBS 3.2.1] ≥ 40 unit tests; each rule returns changes with row, column, before, after, rule
-#     id; never mutates input.
-#
-# Testing Instructions:
-#   - [WBS 3.2.1] pytest (≥ 40 cases incl. Arabic).
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""Rule map_region (WBS 3.2.1 · Member 3).
+
+Region names → one of the 13 official regions (ISO 3166-2:SA codes), from rules/reference:
+  regions.csv          code, name_en, name_ar          (13 rows)
+  region_aliases.csv   alias, code, kind               kind = region | place
+
+How a value is matched (after normalize_arabic, so "مكه المكرمه" = "مكة المكرمة"):
+  1. a region alias       "Makka", "Mecca", "مكه المكرمه", "The Holy Capital"   → score 100, changed
+  2. a place in a region  "Jeddah", "Mena", "Arafat and Mozdalifah", "Al Ahsa"   → score 80, ASKED
+     (a city or holy site is more precise than a region: mapping it loses detail, so the user decides)
+  3. a close spelling     "Makah", "Madinna"                                       → fuzzy score
+Scores ≥ 90 become Changes; 70–89 become Findings with a suggestion (ambiguous); < 70 unknown.
+The output value is the English region name used in Demo A ("Makkah"); the code is in the match.
+"""
+from __future__ import annotations
+
+import csv
+import re
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+import pandas as pd
+
+from . import fuzzy
+from .arabic_normalization import normalize_arabic
+from .types import Change, Finding, RuleResult, is_blank
+
+RULE_ID = "map_region"
+REFERENCE = Path(__file__).parent / "reference"
+AUTO = 90.0   # score at or above which the change is made
+ASK = 70.0    # score at or above which the user is asked (with a suggestion)
+PLACE_SCORE = 80.0
+
+
+@dataclass(frozen=True)
+class Region:
+    code: str
+    name_en: str
+    name_ar: str
+
+
+@dataclass(frozen=True)
+class RegionMatch:
+    region: Region | None
+    score: float
+    method: str  # region | place | fuzzy | none
+
+
+def region_key(text: str) -> str:
+    """Matching key: Arabic normalization, punctuation as spaces."""
+    t = normalize_arabic(text)
+    t = re.sub(r"[-_'’`./]", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+@lru_cache(maxsize=1)
+def load_regions() -> dict[str, Region]:
+    with (REFERENCE / "regions.csv").open(encoding="utf-8") as f:
+        return {r["code"]: Region(r["code"], r["name_en"], r["name_ar"]) for r in csv.DictReader(f)}
+
+
+@lru_cache(maxsize=1)
+def _aliases() -> dict[str, tuple[str, str]]:
+    """key → (code, kind). Official names are aliases too."""
+    out: dict[str, tuple[str, str]] = {}
+    for r in load_regions().values():
+        out[region_key(r.name_en)] = (r.code, "region")
+        out[region_key(r.name_ar)] = (r.code, "region")
+    with (REFERENCE / "region_aliases.csv").open(encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            out.setdefault(region_key(row["alias"]), (row["code"], row["kind"]))
+    return out
+
+
+@lru_cache(maxsize=4096)
+def match_region(value: str) -> RegionMatch:
+    regions, aliases = load_regions(), _aliases()
+    key = region_key(value)
+    if not key:
+        return RegionMatch(None, 0.0, "none")
+    if key in aliases:
+        code, kind = aliases[key]
+        return RegionMatch(regions[code], 100.0 if kind == "region" else PLACE_SCORE, kind)
+    choices = {k: k for k, (_, kind) in aliases.items() if kind == "region"}
+    best, score = fuzzy.best_match(key, choices)
+    if best is None or score < ASK:
+        return RegionMatch(None, score, "none")
+    return RegionMatch(regions[aliases[best][0]], score, "fuzzy")
+
+
+def canonicalize_region(value: str) -> tuple[str | None, float]:
+    """(canonical English region name or None, score 0–100)."""
+    m = match_region(value)
+    return (m.region.name_en if m.region else None, m.score)
+
+
+def check_regions(df: pd.DataFrame, column: str) -> RuleResult:
+    result = RuleResult()
+    for idx, value in df[column].items():
+        if is_blank(value):
+            continue
+        text = str(value)
+        m = match_region(text)
+        if m.region is None:
+            result.findings.append(Finding(int(idx), column, text, "unknown_region"))
+        elif m.score >= AUTO:
+            if text != m.region.name_en:
+                result.changes.append(Change(int(idx), column, text, m.region.name_en, RULE_ID))
+        else:
+            reason = "place_in_region" if m.method == "place" else "ambiguous_region"
+            result.findings.append(Finding(int(idx), column, text, reason, suggestion=m.region.name_en))
+    return result
+
+
+def map_regions(df: pd.DataFrame, column: str) -> list[Change]:
+    """Changes for confident matches only. `df` is not modified."""
+    return check_regions(df, column).changes
+
+
+def find_region_questions(df: pd.DataFrame, column: str) -> list[Finding]:
+    """Values the user must confirm (places, close spellings) or that matched nothing."""
+    return check_regions(df, column).findings

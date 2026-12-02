@@ -17,6 +17,7 @@ Accepted shapes (separators / - .), Arabic-Indic digits allowed:
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from datetime import date
 from typing import Literal
 
@@ -77,7 +78,7 @@ def to_iso(text: str) -> tuple[str | None, str]:
     """Convert one value. Returns (iso, "ok") or (None, reason)."""
     parts = split_date(text)
     if parts is None:
-        return None, "unrecognized_date"
+        return None, ("year_only" if parse_year_label(text) else "unrecognized_date")
     y, mo, d = parts
     cal = calendar_of_year(y)
     if cal == "unknown":
@@ -87,6 +88,60 @@ def to_iso(text: str) -> tuple[str | None, str]:
     except ValueError:
         return None, "invalid_date"
     return result.isoformat(), "ok"
+
+
+@dataclass(frozen=True)
+class YearLabel:
+    """A year-only label such as a Hajj season column header."""
+
+    hijri: int | None
+    gregorian: int | None
+
+
+_YEAR_TOKEN = re.compile(r"(\d{4})\s*(h|هـ|ه|g|م)?(?![\w\u0600-\u06FF])", re.IGNORECASE)
+_YEAR_ONLY = re.compile(r"^[\s()\[\]\-/,]*$")
+
+
+def parse_year_label(text: str) -> YearLabel | None:
+    """Year labels from the real MOH files, or None when the text is not only years.
+
+    "1440H" → (1440, None)    "2020G" → (None, 2020)    "1440H\n(2019G)" → (1440, 2019)
+    "1445هـ (2024م)" → (1445, 2024)    "1445" → (1445, None)    "2024" → (None, 2024)
+    """
+    t = to_western_digits(str(text))
+    hijri = gregorian = None
+    for m in _YEAR_TOKEN.finditer(t):
+        year, suffix = int(m[1]), (m[2] or "").lower()
+        cal = "hijri" if suffix in ("h", "هـ", "ه") else "gregorian" if suffix in ("g", "م") else calendar_of_year(year)
+        if cal == "hijri" and hijri is None and year in HIJRI_YEARS:
+            hijri = year
+        elif cal == "gregorian" and gregorian is None and year in GREGORIAN_YEARS:
+            gregorian = year
+        else:
+            return None
+    if hijri is None and gregorian is None:
+        return None
+    if not _YEAR_ONLY.match(_YEAR_TOKEN.sub("", t)):
+        return None
+    return YearLabel(hijri, gregorian)
+
+
+def hijri_year_span(year: int) -> tuple[date, date]:
+    """First and last Gregorian day of a Hijri year (Umm al-Qura)."""
+    start = hijri_to_gregorian(year, 1, 1)
+    end = hijri_to_gregorian(year + 1, 1, 1)
+    return start, date.fromordinal(end.toordinal() - 1)
+
+
+def year_label_consistent(label: YearLabel) -> bool | None:
+    """True when the Gregorian year overlaps the Hijri year. None when one of them is missing.
+
+    1440H (2019G): 1440 runs 11 Sep 2018 – 30 Aug 2019, so 2019 is consistent; 2021 is not.
+    """
+    if label.hijri is None or label.gregorian is None:
+        return None
+    start, end = hijri_year_span(label.hijri)
+    return start.year <= label.gregorian <= end.year
 
 
 def check_dates(df: pd.DataFrame, column: str) -> RuleResult:

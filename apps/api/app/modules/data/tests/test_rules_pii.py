@@ -1,54 +1,77 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/tests/test_rules_pii.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.2.1 Saudi data rules library (Python) (P0, 7 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Wed 2 Dec 2026 (Days 1–2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Data test placeholder: Presidio masks national ID / Iqama and +9665 numbers.
-#
-# Responsibilities:
-#   - Presidio masks national ID / Iqama and +9665 numbers.
-#
-# Implementation Steps:
-#   1. Write pytest tests (Arabic cases included).
-#   2. Run in CI.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - None beyond the shared contracts.
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Heavy OCR tests marked slow / worker-only.
-#
-# Acceptance Criteria:
-#   - [WBS 3.2.1] ≥ 40 unit tests; each rule returns changes with row, column, before, after, rule
-#     id; never mutates input.
-#
-# Testing Instructions:
-#   - [WBS 3.2.1] pytest (≥ 40 cases incl. Arabic).
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""WBS 3.2.1 · rule mask_pii: Saudi national ID / Iqama, +9665 mobiles, emails, names."""
+import pandas as pd
+import pytest
+
+from app.modules.data.rules import pii
+from app.modules.data.rules.saudi_recognizers import (
+    find_emails,
+    find_saudi_ids,
+    find_saudi_mobiles,
+    is_valid_saudi_id,
+    luhn_ok,
+)
+
+
+def make_id(first_nine: str) -> str:
+    """A valid 10-digit ID: the 10th digit is the Luhn check digit (test data, not a real person)."""
+    return next(first_nine + str(d) for d in range(10) if luhn_ok(first_nine + str(d)))
+
+
+CITIZEN = make_id("100000000")   # starts with 1
+RESIDENT = make_id("212345678")  # starts with 2 (Iqama)
+
+
+def test_valid_ids_pass_and_bad_checksums_fail():
+    assert is_valid_saudi_id(CITIZEN) and is_valid_saudi_id(RESIDENT)
+    wrong = CITIZEN[:-1] + str((int(CITIZEN[-1]) + 1) % 10)
+    assert not is_valid_saudi_id(wrong)
+    assert not is_valid_saudi_id("3" + CITIZEN[1:])           # must start with 1 or 2
+    assert not is_valid_saudi_id(CITIZEN[:9])                 # 9 digits
+
+
+def test_id_with_arabic_digits():
+    arabic = CITIZEN.translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
+    assert find_saudi_ids(f"رقم الهوية {arabic}") == [CITIZEN]
+
+
+@pytest.mark.parametrize("text", ["+966574223512", "0501234567", "00966 50 123 4567", "966-55-123-4567"])
+def test_saudi_mobiles(text):
+    assert len(find_saudi_mobiles(text)) == 1
+
+
+def test_not_mobiles():
+    assert find_saudi_mobiles("1302") == [] and find_saudi_mobiles("0112345678") == []   # landline
+
+
+def test_emails():
+    assert find_emails("contact: razan@example.com") == ["razan@example.com"]
+
+
+def test_pii_columns_by_header_and_values():
+    df = pd.DataFrame({"supervisor_name": ["سارة الشهري"], "supervisor_mobile": ["+966574223512"],
+                       "hospital_name": ["مستشفى النور"], "id_no": [CITIZEN], "visits": ["13"]})
+    assert pii.pii_columns(df) == {"supervisor_name": "name", "supervisor_mobile": "phone", "id_no": "national_id"}
+
+
+def test_mask_whole_cells_with_token():
+    df = pd.DataFrame({"supervisor_name": ["سارة الشهري"], "supervisor_mobile": ["+966574223512"], "visits": ["13"]})
+    changes = pii.mask_pii(df)
+    assert [(c.column, c.after, c.rule_id) for c in changes] == [
+        ("supervisor_name", "[MASKED]", "mask_pii"), ("supervisor_mobile", "[MASKED]", "mask_pii")]
+    assert df.iloc[0, 0] == "سارة الشهري"   # input not modified
+
+
+def test_mask_partial_keeps_first_and_last_two_digits():
+    df = pd.DataFrame({"id_no": [CITIZEN]})
+    assert pii.mask_pii(df, style="partial")[0].after == CITIZEN[:2] + "******" + CITIZEN[-2:]
+
+
+def test_mask_inside_free_text():
+    df = pd.DataFrame({"note": ["اتصل على 0501234567 للمتابعة", "لا شيء"]})
+    changes = pii.mask_pii(df)
+    assert [(c.row, c.after) for c in changes] == [(0, "اتصل على [MASKED] للمتابعة")]
+
+
+def test_pii_status_uses_contract_values():
+    assert pii.pii_status(pd.DataFrame({"mobile": ["0501234567"]})) == "found"
+    assert pii.pii_status(pd.DataFrame({"visits": ["13"]})) == "none_found"

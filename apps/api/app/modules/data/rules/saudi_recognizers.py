@@ -1,65 +1,73 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/rules/saudi_recognizers.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.2.1 Saudi data rules library (Python) (P0, 7 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Wed 2 Dec 2026 (Days 1–2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Custom Presidio recognizers: Saudi national ID (starts with 1) and Iqama (starts with
-#   2), 10 digits with checksum; Saudi mobiles (+9665 / 05); email. Part of the Saudi data rules
-#   library: pure functions that return changes (row, column, before, after, rule id) and never
-#   mutate their input.
-#
-# Responsibilities:
-#   - Pattern + checksum validation.
-#   - Context words in Arabic and English.
-#
-# Implementation Steps:
-#   1. Define the detection function (returns matches with row/column).
-#   2. Define the conversion/normalization function returning Change records.
-#   3. Register the rule id in registry.py.
-#   4. Write unit tests including Arabic text (counts toward the ≥ 40 test target).
-#
-# Required Technologies:
-#   - presidio-analyzer
-#
-# Expected Interfaces:
-#   - build_saudi_recognizers() -> list[Recognizer]
-#
-# Dependencies:
-#   - None beyond the shared contracts.
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Arabic-Indic digits — normalize before matching.
-#
-# AI / ML Design Notes:
-#   - Agent / model purpose: Deterministic Python — no LLM is used in profiling, cleaning or
-#     matching (section 13.3), which keeps results testable.
-#   - Privacy and security: Runs locally; no data leaves the server.
-#
-# Acceptance Criteria:
-#   - [WBS 3.2.1] ≥ 40 unit tests; each rule returns changes with row, column, before, after, rule
-#     id; never mutates input.
-#
-# Testing Instructions:
-#   - [WBS 3.2.1] pytest (≥ 40 cases incl. Arabic).
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""Saudi PII recognizers (WBS 3.2.1 · Member 3).
+
+  National ID / Iqama   10 digits, starts with 1 (citizen) or 2 (resident), Luhn check digit
+  Mobile                05XXXXXXXX, 5XXXXXXXX after +966 / 966 / 00966 (spaces and dashes allowed)
+  Email                 name@domain.tld
+
+The finders are plain Python (regex + checksum), so they run everywhere and are what pii.py uses.
+`build_saudi_recognizers()` wraps the same patterns as Presidio recognizers when presidio-analyzer
+is installed (`uv sync --extra modules`), with Arabic and English context words.
+Arabic-Indic digits are converted before matching ("١٠١٢٣٤٥٦٧٨").
+"""
+from __future__ import annotations
+
+import re
+
+from .digits import to_western_digits
+
+ID_PATTERN = r"(?<!\d)[12]\d{9}(?!\d)"
+MOBILE_PATTERN = r"(?<![\d+])(?:(?:\+|00)?966[\s-]?|0)5\d(?:[\s-]?\d){7}(?!\d)"
+EMAIL_PATTERN = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+
+ID_CONTEXT = ["هوية", "الهوية", "رقم الهوية", "السجل المدني", "اقامة", "إقامة", "national id", "iqama", "id number"]
+MOBILE_CONTEXT = ["جوال", "الجوال", "هاتف", "رقم الجوال", "mobile", "phone", "tel"]
+
+_ID = re.compile(ID_PATTERN)
+_MOBILE = re.compile(MOBILE_PATTERN)
+_EMAIL = re.compile(EMAIL_PATTERN)
+
+
+def luhn_ok(digits: str) -> bool:
+    total = 0
+    for i, ch in enumerate(reversed(digits)):
+        d = int(ch)
+        if i % 2 == 1:
+            d *= 2
+            if d > 9:
+                d -= 9
+        total += d
+    return total % 10 == 0
+
+
+def is_valid_saudi_id(text: str) -> bool:
+    t = to_western_digits(str(text)).strip()
+    return bool(re.fullmatch(r"[12]\d{9}", t)) and luhn_ok(t)
+
+
+def find_saudi_ids(text: str) -> list[str]:
+    t = to_western_digits(str(text))
+    return [m for m in _ID.findall(t) if luhn_ok(m)]
+
+
+def find_saudi_mobiles(text: str) -> list[str]:
+    return _MOBILE.findall(to_western_digits(str(text)))
+
+
+def find_emails(text: str) -> list[str]:
+    return _EMAIL.findall(str(text))
+
+
+def build_saudi_recognizers() -> list:
+    """Presidio PatternRecognizers for SA_NATIONAL_ID and SA_MOBILE. Needs presidio-analyzer."""
+    from presidio_analyzer import Pattern, PatternRecognizer
+
+    class SaudiIdRecognizer(PatternRecognizer):
+        def validate_result(self, pattern_text: str) -> bool:  # checksum, not just shape
+            return is_valid_saudi_id(pattern_text)
+
+    return [
+        SaudiIdRecognizer(supported_entity="SA_NATIONAL_ID", patterns=[Pattern("sa_id", ID_PATTERN, 0.5)],
+                          context=ID_CONTEXT),
+        PatternRecognizer(supported_entity="SA_MOBILE", patterns=[Pattern("sa_mobile", MOBILE_PATTERN, 0.6)],
+                          context=MOBILE_CONTEXT),
+    ]
