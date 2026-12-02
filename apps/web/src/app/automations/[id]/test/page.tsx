@@ -124,3 +124,8 @@
  *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
  *   integration requests; sandbox/** changes need an M1 security review.
  */
+
+// Day-1 build stub added by M1 (WBS 1.1.2) so `next build` passes. Replace it when implementing this page.
+export default function Page() {
+  return null;
+}

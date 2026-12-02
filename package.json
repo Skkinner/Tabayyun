@@ -2,5 +2,19 @@
   "name": "talia",
   "private": true,
   "version": "0.0.0",
-  "_placeholder": "NOT IMPLEMENTED — pnpm workspace root. Scripts (dev, build, test, lint, typecheck, e2e:smoke) and packageManager are added by Member 1 on Day 1 (1.1.2). See docs/development-guide.md#root-configuration-placeholders."
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @talia/web dev",
+    "build": "pnpm --filter @talia/web build",
+    "test": "pnpm --filter @talia/web test",
+    "lint": "pnpm --filter @talia/web lint",
+    "typecheck": "pnpm --filter @talia/web typecheck",
+    "e2e:smoke": "pnpm --filter @talia/web e2e:smoke",
+    "api:dev": "cd apps/api && uv run uvicorn app.main:app --reload --port 8000",
+    "api:test": "cd apps/api && uv run pytest",
+    "api:lint": "cd apps/api && uv run ruff check ."
+  }
 }

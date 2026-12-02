@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/app/page.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.7 Landing page (P0, 2 h); 1.3.8 Landing interactive preview (P1, 1.5 h)
  * Priority: P0
  * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Day-1 stub so / renders; full landing is 1.3.7 (Day 6)
  *
  * Purpose: Explain Tali’a to an enterprise visitor and get them into the workspace with one click.
  *   This is the Next.js App Router page for / ("Landing page").
@@ -115,3 +114,27 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
+
+// Day-1 placeholder so "/" renders; the full landing page is WBS 1.3.7 (Day 6).
+export default function LandingPage() {
+  const t = useTranslations("platform");
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-content flex-col items-start justify-center gap-6 px-6">
+      <div className="flex w-full items-center justify-between">
+        <span className="font-display text-xl font-extrabold text-primary">{t("app.name")}</span>
+        <LanguageSwitch />
+      </div>
+      <h1 className="text-display max-w-2xl">{t("landing.headline")}</h1>
+      <Link
+        href="/dashboard"
+        className="rounded-md bg-primary px-5 py-2.5 font-semibold text-primary-foreground hover:bg-primary/90"
+      >
+        {t("landing.enterWorkspace")}
+      </Link>
+    </main>
+  );
+}
