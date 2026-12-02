@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/contracts/watch-me-work.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.1.3 Contracts v1: TypeScript + Pydantic (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.1.3 Contracts v1 (Day 1)
  *
  * Purpose: Shared TypeScript contract file (Contracts v1, frozen Tue 1 Dec 13:00). The TS file is
  *   the specification; Pydantic models mirror it 1:1 with camelCase on the wire.
@@ -81,3 +80,121 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type { Confidence, ID, ISODate } from "./common";
+
+export type InputMode = "text" | "screenshots" | "video";
+export interface Screenshot {
+  id: ID;
+  fileName: string;
+  mimeType: "image/png" | "image/jpeg" | "image/webp";
+  sizeBytes: number;
+  order: number;
+  objectUrl?: string;
+  description?: string;
+  annotations?: { x: number; y: number; w: number; h: number; note: string }[];
+}
+export interface WorkflowInput {
+  // any non-empty combination of modes is valid
+  workflowId: ID;
+  modes: InputMode[];
+  privacyAcknowledged: boolean;
+  text?: { description: string; tools: string[]; inputs?: string; expectedOutput?: string };
+  screenshots?: Screenshot[];
+  overallDescription?: string;
+  video?: {
+    fileName: string;
+    mimeType: "video/mp4" | "video/webm";
+    sizeBytes: number;
+    durationSec: number;
+    objectUrl?: string;
+  };
+  supportingFiles?: { name: string; sizeBytes: number; kind: string }[];
+  frequencyPerDay?: number;
+  manualSecondsPerRun?: number;
+}
+export interface WorkflowEvidence {
+  source: InputMode;
+  ref: string; // text span id | screenshot id | "t=00:13"
+  startSec?: number;
+  endSec?: number;
+  excerpt?: string;
+}
+export interface WorkflowStep {
+  id: ID;
+  order: number;
+  description: string;
+  application: string;
+  input?: string;
+  output?: string;
+  evidence: WorkflowEvidence[];
+  confidence: Confidence;
+  certainty: "observed" | "inferred" | "user_confirmed";
+  repeated: boolean;
+  repetitionGroup?: string;
+  estimatedSeconds?: number;
+  editedByUser?: boolean;
+}
+export interface Workflow {
+  id: ID;
+  name: string;
+  category: "data_entry" | "reporting" | "consolidation" | "form_filling" | "file_management" | "other";
+  applications: string[];
+  frequency: { perDay: number; workingDaysPerWeek: number };
+  steps: WorkflowStep[];
+  status:
+    | "draft"
+    | "input_ready"
+    | "analyzing"
+    | "analyzed"
+    | "needs_info"
+    | "automation_proposed"
+    | "testing"
+    | "approved"
+    | "not_feasible"
+    | "rejected";
+  createdAt: ISODate;
+  updatedAt: ISODate;
+  demo?: "B";
+}
+export interface AutomationOpportunity {
+  id: ID;
+  workflowId: ID;
+  title: string;
+  stepIds: ID[];
+  feasibility: "high" | "medium" | "low" | "not_feasible";
+  secondsPerTransaction: number;
+  transactionsPerDay: number;
+  workingDaysPerWeek: number;
+  reductionPct: number;
+  weeklyManualHours: number;
+  weeklySavingsHours: number;
+  technology: string[];
+  requiredInputs: string[];
+  expectedOutputs: string[];
+  risks: string[];
+  isEstimate: true;
+}
+export interface AutomationScript {
+  id: ID;
+  opportunityId: ID;
+  language: "python";
+  code: string;
+  libraries: string[];
+  entryPoint: string;
+  inputs: string[];
+  outputs: string[];
+  version: number;
+}
+export interface AutomationTestResult {
+  id: ID;
+  scriptId: ID;
+  status: "queued" | "running" | "passed" | "failed";
+  simulated: boolean; // Q03: false for real sandbox runs
+  logs: { at: ISODate; level: "info" | "warn" | "error"; message: string }[];
+  error?: string;
+  manualDurationSec: number;
+  automatedDurationSec: number;
+  rowsCompared: number;
+  mismatches: number;
+}

@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/app/projects/page.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Day-1 stub rendering in ModuleShell; real page is 1.3.4
  *
  * Purpose: Find, resume and manage AI projects. This is the Next.js App Router page for /projects
  *   ("Project management").
@@ -114,3 +113,15 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import { useTranslations } from "next-intl";
+import { ModuleShell } from "@/components/layout/ModuleShell";
+
+export default function ProjectsPage() {
+  const t = useTranslations("platform");
+  return (
+    <ModuleShell title={t("nav.projects")}>
+      <p className="text-muted">{t("placeholder.comingSoon")}</p>
+    </ModuleShell>
+  );
+}

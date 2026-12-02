@@ -1,3 +1,27 @@
 {
-  "_placeholder": "NOT IMPLEMENTED — platform Arabic messages. See README.md in this folder."
+  "app": {
+    "name": "طليعة",
+    "description": "الأسبوع الأول من كل مشروع ذكاء اصطناعي، ينجزه وكيل ذكي."
+  },
+  "language": {
+    "label": "اللغة",
+    "switchTo": "English"
+  },
+  "shell": {
+    "breadcrumbs": "مسار التنقل",
+    "actions": "إجراءات الصفحة"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "projects": "المشاريع",
+    "automations": "راقبني أعمل",
+    "settings": "الإعدادات"
+  },
+  "landing": {
+    "headline": "الأسبوع الأول من كل مشروع ذكاء اصطناعي، ينجزه وكيل ذكي.",
+    "enterWorkspace": "ادخل مساحة العمل"
+  },
+  "placeholder": {
+    "comingSoon": "تصل هذه الصفحة في إصدار مشترك لاحق."
+  }
 }

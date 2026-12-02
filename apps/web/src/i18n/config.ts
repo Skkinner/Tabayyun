@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/i18n/config.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.1.4 Design tokens, i18n/RTL, ModuleShell, event stub (P0, 2.5 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.1.4 (Day 1, shared release 0.1)
  *
  * Purpose: next-intl configuration without locale routing: supported locales (en, ar), default
  *   locale, cookie name, and the list of message namespaces (platform, discovery, data, wmw).
@@ -57,3 +56,29 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+export const locales = ["en", "ar"] as const;
+export type AppLocale = (typeof locales)[number];
+
+/** Default locale until the team decides otherwise. */
+export const defaultLocale: AppLocale = "en";
+
+/** Cookie written by LanguageSwitch and read by src/i18n/request.ts. */
+export const localeCookie = "NEXT_LOCALE";
+
+/** Message namespaces: the platform namespace plus one per module. */
+export const namespaces = ["platform", "discovery", "data", "wmw"] as const;
+export type Namespace = (typeof namespaces)[number];
+
+export function isLocale(value: unknown): value is AppLocale {
+  return typeof value === "string" && (locales as readonly string[]).includes(value);
+}
+
+/** Resolves any cookie value to a supported locale (unsupported → default). */
+export function resolveLocale(value: unknown): AppLocale {
+  return isLocale(value) ? value : defaultLocale;
+}
+
+export function dirOf(locale: AppLocale): "rtl" | "ltr" {
+  return locale === "ar" ? "rtl" : "ltr";
+}

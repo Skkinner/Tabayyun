@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/vitest.config.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.1.2 Monorepo scaffold: web, api, Docker Compose, CI (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.1.2 (Day 1)
  *
  * Purpose: Vitest configuration for frontend unit/component tests (jsdom, Testing Library setup,
  *   "@" alias).
@@ -58,3 +57,31 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import { globSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
+
+const testGlob = "src/**/tests/**/*.test.{ts,tsx}";
+
+// Skeleton test files that are still briefs (no tests yet) would fail as "no test suite found".
+// Skip them until their owner implements them; they are picked up automatically after that.
+const placeholderTests = globSync(testGlob)
+  .map((file) => file.replaceAll("\\", "/"))
+  .filter((file) => readFileSync(file, "utf8").includes("Status: Not started — PLACEHOLDER"));
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+  },
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: ["./vitest.setup.ts"],
+    include: [testGlob],
+    exclude: ["node_modules/**", ...placeholderTests],
+    css: false,
+  },
+});

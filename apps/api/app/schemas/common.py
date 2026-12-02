@@ -1,6 +1,5 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+# TALI'A (طليعة) — implementation brief (kept for reference).
+# Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
 #
 # File: apps/api/app/schemas/common.py
 # Module: Platform & Core (shared)
@@ -9,7 +8,7 @@
 # WBS Task ID: 1.1.3 Contracts v1: TypeScript + Pydantic (P0, 2 h)
 # Priority: P0
 # Scheduled Date: Tue 1 Dec 2026 (Day 1)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+# Status: Implemented — WBS 1.1.3 Contracts v1 (Day 1)
 #
 # Purpose: Shared Pydantic models mirroring contracts/common.ts, project.ts and agents.ts:
 #   ApiSuccess[T], ApiErrorBody, ApiError, DataOrigin, ErrorCode, Project, NewProjectInput,
@@ -62,3 +61,159 @@
 #   "integration-request", or "contracts" for contract changes) as described in
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
+
+"""Contracts v1 (frozen Tue 1 Dec 13:00): Pydantic mirror of contracts/{common,project,agents}.ts."""
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict
+from pydantic.alias_generators import to_camel
+
+ID = str
+ISODate = str
+Locale = Literal["en", "ar"]
+Confidence = float  # 0..1
+DataOrigin = Literal["simulated", "computed", "user", "ai"]  # "ai" = produced by Claude in live mode (Q01)
+ErrorCode = Literal[
+    "VALIDATION",
+    "UNSUPPORTED_FILE",
+    "FILE_TOO_LARGE",
+    "UPLOAD_FAILED",
+    "NOT_FOUND",
+    "INSUFFICIENT_DATA",
+    "MISSING_TARGET",
+    "SANDBOX_FAILED",
+    "UNKNOWN",
+]
+
+
+class CamelModel(BaseModel):
+    """Base for every contract model: snake_case in Python, camelCase on the wire.
+
+    Serialize with ``model_dump(by_alias=True)`` (FastAPI does this for response models).
+    """
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
+
+
+# ── Envelopes ────────────────────────────────────────────────────────────────
+
+
+class ApiSuccess[T](CamelModel):
+    ok: Literal[True] = True
+    data: T
+    origin: DataOrigin
+    request_id: str
+
+
+class ApiErrorBody(CamelModel):
+    code: ErrorCode
+    message: str
+    details: dict[str, Any] | None = None
+
+
+class ApiError(CamelModel):
+    ok: Literal[False] = False
+    error: ApiErrorBody
+    request_id: str
+
+
+# ── Projects (contracts/project.ts) ──────────────────────────────────────────
+
+ProjectStatus = Literal[
+    "draft",
+    "interviewing",
+    "problem_approved",
+    "data_preparation",
+    "feasibility",
+    "reporting",
+    "completed",
+    "archived",
+]
+DiscoveryStage = Literal[
+    "interview", "problem", "data", "quality", "cleaning", "integration", "feasibility", "report"
+]
+StageState = Literal["not_started", "in_progress", "needs_review", "done", "skipped"]
+
+
+class NewProjectInput(CamelModel):
+    name: str
+    organization: str
+    industry: str
+    initial_problem: str
+    desired_outcome: str
+    notes: str | None = None
+
+
+class Project(NewProjectInput):
+    id: ID
+    status: ProjectStatus
+    current_stage: DiscoveryStage
+    stages: dict[DiscoveryStage, StageState]
+    created_at: ISODate
+    updated_at: ISODate
+    demo: Literal["A", "C"] | None = None
+
+
+# ── Agents (contracts/agents.ts) ─────────────────────────────────────────────
+
+AgentName = Literal[
+    "discovery",
+    "profiling",
+    "cleaning",
+    "matching",
+    "feasibility",
+    "reporting",
+    "workflow_analysis",
+    "automation",
+]
+
+
+class AgentScope(CamelModel):
+    project_id: ID | None = None
+    workflow_id: ID | None = None
+
+
+class ArtifactLink(CamelModel):
+    label: str
+    href: str
+
+
+class AgentEvent(CamelModel):
+    id: ID
+    agent: AgentName
+    scope: AgentScope
+    action: str
+    status: Literal["queued", "running", "succeeded", "warning", "failed", "awaiting_approval"]
+    progress: float | None = None
+    artifact: ArtifactLink | None = None
+    message: str | None = None
+    approval_request_id: ID | None = None
+    at: ISODate
+    simulated: bool
+
+
+class ApprovalOption(CamelModel):
+    value: str
+    label: str
+
+
+class HumanApprovalRequest(CamelModel):
+    id: ID
+    agent: AgentName
+    scope: AgentScope
+    title: str
+    question: str
+    options: list[ApprovalOption]
+    status: Literal["pending", "approved", "rejected", "answered"]
+    answer: str | None = None
+    decided_at: ISODate | None = None
+
+
+class ModuleSummary(CamelModel):
+    """Read by the dashboard from GET /api/<module>/summary."""
+
+    module: Literal["discovery", "data", "wmw"]
+    active: int
+    pending_reviews: int
+    last_activity_at: ISODate | None = None

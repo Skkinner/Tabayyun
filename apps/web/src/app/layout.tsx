@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/app/layout.tsx
  * Module: Platform & Core (shared)
@@ -13,7 +12,7 @@
  * Priority: P0
  * Scheduled Date: Tue 1 Dec – Sun 6 Dec 2026 (Days 1–6) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: In progress — 1.1.4 done (Day 1); 1.3.1 and 5.1.1 pending
  *
  * Purpose: Root layout of the Next.js app: html/body, lang and dir from the locale cookie, fonts,
  *   theme, toaster and global providers. No authentication provider exists by design.
@@ -79,3 +78,43 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+import { Toaster } from "sonner";
+import { dirOf, resolveLocale } from "@/i18n/config";
+import { themeCookie, resolveTheme } from "@/lib/theme";
+import { fontVariables } from "@/styles/fonts";
+import "@/styles/globals.css";
+
+export const metadata: Metadata = {
+  title: "Tali'a | طليعة",
+  description: "The first week of every AI project, done by an agent.",
+};
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = resolveLocale(await getLocale());
+  const messages = await getMessages();
+  const theme = resolveTheme((await cookies()).get(themeCookie)?.value);
+  const dir = dirOf(locale);
+
+  return (
+    <html
+      lang={locale}
+      dir={dir}
+      // "system" leaves data-theme unset so prefers-color-scheme decides (see tokens.css).
+      data-theme={theme === "system" ? undefined : theme}
+      className={fontVariables}
+      suppressHydrationWarning
+    >
+      <body className="bg-background text-text antialiased">
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          {children}
+          <Toaster dir={dir} position={dir === "rtl" ? "bottom-left" : "bottom-right"} />
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

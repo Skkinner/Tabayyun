@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/contracts/discovery.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.1.3 Contracts v1: TypeScript + Pydantic (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.1.3 Contracts v1 (Day 1)
  *
  * Purpose: Shared TypeScript contract file (Contracts v1, frozen Tue 1 Dec 13:00). The TS file is
  *   the specification; Pydantic models mirror it 1:1 with camelCase on the wire.
@@ -75,3 +74,51 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type { DataOrigin, ID, ISODate } from "./common";
+
+export interface InterviewMessage {
+  id: ID;
+  projectId: ID;
+  role: "agent" | "user";
+  kind: "question" | "answer" | "clarification" | "summary";
+  text: string;
+  suggestedAnswers?: string[];
+  fieldsUpdated?: (keyof ProblemStatementFields)[];
+  createdAt: ISODate;
+  origin: DataOrigin;
+}
+export type AiTask =
+  | "forecasting"
+  | "classification"
+  | "regression"
+  | "clustering"
+  | "rule_based"
+  | "automation"
+  | "unknown";
+export interface ProblemStatementFields {
+  businessObjective: string;
+  decisionMaker: string;
+  decisionToImprove: string;
+  currentProcess: string;
+  constraints: string[];
+  decisionFrequency: string;
+  successCriteria: string[];
+  potentialAiTask: AiTask;
+  targetVariable?: string;
+  stakeholders: string[];
+  painPoints: string[];
+  businessImpact: string;
+}
+export interface ProblemStatement extends ProblemStatementFields {
+  id: ID;
+  projectId: ID;
+  version: number;
+  summary: string;
+  assumptions: string[];
+  missingInformation: string[];
+  initialRecommendation: string;
+  status: "draft" | "approved" | "needs_review";
+  approvedAt?: ISODate;
+  origin: DataOrigin;
+}

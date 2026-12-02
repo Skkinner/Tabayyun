@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/contracts/project.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.1.3 Contracts v1: TypeScript + Pydantic (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.1.3 Contracts v1 (Day 1)
  *
  * Purpose: Shared TypeScript contract file (Contracts v1, frozen Tue 1 Dec 13:00). The TS file is
  *   the specification; Pydantic models mirror it 1:1 with camelCase on the wire.
@@ -75,3 +74,53 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type { ID, ISODate } from "./common";
+
+export type ProjectStatus =
+  | "draft"
+  | "interviewing"
+  | "problem_approved"
+  | "data_preparation"
+  | "feasibility"
+  | "reporting"
+  | "completed"
+  | "archived";
+export type DiscoveryStage =
+  | "interview"
+  | "problem"
+  | "data"
+  | "quality"
+  | "cleaning"
+  | "integration"
+  | "feasibility"
+  | "report";
+export type StageState = "not_started" | "in_progress" | "needs_review" | "done" | "skipped";
+export interface Project {
+  id: ID;
+  name: string;
+  organization: string;
+  industry: string;
+  initialProblem: string;
+  desiredOutcome: string;
+  notes?: string;
+  status: ProjectStatus;
+  currentStage: DiscoveryStage;
+  stages: Record<DiscoveryStage, StageState>;
+  createdAt: ISODate;
+  updatedAt: ISODate;
+  demo?: "A" | "C";
+}
+export type NewProjectInput = Pick<
+  Project,
+  "name" | "organization" | "industry" | "initialProblem" | "desiredOutcome" | "notes"
+>;
+export interface ProjectRepository {
+  // M2/M3 use an in-memory adapter until M1's store lands
+  list(): Promise<Project[]>;
+  get(id: ID): Promise<Project | undefined>;
+  create(input: NewProjectInput): Promise<Project>;
+  update(id: ID, patch: Partial<Project>): Promise<Project>;
+  archive(id: ID): Promise<void>;
+  remove(id: ID): Promise<void>;
+}
