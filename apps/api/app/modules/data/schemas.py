@@ -1,49 +1,21 @@
 """Pydantic models for the Data Intelligence module (WBS 3.1.2 · Member 3).
 
 Exact mirror of src/contracts/data.ts (Contracts v1, frozen Tue 1 Dec 13:00), camelCase on the wire.
-The shared envelope (ApiSuccess, ApiError, DataOrigin) comes from app.schemas.common (Member 1);
-until that file is implemented, the local copies below are used with the same shape.
+The shared envelope (ApiSuccess, ApiError, DataOrigin, ErrorCode) and the CamelModel base come from
+app.schemas.common (Member 1, shared release 0.1); this file only adds the data.ts types.
 """
 from __future__ import annotations
 
-from typing import Generic, Literal, TypeVar
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
-from pydantic.alias_generators import to_camel
+from pydantic import Field
 
-T = TypeVar("T")
+# Shared envelope and base model from Member 1 (Contracts v1, shared release 0.1).
+from app.schemas.common import ApiError, ApiErrorBody, ApiSuccess, CamelModel, DataOrigin, ErrorCode  # noqa: F401
 
-
-class Model(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+Model = CamelModel  # camelCase on the wire, unknown fields refused (extra="forbid")
 
 
-# ---- common (owned by Member 1 in app/schemas/common.py; local copy until it is implemented) ----
-DataOrigin = Literal["simulated", "computed", "user", "ai"]  # "ai" added at kickoff (Q01)
-ErrorCode = Literal["VALIDATION", "UNSUPPORTED_FILE", "FILE_TOO_LARGE", "UPLOAD_FAILED", "NOT_FOUND",
-                    "INSUFFICIENT_DATA", "MISSING_TARGET", "SANDBOX_FAILED", "UNKNOWN"]
-
-
-class ApiSuccess(Model, Generic[T]):
-    ok: Literal[True] = True
-    data: T
-    origin: DataOrigin
-    request_id: str
-
-
-class ApiErrorBody(Model):
-    code: ErrorCode
-    message: str
-    details: dict | None = None
-
-
-class ApiError(Model):
-    ok: Literal[False] = False
-    error: ApiErrorBody
-    request_id: str
-
-
-# ---- data.ts ----
 FileKind = Literal["csv", "xlsx", "pdf"]
 ColumnType = Literal["string", "number", "date", "hijri_date", "mixed_date", "category", "id"]
 PiiKind = Literal["national_id", "phone", "name", "email"]

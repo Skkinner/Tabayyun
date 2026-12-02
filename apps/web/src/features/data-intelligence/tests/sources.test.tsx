@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { UploadItem } from "../components/sources/FileCard";
 import { MAX_BYTES, validateFile } from "../components/sources/UploadZone";
-import { canStartAnalysis } from "../hooks/useDatasets";
+import { canStartAnalysis, uploadEvent } from "../hooks/useDatasets";
 
 const item = (status: UploadItem["status"]): UploadItem => ({ key: status, fileName: "f.csv", sizeBytes: 1, status });
 
@@ -33,5 +33,19 @@ describe("canStartAnalysis", () => {
   it("is disabled while a file uploads or has failed", () => {
     expect(canStartAnalysis([item("uploaded"), item("uploading")])).toBe(false);
     expect(canStartAnalysis([item("uploaded"), item("failed")])).toBe(false);
+  });
+});
+
+describe("uploadEvent (Watch-Me-Work)", () => {
+  it("records a finished upload as a profiling AgentEvent", () => {
+    const dataset = { rowCount: 3412, columnCount: 9, origin: "simulated" } as never;
+    const e = uploadEvent("p1", "visits.csv", { ok: true, data: dataset, origin: "simulated", requestId: "r" } as never);
+    expect(e).toMatchObject({ agent: "profiling", scope: { projectId: "p1" }, action: "dataset_uploaded", status: "succeeded", simulated: true });
+    expect(e.message).toBe("visits.csv: 3412 rows, 9 columns");
+  });
+
+  it("records a failed upload", () => {
+    const e = uploadEvent("p1", "x.numbers", { ok: false, error: { code: "UNSUPPORTED_FILE", message: "" }, requestId: "r" } as never);
+    expect(e).toMatchObject({ action: "upload_failed", status: "failed", message: "x.numbers: UNSUPPORTED_FILE" });
   });
 });

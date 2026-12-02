@@ -44,5 +44,9 @@
       "NOT_FOUND": "The file was not found.",
       "UNKNOWN": "Something went wrong. Try again."
     }
+  },
+  "nav": {
+    "projects": "Projects",
+    "project": "Project"
   }
 }

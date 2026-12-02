@@ -1,13 +1,16 @@
 "use client";
-// /projects/[id]/quality — skeleton (WBS 3.1.2 · Member 3). Built in WBS 3.3.2.
+// /projects/[id]/quality — placeholder inside ModuleShell (WBS 3.1.2 · Member 3). Built later in the sprint.
 import { useTranslations } from "next-intl";
+import { use } from "react";
 
-export default function Page() {
+import { DataPageShell } from "@/features/data-intelligence";
+
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const t = useTranslations("data.pages");
   return (
-    <section className="mx-auto w-full max-w-6xl space-y-2 p-6">
-      <h1 className="text-2xl font-semibold">{t("quality")}</h1>
+    <DataPageShell projectId={id} page="quality">
       <p className="text-sm text-muted-foreground">{t("comingSoon")}</p>
-    </section>
+    </DataPageShell>
   );
 }

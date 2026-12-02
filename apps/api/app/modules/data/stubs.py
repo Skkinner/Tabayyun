@@ -10,6 +10,7 @@ import logging
 import tempfile
 import uuid
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 
 log = logging.getLogger("talia.data.stubs")
@@ -43,9 +44,28 @@ def delete(stored: StoredFile) -> None:
     stored.path.unlink(missing_ok=True)
 
 
-# ---------------------------------------------------------------- events (log only)
-def emit(project_id: str, agent: str, message: str, **data: object) -> None:
+# ---------------------------------------------------------------- events (in memory, contract shape)
+# Every event is an AgentEvent from app.schemas.common (Contracts v1), the same shape the web's
+# emitAgentEvent() and the Watch-Me-Work drawer use. core.events (shared release 0.3) replaces
+# this list with the real bus; callers keep the same emit(...) call.
+EVENTS: list = []
+MAX_EVENTS = 200
+
+
+def emit(project_id: str, agent: str, message: str, status: str = "succeeded", simulated: bool = True,
+         **data: object):
+    """Record one agent action. Returns the AgentEvent (validated against the contract)."""
+    from app.schemas.common import AgentEvent  # shared release 0.1
+
+    action = message.lower().replace(" ", "_")
+    detail = ", ".join(f"{k}={v}" for k, v in data.items())
+    event = AgentEvent(id=f"evt_{uuid.uuid4().hex[:10]}", agent=agent, scope={"project_id": project_id},
+                       action=action, status=status, message=f"{message} ({detail})" if detail else message,
+                       at=datetime.now(timezone.utc).isoformat(), simulated=simulated)
+    EVENTS.insert(0, event)
+    del EVENTS[MAX_EVENTS:]
     log.info("event project=%s agent=%s %s %s", project_id, agent, message, data or "")
+    return event
 
 
 # ---------------------------------------------------------------- approvals (in memory)

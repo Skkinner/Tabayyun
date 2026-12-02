@@ -2,9 +2,28 @@
 // useDatasets — upload list state for the Data sources page (WBS 3.3.1 · Member 3).
 import { useCallback, useState } from "react";
 
+import type { AgentEvent } from "@/contracts";
+import { emitAgentEvent } from "@/lib/agent-events";
+
 import type { UploadItem } from "../components/sources/FileCard";
 import { validateFile } from "../components/sources/UploadZone";
-import { getDataService } from "../services/data.service";
+import { getDataService, type DataService } from "../services/data.service";
+
+/** The AgentEvent for one finished upload (pure, so it is unit-tested). */
+export function uploadEvent(
+  projectId: string,
+  fileName: string,
+  res: Awaited<ReturnType<DataService["uploadDataset"]>>,
+): Omit<AgentEvent, "id" | "at"> {
+  return {
+    agent: "profiling",
+    scope: { projectId },
+    action: res.ok ? "dataset_uploaded" : "upload_failed",
+    status: res.ok ? "succeeded" : "failed",
+    message: res.ok ? `${fileName}: ${res.data.rowCount} rows, ${res.data.columnCount} columns` : `${fileName}: ${res.error.code}`,
+    simulated: !res.ok || res.data.origin === "simulated",
+  };
+}
 
 export function canStartAnalysis(items: UploadItem[]): boolean {
   return items.some((i) => i.status === "uploaded") && !items.some((i) => i.status !== "uploaded");
@@ -26,6 +45,7 @@ export function useDatasets(projectId: string) {
         { key, fileName: file.name, sizeBytes: file.size, status: "uploading", file },
       ]);
       const res = await service.uploadDataset(projectId, file);
+      emitAgentEvent(uploadEvent(projectId, file.name, res)); // Watch-Me-Work drawer (shared release 0.1)
       setItems((prev) =>
         prev.map((i) =>
           i.key !== key
