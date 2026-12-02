@@ -1,62 +1,183 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * Watch Me Work mock implementation (WBS 4.1.1). Owner: Member 4.
  *
- * File: apps/web/src/features/watch-me-work/services/wmw.mock.ts
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.1.1 Watch Me Work fixtures (Demo B) (P0, 2 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: wmw.mock: Mock implementation returning the Demo B fixtures (one analysis fixture per
- *   combination C1–C7 + insufficient-info; run 1 failed, run 2 passed).
- *
- * Responsibilities:
- *   - Mock implementation returning the Demo B fixtures (one analysis fixture per combination
- *     C1–C7 + insufficient-info; run 1 failed, run 2 passed).
- *   - Return ApiResponse<T> envelopes in both mock and API mode so callers handle one shape.
- *   - Mock results carry origin "simulated".
- *
- * Implementation Steps:
- *   1. Define the service interface (one method per endpoint the feature uses).
- *   2. Implement it for this mode.
- *   3. Load fixtures from ../mocks (mock) or call lib/api.ts (API).
- *   4. Test that mock and API shapes are identical.
- *
- * Required Technologies:
- *   - TypeScript
- *   - lib/api.ts
- *
- * Expected Interfaces:
- *   - Named exports for the service interface/implementation (see Responsibilities).
- *
- * Dependencies:
- *   - lib/api.ts (M1)
- *   - contracts/watch-me-work.ts
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Fixture missing for a scenario → return ApiError NOT_FOUND, never throw.
- *
- * Acceptance Criteria:
- *   - [WBS 4.1.1] Assets contain no real personal data; expected Excel matches the PDFs.
- *
- * Testing Instructions:
- *   - [WBS 4.1.1] Fixture checks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * Returns the Demo B fixtures from ../mocks (byte-identical to the backend fixtures; see
+ * apps/api/app/modules/wmw/fixtures/build_fixtures.py). State lives in memory for the
+ * session. The analysis fixture is chosen from the saved input combination (C1–C7, or
+ * insufficient for one screenshot alone). Test runs: run 1 fails, run 2 passes.
  */
+import type { ApiResponse, ID } from '@/contracts/common';
+import type {
+  AutomationOpportunity,
+  AutomationScript,
+  AutomationTestResult,
+  Workflow,
+  WorkflowInput,
+} from '@/contracts/watch-me-work';
+
+type WorkflowStatus = Workflow['status'];
+import analysisAll from '../mocks/analysis.all.json';
+import analysisInsufficient from '../mocks/analysis.insufficient.json';
+import analysisScreens from '../mocks/analysis.screens.json';
+import analysisScreensVideo from '../mocks/analysis.screens-video.json';
+import analysisText from '../mocks/analysis.text.json';
+import analysisTextScreens from '../mocks/analysis.text-screens.json';
+import analysisTextVideo from '../mocks/analysis.text-video.json';
+import analysisVideo from '../mocks/analysis.video.json';
+import opportunityFixture from '../mocks/opportunity.demo_b.json';
+import scriptFixture from '../mocks/script.demo_b.json';
+import runFailed from '../mocks/test-run.failed.json';
+import runPassed from '../mocks/test-run.passed.json';
+import workflowsFixture from '../mocks/workflows.json';
+import { computeSavings, MIN_TEXT_CHARS } from './savings';
+import type { AnalysisResult, NewWorkflow, WmwService, WorkflowPatch } from './wmw.service';
+
+const ANALYSIS: Record<string, unknown> = {
+  text: analysisText,
+  screenshots: analysisScreens,
+  video: analysisVideo,
+  'screenshots+text': analysisTextScreens,
+  'text+video': analysisTextVideo,
+  'screenshots+video': analysisScreensVideo,
+  'screenshots+text+video': analysisAll,
+};
+
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+const now = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+const rid = () => `req_mock_${Math.random().toString(36).slice(2, 8)}`;
+const ok = <T>(data: T): ApiResponse<T> => ({ ok: true, data, origin: 'simulated', requestId: rid() });
+const fail = <T>(code: 'NOT_FOUND' | 'INSUFFICIENT_DATA' | 'VALIDATION', message: string): ApiResponse<T> => ({
+  ok: false,
+  error: { code, message },
+  requestId: rid(),
+});
+/** Small delay so loading states are visible in mock mode. */
+const later = <T>(value: T, ms = 250) => new Promise<T>((r) => setTimeout(() => r(value), ms));
+
+let workflows: Workflow[] = clone(workflowsFixture as Workflow[]);
+const inputs = new Map<ID, WorkflowInput>();
+const runs = new Map<ID, number>();
+
+/** Reset in-memory state (tests). */
+export function resetWmwMock(): void {
+  workflows = clone(workflowsFixture as Workflow[]);
+  inputs.clear();
+  runs.clear();
+}
+
+function find(id: ID): Workflow | undefined {
+  return workflows.find((w) => w.id === id);
+}
+
+function usableModes(inp: WorkflowInput): string[] {
+  const m: string[] = [];
+  if (inp.modes.includes('text') && (inp.text?.description.trim().length ?? 0) >= MIN_TEXT_CHARS) m.push('text');
+  if (inp.modes.includes('screenshots') && inp.screenshots?.length) m.push('screenshots');
+  if (inp.modes.includes('video') && inp.video) m.push('video');
+  return m.sort();
+}
+
+export const wmwMockService: WmwService = {
+  async listWorkflows(status?: WorkflowStatus) {
+    const list = workflows
+      .filter((w) => !status || w.status === status)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return later(ok(clone(list)));
+  },
+
+  async getWorkflow(id: ID) {
+    const w = find(id);
+    return later(w ? ok(clone(w)) : fail<Workflow>('NOT_FOUND', `Workflow ${id} not found`));
+  },
+
+  async createWorkflow(input: NewWorkflow) {
+    const ts = now();
+    const w: Workflow = {
+      id: `wf_${Math.random().toString(36).slice(2, 12)}`,
+      name: input.name.trim().replace(/\s+/g, ' '),
+      category: input.category,
+      applications: input.applications,
+      frequency: input.frequency,
+      steps: [],
+      status: 'draft',
+      createdAt: ts,
+      updatedAt: ts,
+    };
+    workflows = [w, ...workflows];
+    return later(ok(clone(w)));
+  },
+
+  async updateWorkflow(id: ID, patch: WorkflowPatch) {
+    const w = find(id);
+    if (!w) return later(fail<Workflow>('NOT_FOUND', `Workflow ${id} not found`));
+    Object.assign(w, clone(patch), { updatedAt: now() });
+    return later(ok(clone(w)));
+  },
+
+  async saveInputs(input: WorkflowInput) {
+    const w = find(input.workflowId);
+    if (!w) return later(fail<WorkflowInput>('NOT_FOUND', 'Workflow not found'));
+    if (!input.privacyAcknowledged) return later(fail<WorkflowInput>('VALIDATION', 'Acknowledge the privacy notice.'));
+    inputs.set(input.workflowId, clone(input));
+    w.status = 'input_ready';
+    w.updatedAt = now();
+    return later(ok(clone(input)));
+  },
+
+  async analyze(id: ID) {
+    const w = find(id);
+    const inp = inputs.get(id);
+    if (!w) return later(fail<AnalysisResult>('NOT_FOUND', 'Workflow not found'));
+    const modes = inp ? usableModes(inp) : [];
+    if (!inp || modes.length === 0) {
+      return later(fail<AnalysisResult>('INSUFFICIENT_DATA', 'Add a description, screenshots or a recording first.'));
+    }
+    const thin =
+      modes.length === 1 &&
+      modes[0] === 'screenshots' &&
+      (inp.screenshots?.length ?? 0) < 2 &&
+      !inp.overallDescription?.trim() &&
+      !inp.screenshots?.some((s) => s.description?.trim());
+    const result = clone((thin ? analysisInsufficient : ANALYSIS[modes.join('+')]) as AnalysisResult);
+    result.workflowId = id;
+    if (result.status === 'analyzed') w.steps = clone(result.steps);
+    w.status = result.status;
+    w.updatedAt = now();
+    return later(ok(result), 900);
+  },
+
+  async getOpportunities(id: ID) {
+    const w = find(id);
+    if (!w) return later(fail<AutomationOpportunity[]>('NOT_FOUND', 'Workflow not found'));
+    if (!w.steps.length) return later(fail<AutomationOpportunity[]>('INSUFFICIENT_DATA', 'Analyse the workflow first.'));
+    const base = clone(opportunityFixture as AutomationOpportunity);
+    const seconds = inputs.get(id)?.manualSecondsPerRun ?? base.secondsPerTransaction;
+    const est = computeSavings(seconds, w.frequency.perDay, w.frequency.workingDaysPerWeek, base.reductionPct);
+    return later(
+      ok([
+        {
+          ...base,
+          id: `opp_${id}`,
+          workflowId: id,
+          stepIds: w.steps.map((s) => s.id),
+          secondsPerTransaction: seconds,
+          transactionsPerDay: w.frequency.perDay,
+          workingDaysPerWeek: w.frequency.workingDaysPerWeek,
+          weeklyManualHours: est.weeklyManualHours,
+          weeklySavingsHours: est.weeklySavingsHours,
+        },
+      ]),
+    );
+  },
+
+  async generateScript(id: ID) {
+    if (!find(id)) return later(fail<AutomationScript>('NOT_FOUND', 'Workflow not found'));
+    return later(ok(clone(scriptFixture as AutomationScript)), 900);
+  },
+
+  async testScript(scriptId: ID) {
+    const n = (runs.get(scriptId) ?? 0) + 1;
+    runs.set(scriptId, n);
+    return later(ok(clone((n === 1 ? runFailed : runPassed) as AutomationTestResult)), 1200);
+  },
+};

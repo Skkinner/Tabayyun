@@ -1,3 +1,101 @@
 {
-  "_placeholder": "NOT IMPLEMENTED — watch-me-work English messages (namespace \"wmw\"). See messages/README.md."
+  "title": "Watch Me Work",
+  "common": {
+    "simulated": "Simulated",
+    "aiGenerated": "AI-generated",
+    "estimate": "est.",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "back": "Back",
+    "notYet": "This step is being built in this sprint. Data on this page will appear here.",
+    "hoursPerWeek": "{hours} h/week"
+  },
+  "status": {
+    "draft": "Draft",
+    "input_ready": "Inputs ready",
+    "analyzing": "Analyzing",
+    "analyzed": "Analyzed",
+    "needs_info": "Needs information",
+    "automation_proposed": "Automation proposed",
+    "testing": "Testing",
+    "approved": "Approved",
+    "not_feasible": "Not feasible",
+    "rejected": "Rejected"
+  },
+  "category": {
+    "data_entry": "Data entry",
+    "reporting": "Reporting",
+    "consolidation": "Consolidation",
+    "form_filling": "Form filling",
+    "file_management": "File management",
+    "other": "Other"
+  },
+  "errors": {
+    "VALIDATION": "Some fields need attention.",
+    "NOT_FOUND": "We couldn't find this workflow.",
+    "INSUFFICIENT_DATA": "There isn't enough information yet.",
+    "FILE_TOO_LARGE": "A file is too large.",
+    "UNSUPPORTED_FILE": "A file type isn't supported.",
+    "UPLOAD_FAILED": "The upload failed.",
+    "SANDBOX_FAILED": "The test run failed.",
+    "MISSING_TARGET": "Required information is missing.",
+    "UNKNOWN": "Something went wrong. Please try again."
+  },
+  "workspace": {
+    "heading": "Watch Me Work",
+    "intro": "Show Tali'a a routine task and get an automation you can test and approve.",
+    "newWorkflow": "New workflow",
+    "kpiWorkflows": "Workflows",
+    "kpiHoursSaved": "Hours saved / week (est.)",
+    "kpiApproved": "Approved automations",
+    "filterLabel": "Status",
+    "filterAll": "All statuses",
+    "colName": "Workflow",
+    "colCategory": "Category",
+    "colStatus": "Status",
+    "colProgress": "Progress",
+    "colSavings": "Est. savings",
+    "open": "Open",
+    "progressLabel": "{percent}% complete",
+    "emptyTitle": "No workflows yet",
+    "emptyBody": "Describe, screenshot or record a task you repeat every day. Tali'a will map the steps.",
+    "emptyFiltered": "No workflows with this status.",
+    "noSavings": "—"
+  },
+  "new": {
+    "heading": "Create workflow",
+    "intro": "Start with the basics. You will add a description, screenshots or a recording next.",
+    "name": "Task name",
+    "namePlaceholder": "e.g. Copy invoice details into Excel",
+    "category": "Category",
+    "categoryPlaceholder": "Choose a category",
+    "applications": "Applications used",
+    "applicationsHint": "Press Enter or comma after each one.",
+    "applicationsPlaceholder": "Outlook, Excel…",
+    "removeTag": "Remove {tag}",
+    "perDay": "Times per day",
+    "workingDays": "Working days per week",
+    "expectedOutcome": "Expected outcome",
+    "expectedOutcomePlaceholder": "What should exist when the task is done?",
+    "optional": "optional",
+    "continue": "Continue",
+    "saving": "Saving…",
+    "prefill": "Use the invoice example",
+    "validation": {
+      "nameRequired": "Enter a task name (at least 3 characters).",
+      "nameTooLong": "Keep the name under 120 characters.",
+      "categoryRequired": "Choose a category.",
+      "perDayInvalid": "Enter how many times a day, from 1 to 10,000.",
+      "workingDaysInvalid": "Enter working days from 1 to 7.",
+      "tooManyApps": "Add at most 12 applications.",
+      "outcomeTooLong": "Keep the expected outcome under 500 characters."
+    }
+  },
+  "routes": {
+    "input": "Inputs",
+    "analysis": "Workflow analysis",
+    "opportunities": "Automation opportunities",
+    "test": "Automation lab",
+    "results": "Automation results"
+  }
 }

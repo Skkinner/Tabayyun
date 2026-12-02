@@ -1,0 +1,21 @@
+{
+  "id": "scr_demo_b_v1",
+  "opportunityId": "opp_demo_b",
+  "language": "python",
+  "libraries": [
+    "pdfplumber",
+    "openpyxl",
+    "pathlib",
+    "re",
+    "datetime"
+  ],
+  "entryPoint": "invoice_to_excel.py",
+  "inputs": [
+    "/in/*.pdf"
+  ],
+  "outputs": [
+    "/out/invoices.xlsx"
+  ],
+  "version": 1,
+  "code": "\"\"\"Copy invoice number, date and total from PDF invoices into Excel (generated, v1).\"\"\"\nimport re\nfrom pathlib import Path\n\nimport pdfplumber\nfrom openpyxl import Workbook\n\nNUMBER = re.compile(r\"Invoice Number:\\s*(\\S+)\")\nDATE = re.compile(r\"Invoice Date:\\s*([0-9/]+)\")\nTOTAL = re.compile(r\"^Total \\(SAR\\)\\s*([0-9,.]+)\", re.M)\n\nwb = Workbook()\nws = wb.active\nws.append([\"invoice_number\", \"invoice_date\", \"total\"])\nfor pdf_path in sorted(Path(\"/in\").glob(\"*.pdf\")):\n    with pdfplumber.open(pdf_path) as pdf:\n        text = \"\\n\".join(page.extract_text() or \"\" for page in pdf.pages)\n    number, date, total = NUMBER.search(text), DATE.search(text), TOTAL.search(text)\n    if not (number and date and total):\n        print(f\"SKIPPED {pdf_path.name}: fields not found\")\n        continue\n    ws.append([number.group(1), date.group(1), float(total.group(1).replace(\",\", \"\"))])\nwb.save(Path(\"/out\") / \"invoices.xlsx\")\n"
+}

@@ -1,61 +1,62 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/hooks/useWorkflows.ts
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.2.1 Workspace and create workflow (front + back) (P0, 2.5 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: useWorkflows — React hook: List/create workflows.
- *
- * Responsibilities:
- *   - List/create workflows.
- *   - Returns { data, status, error, actions } so components stay presentational.
- *   - Delegates I/O to the feature service (mock or API chosen by configuration).
- *
- * Implementation Steps:
- *   1. Define the return type using contract types.
- *   2. Call the feature service; map ApiError to the error field.
- *   3. Expose loading/empty/error status for the page states.
- *   4. Unit-test with the mock service.
- *
- * Required Technologies:
- *   - React hooks
- *   - Zustand (when shared state is needed)
- *
- * Expected Interfaces:
- *   - export function useWorkflows(…): { data; status; error; …actions }
- *
- * Dependencies:
- *   - [WBS 4.2.1 depends on] 1.1.3
- *   - features/watch-me-work/services
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Component unmounts during a request → ignore the late result.
- *   - Retry after an LLM failure must not duplicate a message or decision.
- *
- * Acceptance Criteria:
- *   - [WBS 4.2.1] Workflows persist in DB; validation AR/EN.
- *
- * Testing Instructions:
- *   - [WBS 4.2.1] API + UI tests.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * useWorkflows — list, filter and create workflows (WBS 4.2.1). Owner: Member 4.
+ * Returns { data, status, error, origin, actions } so components stay presentational.
  */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ErrorCode } from '@/contracts/common';
+import type { Workflow } from '@/contracts/watch-me-work';
+import { getWmwService, type NewWorkflow, type WorkflowStatus } from '../services/wmw.service';
+
+export type LoadStatus = 'loading' | 'empty' | 'success' | 'error';
+
+export interface UseWorkflows {
+  data: Workflow[];
+  status: LoadStatus;
+  error: { code: ErrorCode; message: string } | null;
+  origin: 'simulated' | 'computed' | 'user' | 'ai' | null;
+  filter: WorkflowStatus | 'all';
+  setFilter(f: WorkflowStatus | 'all'): void;
+  refresh(): Promise<void>;
+  create(input: NewWorkflow): Promise<{ ok: true; workflow: Workflow } | { ok: false; code: ErrorCode; message: string }>;
+}
+
+export function useWorkflows(initialFilter: WorkflowStatus | 'all' = 'all'): UseWorkflows {
+  const [data, setData] = useState<Workflow[]>([]);
+  const [status, setStatus] = useState<LoadStatus>('loading');
+  const [error, setError] = useState<UseWorkflows['error']>(null);
+  const [origin, setOrigin] = useState<UseWorkflows['origin']>(null);
+  const [filter, setFilter] = useState<WorkflowStatus | 'all'>(initialFilter);
+  const seq = useRef(0);
+
+  const refresh = useCallback(async () => {
+    const mine = ++seq.current;
+    setStatus('loading');
+    setError(null);
+    const svc = await getWmwService();
+    const res = await svc.listWorkflows(filter === 'all' ? undefined : filter);
+    if (mine !== seq.current) return; // a newer request superseded this one
+    if (res.ok) {
+      setData(res.data);
+      setOrigin(res.origin);
+      setStatus(res.data.length ? 'success' : 'empty');
+    } else {
+      setError({ code: res.error.code, message: res.error.message });
+      setStatus('error');
+    }
+  }, [filter]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const create = useCallback<UseWorkflows['create']>(async (input) => {
+    const svc = await getWmwService();
+    const res = await svc.createWorkflow(input);
+    if (!res.ok) return { ok: false, code: res.error.code, message: res.error.message };
+    setData((d) => [res.data, ...d]);
+    return { ok: true, workflow: res.data };
+  }, []);
+
+  return { data, status, error, origin, filter, setFilter, refresh, create };
+}

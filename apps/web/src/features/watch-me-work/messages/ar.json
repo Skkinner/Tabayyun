@@ -1,3 +1,101 @@
 {
-  "_placeholder": "NOT IMPLEMENTED — watch-me-work Arabic messages (namespace \"wmw\"). See messages/README.md."
+  "title": "شاهدني أعمل",
+  "common": {
+    "simulated": "محاكاة",
+    "aiGenerated": "مولَّد بالذكاء الاصطناعي",
+    "estimate": "تقديري",
+    "retry": "أعد المحاولة",
+    "loading": "جارٍ التحميل…",
+    "back": "رجوع",
+    "notYet": "هذه الخطوة قيد البناء في هذا السبرنت، وستظهر بياناتها هنا.",
+    "hoursPerWeek": "{hours} ساعة/أسبوع"
+  },
+  "status": {
+    "draft": "مسودة",
+    "input_ready": "المدخلات جاهزة",
+    "analyzing": "قيد التحليل",
+    "analyzed": "تم التحليل",
+    "needs_info": "يحتاج معلومات",
+    "automation_proposed": "أتمتة مقترحة",
+    "testing": "قيد الاختبار",
+    "approved": "معتمد",
+    "not_feasible": "غير مجدٍ",
+    "rejected": "مرفوض"
+  },
+  "category": {
+    "data_entry": "إدخال بيانات",
+    "reporting": "إعداد تقارير",
+    "consolidation": "تجميع بيانات",
+    "form_filling": "تعبئة نماذج",
+    "file_management": "إدارة ملفات",
+    "other": "أخرى"
+  },
+  "errors": {
+    "VALIDATION": "بعض الحقول تحتاج إلى تصحيح.",
+    "NOT_FOUND": "لم نجد سير العمل هذا.",
+    "INSUFFICIENT_DATA": "المعلومات المتوفرة غير كافية بعد.",
+    "FILE_TOO_LARGE": "أحد الملفات أكبر من الحد المسموح.",
+    "UNSUPPORTED_FILE": "نوع أحد الملفات غير مدعوم.",
+    "UPLOAD_FAILED": "تعذّر رفع الملف.",
+    "SANDBOX_FAILED": "فشل تشغيل الاختبار.",
+    "MISSING_TARGET": "هناك معلومات مطلوبة ناقصة.",
+    "UNKNOWN": "حدث خطأ ما. حاول مرة أخرى."
+  },
+  "workspace": {
+    "heading": "شاهدني أعمل",
+    "intro": "اعرض على طليعة مهمة تكررها، واحصل على أتمتة تختبرها وتعتمدها.",
+    "newWorkflow": "سير عمل جديد",
+    "kpiWorkflows": "مسارات العمل",
+    "kpiHoursSaved": "الساعات الموفَّرة أسبوعيًا (تقديري)",
+    "kpiApproved": "أتمتة معتمدة",
+    "filterLabel": "الحالة",
+    "filterAll": "كل الحالات",
+    "colName": "سير العمل",
+    "colCategory": "الفئة",
+    "colStatus": "الحالة",
+    "colProgress": "التقدم",
+    "colSavings": "التوفير التقديري",
+    "open": "فتح",
+    "progressLabel": "مكتمل بنسبة {percent}%",
+    "emptyTitle": "لا توجد مسارات عمل بعد",
+    "emptyBody": "صف مهمة تكررها كل يوم، أو أرفق لقطات شاشة أو تسجيلًا لها، وستحدد طليعة خطواتها.",
+    "emptyFiltered": "لا توجد مسارات عمل بهذه الحالة.",
+    "noSavings": "—"
+  },
+  "new": {
+    "heading": "إنشاء سير عمل",
+    "intro": "ابدأ بالمعلومات الأساسية، ثم أضف وصفًا أو لقطات شاشة أو تسجيلًا في الخطوة التالية.",
+    "name": "اسم المهمة",
+    "namePlaceholder": "مثال: نسخ بيانات الفواتير إلى Excel",
+    "category": "الفئة",
+    "categoryPlaceholder": "اختر فئة",
+    "applications": "التطبيقات المستخدمة",
+    "applicationsHint": "اضغط Enter أو فاصلة بعد كل تطبيق.",
+    "applicationsPlaceholder": "Outlook، Excel…",
+    "removeTag": "إزالة {tag}",
+    "perDay": "عدد المرات يوميًا",
+    "workingDays": "أيام العمل في الأسبوع",
+    "expectedOutcome": "النتيجة المتوقعة",
+    "expectedOutcomePlaceholder": "ما الذي يجب أن يكون جاهزًا عند انتهاء المهمة؟",
+    "optional": "اختياري",
+    "continue": "متابعة",
+    "saving": "جارٍ الحفظ…",
+    "prefill": "استخدم مثال الفواتير",
+    "validation": {
+      "nameRequired": "أدخل اسم المهمة (3 أحرف على الأقل).",
+      "nameTooLong": "يجب ألا يتجاوز الاسم 120 حرفًا.",
+      "categoryRequired": "اختر فئة.",
+      "perDayInvalid": "أدخل عدد المرات يوميًا من 1 إلى 10,000.",
+      "workingDaysInvalid": "أدخل أيام العمل من 1 إلى 7.",
+      "tooManyApps": "أضف 12 تطبيقًا على الأكثر.",
+      "outcomeTooLong": "يجب ألا تتجاوز النتيجة المتوقعة 500 حرف."
+    }
+  },
+  "routes": {
+    "input": "المدخلات",
+    "analysis": "تحليل سير العمل",
+    "opportunities": "فرص الأتمتة",
+    "test": "مختبر الأتمتة",
+    "results": "نتائج الأتمتة"
+  }
 }

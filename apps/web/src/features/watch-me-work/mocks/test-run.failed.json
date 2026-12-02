@@ -1,0 +1,38 @@
+{
+  "id": "run_1",
+  "scriptId": "scr_demo_b_v1",
+  "status": "failed",
+  "simulated": true,
+  "logs": [
+    {
+      "at": "2026-12-01T10:00:00Z",
+      "level": "info",
+      "message": "Static checks passed (6 imports, all allow-listed)"
+    },
+    {
+      "at": "2026-12-01T10:00:01Z",
+      "level": "info",
+      "message": "Container started: no network, 512 MB, 1 CPU, 30 s limit"
+    },
+    {
+      "at": "2026-12-01T10:00:04Z",
+      "level": "warn",
+      "message": "SKIPPED INV-1007.pdf: fields not found"
+    },
+    {
+      "at": "2026-12-01T10:00:05Z",
+      "level": "info",
+      "message": "Wrote /out/invoices.xlsx (9 rows)"
+    },
+    {
+      "at": "2026-12-01T10:00:06Z",
+      "level": "error",
+      "message": "Comparison: 9 of 10 expected rows matched; invoice dates are Hijri, expected Gregorian"
+    }
+  ],
+  "error": "Dates were written in Hijri; the expected file uses Gregorian dates.",
+  "manualDurationSec": 250,
+  "automatedDurationSec": 6,
+  "rowsCompared": 10,
+  "mismatches": 10
+}

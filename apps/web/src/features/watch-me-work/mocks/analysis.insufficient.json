@@ -1,0 +1,15 @@
+{
+  "workflowId": "wf_demo_b",
+  "combination": "C2",
+  "status": "needs_info",
+  "steps": [],
+  "clarificationQuestions": [
+    "One screenshot is not enough to see the routine. What happens before and after this screen?",
+    "Which application do you open first?",
+    "How many times a day do you repeat this task?"
+  ],
+  "conflicts": [],
+  "repetitions": [],
+  "promptVersion": "wmw/analysis.v1",
+  "origin": "simulated"
+}
