@@ -1,0 +1,536 @@
+{
+  "fps": 2,
+  "durationSec": 302.5,
+  "loops": 11,
+  "loopLength": 6,
+  "steps": [
+    {
+      "loop": 1,
+      "step": 1,
+      "application": "Outlook",
+      "description": "Open next invoice PDF attachment",
+      "startSec": 0.0,
+      "endSec": 4.0
+    },
+    {
+      "loop": 1,
+      "step": 2,
+      "application": "Adobe Reader",
+      "description": "Copy invoice number",
+      "startSec": 4.0,
+      "endSec": 8.5
+    },
+    {
+      "loop": 1,
+      "step": 3,
+      "application": "Excel",
+      "description": "Paste invoice number into column B",
+      "startSec": 8.5,
+      "endSec": 12.5
+    },
+    {
+      "loop": 1,
+      "step": 4,
+      "application": "Adobe Reader",
+      "description": "Copy invoice date (Hijri)",
+      "startSec": 12.5,
+      "endSec": 17.5
+    },
+    {
+      "loop": 1,
+      "step": 5,
+      "application": "Excel",
+      "description": "Copy total and paste into column D",
+      "startSec": 17.5,
+      "endSec": 23.5
+    },
+    {
+      "loop": 1,
+      "step": 6,
+      "application": "Adobe Reader",
+      "description": "Save and close the PDF",
+      "startSec": 23.5,
+      "endSec": 27.5
+    },
+    {
+      "loop": 2,
+      "step": 1,
+      "application": "Outlook",
+      "description": "Open next invoice PDF attachment",
+      "startSec": 27.5,
+      "endSec": 31.5
+    },
+    {
+      "loop": 2,
+      "step": 2,
+      "application": "Adobe Reader",
+      "description": "Copy invoice number",
+      "startSec": 31.5,
+      "endSec": 36.0
+    },
+    {
+      "loop": 2,
+      "step": 3,
+      "application": "Excel",
+      "description": "Paste invoice number into column B",
+      "startSec": 36.0,
+      "endSec": 40.0
+    },
+    {
+      "loop": 2,
+      "step": 4,
+      "application": "Adobe Reader",
+      "description": "Copy invoice date (Hijri)",
+      "startSec": 40.0,
+      "endSec": 45.0
+    },
+    {
+      "loop": 2,
+      "step": 5,
+      "application": "Excel",
+      "description": "Copy total and paste into column D",
+      "startSec": 45.0,
+      "endSec": 51.0
+    },
+    {
+      "loop": 2,
+      "step": 6,
+      "application": "Adobe Reader",
+      "description": "Save and close the PDF",
+      "startSec": 51.0,
+      "endSec": 55.0
+    },
+    {
+      "loop": 3,
+      "step": 1,
+      "application": "Outlook",
+      "description": "Open next invoice PDF attachment",
+      "startSec": 55.0,
+      "endSec": 59.0
+    },
+    {
+      "loop": 3,
+      "step": 2,
+      "application": "Adobe Reader",
+      "description": "Copy invoice number",
+      "startSec": 59.0,
+      "endSec": 63.5
+    },
+    {
+      "loop": 3,
+      "step": 3,
+      "application": "Excel",
+      "description": "Paste invoice number into column B",
+      "startSec": 63.5,
+      "endSec": 67.5
+    },
+    {
+      "loop": 3,
+      "step": 4,
+      "application": "Adobe Reader",
+      "description": "Copy invoice date (Hijri)",
+      "startSec": 67.5,
+      "endSec": 72.5
+    },
+    {
+      "loop": 3,
+      "step": 5,
+      "application": "Excel",
+      "description": "Copy total and paste into column D",
+      "startSec": 72.5,
+      "endSec": 78.5
+    },
+    {
+      "loop": 3,
+      "step": 6,
+      "application": "Adobe Reader",
+      "description": "Save and close the PDF",
+      "startSec": 78.5,
+      "endSec": 82.5
+    },
+    {
+      "loop": 4,
+      "step": 1,
+      "application": "Outlook",
+      "description": "Open next invoice PDF attachment",
+      "startSec": 82.5,
+      "endSec": 86.5
+    },
+    {
+      "loop": 4,
+      "step": 2,
+      "application": "Adobe Reader",
+      "description": "Copy invoice number",
+      "startSec": 86.5,
+      "endSec": 91.0
+    },
+    {
+      "loop": 4,
+      "step": 3,
+      "application": "Excel",
+      "description": "Paste invoice number into column B",
+      "startSec": 91.0,
+      "endSec": 95.0
+    },
+    {
+      "loop": 4,
+      "step": 4,
+      "application": "Adobe Reader",
+      "description": "Copy invoice date (Hijri)",
+      "startSec": 95.0,
+      "endSec": 100.0
+    },
+    {
+      "loop": 4,
+      "step": 5,
+      "application": "Excel",
+      "description": "Copy total and paste into column D",
+      "startSec": 100.0,
+      "endSec": 106.0
+    },
+    {
+      "loop": 4,
+      "step": 6,
+      "application": "Adobe Reader",
+      "description": "Save and close the PDF",
+      "startSec": 106.0,
+      "endSec": 110.0
+    },
+    {
+      "loop": 5,
+      "step": 1,
+      "application": "Outlook",
+      "description": "Open next invoice PDF attachment",
+      "startSec": 110.0,
+      "endSec": 114.0
+    },
+    {
+      "loop": 5,
+      "step": 2,
+      "application": "Adobe Reader",
+      "description": "Copy invoice number",
+      "startSec": 114.0,
+      "endSec": 118.5
+    },
+    {
+      "loop": 5,
+      "step": 3,
+      "application": "Excel",
+      "description": "Paste invoice number into column B",
+      "startSec": 118.5,
+      "endSec": 122.5
+    },
+    {
+      "loop": 5,
+      "step": 4,
+      "application": "Adobe Reader",
+      "description": "Copy invoice date (Hijri)",
+      "startSec": 122.5,
+      "endSec": 127.5
+    },
+    {
+      "loop": 5,
+      "step": 5,
+      "application": "Excel",
+      "description": "Copy total and paste into column D",
+      "startSec": 127.5,
+      "endSec": 133.5
+    },
+    {
+      "loop": 5,
+      "step": 6,
+      "application": "Adobe Reader",
+      "description": "Save and close the PDF",
+      "startSec": 133.5,
+      "endSec": 137.5
+    },
+    {
+      "loop": 6,
+      "step": 1,
+      "application": "Outlook",
+      "description": "Open next invoice PDF attachment",
+      "startSec": 137.5,
+      "endSec": 141.5
+    },
+    {
+      "loop": 6,
+      "step": 2,
+      "application": "Adobe Reader",
+      "description": "Copy invoice number",
+      "startSec": 141.5,
+      "endSec": 146.0
+    },
+    {
+      "loop": 6,
+      "step": 3,
+      "application": "Excel",
+      "description": "Paste invoice number into column B",
+      "startSec": 146.0,
+      "endSec": 150.0
+    },
+    {
+      "loop": 6,
+      "step": 4,
+      "application": "Adobe Reader",
+      "description": "Copy invoice date (Hijri)",
+      "startSec": 150.0,
+      "endSec": 155.0
+    },
+    {
+      "loop": 6,
+      "step": 5,
+      "application": "Excel",
+      "description": "Copy total and paste into column D",
+      "startSec": 155.0,
+      "endSec": 161.0
+    },
+    {
+      "loop": 6,
+      "step": 6,
+      "application": "Adobe Reader",
+      "description": "Save and close the PDF",
+      "startSec": 161.0,
+      "endSec": 165.0
+    },
+    {
+      "loop": 7,
+      "step": 1,
+      "application": "Outlook",
+      "description": "Open next invoice PDF attachment",
+      "startSec": 165.0,
+      "endSec": 169.0
+    },
+    {
+      "loop": 7,
+      "step": 2,
+      "application": "Adobe Reader",
+      "description": "Copy invoice number",
+      "startSec": 169.0,
+      "endSec": 173.5
+    },
+    {
+      "loop": 7,
+      "step": 3,
+      "application": "Excel",
+      "description": "Paste invoice number into column B",
+      "startSec": 173.5,
+      "endSec": 177.5
+    },
+    {
+      "loop": 7,
+      "step": 4,
+      "application": "Adobe Reader",
+      "description": "Copy invoice date (Hijri)",
+      "startSec": 177.5,
+      "endSec": 182.5
+    },
+    {
+      "loop": 7,
+      "step": 5,
+      "application": "Excel",
+      "description": "Copy total and paste into column D",
+      "startSec": 182.5,
+      "endSec": 188.5
+    },
+    {
+      "loop": 7,
+      "step": 6,
+      "application": "Adobe Reader",
+      "description": "Save and close the PDF",
+      "startSec": 188.5,
+      "endSec": 192.5
+    },
+    {
+      "loop": 8,
+      "step": 1,
+      "application": "Outlook",
+      "description": "Open next invoice PDF attachment",
+      "startSec": 192.5,
+      "endSec": 196.5
+    },
+    {
+      "loop": 8,
+      "step": 2,
+      "application": "Adobe Reader",
+      "description": "Copy invoice number",
+      "startSec": 196.5,
+      "endSec": 201.0
+    },
+    {
+      "loop": 8,
+      "step": 3,
+      "application": "Excel",
+      "description": "Paste invoice number into column B",
+      "startSec": 201.0,
+      "endSec": 205.0
+    },
+    {
+      "loop": 8,
+      "step": 4,
+      "application": "Adobe Reader",
+      "description": "Copy invoice date (Hijri)",
+      "startSec": 205.0,
+      "endSec": 210.0
+    },
+    {
+      "loop": 8,
+      "step": 5,
+      "application": "Excel",
+      "description": "Copy total and paste into column D",
+      "startSec": 210.0,
+      "endSec": 216.0
+    },
+    {
+      "loop": 8,
+      "step": 6,
+      "application": "Adobe Reader",
+      "description": "Save and close the PDF",
+      "startSec": 216.0,
+      "endSec": 220.0
+    },
+    {
+      "loop": 9,
+      "step": 1,
+      "application": "Outlook",
+      "description": "Open next invoice PDF attachment",
+      "startSec": 220.0,
+      "endSec": 224.0
+    },
+    {
+      "loop": 9,
+      "step": 2,
+      "application": "Adobe Reader",
+      "description": "Copy invoice number",
+      "startSec": 224.0,
+      "endSec": 228.5
+    },
+    {
+      "loop": 9,
+      "step": 3,
+      "application": "Excel",
+      "description": "Paste invoice number into column B",
+      "startSec": 228.5,
+      "endSec": 232.5
+    },
+    {
+      "loop": 9,
+      "step": 4,
+      "application": "Adobe Reader",
+      "description": "Copy invoice date (Hijri)",
+      "startSec": 232.5,
+      "endSec": 237.5
+    },
+    {
+      "loop": 9,
+      "step": 5,
+      "application": "Excel",
+      "description": "Copy total and paste into column D",
+      "startSec": 237.5,
+      "endSec": 243.5
+    },
+    {
+      "loop": 9,
+      "step": 6,
+      "application": "Adobe Reader",
+      "description": "Save and close the PDF",
+      "startSec": 243.5,
+      "endSec": 247.5
+    },
+    {
+      "loop": 10,
+      "step": 1,
+      "application": "Outlook",
+      "description": "Open next invoice PDF attachment",
+      "startSec": 247.5,
+      "endSec": 251.5
+    },
+    {
+      "loop": 10,
+      "step": 2,
+      "application": "Adobe Reader",
+      "description": "Copy invoice number",
+      "startSec": 251.5,
+      "endSec": 256.0
+    },
+    {
+      "loop": 10,
+      "step": 3,
+      "application": "Excel",
+      "description": "Paste invoice number into column B",
+      "startSec": 256.0,
+      "endSec": 260.0
+    },
+    {
+      "loop": 10,
+      "step": 4,
+      "application": "Adobe Reader",
+      "description": "Copy invoice date (Hijri)",
+      "startSec": 260.0,
+      "endSec": 265.0
+    },
+    {
+      "loop": 10,
+      "step": 5,
+      "application": "Excel",
+      "description": "Copy total and paste into column D",
+      "startSec": 265.0,
+      "endSec": 271.0
+    },
+    {
+      "loop": 10,
+      "step": 6,
+      "application": "Adobe Reader",
+      "description": "Save and close the PDF",
+      "startSec": 271.0,
+      "endSec": 275.0
+    },
+    {
+      "loop": 11,
+      "step": 1,
+      "application": "Outlook",
+      "description": "Open next invoice PDF attachment",
+      "startSec": 275.0,
+      "endSec": 279.0
+    },
+    {
+      "loop": 11,
+      "step": 2,
+      "application": "Adobe Reader",
+      "description": "Copy invoice number",
+      "startSec": 279.0,
+      "endSec": 283.5
+    },
+    {
+      "loop": 11,
+      "step": 3,
+      "application": "Excel",
+      "description": "Paste invoice number into column B",
+      "startSec": 283.5,
+      "endSec": 287.5
+    },
+    {
+      "loop": 11,
+      "step": 4,
+      "application": "Adobe Reader",
+      "description": "Copy invoice date (Hijri)",
+      "startSec": 287.5,
+      "endSec": 292.5
+    },
+    {
+      "loop": 11,
+      "step": 5,
+      "application": "Excel",
+      "description": "Copy total and paste into column D",
+      "startSec": 292.5,
+      "endSec": 298.5
+    },
+    {
+      "loop": 11,
+      "step": 6,
+      "application": "Adobe Reader",
+      "description": "Save and close the PDF",
+      "startSec": 298.5,
+      "endSec": 302.5
+    }
+  ]
+}
