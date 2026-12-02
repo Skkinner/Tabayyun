@@ -8,7 +8,7 @@ Every response is the ApiResponse envelope from section 16:
 
 Endpoint status on Day 1:
     workflows CRUD + status ................. live (DB)
-    POST /workflows/{id}/inputs ............. metadata (JSON); multipart upload on Day 2
+    POST /workflows/{id}/inputs ............. multipart upload (files) or JSON metadata
     POST /workflows/{id}/analyze ............ agent (MOCK fixtures until the gateway lands)
     GET  /workflows/{id}/opportunities ...... calculator numbers + fixture advice
     POST /workflows/{id}/script, /scripts/{id}/test ... fixtures until 4.6.1
@@ -24,6 +24,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
+from pydantic import ValidationError
 from sqlmodel import Session
 
 from . import public, stubs
@@ -114,12 +115,82 @@ def delete_workflow(workflow_id: str, session: Session = SessionDep):
 # ------------------------------------------------------------------ inputs and analysis
 
 
-@router.post("/workflows/{workflow_id}/inputs")
-def save_inputs(workflow_id: str, body: WorkflowInput, session: Session = SessionDep):
+_UPLOAD_DOC = {
+    "requestBody": {
+        "content": {
+            "multipart/form-data": {
+                "schema": {
+                    "type": "object",
+                    "required": ["meta"],
+                    "properties": {
+                        "meta": {"type": "string", "description": "UploadMeta as JSON"},
+                        "screenshots": {"type": "array", "items": {"type": "string", "format": "binary"}},
+                        "video": {"type": "string", "format": "binary"},
+                        "supportingFiles": {"type": "array", "items": {"type": "string", "format": "binary"}},
+                    },
+                }
+            },
+            "application/json": {"schema": {"$ref": "#/components/schemas/WorkflowInput"}},
+        }
+    }
+}
+
+
+async def _read_capped(file: Any, limit: int) -> inputs_service.Upload:
+    """Read at most ``limit`` + 1 bytes so an oversized upload never fills memory."""
+    data = await file.read(limit + 1)
+    await file.close()
+    return inputs_service.Upload(name=file.filename or "file", data=data[:limit], truncated=len(data) > limit)
+
+
+@router.post("/workflows/{workflow_id}/inputs", openapi_extra=_UPLOAD_DOC)
+async def save_inputs(workflow_id: str, request: Request, session: Session = SessionDep):
+    """multipart/form-data (real files, WBS 4.3.2) or application/json (metadata only, mock mode)."""
     w = wf.get(session, workflow_id)
-    if body.workflow_id != workflow_id:
-        raise AppError("VALIDATION", "workflowId in the body does not match the URL.")
-    saved = inputs_service.save_metadata(session, body)
+    ctype = request.headers.get("content-type", "")
+    if ctype.startswith(("multipart/form-data", "application/x-www-form-urlencoded")):
+        try:
+            form = await request.form(
+                max_files=inputs_service.MAX_SCREENSHOTS + inputs_service.MAX_SUPPORTING_FILES + 1
+            )
+        except Exception as e:  # malformed body or too many parts
+            raise AppError("VALIDATION", "The upload could not be read.") from e
+        raw_meta = form.get("meta")
+        if not isinstance(raw_meta, str):
+            raise AppError("VALIDATION", "The meta field is missing.")
+        try:
+            meta = inputs_service.UploadMeta.model_validate_json(raw_meta)
+        except ValidationError as e:
+            details = {"errors": [{"loc": list(x["loc"]), "msg": x["msg"]} for x in e.errors()]}
+            raise AppError("VALIDATION", "Some fields are invalid.", details) from e
+
+        def _files(key: str) -> list:
+            return [f for f in form.getlist(key) if not isinstance(f, str)]
+
+        if len(_files("screenshots")) > inputs_service.MAX_SCREENSHOTS:
+            raise AppError("VALIDATION", f"At most {inputs_service.MAX_SCREENSHOTS} screenshots.")
+        shots = [await _read_capped(f, inputs_service.MAX_IMAGE_BYTES) for f in _files("screenshots")]
+        videos = _files("video")
+        if len(videos) > 1:
+            raise AppError("VALIDATION", "Upload one recording only.")
+        video = await _read_capped(videos[0], inputs_service.MAX_VIDEO_BYTES) if videos else None
+        support = [
+            await _read_capped(f, inputs_service.MAX_SUPPORTING_BYTES) for f in _files("supportingFiles")
+        ]
+        saved = inputs_service.save_upload(
+            session, workflow_id, meta, screenshots=shots, video=video, supporting=support
+        )
+    elif ctype.startswith("application/json"):
+        try:
+            body = WorkflowInput.model_validate_json(await request.body())
+        except ValidationError as e:
+            details = {"errors": [{"loc": list(x["loc"]), "msg": x["msg"]} for x in e.errors()]}
+            raise AppError("VALIDATION", "Some fields are invalid.", details) from e
+        if body.workflow_id != workflow_id:
+            raise AppError("VALIDATION", "workflowId in the body does not match the URL.")
+        saved = inputs_service.save_metadata(session, body)
+    else:
+        raise AppError("UNSUPPORTED_FILE", "Send multipart/form-data or JSON.", status=415)
     if w.status != "input_ready":
         wf.set_status(session, workflow_id, "input_ready")
     return _envelope_ok(saved.dump(), "user")
@@ -142,12 +213,16 @@ def analyze_workflow(workflow_id: str, session: Session = SessionDep):
         raise AppError("INSUFFICIENT_DATA", "Add a description, screenshots or a recording first.")
     wf.set_status(session, workflow_id, "analyzing")
     try:
-        result = analysis_agent.analyze(workflow_id, inp, name=w.name)
+        result = analysis_agent.analyze(
+            workflow_id, inp, name=w.name, load_image=inputs_service.image_loader(session, workflow_id)
+        )
     except AppError:
         wf.set_status(session, workflow_id, "input_ready")
         raise
     if result.status == "analyzed":
         wf.update_steps(session, workflow_id, result.steps, by_user=False)
+        # Privacy: the recording is removed once its steps are extracted (WBS 4.3.2).
+        inputs_service.delete_recording(session, workflow_id)
     wf.set_status(session, workflow_id, result.status)
     return _envelope_ok(result.dump(), result.origin)
 
