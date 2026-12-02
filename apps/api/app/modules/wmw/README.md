@@ -1,6 +1,30 @@
 # Watch Me Work module (backend) — README
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+> **In progress (Day 1 done).** The brief below is from `talia-full-stack-plan-wbs.html`; the final README is written on Day 7 (5.4.4).
+
+## Status — Tue 1 Dec (Day 1)
+
+| Area | State |
+|---|---|
+| Schemas (`schemas.py`) | Pydantic mirror of section 16 + Q01 (`origin: "ai"`) and Q03 (`simulated: bool`) |
+| Stubs (`stubs.py`) | LLM (mock), storage, events, approvals, errors, DB — same signatures as `core/*`; swap at releases 0.2/0.3 |
+| Fixtures (`fixtures/`) | C1–C7 + insufficient, workflows, opportunity, script, test runs, summary — built by `build_fixtures.py`, copied to the web mocks |
+| Demo B assets (`data/demo_b/`) | Synthetic: 10 invoice PDFs, expected.xlsx, 5 screenshots, ground truth; video via `--video` (not committed, 12 MB) |
+| Workflows CRUD + status machine | Done (SQLModel) |
+| Router | All endpoints reachable; analyze/opportunities/script/test on fixtures until their tasks land |
+| Analysis agent | LangGraph graph: gate → text → screenshots → video (Day 3) → merge → repetition → conflicts |
+| Pure services | static checks + allow-list, savings calculator, Excel compare (Hijri-aware), repetition detection |
+| Sandbox image | `sandbox/Dockerfile` written; not built yet (Docker Desktop was off) |
+
+## Run it now (before M1's `main.py`)
+
+```bash
+cd apps/api
+python app/modules/wmw/fixtures/build_fixtures.py      # regenerate JSON fixtures (+ web mocks)
+python data/demo_b/generate_assets.py --video          # regenerate Demo B assets
+python -m pytest app/modules/wmw/tests                 # 107 tests
+uvicorn app.modules.wmw.dev_app:app --reload --port 8004   # standalone API, LLM_MODE=mock
+```
 
 **File:** `apps/api/app/modules/wmw/README.md`  
 **Module:** Watch Me Work  

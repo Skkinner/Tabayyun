@@ -1,90 +1,210 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/wmw/router.py
-# Module: Watch Me Work
-# Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
-# Branch: feature/watch-me-work
-# WBS Task ID: 4.1.2 Routes, router and schemas skeleton (P0, 1 h); 4.2.1 Workspace and create
-#   workflow (front + back) (P0, 2.5 h); 4.3.2 Input upload API (P0, 1.5 h); 4.4.1 Workflow analysis
-#   agent: text + screenshots (P0, 5 h); 4.5.1 Opportunities and time-saving calculator (P0, 2.5 h);
-#   4.6.1 Script generation and Docker sandbox runner (P0, 4.5 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Sun 6 Dec 2026 (Days 1–6) · includes Friday 4 Dec half day (~4 h at
-#   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: FastAPI router for Watch Me Work endpoints. Day 1 returns fixtures; services wired as
-#   they land.
-#
-# Responsibilities:
-#   - GET / POST /api/workflows; GET/PATCH /api/workflows/{id} (step edits).
-#   - POST /api/workflows/{id}/inputs → WorkflowInput.
-#   - POST /api/workflows/{id}/analyze → Workflow (steps) or INSUFFICIENT_DATA with clarification
-#     questions.
-#   - GET /api/workflows/{id}/opportunities → AutomationOpportunity[].
-#   - POST /api/workflows/{id}/script → AutomationScript; POST /api/scripts/{id}/test →
-#     AutomationTestResult.
-#   - GET /api/wmw/summary → ModuleSummary (path to confirm with M1).
-#
-# Implementation Steps:
-#   1. Create APIRouter tag "wmw".
-#   2. Day 1: fixture responses.
-#   3. Wire services and agents.
-#   4. Analysis and sandbox runs as background tasks with events (Workflow Analysis Agent,
-#      Automation Agent).
-#   5. Smoke test OpenAPI.
-#
-# Required Technologies:
-#   - Python 3.12
-#   - FastAPI
-#   - Pydantic v2
-#
-# Expected Interfaces:
-#   - router: APIRouter
-#
-# Dependencies:
-#   - [WBS 4.1.2 depends on] 1.1.2
-#   - [WBS 4.2.1 depends on] 1.1.3
-#   - [WBS 4.3.2 depends on] 1.2.3 (local temp until then)
-#   - [WBS 4.4.1 depends on] 1.2.2 (MOCK until then)
-#   - [WBS 4.5.1 depends on] 4.4.1
-#   - [WBS 4.6.1 depends on] 4.4.1
-#
-# Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
-#   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
-#   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
-#   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
-#   to Compose on D3.
-#
-# Edge Cases:
-#   - Analyze with no valid inputs → INSUFFICIENT_DATA.
-#   - Test while a run is in progress → return current run.
-#
-# Acceptance Criteria:
-#   - [WBS 4.1.2] Routes reachable; OpenAPI shows endpoints.
-#   - [WBS 4.2.1] Workflows persist in DB; validation AR/EN.
-#   - [WBS 4.3.2] Rejects bad types/sizes with ErrorCode; recording file removed after analysis
-#     (test).
-#   - [WBS 4.4.1] Demo B text-only and screenshots-only produce the 6 expected steps or a
-#     clarification; every step has evidence.
-#   - [WBS 4.5.1] Formula unit-tested (Demo B 4.17 h); estimates labeled until tested.
-#   - [WBS 4.6.1] Demo B script processes 10 invoices with ≥ 9/10 rows matching; forbidden imports
-#     rejected before running; never runs in the browser or the API process.
-#   - OpenAPI shows endpoints.
-#
-# Testing Instructions:
-#   - [WBS 4.1.2] Smoke tests.
-#   - [WBS 4.2.1] API + UI tests.
-#   - [WBS 4.3.2] pytest.
-#   - [WBS 4.4.1] Eval on 10 tasks (5.4.2).
-#   - [WBS 4.5.1] Calculator tests.
-#   - [WBS 4.6.1] pytest with stub script + real container run.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
-#   dependency on Discovery or Data at any point (section 25); it must not import their internals.
-#   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
-#   integration requests; sandbox/** changes need an M1 security review.
+"""Watch Me Work HTTP API (WBS 4.1.2, 4.2.1; later endpoints start on fixtures).
+
+Owner: Member 4 (feature/watch-me-work). M1 mounts ``router`` in app/main.py.
+
+Every response is the ApiResponse envelope from section 16:
+    {"ok": true,  "data": ..., "origin": "simulated|computed|user|ai", "requestId": "..."}
+    {"ok": false, "error": {"code": ErrorCode, "message": ..., "details": ...}, "requestId": "..."}
+
+Endpoint status on Day 1:
+    workflows CRUD + status ................. live (DB)
+    POST /workflows/{id}/inputs ............. metadata (JSON); multipart upload on Day 2
+    POST /workflows/{id}/analyze ............ agent (MOCK fixtures until the gateway lands)
+    GET  /workflows/{id}/opportunities ...... calculator numbers + fixture advice
+    POST /workflows/{id}/script, /scripts/{id}/test ... fixtures until 4.6.1
+    GET  /wmw/summary ....................... live (DB)
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
+from sqlmodel import Session
+
+from . import public, stubs
+from .agents import analysis as analysis_agent
+from .schemas import (
+    AutomationOpportunity,
+    AutomationScript,
+    AutomationTestResult,
+    NewWorkflowInput,
+    WorkflowInput,
+    WorkflowPatch,
+    WorkflowStatus,
+)
+from .services import inputs as inputs_service
+from .services import workflows as wf
+from .services.opportunities import compute_savings
+from .stubs import AppError, new_id
+
+
+def _envelope_ok(data: Any, origin: str) -> dict:
+    return {"ok": True, "data": data, "origin": origin, "requestId": new_id("req")}
+
+
+def _envelope_err(code: str, message: str, details: dict | None = None) -> dict:
+    err: dict[str, Any] = {"code": code, "message": message}
+    if details:
+        err["details"] = details
+    return {"ok": False, "error": err, "requestId": new_id("req")}
+
+
+class EnvelopeRoute(APIRoute):
+    """Turns AppError / validation errors into the error envelope for this router only."""
+
+    def get_route_handler(self) -> Callable:
+        handler = super().get_route_handler()
+
+        async def wrapped(request: Request):
+            try:
+                return await handler(request)
+            except AppError as e:
+                return JSONResponse(_envelope_err(e.code, e.message, e.details), status_code=e.status)
+            except RequestValidationError as e:
+                details = {"errors": [{"loc": list(x["loc"]), "msg": x["msg"]} for x in e.errors()]}
+                return JSONResponse(
+                    _envelope_err("VALIDATION", "Some fields are invalid.", details), status_code=422
+                )
+
+        return wrapped
+
+
+router = APIRouter(prefix="/api", tags=["wmw"], route_class=EnvelopeRoute)
+SessionDep = Depends(stubs.get_session)
+
+
+def _mock_origin() -> str:
+    return "simulated" if stubs.llm_mode() == "mock" else "ai"
+
+
+# ------------------------------------------------------------------ workflows
+
+
+@router.get("/workflows")
+def list_workflows(status: WorkflowStatus | None = None, session: Session = SessionDep):
+    return _envelope_ok([w.dump() for w in wf.list_workflows(session, status)], "computed")
+
+
+@router.post("/workflows", status_code=201)
+def create_workflow(body: NewWorkflowInput, session: Session = SessionDep):
+    return _envelope_ok(wf.create(session, body).dump(), "user")
+
+
+@router.get("/workflows/{workflow_id}")
+def get_workflow(workflow_id: str, session: Session = SessionDep):
+    return _envelope_ok(wf.get(session, workflow_id).dump(), "computed")
+
+
+@router.patch("/workflows/{workflow_id}")
+def patch_workflow(workflow_id: str, body: WorkflowPatch, session: Session = SessionDep):
+    return _envelope_ok(wf.patch(session, workflow_id, body).dump(), "user")
+
+
+@router.delete("/workflows/{workflow_id}")
+def delete_workflow(workflow_id: str, session: Session = SessionDep):
+    wf.delete(session, workflow_id)
+    return _envelope_ok({"id": workflow_id, "deleted": True}, "user")
+
+
+# ------------------------------------------------------------------ inputs and analysis
+
+
+@router.post("/workflows/{workflow_id}/inputs")
+def save_inputs(workflow_id: str, body: WorkflowInput, session: Session = SessionDep):
+    w = wf.get(session, workflow_id)
+    if body.workflow_id != workflow_id:
+        raise AppError("VALIDATION", "workflowId in the body does not match the URL.")
+    saved = inputs_service.save_metadata(session, body)
+    if w.status != "input_ready":
+        wf.set_status(session, workflow_id, "input_ready")
+    return _envelope_ok(saved.dump(), "user")
+
+
+@router.get("/workflows/{workflow_id}/inputs")
+def get_inputs(workflow_id: str, session: Session = SessionDep):
+    wf.get(session, workflow_id)
+    inp = inputs_service.get(session, workflow_id)
+    if not inp:
+        raise AppError("NOT_FOUND", "No inputs saved for this workflow yet.", status=404)
+    return _envelope_ok(inp.dump(), "user")
+
+
+@router.post("/workflows/{workflow_id}/analyze")
+def analyze_workflow(workflow_id: str, session: Session = SessionDep):
+    w = wf.get(session, workflow_id)
+    inp = inputs_service.get(session, workflow_id)
+    if not inp:
+        raise AppError("INSUFFICIENT_DATA", "Add a description, screenshots or a recording first.")
+    wf.set_status(session, workflow_id, "analyzing")
+    try:
+        result = analysis_agent.analyze(workflow_id, inp, name=w.name)
+    except AppError:
+        wf.set_status(session, workflow_id, "input_ready")
+        raise
+    if result.status == "analyzed":
+        wf.update_steps(session, workflow_id, result.steps, by_user=False)
+    wf.set_status(session, workflow_id, result.status)
+    return _envelope_ok(result.dump(), result.origin)
+
+
+# ------------------------------------------------------------------ opportunities, script, test
+
+
+@router.get("/workflows/{workflow_id}/opportunities")
+def opportunities(workflow_id: str, reduction_pct: float = 90, session: Session = SessionDep):
+    w = wf.get(session, workflow_id)
+    if not w.steps:
+        raise AppError("INSUFFICIENT_DATA", "Analyse the workflow before estimating savings.")
+    inp = inputs_service.get(session, workflow_id)
+    seconds = (inp.manual_seconds_per_run if inp and inp.manual_seconds_per_run else None) or sum(
+        s.estimated_seconds or 0 for s in w.steps
+    )
+    est = compute_savings(seconds, w.frequency.per_day, w.frequency.working_days_per_week, reduction_pct)
+    advice = stubs.load_fixture("opportunity.demo_b.json")  # LLM advice replaces this in 4.5.1
+    opp = AutomationOpportunity.model_validate(
+        {
+            **advice,
+            "id": f"opp_{workflow_id}",
+            "workflowId": workflow_id,
+            "stepIds": [s.id for s in w.steps],
+            "secondsPerTransaction": seconds,
+            "transactionsPerDay": w.frequency.per_day,
+            "workingDaysPerWeek": w.frequency.working_days_per_week,
+            "reductionPct": reduction_pct,
+            "weeklyManualHours": est.weeklyManualHours,
+            "weeklySavingsHours": est.weeklySavingsHours,
+        }
+    )
+    return _envelope_ok([opp.dump()], "computed")
+
+
+@router.post("/workflows/{workflow_id}/script")
+def generate_script(workflow_id: str, session: Session = SessionDep):
+    wf.get(session, workflow_id)
+    script = AutomationScript.model_validate(stubs.load_fixture("script.demo_b.json"))
+    return _envelope_ok(script.dump(), _mock_origin())
+
+
+_RUNS: dict[str, int] = {}
+
+
+@router.post("/scripts/{script_id}/test")
+def test_script(script_id: str):
+    """Fixture behaviour until 4.6.1: first run fails, the repaired second run passes."""
+    n = _RUNS[script_id] = _RUNS.get(script_id, 0) + 1
+    fixture = "test-run.failed.json" if n == 1 else "test-run.passed.json"
+    result = AutomationTestResult.model_validate(stubs.load_fixture(fixture))
+    return _envelope_ok(result.dump(), "simulated")
+
+
+# ------------------------------------------------------------------ dashboard
+
+
+@router.get("/wmw/summary")
+def summary(session: Session = SessionDep):
+    return _envelope_ok(public.get_module_summary(session).dump(), "computed")

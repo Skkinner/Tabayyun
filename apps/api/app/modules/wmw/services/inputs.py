@@ -1,64 +1,65 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/wmw/services/inputs.py
-# Module: Watch Me Work
-# Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
-# Branch: feature/watch-me-work
-# WBS Task ID: 4.3.2 Input upload API (P0, 1.5 h)
-# Priority: P0
-# Scheduled Date: Wed 2 Dec 2026 (Day 2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Input upload service: save screenshots/video via core storage, persist WorkflowInput,
-#   enforce limits (images ≤ 10 MB, ≤ 20; video ≤ 200 MB; PNG/JPEG/WebP; MP4/WebM); delete
-#   recordings automatically after steps are extracted (keyframes kept, blurred) and log the
-#   deletion.
-#
-# Responsibilities:
-#   - Validation with ErrorCode.
-#   - Deletion after analysis.
-#   - Recordings stay on the client's servers (idea risk "Private data in recordings"): storage is
-#     the self-hosted private volume, never a third-party service.
-#
-# Implementation Steps:
-#   1. Implement validation.
-#   2. Store via core storage (temp until D3).
-#   3. Deletion hook called by analysis completion.
-#   4. pytest: bad types/sizes rejected; recording removed after analysis.
-#
-# Required Technologies:
-#   - FastAPI UploadFile
-#   - core storage
-#
-# Expected Interfaces:
-#   - save_inputs(workflow_id, form) -> WorkflowInput
-#   - delete_recording(workflow_id)
-#
-# Dependencies:
-#   - [WBS 4.3.2 depends on] 1.2.3 (local temp until then)
-#
-# Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
-#   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
-#   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
-#   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
-#   to Compose on D3.
-#
-# Edge Cases:
-#   - Privacy not acknowledged → VALIDATION.
-#   - Supporting files ≤ 5 × 10 MB.
-#
-# Acceptance Criteria:
-#   - [WBS 4.3.2] Rejects bad types/sizes with ErrorCode; recording file removed after analysis
-#     (test).
-#
-# Testing Instructions:
-#   - [WBS 4.3.2] pytest.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
-#   dependency on Discovery or Data at any point (section 25); it must not import their internals.
-#   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
-#   integration requests; sandbox/** changes need an M1 security review.
+"""Workflow inputs (WBS 4.3.2). Owner: Member 4.
+
+Day 1: the WorkflowInput metadata (modes, text, screenshot/video descriptors) is validated
+and persisted so analysis can run in MOCK mode. Day 2 adds the multipart upload
+(save_inputs(workflow_id, form)) that stores the files through core storage (wmw stub until
+release 0.3) and delete_recording(workflow_id) after analysis.
+"""
+
+from __future__ import annotations
+
+from sqlalchemy import JSON, Column
+from sqlmodel import Field, Session, SQLModel
+
+from ..schemas import WorkflowInput
+from ..stubs import AppError, now_iso
+
+MAX_SCREENSHOTS = 20
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_VIDEO_BYTES = 200 * 1024 * 1024
+MAX_SUPPORTING_FILES = 5
+
+
+class WorkflowInputRow(SQLModel, table=True):
+    __tablename__ = "wmw_workflow_input"
+
+    workflow_id: str = Field(primary_key=True)
+    data: dict = Field(sa_column=Column(JSON, nullable=False))
+    updated_at: str
+
+
+def validate(inp: WorkflowInput) -> None:
+    if not inp.modes:
+        raise AppError("VALIDATION", "Choose at least one input method.")
+    if not inp.privacy_acknowledged:
+        raise AppError("VALIDATION", "Acknowledge the privacy notice.")
+    shots = inp.screenshots or []
+    if len(shots) > MAX_SCREENSHOTS:
+        raise AppError("VALIDATION", f"At most {MAX_SCREENSHOTS} screenshots.", {"max": MAX_SCREENSHOTS})
+    for s in shots:
+        if s.size_bytes > MAX_IMAGE_BYTES:
+            raise AppError("FILE_TOO_LARGE", f"{s.file_name} is larger than 10 MB.", {"file": s.file_name})
+    if inp.video and inp.video.size_bytes > MAX_VIDEO_BYTES:
+        raise AppError(
+            "FILE_TOO_LARGE", f"{inp.video.file_name} is larger than 200 MB.", {"file": inp.video.file_name}
+        )
+    if len(inp.supporting_files or []) > MAX_SUPPORTING_FILES:
+        raise AppError("VALIDATION", f"At most {MAX_SUPPORTING_FILES} supporting files.")
+
+
+def save_metadata(session: Session, inp: WorkflowInput) -> WorkflowInput:
+    validate(inp)
+    row = session.get(WorkflowInputRow, inp.workflow_id)
+    data = inp.model_dump(by_alias=True, exclude_none=True, mode="json")
+    if row:
+        row.data, row.updated_at = data, now_iso()
+    else:
+        row = WorkflowInputRow(workflow_id=inp.workflow_id, data=data, updated_at=now_iso())
+    session.add(row)
+    session.commit()
+    return inp
+
+
+def get(session: Session, workflow_id: str) -> WorkflowInput | None:
+    row = session.get(WorkflowInputRow, workflow_id)
+    return WorkflowInput.model_validate(row.data) if row else None

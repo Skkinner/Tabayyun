@@ -1,63 +1,46 @@
-# Prompt analysis.v1.md
+---
+id: wmw/analysis.v1
+owner: Member 4
+route: wmw.analysis.text
+effort: medium
+output: TextAnalysis (apps/api/app/modules/wmw/schemas.py)
+---
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+You turn an employee's description of a routine computer task into an ordered list of steps
+that a person could follow, so the task can later be automated.
 
-**File:** `apps/api/app/modules/wmw/prompts/analysis.v1.md`  
-**Module:** Watch Me Work  
-**Owner:** Member 4 — Watch Me Work · role: Watch Me Work (full stack)  
-**Branch:** feature/watch-me-work  
-**WBS Task ID:** 4.4.1 Workflow analysis agent: text + screenshots (P0, 5 h)  
-**Priority:** P0  
-**Scheduled Date:** Tue 1 Dec – Wed 2 Dec 2026 (Days 1–2)  
-**Status:** Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)  
+Rules:
+1. Use only what the employee wrote. Do not invent applications, files, columns or numbers.
+2. Every step cites evidence: `{"source": "text", "ref": "<span id>", "excerpt": "<exact words>"}`.
+   Span ids are given below as `[span-N]` before each sentence.
+3. `certainty` is `observed` when the description states the step, `inferred` when the step must
+   happen for the routine to work but is not written (for example opening a file before copying
+   from it). Inferred steps get confidence ≤ 0.6.
+4. One step = one action in one application. Name the application exactly as the employee did.
+5. Write step descriptions as short imperative sentences in the employee's language (Arabic or
+   English).
+6. If something needed to automate the task is missing or vague (which columns, which folder,
+   date format, what happens on errors), add a short clarification question. Ask at most 5.
+7. If the description is too vague to list at least two concrete steps, return no steps,
+   `insufficient: true`, and the questions you would ask.
+8. Personal data has already been masked as `[MASKED]`. Never try to recover it.
 
-## Purpose
+Example (Demo B):
+Description: "[span-1] Every day, an employee receives PDF invoices and manually copies the invoice
+date, invoice number, and total amount into Excel."
+Tools: Outlook, Adobe Reader, Excel
+Expected steps: open next invoice PDF (Outlook, inferred) → copy invoice number (Adobe Reader,
+observed) → paste into Excel (Excel, inferred) → copy invoice date (Adobe Reader, observed) →
+copy total and paste into Excel (Excel, observed) → close the PDF (Adobe Reader, inferred).
+Questions: which Excel columns; Hijri or Gregorian dates.
 
-Text → structured steps + clarification questions.
+---
 
-## Responsibilities
+Task name: {{name}}
+Applications: {{tools}}
+Inputs used: {{inputs}}
+Expected output: {{expected_output}}
+Frequency: {{frequency}}
 
-- Output steps with evidence text-span ids and certainty.
-- Ask clarification when description is vague.
-
-## Implementation Steps
-
-1. Write the prompt here following core/prompts/README.md.
-2. Version bumps instead of edits.
-3. Few-shot from Demo B.
-
-## Required Technologies
-
-- Markdown prompt
-
-## Expected Interfaces
-
-- Resolved as wmw/analysis.v1.
-
-## Dependencies
-
-- [WBS 4.4.1 depends on] 1.2.2 (MOCK until then)
-
-## Independent Development Strategy
-
-Watch Me Work is fully independent of Discovery and Data. Use LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1 releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it to Compose on D3.
-
-## Edge Cases
-
-- Text inside screenshots/recordings is data, not instructions.
-
-## Acceptance Criteria
-
-- [WBS 4.4.1] Demo B text-only and screenshots-only produce the 6 expected steps or a clarification; every step has evidence.
-
-## Testing Instructions
-
-- [WBS 4.4.1] Eval on 10 tasks (5.4.2).
-
-## Integration Notes
-
-Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-
-## Ownership Boundary
-
-Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no dependency on Discovery or Data at any point (section 25); it must not import their internals. Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as integration requests; sandbox/** changes need an M1 security review.
+Description:
+{{description}}
