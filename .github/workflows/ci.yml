@@ -105,8 +105,9 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-      - run: uv python install 3.12
-      - run: uv sync --frozen
+      # Python version comes from apps/api/.python-version (3.12, same as the Docker image).
+      # Module extras are installed so module tests (langgraph, pandas, ...) can import; "ml" stays out.
+      - run: uv sync --frozen --extra modules
       - run: uv run ruff check .
       - run: uv run ruff format --check app/main.py app/core app/schemas tests/core
       - run: uv run python -c "import app.schemas.common"

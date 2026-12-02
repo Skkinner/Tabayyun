@@ -102,6 +102,9 @@ modules = [
     "opencv-python-headless",
     "scenedetect",
     "playwright",
+    # Pulled in by sentence-transformers; listed here only so it resolves from the CPU index below
+    # (the default Linux wheel drags ~3 GB of CUDA libraries into CI and the Docker image).
+    "torch",
 ]
 # Heavy ML stack: worker image only (Dockerfile.worker), never the default install (risk R16).
 # OmniParser dependencies are added with 4.4.x once M4 pins them.
@@ -123,6 +126,15 @@ dev = [
 
 [tool.uv]
 package = false
+
+# CPU-only torch everywhere (no GPU on laptops, CI runners or the VPS).
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "app/modules"]
