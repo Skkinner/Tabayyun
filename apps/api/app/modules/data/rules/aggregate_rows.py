@@ -49,6 +49,13 @@ def detect_aggregate_rows(df: pd.DataFrame, column: str | None = None) -> list[i
     return [int(i) for i, row in df[cols].iterrows() if any(is_total_label(v) for v in row)]
 
 
+def _rounding_tolerance(cells, n: int) -> float:
+    """Rounded decimals may not add up exactly: 0.4741 + 0.1579 + 0.3505 + 0.0105 + 0.0071 = 1.0001.
+    Allow half a unit of the last decimal per row. Whole numbers must add up exactly."""
+    decimals = max((len(str(c).split(".")[1]) for c in cells if "." in str(c)), default=0)
+    return 1e-6 if decimals == 0 else n * 0.5 * 10 ** -decimals
+
+
 def verify_total(df: pd.DataFrame, row: int, previous_total: int | None = None) -> bool | None:
     """True when every numeric cell of `row` equals the sum of the rows above it.
 
@@ -78,9 +85,8 @@ def verify_total(df: pd.DataFrame, row: int, previous_total: int | None = None) 
         values = [parse_number(v) for v in block[col]]
         if not values or any(v is None for v in values):
             continue
-        numbers = values
         checked = True
-        if abs(sum(numbers) - total) > 1e-6:
+        if abs(sum(values) - total) > _rounding_tolerance(block[col], len(values)):
             return False
     return True if checked else None
 

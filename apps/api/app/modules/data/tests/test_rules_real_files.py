@@ -120,3 +120,64 @@ def test_tiny_file_gets_insufficient_data_warning():
 
     df = load("trainees_q3_2025_tiny.csv")
     assert len(df) == 1 and profile_warnings(df) == ["INSUFFICIENT_DATA"]
+
+
+def test_road_traffic_rates_agree_but_population_base_jumps():
+    """MOH road traffic file: per-100k rates for injuries and deaths imply the same population
+    each year (to 0.05%), but that population is not smooth: 30.98M (2017) → 30.06M (2019) →
+    31.55M (2020) → 30.79M (2021). Rates across years may use different population estimates."""
+    df = load("moh_road_traffic_injuries_deaths_2014_2023.csv", header=1)
+    assert df.columns[3] == " Injuries per 100,000 Population"          # leading space in the header
+    implied = {}
+    for _, r in df.iterrows():
+        by_injuries = parse_number(r.iloc[1]) / float(r.iloc[3]) * 1e5
+        by_deaths = parse_number(r.iloc[2]) / float(r.iloc[4]) * 1e5
+        assert abs(by_injuries - by_deaths) / by_deaths < 0.0005
+        implied[int(r.iloc[0])] = by_deaths / 1e6
+    assert implied[2019] < implied[2017] and implied[2021] < implied[2020]
+
+
+def test_prisons_file_table_pasted_twice_and_rounded_shares():
+    """Prisons visits (fiscal 1441/1442 and 1442/1443): an Excel sheet saved with pandas
+    ("Unnamed: 0" … headers), the same table pasted twice (columns A–E and K–O), Hijri fiscal years
+    written backwards ("1442/1441ه"), and shares that add up to 1.0001 because of rounding."""
+    raw = load("prisons_visits_fiscal_1441_1443.csv", header=None)
+    assert raw.iloc[0, 0] == "Unnamed: 0" and raw.iloc[3, 1] == "1442/1441ه"
+    left = raw.iloc[5:11, 0:5].reset_index(drop=True)
+    right = raw.iloc[13:19, 10:15].reset_index(drop=True)
+    right.columns = left.columns
+    assert left.equals(right)                                   # the copy is identical
+    left.columns = ["place", "share_1442", "count_1442", "share_1443", "count_1443"]
+    result = aggregate_rows.check_aggregate_rows(left)
+    assert [c.before for c in result.changes] == ["الإجمالي "] and result.findings == []
+
+
+def test_complaints_regions_as_columns_and_one_region_missing():
+    """Complaints by region (fiscal 1441/1442, 1442/1443): the table is turned on its side (regions
+    are columns), and only 12 of the 13 regions are there: Al Baha is missing."""
+    raw = load("complaints_by_region_fiscal_1441_1443.csv", header=None)
+    header = [v for v in raw.iloc[3, 1:13]]
+    found = {regions.canonicalize_region(v)[0] for v in header}
+    assert len(found) == 12 and None not in found
+    assert {r.name_en for r in regions.load_regions().values()} - found == {"Al Baha"}
+
+
+def test_complaints_year_rows_are_data_not_totals():
+    """'الإجمالي لعام 1443/1442ه' starts with 'الإجمالي' but it is the year's data row:
+    dropping it would delete the whole table. Counts add up to the total column (7,703 and 4,593)."""
+    raw = load("complaints_by_region_fiscal_1441_1443.csv", header=None)
+    assert not aggregate_rows.is_total_label(raw.iloc[5, 0])
+    for row in (5, 7):
+        counts = [parse_number(v) for v in raw.iloc[row, 1:13]]
+        assert sum(counts) == parse_number(raw.iloc[row, 13])
+
+
+def test_cbahi_file_holds_another_dataset():
+    """Listed on the portal as 'CBAHI-accredited private hospitals', but the CSV holds disease
+    rates (Typhoid, Salmonella …) by year: the wrong file was published. Also: 3 empty trailing
+    columns, and a footnote mark 'Salmonella*' with no footnote."""
+    df = load("cbahi_private_hospitals_WRONG_CONTENT.csv")
+    assert "Disease" in df.columns and not any("hospital" in c.lower() for c in df.columns)
+    empty = [c for c in df.columns if (df[c] == "").all()]
+    assert len(empty) == 3
+    assert "Salmonella*" in df["Disease"].tolist()
