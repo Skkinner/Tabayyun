@@ -7,7 +7,6 @@
     "retry": "Try again",
     "loading": "Loading…",
     "back": "Back",
-    "notYet": "This step is being built in this sprint. Data on this page will appear here.",
     "hoursPerWeek": "{hours} h/week"
   },
   "status": {

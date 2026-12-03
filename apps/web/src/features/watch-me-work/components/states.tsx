@@ -5,7 +5,7 @@
  * (src/components/shared, release 0.3). Same props shape, so the swap is an import change.
  */
 import type { ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ErrorCode } from '@/contracts/common';
 
 export function Skeleton({ rows = 3 }: { rows?: number }) {
@@ -26,6 +26,16 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
       {action && <div className="mt-2">{action}</div>}
     </div>
   );
+}
+
+/**
+ * Error text for an ErrorCode. Server messages are English, so they are added only in the
+ * English UI; the Arabic UI shows the translated code alone (no mixed-language sentences).
+ */
+export function useErrorText(): (code: ErrorCode, message?: string | null) => string {
+  const t = useTranslations('wmw');
+  const locale = useLocale();
+  return (code, message) => (message && locale === 'en' ? `${t(`errors.${code}`)} ${message}` : t(`errors.${code}`));
 }
 
 export function ErrorState({ code, onRetry }: { code: ErrorCode; onRetry?: () => void }) {

@@ -14,7 +14,7 @@ import type { ErrorCode } from '@/contracts/common';
 import type { AutomationScript, AutomationTestResult, Workflow } from '@/contracts/watch-me-work';
 import { getWmwService, type ApprovalRecord, type LabSamples } from '../../services/wmw.service';
 import { fieldCls } from '../input/TextDescriptionInput';
-import { EmptyState, ErrorState, OriginBadge, Skeleton } from '../states';
+import { EmptyState, ErrorState, OriginBadge, Skeleton, useErrorText } from '../states';
 import { CodeViewer } from './CodeViewer';
 import { ComparisonTable } from './ComparisonTable';
 import { InputFilePicker } from './InputFilePicker';
@@ -52,7 +52,8 @@ export function LabView({ workflowId }: { workflowId: string }) {
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const fail = (code: ErrorCode, message?: string) => setError(message ? `${t(`errors.${code}`)} ${message}` : t(`errors.${code}`));
+  const errorText = useErrorText();
+  const fail = (code: ErrorCode, message?: string) => setError(errorText(code, message));
 
   const fetchAll = useCallback(async () => {
     setLoad({ state: 'loading' });

@@ -15,7 +15,7 @@ import type { ErrorCode } from '@/contracts/common';
 import type { Workflow, WorkflowInput, WorkflowStep } from '@/contracts/watch-me-work';
 import { incomplete, sameSteps, totalSeconds, unconfirmed } from '../../services/stepsEdit';
 import { getWmwService, type AnalysisResult, type WmwService } from '../../services/wmw.service';
-import { EmptyState, ErrorState, OriginBadge, Skeleton } from '../states';
+import { EmptyState, ErrorState, OriginBadge, Skeleton, useErrorText } from '../states';
 import { ClarificationQuestions } from './ClarificationQuestions';
 import { ConflictWarning } from './ConflictWarning';
 import { EvidencePanel } from './EvidencePanel';
@@ -44,6 +44,7 @@ function withAnswers(input: WorkflowInput, answers: { question: string; answer: 
 export function AnalysisView({ workflowId }: { workflowId: string }) {
   const t = useTranslations('wmw');
   const ta = useTranslations('wmw.analysis');
+  const errorText = useErrorText();
   const router = useRouter();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [steps, setSteps] = useState<WorkflowStep[]>([]);
@@ -88,7 +89,7 @@ export function AnalysisView({ workflowId }: { workflowId: string }) {
   }, [fetchAll]);
 
   const svcError = (code: ErrorCode, message?: string) =>
-    setNotice({ kind: 'error', text: message ? `${t(`errors.${code}`)} ${message}` : t(`errors.${code}`) });
+    setNotice({ kind: 'error', text: errorText(code, message) });
 
   const save = async (): Promise<boolean> => {
     if (sameSteps(steps, saved)) return true;

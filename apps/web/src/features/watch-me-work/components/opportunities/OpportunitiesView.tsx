@@ -15,7 +15,7 @@ import type { ErrorCode } from '@/contracts/common';
 import type { AutomationOpportunity, Workflow } from '@/contracts/watch-me-work';
 import { computeSavings } from '../../services/savings';
 import { getWmwService } from '../../services/wmw.service';
-import { EmptyState, ErrorState, OriginBadge, Skeleton } from '../states';
+import { EmptyState, ErrorState, OriginBadge, Skeleton, useErrorText } from '../states';
 import { OpportunityCard } from './OpportunityCard';
 import { RiskList } from './RiskList';
 import { SavingsCalculator, parseCalc, type CalcDraft } from './SavingsCalculator';
@@ -86,7 +86,8 @@ export function OpportunitiesView({ workflowId }: { workflowId: string }) {
     !!(view && values) && (values.perDay !== view.workflow.frequency.perDay || values.days !== view.workflow.frequency.workingDaysPerWeek);
   const notFeasible = selected?.feasibility === 'not_feasible';
 
-  const fail = (code: ErrorCode, message?: string) => setError(message ? `${t(`errors.${code}`)} ${message}` : t(`errors.${code}`));
+  const errorText = useErrorText();
+  const fail = (code: ErrorCode, message?: string) => setError(errorText(code, message));
 
   const saveFrequency = async (): Promise<boolean> => {
     if (!frequencyChanged || !values) return true;

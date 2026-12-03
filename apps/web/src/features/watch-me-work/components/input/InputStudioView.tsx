@@ -12,7 +12,7 @@ import type { ErrorCode } from '@/contracts/common';
 import type { Workflow } from '@/contracts/watch-me-work';
 import { EMPTY_DRAFT, fromWorkflowInput, type InputDraft } from '../../services/inputDraft';
 import { getWmwService } from '../../services/wmw.service';
-import { ErrorState, OriginBadge, Skeleton } from '../states';
+import { ErrorState, OriginBadge, Skeleton, useErrorText } from '../states';
 import { InputStudio } from './InputStudio';
 
 type Load =
@@ -22,6 +22,7 @@ type Load =
 
 export function InputStudioView({ workflowId }: { workflowId: string }) {
   const t = useTranslations('wmw');
+  const errorText = useErrorText();
   const router = useRouter();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [submitting, setSubmitting] = useState(false);
@@ -51,7 +52,7 @@ export function InputStudioView({ workflowId }: { workflowId: string }) {
       router.push(`/automations/${encodeURIComponent(workflowId)}/analysis`);
       return;
     }
-    setSubmitError(res.error.message ? `${t(`errors.${res.error.code}`)} ${res.error.message}` : t(`errors.${res.error.code}`));
+    setSubmitError(errorText(res.error.code, res.error.message));
     setSubmitting(false);
   };
 

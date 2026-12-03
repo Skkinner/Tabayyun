@@ -7,7 +7,6 @@
     "retry": "أعد المحاولة",
     "loading": "جارٍ التحميل…",
     "back": "رجوع",
-    "notYet": "هذه الخطوة قيد البناء في هذا السبرنت، وستظهر بياناتها هنا.",
     "hoursPerWeek": "{hours} ساعة/أسبوع"
   },
   "status": {
@@ -119,7 +118,7 @@
       "description": "الوصف",
       "descriptionPlaceholder": "كل يوم أفتح … ثم أنسخ … إلى …",
       "minChars": "{count} من {min} حرفًا على الأقل",
-      "chars": "{count} حرفًا",
+      "chars": "{count, plural, zero {لا أحرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}}",
       "tools": "الأدوات المستخدمة",
       "toolsHint": "اضغط Enter أو فاصلة بعد كل أداة.",
       "toolsPlaceholder": "Outlook، Excel…",
@@ -180,7 +179,7 @@
     },
     "summary": {
       "title": "ملخص المدخلات",
-      "textDetail": "{count} حرفًا",
+      "textDetail": "{count, plural, zero {لا أحرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}}",
       "screenshotsDetail": "{count, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتان} few {# لقطات} many {# لقطة} other {# لقطة}}",
       "videoDetail": "تسجيل {time}",
       "videoNone": "لا يوجد تسجيل بعد",
@@ -244,8 +243,8 @@
     "blockers": {
       "title": "قبل المتابعة",
       "noSteps": "أضف خطوة واحدة على الأقل.",
-      "inferred": "أكّد الخطوات المُستنتَجة ({count}).",
-      "incomplete": "خطوات تحتاج وصفًا وبرنامجًا ({count}).",
+      "inferred": "{count, plural, one {أكّد الخطوة المُستنتَجة.} two {أكّد الخطوتين المُستنتَجتين.} few {أكّد # خطوات مُستنتَجة.} many {أكّد # خطوة مُستنتَجة.} other {أكّد # خطوة مُستنتَجة.}}",
+      "incomplete": "{count, plural, one {خطوة واحدة تحتاج وصفًا وبرنامجًا.} two {خطوتان تحتاجان وصفًا وبرنامجًا.} few {# خطوات تحتاج وصفًا وبرنامجًا.} many {# خطوة تحتاج وصفًا وبرنامجًا.} other {# خطوة تحتاج وصفًا وبرنامجًا.}}",
       "conflict": "أكّد الأرقام المتعارضة."
     },
     "editor": {
@@ -291,7 +290,7 @@
     "timeline": {
       "title": "الخط الزمني للخطوات",
       "loopTitle": "تكرار واحد للمهمة",
-      "repeats": "تتكرر {count} مرة",
+      "repeats": "{count, plural, one {تتكرر مرة واحدة} two {تتكرر مرتين} few {تتكرر # مرات} many {تتكرر # مرة} other {تتكرر # مرة}}",
       "perRepetition": "{sec} ثانية للمرة",
       "barLabel": "الخطوات حسب المدة",
       "recording": "التسجيل {time}"
@@ -319,7 +318,7 @@
     "heading": "فرص الأتمتة",
     "intro": "كم من الوقت يأخذه العمل المتكرر، وماذا ستفعل الأتمتة. كل الساعات تقديرية حتى يُختبر السكربت.",
     "choose": "اختر فرصة",
-    "stepsCovered": "تغطي {count} من الخطوات",
+    "stepsCovered": "{count, plural, one {تغطي خطوة واحدة} two {تغطي خطوتين} few {تغطي # خطوات} many {تغطي # خطوة} other {تغطي # خطوة}}",
     "feasibility": {
       "high": "جدوى عالية",
       "medium": "جدوى متوسطة",
@@ -405,8 +404,8 @@
     },
     "samples": {
       "title": "الملفات التجريبية",
-      "uploaded": "ملفات مرفوعة: {count}",
-      "demo": "{count} فاتورة تجريبية من مثال الفواتير",
+      "uploaded": "{count, plural, one {ملف واحد مرفوع} two {ملفان مرفوعان} few {# ملفات مرفوعة} many {# ملفًا مرفوعًا} other {# ملف مرفوع}}",
+      "demo": "{count, plural, one {فاتورة تجريبية واحدة من مثال الفواتير} two {فاتورتان تجريبيتان من مثال الفواتير} few {# فواتير تجريبية من مثال الفواتير} many {# فاتورة تجريبية من مثال الفواتير} other {# فاتورة تجريبية من مثال الفواتير}}",
       "none": "لا توجد ملفات تجريبية بعد. ارفع بعض ملفات الإدخال (وملف Excel اسمه يبدأ بـ expected) في صفحة المدخلات.",
       "expected": "تُقارن مع",
       "noExpected": "لا يوجد ملف متوقع: لن يُتحقق من المخرج.",
@@ -481,10 +480,10 @@
     },
     "beforeAfter": {
       "title": "قبل وبعد",
-      "before": "قبل: {count} خطوات يدوية",
-      "after": "بعد: {count} خطوات",
+      "before": "قبل: {count, plural, one {خطوة يدوية واحدة} two {خطوتان يدويتان} few {# خطوات يدوية} many {# خطوة يدوية} other {# خطوة يدوية}}",
+      "after": "بعد: {count, plural, one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}}",
       "provide": "جهّز: {x}",
-      "scriptDoes": "{name} ينفّذ {count} من الخطوات تلقائيًا",
+      "scriptDoes": "{name} ينفّذ {count, plural, one {خطوة واحدة} two {خطوتين} few {# خطوات} many {# خطوة} other {# خطوة}} تلقائيًا",
       "check": "راجع: {x}",
       "script": "تلقائي",
       "you": "أنت"
