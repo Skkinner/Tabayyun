@@ -220,9 +220,13 @@ def analyze_workflow(workflow_id: str, session: Session = SessionDep):
     wf.set_status(session, workflow_id, "analyzing")
     try:
         result = analysis_agent.analyze(
-            workflow_id, inp, name=w.name, load_image=inputs_service.image_loader(session, workflow_id)
+            workflow_id,
+            inp,
+            name=w.name,
+            load_image=inputs_service.image_loader(session, workflow_id),
+            load_video=inputs_service.video_loader(session, workflow_id),
         )
-    except AppError:
+    except (AppError, CoreAppError):
         wf.set_status(session, workflow_id, "input_ready")
         raise
     if result.status == "analyzed":

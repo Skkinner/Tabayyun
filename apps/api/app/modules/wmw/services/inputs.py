@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from pathlib import PurePath
+from pathlib import Path, PurePath
 
 from pydantic import Field as PydField
 from sqlalchemy import JSON, Column
@@ -411,5 +411,21 @@ def image_loader(session: Session, workflow_id: str):
         if screenshot_id not in allowed:
             raise AppError("NOT_FOUND", "Screenshot not found.", status=404)
         return stubs.open_for_module(screenshot_id).read_bytes()
+
+    return load
+
+
+def video_loader(session: Session, workflow_id: str):
+    """Loader for the analysis agent: path of this workflow's stored recording, or None."""
+    files = files_of(session, workflow_id)
+
+    def load() -> Path | None:
+        fid = files.get("video")
+        if not fid or files.get("videoDeletedAt"):
+            return None
+        try:
+            return stubs.open_for_module(fid)
+        except AppError:
+            return None
 
     return load

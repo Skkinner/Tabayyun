@@ -13,14 +13,16 @@ LangGraph pipeline over any non-empty combination of inputs (C1–C7):
   release 0.2). Prompts are the system instruction; the employee's data goes in ``user``.
   Images come from ``load_image``.
 
-Status of nodes on Day 1: gate, text, screenshots, merge, repetition, conflicts and finalize
-are implemented; the video node returns no steps until services/video.py lands (Day 3).
+Video (4.4.2): services/video.py finds the keyframes and the repeated loop with OpenCV; only
+the first iteration's keyframes go to the vision model, and the loop (repeat count, seconds per
+repetition, median step durations) comes from the recording itself.
 """
 
 from __future__ import annotations
 
 import difflib
 from collections.abc import Callable
+from pathlib import Path
 from typing import TypedDict
 
 from app.core.llm import complete_structured
@@ -56,6 +58,7 @@ COMBOS = {
 
 LLM = Callable[..., object]
 ImageLoader = Callable[[str], bytes]
+VideoLoader = Callable[[], Path | None]  # path of the stored recording, None once deleted
 
 
 # ------------------------------------------------------------------ input checks
@@ -114,6 +117,7 @@ class State(TypedDict, total=False):
     text_steps: list[DraftStep]
     screen_steps: list[DraftStep]
     video_steps: list[DraftStep]
+    video_loop: object  # services.video.VideoLoop | None
     questions: list[str]
     steps: list[dict]
     repetitions: list[RepetitionSummary]
@@ -132,7 +136,7 @@ def _event(state: State, action: str, status: str = "succeeded", progress: float
     stubs.emit(e)
 
 
-def build_graph(llm: LLM, load_image: ImageLoader | None):
+def build_graph(llm: LLM, load_image: ImageLoader | None, load_video: VideoLoader | None = None):
     # Imported lazily: langgraph is in the "modules" extra, so the router (and mock mode)
     # must load with the core dependencies only.
     from langgraph.graph import END, StateGraph
@@ -220,8 +224,62 @@ def build_graph(llm: LLM, load_image: ImageLoader | None):
         return {"screen_steps": steps}
 
     def video_node(state: State) -> State:
-        # Day 3 (4.4.2): services/video.py keyframes → same vision call with timestamps.
-        return {"video_steps": []}
+        inp = state["input"]
+        path = load_video() if load_video and "video" in usable_modes(inp) else None
+        if path is None:
+            return {"video_steps": [], "video_loop": None}
+        from ..services.video import fmt_time, scan_video
+
+        scan = scan_video(path)
+        loop = scan.loop
+        found = f", a {loop.length}-step loop repeated {loop.repeats} times" if loop else ""
+        _event(state, f"Found {len(scan.keyframes)} key moments in the recording{found}", progress=0.62)
+        steps: list[DraftStep] = []
+        for k, kf in enumerate(scan.keyframes):
+            ref = f"t={fmt_time(kf.start_sec)}"
+            user = "\n".join(
+                [
+                    f"Image ref: {ref}",
+                    f"Keyframe from the screen recording, {fmt_time(kf.start_sec)}–{fmt_time(kf.end_sec)}"
+                    + (f" (screen {k + 1} of the {loop.length}-screen routine)" if loop else ""),
+                    "Employee's note for this image: —",
+                    "User annotations: —",
+                    "Detector boxes (OmniParser): none yet",
+                ]
+            )
+            v = llm(
+                VisionAnalysis,
+                get_prompt("wmw", "vision", version=1),
+                [kf.image],
+                module="wmw",
+                route="analysis_vision",
+                effort="medium",
+                user=user,
+            ).output
+            assert isinstance(v, VisionAnalysis)
+            seconds = (
+                loop.step_seconds[k]
+                if loop and k < len(loop.step_seconds)
+                else round(kf.end_sec - kf.start_sec, 1)
+            )
+            steps.append(
+                DraftStep(
+                    description=v.likely_action,
+                    application=v.application,
+                    certainty="observed",
+                    confidence=v.confidence,
+                    evidence=[
+                        WorkflowEvidence(source="video", ref=ref, start_sec=kf.start_sec, end_sec=kf.end_sec)
+                    ],
+                    estimated_seconds=seconds,
+                )
+            )
+            _event(
+                state,
+                f"Read key moment {k + 1} of {len(scan.keyframes)}",
+                progress=0.62 + 0.15 * (k + 1) / len(scan.keyframes),
+            )
+        return {"video_steps": steps, "video_loop": loop}
 
     def merge(state: State) -> State:
         steps = merge_sources(
@@ -231,6 +289,9 @@ def build_graph(llm: LLM, load_image: ImageLoader | None):
         return {"steps": steps}
 
     def repetition(state: State) -> State:
+        loop = state.get("video_loop")
+        if loop is not None:
+            return _video_repetition(state.get("steps", []), loop)
         marked, groups = detect_repetitions(state.get("steps", []))
         reps = [
             RepetitionSummary(
@@ -289,6 +350,30 @@ def build_graph(llm: LLM, load_image: ImageLoader | None):
     g.add_edge("conflicts", "finalize")
     g.add_edge("finalize", END)
     return g.compile()
+
+
+# ------------------------------------------------------------------ video loop
+
+
+def _video_repetition(steps: list[dict], loop) -> State:
+    """The recording already showed the loop: the steps seen in it are one iteration."""
+    marked = [dict(s) for s in steps]
+    ids: list[str] = []
+    for s in marked:
+        s.setdefault("repeated", False)
+        if any(e.get("source") == "video" for e in s.get("evidence") or []):
+            s["repeated"], s["repetitionGroup"] = True, "rep-1"
+            ids.append(s["id"])
+    if not ids:
+        return {"steps": marked, "repetitions": []}
+    rep = RepetitionSummary(
+        id="rep-1",
+        loop_length=len(ids),
+        repeat_count=loop.repeats,
+        step_ids=ids,
+        seconds_per_repetition=loop.seconds_per_repetition,
+    )
+    return {"steps": marked, "repetitions": [rep]}
 
 
 # ------------------------------------------------------------------ merge
@@ -381,6 +466,7 @@ def analyze(
     name: str = "",
     llm: LLM | None = None,
     load_image: ImageLoader | None = None,
+    load_video: VideoLoader | None = None,
     mode: str | None = None,
 ) -> AnalysisResult:
     """Analyse one workflow's inputs. Raises AppError(INSUFFICIENT_DATA) when nothing usable."""
@@ -403,7 +489,7 @@ def analyze(
         )
         return AnalysisResult.model_validate(data)
 
-    graph = build_graph(llm or complete_structured, load_image)
+    graph = build_graph(llm or complete_structured, load_image, load_video)
     state = graph.invoke({"workflow_id": workflow_id, "name": name, "input": inp})
     steps = state.get("steps", [])
     needs_info = state.get("insufficient", False) or not steps
