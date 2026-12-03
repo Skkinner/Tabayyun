@@ -8,9 +8,9 @@ Deterministic Python, no LLM (plan section 13.3). Steps:
 
 Counts in each issue are AFFECTED ROWS (contract field affectedRows); the score uses cells.
 Demo A is the acceptance test: every issue type and count equals the answer key
-(data/demo_a/er_visits_errors.csv). Plan items still open on Thursday (3.2.2 runs Wed–Thu):
-pandera schema checks, the ydata-profiling HTML report (`html_report` returns None until then),
-and Profiling Agent events through core.events (stubs.emit until shared release 0.3).
+(data/demo_a/er_visits_errors.csv). Schema checks (pandera) are in services/validation.py and the
+downloadable HTML report in services/report_html.py (ydata-profiling when installed).
+Profiling Agent events go through stubs.emit until core.events (shared release 0.3).
 """
 from __future__ import annotations
 

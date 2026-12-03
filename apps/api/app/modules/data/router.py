@@ -8,6 +8,8 @@ benchmark 3.6.1); the paths and shapes do not change.
   POST /api/projects/{id}/datasets            → Dataset              (multipart upload)
   GET  /api/projects/{id}/datasets            → Dataset[]
   GET  /api/datasets/{id}/quality             → QualityReport
+  GET  /api/datasets/{id}/quality/schema      → schema checks (pandera)
+  GET  /api/datasets/{id}/quality/report      → HTML report (download)
   GET  /api/datasets/{id}/cleaning            → CleaningResult
   POST /api/datasets/{id}/cleaning/decisions  → CleaningResult
   GET  /api/datasets/{id}/cleaning/export     → CSV
@@ -29,7 +31,7 @@ from fastapi import APIRouter, File, UploadFile
 from fastapi.responses import JSONResponse, Response
 
 from app.modules.data import stubs
-from app.modules.data.services import cleaning, profiling
+from app.modules.data.services import cleaning, profiling, report_html, validation
 from app.modules.data.schemas import (
     CleaningDecision,
     CleaningResult,
@@ -101,6 +103,24 @@ def get_quality(dataset_id: str):
     if dataset_id in profiling.DATASET_FILES:
         return ok(dump(profiling.profile(dataset_id)), origin="computed")
     return ok(dump(QualityReport.model_validate(dict(fixture("quality.demo_a"), datasetId=dataset_id))))
+
+
+@router.get("/datasets/{dataset_id}/quality/schema")
+def get_quality_schema(dataset_id: str, cleaned: bool = False):
+    """pandera schema checks (3.2.2): the raw file, or with ?cleaned=true the cleaned copy."""
+    if dataset_id not in profiling.DATASET_FILES:
+        return error(404, "NOT_FOUND", f"No file for dataset {dataset_id}.", datasetId=dataset_id)
+    return ok(validation.dataset_schema_report(dataset_id, cleaned=cleaned).to_dict(), origin="computed")
+
+
+@router.get("/datasets/{dataset_id}/quality/report")
+def get_quality_report(dataset_id: str, engine: str = "talia"):
+    """Downloadable HTML report (3.2.2). engine=ydata gives the ydata-profiling report when installed."""
+    if dataset_id not in profiling.DATASET_FILES:
+        return error(404, "NOT_FOUND", f"No file for dataset {dataset_id}.", datasetId=dataset_id)
+    text, used = report_html.dataset_report(dataset_id, engine)
+    return Response(text, media_type="text/html; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{dataset_id}_quality_{used}.html"'})
 
 
 # ------------------------------------------------------------------ cleaning

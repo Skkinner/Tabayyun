@@ -38,3 +38,11 @@ computed (`origin: "computed"`); other dataset ids still return the fixture.
 - `generate_script()` writes the same steps as a pandas script. Running it on the original file gives the same bytes as the export (test).
 - Export: CSV in UTF-8 with BOM.
 - On Demo A with everything approved: 3,412 → 3,360 rows, identical to `er_visits_model_ready.csv` on the 9 shared columns; quality 91.0 → 99.8.
+
+## Schema checks and HTML report (WBS 3.2.2)
+
+- `services/validation.py`: a schema per column, built from the profiler's column types (number → plain number, not negative; dates → ISO; region column → 13 official names; hospital column → directory id; personal data → masked; every column → no "missing" text). Checked with pandera when installed, otherwise the same checks in pandas.
+  - Demo A raw: fails where the answer key says. Demo A cleaned (all approved): passes every check.
+- `services/report_html.py`: one self-contained HTML file (Arabic + English, no scripts): score, dimensions, issues, schema checks, missing values, numeric stats, top values. `engine=ydata` gives the ydata-profiling report when installed.
+- Endpoints: `GET /api/datasets/{id}/quality/schema[?cleaned=true]` (JSON) and `GET /api/datasets/{id}/quality/report[?engine=ydata]` (HTML download).
+- To ask Member 1: add `pandera` and `ydata-profiling` to `apps/api/pyproject.toml` (shared file).

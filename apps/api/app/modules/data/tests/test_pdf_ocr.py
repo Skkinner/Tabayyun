@@ -10,7 +10,7 @@ from app.modules.data.rules.digits import parse_number  # noqa: E402
 from app.modules.data.services import pdf_tables  # noqa: E402
 from app.modules.data.services.profiling import profile_frame  # noqa: E402
 
-SAMPLES = Path(__file__).resolve().parents[4] / "data" / "samples"
+SAMPLES = Path(__file__).resolve().parents[1] / "fixtures" / "samples"
 MOH = SAMPLES / "moh_style_table.pdf"
 SCAN = SAMPLES / "scanned_page.pdf"
 
