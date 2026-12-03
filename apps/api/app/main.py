@@ -11,7 +11,7 @@
 # Priority: P0
 # Scheduled Date: Tue 1 Dec – Sun 6 Dec 2026 (Days 1–6) · includes Friday 4 Dec half day (~4 h at
 #   own time, no meetings)
-# Status: In progress — 1.1.2 done (Day 1); 1.2.1 and 5.1.1 pending
+# Status: In progress — 1.1.2 and 1.2.1 done; 1.2.4 core routers and 5.1.1 module routers pending
 #
 # Purpose: FastAPI application factory: mounts the core routers (projects, files, events,
 #   approvals) and the three module routers (discovery, data, wmw), CORS, error handlers, request
@@ -82,22 +82,24 @@
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
 
-"""FastAPI application factory. Day 1 (1.1.2): app, CORS, request ids, /health.
-
-1.2.1 adds error handlers and the database startup hook; 1.2.4 the core routers; 5.1.1 the
-module routers. There is no auth middleware by design.
+"""FastAPI application factory: CORS, request ids, ApiError handlers, database startup, /health
+and the core routers. 1.2.4 adds files/events/approvals; 5.1.1 the module routers.
+There is no auth middleware by design.
 """
 
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from app.core import db
 from app.core.config import get_settings
-
-REQUEST_ID_HEADER = "X-Request-ID"
+from app.core.errors import REQUEST_ID_HEADER, register_error_handlers, unhandled_error
+from app.routers import projects
 
 
 class Health(BaseModel):
@@ -107,10 +109,34 @@ class Health(BaseModel):
     llmProvider: str  # noqa: N815
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    db.create_all()
+    yield
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="Tali'a API", version="0.1.0")
+    app = FastAPI(title="Tali'a API", version="0.1.0", lifespan=lifespan)
+    register_error_handlers(app)
 
+    @app.middleware("http")
+    async def request_id(request: Request, call_next) -> Response:
+        """Every request gets an id (reused from the client if sent); envelopes echo it.
+
+        Crashes are turned into the UNKNOWN envelope here, inside CORS, so the browser can read
+        them (Starlette's outermost error middleware would answer without CORS headers).
+        """
+        rid = request.headers.get(REQUEST_ID_HEADER) or f"req_{uuid.uuid4().hex[:12]}"
+        request.state.request_id = rid
+        try:
+            response = await call_next(request)
+        except Exception as exc:  # noqa: BLE001 — every crash becomes an ApiError
+            response = await unhandled_error(request, exc)
+        response.headers[REQUEST_ID_HEADER] = rid
+        return response
+
+    # Added last so it wraps everything above, error responses included.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -120,15 +146,6 @@ def create_app() -> FastAPI:
         expose_headers=[REQUEST_ID_HEADER],
     )
 
-    @app.middleware("http")
-    async def request_id(request: Request, call_next) -> Response:
-        """Every request gets an id (reused from the client if sent); envelopes echo it."""
-        rid = request.headers.get(REQUEST_ID_HEADER) or f"req_{uuid.uuid4().hex[:12]}"
-        request.state.request_id = rid
-        response = await call_next(request)
-        response.headers[REQUEST_ID_HEADER] = rid
-        return response
-
     @app.get("/health", response_model=Health, tags=["platform"])
     def health() -> Health:
         return Health(
@@ -137,6 +154,7 @@ def create_app() -> FastAPI:
             llmProvider=settings.llm_provider,
         )
 
+    app.include_router(projects.router)
     return app
 
 
