@@ -43,6 +43,23 @@
       "UPLOAD_FAILED": "فشل الرفع. حاول مرة أخرى.",
       "NOT_FOUND": "لم يُعثر على الملف.",
       "UNKNOWN": "حدث خطأ. حاول مرة أخرى."
+    },
+    "progress": "جارٍ الرفع… {percent}٪",
+    "progressLabel": "تقدّم رفع {file}",
+    "showPreview": "معاينة",
+    "previewTitle": "معاينة: {file}",
+    "previewCaption": "أول صفوف {file}",
+    "previewNote": "تُعرض {shown} من {rows} صفًا. البيانات الشخصية مخفية.",
+    "previewEmpty": "لا توجد صفوف للمعاينة بعد.",
+    "ocr": {
+      "not_required": "لا يحتاج OCR",
+      "pending": "بانتظار OCR",
+      "done": "تمت قراءة النص",
+      "failed": "تعذّرت قراءة النص",
+      "not_requiredHint": "الملف فيه طبقة نص أو جدول.",
+      "pendingHint": "ستُقرأ الصفحات الممسوحة بالتعرف الضوئي (يوم السبت).",
+      "doneHint": "تمت قراءة النص من الصفحات الممسوحة.",
+      "failedHint": "تعذّرت قراءة الصفحات الممسوحة. ارفع نسخة أوضح."
     }
   },
   "nav": {

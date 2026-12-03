@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { use } from "react";
 
-import { DataPageShell, FileCard, SchemaTable, UploadZone, useDatasets } from "@/features/data-intelligence";
+import { DataPageShell, FileCard, FilePreview, SchemaTable, UploadZone, useDatasets } from "@/features/data-intelligence";
 
 export default function DataSourcesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const t = useTranslations("data");
-  const { items, addFiles, retry, remove, firstDataset, canStart } = useDatasets(id);
+  const { items, addFiles, retry, remove, firstDataset, preview, setPreview, canStart } = useDatasets(id);
 
   const start = (
     <Link
@@ -35,16 +35,25 @@ export default function DataSourcesPage({ params }: { params: Promise<{ id: stri
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {items.map((it) => (
-              <FileCard key={it.key} item={it} onRemove={() => remove(it.key)} onRetry={() => retry(it.key)} />
+              <FileCard
+                key={it.key}
+                item={it}
+                selected={it.key === preview?.key}
+                onPreview={() => setPreview(it.key)}
+                onRemove={() => remove(it.key)}
+                onRetry={() => retry(it.key)}
+              />
             ))}
           </ul>
         )}
 
-        {firstDataset && (
-          <div className="space-y-2">
-            <h2 className="font-semibold">{t("sources.preview")}</h2>
-            <SchemaTable dataset={firstDataset} />
-          </div>
+        {preview?.dataset && (
+          <section className="space-y-4" aria-live="polite">
+            <h2 className="font-semibold">{t("sources.previewTitle", { file: preview.dataset.fileName })}</h2>
+            <FilePreview dataset={preview.dataset} />
+            <h3 className="text-sm font-semibold">{t("sources.preview")}</h3>
+            <SchemaTable dataset={preview.dataset} />
+          </section>
         )}
 
         {!canStart && items.length > 0 && <p className="text-xs text-muted-foreground">{t("sources.startHint")}</p>}

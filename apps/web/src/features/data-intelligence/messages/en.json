@@ -43,6 +43,23 @@
       "UPLOAD_FAILED": "The upload failed. Try again.",
       "NOT_FOUND": "The file was not found.",
       "UNKNOWN": "Something went wrong. Try again."
+    },
+    "progress": "Uploading… {percent}%",
+    "progressLabel": "Upload progress of {file}",
+    "showPreview": "Preview",
+    "previewTitle": "Preview: {file}",
+    "previewCaption": "First rows of {file}",
+    "previewNote": "Showing {shown} of {rows} rows. Personal data is hidden.",
+    "previewEmpty": "No rows to preview yet.",
+    "ocr": {
+      "not_required": "No OCR needed",
+      "pending": "OCR pending",
+      "done": "OCR done",
+      "failed": "OCR failed",
+      "not_requiredHint": "The file has a text layer or is a table.",
+      "pendingHint": "Scanned pages will be read with OCR (coming Saturday).",
+      "doneHint": "Text was read from the scanned pages.",
+      "failedHint": "The scanned pages could not be read. Upload a clearer copy."
     }
   },
   "nav": {

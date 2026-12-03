@@ -11,7 +11,8 @@ export type BenchResults = { status: string; seed?: number; rows: unknown[]; bas
 
 export interface DataService {
   listDatasets(projectId: string): Promise<ApiResponse<Dataset[]>>;
-  uploadDataset(projectId: string, file: File): Promise<ApiResponse<Dataset>>;
+  /** onProgress: 0–100 while the file is sent (API mode reports real progress). */
+  uploadDataset(projectId: string, file: File, onProgress?: (percent: number) => void): Promise<ApiResponse<Dataset>>;
   getQuality(datasetId: string): Promise<ApiResponse<QualityReport>>;
   getCleaning(datasetId: string): Promise<ApiResponse<CleaningResult>>;
   decide(datasetId: string, decisions: CleaningDecisionInput[]): Promise<ApiResponse<CleaningResult>>;

@@ -25,10 +25,32 @@ const json = (body: unknown): RequestInit => ({
 export const dataApi: DataService = {
   listDatasets: (projectId) => request<Dataset[]>(`/projects/${projectId}/datasets`),
 
-  uploadDataset(projectId, file) {
+  uploadDataset(projectId, file, onProgress) {
     const body = new FormData();
     body.append("file", file);
-    return request<Dataset>(`/projects/${projectId}/datasets`, { method: "POST", body });
+    if (!onProgress || typeof XMLHttpRequest === "undefined") {
+      return request<Dataset>(`/projects/${projectId}/datasets`, { method: "POST", body });
+    }
+    // XMLHttpRequest, not fetch: only XHR reports upload progress in browsers.
+    return new Promise((resolve) => {
+      const xhr = new XMLHttpRequest();
+      const fail = (message: string) =>
+        resolve({ ok: false, error: { code: "UPLOAD_FAILED", message }, requestId: "client" } as ApiResponse<Dataset>);
+      xhr.open("POST", `${BASE}/projects/${projectId}/datasets`);
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) onProgress((e.loaded / e.total) * 100);
+      };
+      xhr.onload = () => {
+        try {
+          onProgress(100);
+          resolve(JSON.parse(xhr.responseText) as ApiResponse<Dataset>);
+        } catch {
+          fail("The server answered with something that is not JSON.");
+        }
+      };
+      xhr.onerror = () => fail("The server could not be reached.");
+      xhr.send(body);
+    });
   },
 
   getQuality: (datasetId) => request<QualityReport>(`/datasets/${datasetId}/quality`),

@@ -31,7 +31,8 @@ export const dataMock: DataService = {
     return ok(DEMO_DATASETS.map((d) => ({ ...d, projectId })));
   },
 
-  uploadDataset(projectId, file) {
+  uploadDataset(projectId, file, onProgress) {
+    onProgress?.(100);
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
     const base = DEMO_DATASETS[0];
     return ok({

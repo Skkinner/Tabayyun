@@ -29,8 +29,15 @@ export function canStartAnalysis(items: UploadItem[]): boolean {
   return items.some((i) => i.status === "uploaded") && !items.some((i) => i.status !== "uploaded");
 }
 
+/** The file shown in the preview: the one picked, else the first uploaded one. */
+export function previewItem(items: UploadItem[], key: string | null): UploadItem | undefined {
+  const uploaded = items.filter((i) => i.status === "uploaded" && i.dataset);
+  return uploaded.find((i) => i.key === key) ?? uploaded[0];
+}
+
 export function useDatasets(projectId: string) {
   const [items, setItems] = useState<UploadItem[]>([]);
+  const [previewKey, setPreviewKey] = useState<string | null>(null);
   const service = getDataService();
 
   const upload = useCallback(
@@ -42,16 +49,18 @@ export function useDatasets(projectId: string) {
       }
       setItems((prev) => [
         ...prev.filter((i) => i.key !== key),
-        { key, fileName: file.name, sizeBytes: file.size, status: "uploading", file },
+        { key, fileName: file.name, sizeBytes: file.size, status: "uploading", progress: 0, file },
       ]);
-      const res = await service.uploadDataset(projectId, file);
+      const onProgress = (percent: number) =>
+        setItems((prev) => prev.map((i) => (i.key === key && i.status === "uploading" ? { ...i, progress: percent } : i)));
+      const res = await service.uploadDataset(projectId, file, onProgress);
       emitAgentEvent(uploadEvent(projectId, file.name, res)); // Watch-Me-Work drawer (shared release 0.1)
       setItems((prev) =>
         prev.map((i) =>
           i.key !== key
             ? i
             : res.ok
-              ? { ...i, status: "uploaded", dataset: res.data }
+              ? { ...i, status: "uploaded", progress: 100, dataset: res.data }
               : { ...i, status: "failed", errorCode: res.error.code },
         ),
       );
@@ -68,6 +77,8 @@ export function useDatasets(projectId: string) {
     },
     remove: (key: string) => setItems((prev) => prev.filter((i) => i.key !== key)),
     firstDataset: items.find((i) => i.status === "uploaded")?.dataset,
+    preview: previewItem(items, previewKey),
+    setPreview: setPreviewKey,
     canStart: canStartAnalysis(items),
   };
 }

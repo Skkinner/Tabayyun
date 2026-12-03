@@ -1,9 +1,15 @@
-// WBS 3.3.1 · upload validation (type, size) and Start Analysis rules.
+// WBS 3.3.1 · upload validation, Start Analysis rules, upload progress, OCR status and preview.
 import { describe, expect, it } from "vitest";
 
+import type { Dataset } from "@/contracts/data";
+
 import type { UploadItem } from "../components/sources/FileCard";
+import { MASK, PREVIEW_ROWS, previewRows } from "../components/sources/FilePreview";
+import { showsOcr } from "../components/sources/OcrStatus";
+import { clampPercent } from "../components/sources/UploadProgress";
 import { MAX_BYTES, validateFile } from "../components/sources/UploadZone";
-import { canStartAnalysis, uploadEvent } from "../hooks/useDatasets";
+import { canStartAnalysis, previewItem, uploadEvent } from "../hooks/useDatasets";
+import datasets from "../mocks/datasets.demo_a.json";
 
 const item = (status: UploadItem["status"]): UploadItem => ({ key: status, fileName: "f.csv", sizeBytes: 1, status });
 
@@ -47,5 +53,68 @@ describe("uploadEvent (Watch-Me-Work)", () => {
   it("records a failed upload", () => {
     const e = uploadEvent("p1", "x.numbers", { ok: false, error: { code: "UNSUPPORTED_FILE", message: "" }, requestId: "r" } as never);
     expect(e).toMatchObject({ action: "upload_failed", status: "failed", message: "x.numbers: UNSUPPORTED_FILE" });
+  });
+});
+
+// ------------------------------------------------------------------ 3.3.1 · progress, OCR status, preview
+
+const demo = (datasets as unknown as Dataset[])[0];
+
+describe("clampPercent", () => {
+  it("rounds and keeps 0–100", () => {
+    expect(clampPercent(42.4)).toBe(42);
+    expect(clampPercent(-5)).toBe(0);
+    expect(clampPercent(140)).toBe(100);
+  });
+
+  it("stays undefined when the size is unknown", () => {
+    expect(clampPercent(undefined)).toBeUndefined();
+    expect(clampPercent(Number.NaN)).toBeUndefined();
+  });
+});
+
+describe("showsOcr", () => {
+  it("shows the badge for PDFs and for any OCR state other than not_required", () => {
+    expect(showsOcr("not_required", "csv")).toBe(false);
+    expect(showsOcr("not_required", "pdf")).toBe(true);
+    expect(showsOcr("pending", "xlsx")).toBe(true);
+  });
+});
+
+describe("previewRows", () => {
+  it("shows at most PREVIEW_ROWS rows, one cell per column", () => {
+    const rows = previewRows(demo);
+    expect(rows.length).toBeLessThanOrEqual(PREVIEW_ROWS);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(row).toHaveLength(demo.schema.columns.length);
+  });
+
+  it("never shows personal data", () => {
+    const pii = demo.schema.columns.map((c, i) => (c.pii ? i : -1)).filter((i) => i >= 0);
+    expect(pii.length).toBeGreaterThan(0);
+    for (const row of previewRows(demo)) for (const i of pii) expect(row[i]).toBe(MASK);
+  });
+
+  it("fills short columns with empty cells", () => {
+    const ds = {
+      ...demo,
+      schema: { columns: [
+        { name: "a", type: "string", nullable: false, sample: ["1", "2"] },
+        { name: "b", type: "string", nullable: true, sample: ["x"] },
+      ] },
+    } as unknown as Dataset;
+    expect(previewRows(ds)).toEqual([["1", "x"], ["2", ""]]);
+  });
+});
+
+describe("previewItem", () => {
+  const up = (key: string): UploadItem => ({ key, fileName: `${key}.csv`, sizeBytes: 1, status: "uploaded", dataset: demo });
+
+  it("is the picked file, else the first uploaded one", () => {
+    const items = [item("uploading"), up("a"), up("b")];
+    expect(previewItem(items, "b")?.key).toBe("b");
+    expect(previewItem(items, null)?.key).toBe("a");
+    expect(previewItem(items, "gone")?.key).toBe("a");
+    expect(previewItem([item("failed")], null)).toBeUndefined();
   });
 });
