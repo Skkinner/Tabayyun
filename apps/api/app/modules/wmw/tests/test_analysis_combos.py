@@ -1,5 +1,7 @@
 """WBS 4.4.1 — all 7 input combinations (mock) and the live LangGraph path with a fake LLM."""
 
+from types import SimpleNamespace
+
 import pytest
 
 from app.modules.wmw import stubs
@@ -93,35 +95,40 @@ def fake_llm(calls):
         "shot-04": ("Excel", "Paste invoice number into column B"),
     }
 
-    def llm(schema, prompt, images=None, *, route, effort, module):
+    def llm(schema, prompt, images=(), *, route, effort, module, user=None, **kw):
         calls.append(route)
+        assert module == "wmw" and prompt.version_id in {"wmw/analysis.v1", "wmw/vision.v1"}
         if schema is TextAnalysis:
-            assert "[span-1]" in prompt and "Adobe Reader" in prompt
-            return TextAnalysis.model_validate(
-                {
-                    "steps": [
-                        {
-                            "description": "Copy invoice number",
-                            "application": "Adobe Reader",
-                            "certainty": "observed",
-                            "confidence": 0.8,
-                            "evidence": [{"source": "text", "ref": "span-2"}],
-                        },
-                        {
-                            "description": "Copy invoice date",
-                            "application": "Adobe Reader",
-                            "certainty": "observed",
-                            "confidence": 0.8,
-                            "evidence": [{"source": "text", "ref": "span-2"}],
-                        },
-                    ],
-                    "clarificationQuestions": ["Which Excel columns?"],
-                }
+            assert "[span-1]" in user and "Adobe Reader" in user
+            return SimpleNamespace(
+                output=TextAnalysis.model_validate(
+                    {
+                        "steps": [
+                            {
+                                "description": "Copy invoice number",
+                                "application": "Adobe Reader",
+                                "certainty": "observed",
+                                "confidence": 0.8,
+                                "evidence": [{"source": "text", "ref": "span-2"}],
+                            },
+                            {
+                                "description": "Copy invoice date",
+                                "application": "Adobe Reader",
+                                "certainty": "observed",
+                                "confidence": 0.8,
+                                "evidence": [{"source": "text", "ref": "span-2"}],
+                            },
+                        ],
+                        "clarificationQuestions": ["Which Excel columns?"],
+                    }
+                )
             )
-        ref = prompt.split("exactly `")[1].split("`")[0]
+        ref = user.split("Image ref: ")[1].split("\n")[0]
         app, action = vision.get(ref, ("Excel", f"Look at {ref}"))
-        return VisionAnalysis.model_validate(
-            {"ref": ref, "application": app, "likelyAction": action, "confidence": 0.9}
+        return SimpleNamespace(
+            output=VisionAnalysis.model_validate(
+                {"ref": ref, "application": app, "likelyAction": action, "confidence": 0.9}
+            )
         )
 
     return llm
@@ -132,7 +139,7 @@ def test_live_graph_text_and_screenshots():
     calls: list[str] = []
     inp = make(["text", "screenshots"], screenshots=[SHOTS[0], SHOTS[2], SHOTS[3]])
     r = analysis.analyze("wf1", inp, llm=fake_llm(calls), load_image=lambda _id: b"png", mode="live")
-    assert calls == ["wmw.analysis.text"] + ["wmw.analysis.vision"] * 3
+    assert calls == ["analysis_text"] + ["analysis_vision"] * 3
     assert r.origin == "ai" and r.status == "analyzed" and r.combination == "C4"
     descs = [s.description for s in r.steps]
     assert descs[:2] == ["Open next invoice PDF attachment", "Copy invoice number"]
@@ -149,9 +156,11 @@ def test_live_graph_text_and_screenshots():
 
 @needs_langgraph
 def test_live_graph_insufficient_text():
-    def llm(schema, prompt, images=None, **kw):
-        return TextAnalysis.model_validate(
-            {"steps": [], "clarificationQuestions": ["What do you do first?"], "insufficient": True}
+    def llm(schema, prompt, images=(), **kw):
+        return SimpleNamespace(
+            output=TextAnalysis.model_validate(
+                {"steps": [], "clarificationQuestions": ["What do you do first?"], "insufficient": True}
+            )
         )
 
     r = analysis.analyze("wf1", make(["text"]), llm=llm, mode="live")

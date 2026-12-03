@@ -9,9 +9,10 @@ Turns a confirmed workflow into a Python script limited to the sandbox allow-lis
 
 The model output is validated by the GeneratedScript schema; the static checks run in
 services/sandbox.execute before anything reaches Docker, so a script with a forbidden import is
-rejected (and handed to the single repair) without ever running. Live mode goes through
-core.llm.complete_structured once M1 releases it; until then ``stubs.complete_structured``
-serves fixtures/llm/wmw.scriptgen*.json in mock mode.
+rejected (and handed to the single repair) without ever running. Calls go through
+app.core.llm.complete_structured (release 0.2); in mock mode the gateway serves
+fixtures/llm/scriptgen*.json. The prompt files hold the rules; the workflow, logs and code go in
+the user turn (user files are data, not instructions).
 """
 
 from __future__ import annotations
@@ -21,10 +22,12 @@ from typing import Any
 
 from pydantic import Field
 
+from app.core.llm import complete_structured
+from app.core.prompts.registry import get_prompt
+
 from .. import stubs
 from ..schemas import AutomationScript, CamelModel, LogLine, Workflow
 from ..services.static_checks import load_allowlist
-from .analysis import render
 
 LLM = Callable[..., Any]
 LOG_LINES_FOR_REPAIR = 30
@@ -82,17 +85,27 @@ def generate_script(
     """Write version 1 of the automation script for ``workflow``'s confirmed steps."""
     if not workflow.steps:
         raise stubs.AppError("INSUFFICIENT_DATA", "Analyse and confirm the steps before generating a script.")
-    prompt = render(
-        "scriptgen.v1",
-        allowlist=_allowlist(),
-        name=workflow.name,
-        expected_output=expected_output or "",
-        steps=_steps_text(workflow),
-        samples="\n".join(f"- {n}" for n in samples) or "none uploaded yet",
+    user = "\n".join(
+        [
+            f"Routine: {workflow.name}",
+            f"Expected output: {expected_output or '—'}",
+            "",
+            "Confirmed steps:",
+            _steps_text(workflow),
+            "",
+            "Sample input files (mounted at /in):",
+            "\n".join(f"- {n}" for n in samples) or "none uploaded yet",
+        ]
     )
-    out = (llm or stubs.complete_structured)(
-        GeneratedScript, prompt, route="wmw.scriptgen", effort="high", module="wmw"
-    )
+    out = (llm or complete_structured)(
+        GeneratedScript,
+        get_prompt("wmw", "scriptgen", version=1),
+        module="wmw",
+        route="scriptgen",
+        effort="high",
+        user=user,
+        variables={"allowlist": _allowlist()},
+    ).output
     assert isinstance(out, GeneratedScript)
     script = _to_script(out, script_id=stubs.new_id("scr"), opportunity_id=opportunity_id, version=1)
     stubs.emit(
@@ -116,18 +129,29 @@ def repair_script(
 ) -> AutomationScript:
     """One repair attempt from the failed run's error and logs → version + 1, new id."""
     tail = "\n".join(f"[{line.level}] {line.message}" for line in list(logs)[-LOG_LINES_FOR_REPAIR:])
-    prompt = render(
-        "scriptgen_repair.v1",
-        allowlist=_allowlist(),
-        name=workflow_name,
-        error=error or "",
-        logs=tail,
-        version=str(script.version),
-        code=script.code,
+    user = "\n".join(
+        [
+            f"Routine: {workflow_name or '—'}",
+            f"Error: {error or '—'}",
+            "",
+            "Sandbox log (last lines):",
+            tail or "(empty)",
+            "",
+            f"Script (version {script.version}):",
+            "```python",
+            script.code,
+            "```",
+        ]
     )
-    out = (llm or stubs.complete_structured)(
-        GeneratedScript, prompt, route="wmw.scriptgen_repair", effort="high", module="wmw"
-    )
+    out = (llm or complete_structured)(
+        GeneratedScript,
+        get_prompt("wmw", "scriptgen_repair", version=1),
+        module="wmw",
+        route="scriptgen_repair",
+        effort="high",
+        user=user,
+        variables={"allowlist": _allowlist()},
+    ).output
     assert isinstance(out, GeneratedScript)
     return _to_script(
         out,

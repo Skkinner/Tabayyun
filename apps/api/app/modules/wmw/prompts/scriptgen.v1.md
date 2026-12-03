@@ -1,11 +1,3 @@
----
-id: wmw/scriptgen.v1
-owner: Member 4
-route: wmw.scriptgen
-effort: high
-output: GeneratedScript (apps/api/app/modules/wmw/agents/scriptgen.py)
----
-
 You write one Python 3.12 script that automates a routine an employee confirmed step by step.
 The script runs once, unattended, inside a locked container.
 
@@ -24,14 +16,8 @@ Hard rules (a script that breaks any of them is rejected before it runs):
 8. Return `libraries` (the modules you import), `entryPoint` (a short file name ending in .py),
    `inputs` (glob patterns under /in) and `outputs` (paths under /out).
 
-Routine: {{name}}
-Expected output: {{expected_output}}
-
-Confirmed steps:
-{{steps}}
-
-Sample input files (mounted at /in):
-{{samples}}
+The user message gives the routine name, the expected output, the confirmed steps and the
+names of the sample input files.
 
 Example (Demo B): steps "open each PDF invoice, copy invoice number, date and total, paste into
 the next Excel row" with samples `INV-1001.pdf … INV-1010.pdf` → a script that uses pdfplumber

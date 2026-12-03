@@ -5,7 +5,7 @@ Owner: Member 4 (feature/watch-me-work). Delete after Day 6 integration.
 Every function keeps the signature documented in apps/api/app/core/*.py so the swap is an
 import change only:
 
-    core.llm.complete_structured   -> complete_structured
+    core.llm.complete_structured   -> swapped in release 0.2 (agents call app.core.llm directly)
     core.storage.save/open/delete  -> save / open_for_module / delete
     core.events.emit               -> emit
     core.approvals.create_request  -> create_request / decide
@@ -13,7 +13,7 @@ import change only:
     core.db.engine / get_session   -> engine / get_session
 
 Environment:
-    LLM_MODE=mock|live   (default mock; live raises until the gateway lands)
+    LLM_MODE=mock|live   read through app.core.config (mock without ANTHROPIC_API_KEY)
     WMW_DB_URL           (default sqlite file in the system temp folder)
     WMW_STORAGE_DIR      (default <temp>/talia-wmw-storage)
 """
@@ -32,7 +32,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel
 from sqlmodel import Session, SQLModel, create_engine
 
 log = logging.getLogger("talia.wmw.stubs")
@@ -77,29 +76,14 @@ class AppError(Exception):
 
 
 def llm_mode() -> Literal["mock", "live"]:
-    return "live" if os.environ.get("LLM_MODE", "mock").lower() == "live" else "mock"
+    """The gateway's effective mode (release 0.2): mock when LLM_MODE=mock or no API key."""
+    from app.core.config import get_settings
+
+    return get_settings().llm_mode
 
 
 def load_fixture(name: str) -> Any:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
-
-
-def complete_structured[T: BaseModel](
-    schema: type[T],
-    prompt: str,
-    images: list[bytes] | None = None,
-    *,
-    route: str,
-    effort: Literal["low", "medium", "high"] = "medium",
-    module: str = "wmw",
-) -> T:
-    """Mock: return fixtures/llm/<route>.json validated by ``schema``."""
-    if llm_mode() == "live":
-        raise AppError("UNKNOWN", "Live LLM mode needs core.llm (shared release 0.2).", status=503)
-    path = FIXTURES / "llm" / f"{route}.json"
-    if not path.exists():
-        raise AppError("UNKNOWN", f"No mock fixture for route {route!r}", status=500)
-    return schema.model_validate(json.loads(path.read_text(encoding="utf-8")))
 
 
 # ------------------------------------------------------------------ storage

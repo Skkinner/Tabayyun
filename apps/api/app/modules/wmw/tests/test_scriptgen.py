@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from sqlmodel import select
 
+from app.core.llm import complete_structured
 from app.modules.wmw import stubs
 from app.modules.wmw.agents import scriptgen
 from app.modules.wmw.schemas import AutomationTestResult, LogLine, NewWorkflowInput
@@ -55,10 +56,12 @@ def result(status: str, *, error: str | None = None, script_id: str = "scr_x") -
 def test_generate_v1_from_confirmed_steps(demo):
     prompts: list[str] = []
 
-    def llm(schema, prompt, images=None, **kw):
-        prompts.append(prompt)
-        assert kw["route"] == "wmw.scriptgen" and kw["effort"] == "high"
-        return stubs.complete_structured(schema, prompt, route=kw["route"])
+    def llm(schema, prompt, images=(), **kw):
+        assert kw["route"] == "scriptgen" and kw["effort"] == "high" and kw["module"] == "wmw"
+        res = complete_structured(schema, prompt, images, **kw)
+        prompts.append(prompt.render(**kw["variables"]) + "\n" + kw["user"])
+        assert res.origin == "simulated" and res.prompt_version == "wmw/scriptgen.v1"
+        return res
 
     s = scriptgen.generate_script(demo, "opp_wf_demo_b", samples=["INV-1001.pdf"], llm=llm)
     assert s.version == 1 and s.opportunity_id == "opp_wf_demo_b" and s.id.startswith("scr_")
@@ -95,13 +98,13 @@ def test_repair_prompt_carries_error_logs_and_code(demo):
     v1 = scriptgen.generate_script(demo, "opp_wf_demo_b")
     seen = {}
 
-    def llm(schema, prompt, images=None, **kw):
-        seen.update(prompt=prompt, route=kw["route"])
-        return stubs.complete_structured(schema, prompt, route=kw["route"])
+    def llm(schema, prompt, images=(), **kw):
+        seen.update(prompt=prompt.render(**kw["variables"]) + "\n" + kw["user"], route=kw["route"])
+        return complete_structured(schema, prompt, images, **kw)
 
     logs = [LogLine(at=stubs.now_iso(), level="warn", message="SKIPPED INV-1007.pdf: fields not found")]
     scriptgen.repair_script(v1, "9 of 10", logs, workflow_name="Invoices", llm=llm)
-    assert seen["route"] == "wmw.scriptgen_repair"
+    assert seen["route"] == "scriptgen_repair"
     assert "SKIPPED INV-1007.pdf" in seen["prompt"] and "9 of 10" in seen["prompt"]
     assert "TOTAL = re.compile" in seen["prompt"] and "{{" not in seen["prompt"]
 

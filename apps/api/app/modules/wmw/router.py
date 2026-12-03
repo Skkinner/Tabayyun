@@ -28,6 +28,8 @@ from fastapi.routing import APIRoute
 from pydantic import ValidationError
 from sqlmodel import Session
 
+from app.core.errors import AppError as CoreAppError
+
 from . import public, stubs
 from .agents import analysis as analysis_agent
 from .agents import scriptgen as scriptgen_agent
@@ -68,6 +70,8 @@ class EnvelopeRoute(APIRoute):
                 return await handler(request)
             except AppError as e:
                 return JSONResponse(_envelope_err(e.code, e.message, e.details), status_code=e.status)
+            except CoreAppError as e:  # raised by app.core (LLM gateway, prompt registry)
+                return JSONResponse(_envelope_err(e.code, e.message, e.details), status_code=e.status_code)
             except RequestValidationError as e:
                 details = {"errors": [{"loc": list(x["loc"]), "msg": x["msg"]} for x in e.errors()]}
                 return JSONResponse(

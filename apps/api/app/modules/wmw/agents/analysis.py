@@ -9,8 +9,9 @@ LangGraph pipeline over any non-empty combination of inputs (C1–C7):
 
 * MOCK mode (LLM_MODE=mock, default): returns the fixture for the input combination
   (fixtures/analysis.<combo>.json), origin "simulated". No graph, no LLM.
-* Live mode: the graph runs; each LLM call goes through ``llm`` (core.llm.complete_structured
-  after release 0.2, the wmw stub before). Images come from ``load_image``.
+* Live mode: the graph runs; each LLM call goes through ``llm`` (app.core.llm.complete_structured,
+  release 0.2). Prompts are the system instruction; the employee's data goes in ``user``.
+  Images come from ``load_image``.
 
 Status of nodes on Day 1: gate, text, screenshots, merge, repetition, conflicts and finalize
 are implemented; the video node returns no steps until services/video.py lands (Day 3).
@@ -20,8 +21,10 @@ from __future__ import annotations
 
 import difflib
 from collections.abc import Callable
-from pathlib import Path
 from typing import TypedDict
+
+from app.core.llm import complete_structured
+from app.core.prompts.registry import get_prompt
 
 from .. import stubs
 from ..schemas import (
@@ -38,7 +41,6 @@ from ..schemas import (
 from ..services.opportunities import detect_input_conflicts
 from ..services.repetition import detect_repetitions
 
-PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
 PROMPT_VERSION = "wmw/analysis.v1"
 MIN_TEXT_CHARS = 40
 
@@ -90,14 +92,6 @@ def too_thin(inp: WorkflowInput) -> bool:
 
 
 # ------------------------------------------------------------------ prompt helpers
-
-
-def render(prompt_name: str, **values: str) -> str:
-    text = (PROMPTS / f"{prompt_name}.md").read_text(encoding="utf-8")
-    body = text.split("---", 2)[-1] if text.startswith("---") else text
-    for k, v in values.items():
-        body = body.replace("{{" + k + "}}", v or "—")
-    return body.strip()
 
 
 def spans(description: str) -> str:
@@ -156,16 +150,26 @@ def build_graph(llm: LLM, load_image: ImageLoader | None):
         t = inp.text
         assert t is not None
         freq = f"{inp.frequency_per_day:g}/day" if inp.frequency_per_day else "not given"
-        prompt = render(
-            "analysis.v1",
-            name=state.get("name", ""),
-            tools=", ".join(t.tools),
-            inputs=t.inputs or "",
-            expected_output=t.expected_output or "",
-            frequency=freq,
-            description=spans(t.description),
+        user = "\n".join(
+            [
+                f"Task name: {state.get('name') or '—'}",
+                f"Applications: {', '.join(t.tools) or '—'}",
+                f"Inputs used: {t.inputs or '—'}",
+                f"Expected output: {t.expected_output or '—'}",
+                f"Frequency: {freq}",
+                "",
+                "Description:",
+                spans(t.description),
+            ]
         )
-        out = llm(TextAnalysis, prompt, route="wmw.analysis.text", effort="medium", module="wmw")
+        out = llm(
+            TextAnalysis,
+            get_prompt("wmw", "analysis", version=1),
+            module="wmw",
+            route="analysis_text",
+            effort="medium",
+            user=user,
+        ).output
         assert isinstance(out, TextAnalysis)
         _event(state, f"Read the description: {len(out.steps)} steps", progress=0.3)
         return {
@@ -183,16 +187,23 @@ def build_graph(llm: LLM, load_image: ImageLoader | None):
         shots = sorted(inp.screenshots or [], key=lambda s: s.order)
         for k, shot in enumerate(shots):
             images = [load_image(shot.id)] if load_image else []
-            prompt = render(
-                "vision.v1",
-                ref=shot.id,
-                description=shot.description or "",
-                annotations="; ".join(a.note for a in shot.annotations or []),
-                boxes="none yet",  # OmniParser boxes arrive with 4.4.4
+            user = "\n".join(
+                [
+                    f"Image ref: {shot.id}",
+                    f"Employee's note for this image: {shot.description or '—'}",
+                    f"User annotations: {'; '.join(a.note for a in shot.annotations or []) or '—'}",
+                    "Detector boxes (OmniParser): none yet",  # boxes arrive with 4.4.4
+                ]
             )
             v = llm(
-                VisionAnalysis, prompt, images, route="wmw.analysis.vision", effort="medium", module="wmw"
-            )
+                VisionAnalysis,
+                get_prompt("wmw", "vision", version=1),
+                images,
+                module="wmw",
+                route="analysis_vision",
+                effort="medium",
+                user=user,
+            ).output
             assert isinstance(v, VisionAnalysis)
             steps.append(
                 DraftStep(
@@ -392,7 +403,7 @@ def analyze(
         )
         return AnalysisResult.model_validate(data)
 
-    graph = build_graph(llm or stubs.complete_structured, load_image)
+    graph = build_graph(llm or complete_structured, load_image)
     state = graph.invoke({"workflow_id": workflow_id, "name": name, "input": inp})
     steps = state.get("steps", [])
     needs_info = state.get("insufficient", False) or not steps
