@@ -23,7 +23,7 @@ from __future__ import annotations
 import difflib
 from collections.abc import Callable
 from pathlib import Path
-from typing import TypedDict
+from typing import Literal, TypedDict
 
 from app.core.llm import complete_structured
 from app.core.prompts.registry import get_prompt
@@ -59,6 +59,7 @@ COMBOS = {
 LLM = Callable[..., object]
 ImageLoader = Callable[[str], bytes]
 VideoLoader = Callable[[], Path | None]  # path of the stored recording, None once deleted
+Detector = Callable[[bytes], list]  # vision.ui_detector.detect_ui
 
 
 # ------------------------------------------------------------------ input checks
@@ -136,7 +137,12 @@ def _event(state: State, action: str, status: str = "succeeded", progress: float
     stubs.emit(e)
 
 
-def build_graph(llm: LLM, load_image: ImageLoader | None, load_video: VideoLoader | None = None):
+def build_graph(
+    llm: LLM,
+    load_image: ImageLoader | None,
+    load_video: VideoLoader | None = None,
+    detect: Detector | None = None,
+):
     # Imported lazily: langgraph is in the "modules" extra, so the router (and mock mode)
     # must load with the core dependencies only.
     from langgraph.graph import END, StateGraph
@@ -190,13 +196,13 @@ def build_graph(llm: LLM, load_image: ImageLoader | None, load_video: VideoLoade
         steps: list[DraftStep] = []
         shots = sorted(inp.screenshots or [], key=lambda s: s.order)
         for k, shot in enumerate(shots):
-            images = [load_image(shot.id)] if load_image else []
+            images, boxes = _marked([load_image(shot.id)] if load_image else [], detect)
             user = "\n".join(
                 [
                     f"Image ref: {shot.id}",
                     f"Employee's note for this image: {shot.description or '—'}",
                     f"User annotations: {'; '.join(a.note for a in shot.annotations or []) or '—'}",
-                    "Detector boxes (OmniParser): none yet",  # boxes arrive with 4.4.4
+                    f"Detector boxes (OmniParser): {boxes}",
                 ]
             )
             v = llm(
@@ -237,6 +243,7 @@ def build_graph(llm: LLM, load_image: ImageLoader | None, load_video: VideoLoade
         steps: list[DraftStep] = []
         for k, kf in enumerate(scan.keyframes):
             ref = f"t={fmt_time(kf.start_sec)}"
+            images, boxes = _marked([kf.image], detect)
             user = "\n".join(
                 [
                     f"Image ref: {ref}",
@@ -244,13 +251,13 @@ def build_graph(llm: LLM, load_image: ImageLoader | None, load_video: VideoLoade
                     + (f" (screen {k + 1} of the {loop.length}-screen routine)" if loop else ""),
                     "Employee's note for this image: —",
                     "User annotations: —",
-                    "Detector boxes (OmniParser): none yet",
+                    f"Detector boxes (OmniParser): {boxes}",
                 ]
             )
             v = llm(
                 VisionAnalysis,
                 get_prompt("wmw", "vision", version=1),
-                [kf.image],
+                images,
                 module="wmw",
                 route="analysis_vision",
                 effort="medium",
@@ -350,6 +357,21 @@ def build_graph(llm: LLM, load_image: ImageLoader | None, load_video: VideoLoade
     g.add_edge("conflicts", "finalize")
     g.add_edge("finalize", END)
     return g.compile()
+
+
+# ------------------------------------------------------------------ UI detector
+
+
+def _marked(images: list[bytes], detect: Detector | None) -> tuple[list[bytes], str]:
+    """Number the detected elements on the image (set-of-marks) and describe them for the prompt."""
+    from ..vision import ui_detector
+
+    if not images or detect is None:
+        return images, "none (detector not available)"
+    boxes = detect(images[0])
+    if not boxes:
+        return images, "none found"
+    return [ui_detector.draw_marks(images[0], boxes), *images[1:]], ui_detector.prompt_lines(boxes)
 
 
 # ------------------------------------------------------------------ video loop
@@ -467,6 +489,7 @@ def analyze(
     llm: LLM | None = None,
     load_image: ImageLoader | None = None,
     load_video: VideoLoader | None = None,
+    detect: Detector | None | Literal["auto"] = "auto",
     mode: str | None = None,
 ) -> AnalysisResult:
     """Analyse one workflow's inputs. Raises AppError(INSUFFICIENT_DATA) when nothing usable."""
@@ -489,7 +512,11 @@ def analyze(
         )
         return AnalysisResult.model_validate(data)
 
-    graph = build_graph(llm or complete_structured, load_image, load_video)
+    if detect == "auto":
+        from ..vision import ui_detector
+
+        detect = ui_detector.detect_ui if ui_detector.available() else None
+    graph = build_graph(llm or complete_structured, load_image, load_video, detect)
     state = graph.invoke({"workflow_id": workflow_id, "name": name, "input": inp})
     steps = state.get("steps", [])
     needs_info = state.get("insufficient", False) or not steps

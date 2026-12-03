@@ -4,6 +4,7 @@ import os
 
 os.environ.setdefault("LLM_MODE", "mock")
 os.environ.setdefault("WMW_SANDBOX", "off")  # router tests use the simulated runs; real runs opt in
+os.environ.setdefault("WMW_UI_DETECTOR", "off")  # OmniParser weights are local only; detector tests opt in
 
 import pytest
 from fastapi import FastAPI
