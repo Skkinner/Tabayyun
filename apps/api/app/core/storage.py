@@ -255,6 +255,16 @@ def limit_bytes(owner_module: str, kind: str) -> int:
 # ── Save ─────────────────────────────────────────────────────────────────────
 
 
+def _discard(path: Path) -> None:
+    """Best-effort removal of a partial or orphaned file. Never raises: a cleanup failure must not
+    hide the error being reported (``missing_ok`` only covers FileNotFoundError; a broken parent
+    raises NotADirectoryError on Linux)."""
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        log.warning("Could not remove %s", path.name)
+
+
 def save_stream(
     session: Session,
     stream: BinaryIO,
@@ -302,10 +312,10 @@ def save_stream(
         _check_content(kind, head)
         partial.replace(target)
     except AppError:
-        partial.unlink(missing_ok=True)
+        _discard(partial)
         raise
     except OSError as exc:  # disk full, permissions, volume missing
-        partial.unlink(missing_ok=True)
+        _discard(partial)
         log.error("Upload write failed (module=%s): %s", owner_module, exc.__class__.__name__)
         raise AppError("UPLOAD_FAILED", "The file could not be saved. Please try again.") from exc
 
@@ -327,7 +337,7 @@ def save_stream(
         session.commit()
     except Exception:
         session.rollback()
-        target.unlink(missing_ok=True)
+        _discard(target)
         raise
     session.refresh(row)
     log.info("Stored file %s (module=%s, kind=%s, %d bytes)", row.id, owner_module, kind, size)
@@ -396,7 +406,7 @@ def delete(session: Session, file_id: str) -> None:
     path = path_of(row)
     session.delete(row)
     session.commit()
-    path.unlink(missing_ok=True)
+    _discard(path)
     log.info("Deleted file %s (module=%s)", file_id, row.owner_module)
 
 
