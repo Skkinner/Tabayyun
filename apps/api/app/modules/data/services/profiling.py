@@ -244,13 +244,18 @@ def profile_warnings(df: pd.DataFrame) -> list[str]:
 
 
 def profile_frame(df: pd.DataFrame, dataset_id: str, directory: pd.DataFrame | None = None,
-                  origin: str = "computed") -> QualityReport:
-    """QualityReport for a table. ValueError("EMPTY_DATASET") when there is nothing to score."""
+                  origin: str = "computed", detected: list[DetectedIssue] | None = None) -> QualityReport:
+    """QualityReport for a table. ValueError("EMPTY_DATASET") when there is nothing to score.
+
+    `detected`: issues already found by detect_issues (the cleaning engine passes them, so the
+    table is scanned once).
+    """
     if df.empty or df.shape[1] == 0:
         raise ValueError("EMPTY_DATASET")
     stubs.emit(dataset_id, "profiling", "profiling started", rows=len(df), columns=df.shape[1])
     types = column_types(df)
-    detected = detect_issues(df, directory, types)
+    if detected is None:
+        detected = detect_issues(df, directory, types)
     empty = int(sum(is_blank(v) for col in df.columns for v in df[col]))
     total, dims, weights = quality_score.score(len(df), df.shape[1], detected, types, empty_cells=empty)
     order = list(ISSUE_INFO)

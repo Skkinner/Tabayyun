@@ -1,6 +1,7 @@
 """FastAPI router for the data module (WBS 3.1.2 · Member 3).
 
-Day 1: every endpoint returns the Demo A fixtures with origin "simulated".
+Day 1: every endpoint returned the Demo A fixtures with origin "simulated".
+Day 3: quality and cleaning are computed for datasets with a file (origin "computed").
 Services replace the fixture calls as they land (profiling 3.2.2, cleaning 3.4.1, matching 3.5.1,
 benchmark 3.6.1); the paths and shapes do not change.
 
@@ -28,7 +29,7 @@ from fastapi import APIRouter, File, UploadFile
 from fastapi.responses import JSONResponse, Response
 
 from app.modules.data import stubs
-from app.modules.data.services import profiling
+from app.modules.data.services import cleaning, profiling
 from app.modules.data.schemas import (
     CleaningDecision,
     CleaningResult,
@@ -103,13 +104,24 @@ def get_quality(dataset_id: str):
 
 
 # ------------------------------------------------------------------ cleaning
+# Datasets with a file (Demo A) go through the cleaning engine (3.4.1); the others answer the fixture.
+# Plain `def`: cleaning is CPU work, so FastAPI runs it in a worker thread.
 @router.get("/datasets/{dataset_id}/cleaning")
-async def get_cleaning(dataset_id: str):
+def get_cleaning(dataset_id: str):
+    if dataset_id in profiling.DATASET_FILES:
+        return ok(dump(cleaning.to_result(cleaning.session_for(dataset_id))), origin="computed")
     return ok(dump(CleaningResult.model_validate(dict(fixture("cleaning.demo_a"), datasetId=dataset_id))))
 
 
 @router.post("/datasets/{dataset_id}/cleaning/decisions")
-async def post_decisions(dataset_id: str, decisions: list[CleaningDecision]):
+def post_decisions(dataset_id: str, decisions: list[CleaningDecision]):
+    if dataset_id in profiling.DATASET_FILES:
+        session = cleaning.session_for(dataset_id)
+        try:
+            cleaning.decide(session, [(d.operation_id, d.decision) for d in decisions])
+        except ValueError as exc:
+            return error(422, "VALIDATION", str(exc))
+        return ok(dump(cleaning.to_result(session)), origin="computed")
     result = CleaningResult.model_validate(dict(fixture("cleaning.demo_a"), datasetId=dataset_id))
     by_id = {d.operation_id: d.decision for d in decisions}
     for op in result.operations:
@@ -118,9 +130,12 @@ async def post_decisions(dataset_id: str, decisions: list[CleaningDecision]):
 
 
 @router.get("/datasets/{dataset_id}/cleaning/export")
-async def export_cleaned(dataset_id: str):
-    # Day 1: the model-ready Demo A file. From 3.4.1 the engine writes the real cleaned copy.
-    content = (DEMO_A / "er_visits_model_ready.csv").read_bytes()
+def export_cleaned(dataset_id: str):
+    """Cleaned CSV (UTF-8 BOM). Only approved operations are applied; the original file is untouched."""
+    if dataset_id in profiling.DATASET_FILES:
+        content = cleaning.export_csv(cleaning.session_for(dataset_id))
+    else:
+        content = (DEMO_A / "er_visits_model_ready.csv").read_bytes()
     return Response(content, media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{dataset_id}_clean.csv"'})
 

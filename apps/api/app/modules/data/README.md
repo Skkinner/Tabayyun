@@ -26,3 +26,15 @@ detectors, affected rows per issue, and the score from `services/quality_score.p
 equals the answer key (`tests/test_profiling.py`). `GET /datasets/ds_er_visits/quality` is now
 computed (`origin: "computed"`); other dataset ids still return the fixture.
 `fixtures/build_fixtures.py` takes the quality fixture from the profiler, so mock and API agree.
+
+## Cleaning engine (WBS 3.4.1)
+
+`services/cleaning.py` turns the profiler's issues into `CleaningOperation`s and applies only the approved ones.
+
+- **Order** (`PIPELINE`): total rows → duplicates → missing tokens → digits → Hijri dates → regions → hospitals → Arabic spelling → personal data.
+- **deterministic**: the rule is sure; the step calls the rule again on the current table.
+- **ambiguous**: the rule is not sure (0 that may mean missing, a city in a region column, a hospital code). The suggested cell edits are frozen, a question is shown, and an approval request is opened.
+- Every operation starts `pending`. Only `approved` ones are applied, always to a copy: the original file is never changed.
+- `generate_script()` writes the same steps as a pandas script. Running it on the original file gives the same bytes as the export (test).
+- Export: CSV in UTF-8 with BOM.
+- On Demo A with everything approved: 3,412 → 3,360 rows, identical to `er_visits_model_ready.csv` on the 9 shared columns; quality 91.0 → 99.8.
