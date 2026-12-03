@@ -10,7 +10,7 @@ Endpoint status on Day 1:
     workflows CRUD + status ................. live (DB)
     POST /workflows/{id}/inputs ............. multipart upload (files) or JSON metadata
     POST /workflows/{id}/analyze ............ agent (MOCK fixtures until the gateway lands)
-    GET  /workflows/{id}/opportunities ...... calculator numbers + fixture advice
+    GET  /workflows/{id}/opportunities ...... calculator numbers + agent advice
     POST /workflows/{id}/script ............. Automation Agent (MOCK fixtures until the gateway lands)
     POST /scripts/{id}/test ................. Docker sandbox + one repair (fixtures without Docker)
     GET  /wmw/summary ....................... live (DB)
@@ -32,6 +32,7 @@ from app.core.errors import AppError as CoreAppError
 
 from . import public, stubs
 from .agents import analysis as analysis_agent
+from .agents import opportunities as opportunities_agent
 from .agents import scriptgen as scriptgen_agent
 from .schemas import (
     AutomationOpportunity,
@@ -45,7 +46,7 @@ from .services import analyses as analyses_service
 from .services import inputs as inputs_service
 from .services import scripts as scripts_service
 from .services import workflows as wf
-from .services.opportunities import compute_savings
+from .services.opportunities import compute_savings, is_worth_automating
 from .stubs import AppError, new_id
 
 
@@ -117,6 +118,7 @@ def patch_workflow(workflow_id: str, body: WorkflowPatch, session: Session = Ses
 def delete_workflow(workflow_id: str, session: Session = SessionDep):
     wf.delete(session, workflow_id)
     analyses_service.delete(session, workflow_id)
+    opportunities_agent.delete(session, workflow_id)
     return _envelope_ok({"id": workflow_id, "deleted": True}, "user")
 
 
@@ -272,31 +274,56 @@ def screenshot_image(workflow_id: str, screenshot_id: str, session: Session = Se
 
 
 @router.get("/workflows/{workflow_id}/opportunities")
-def opportunities(workflow_id: str, reduction_pct: float = 90, session: Session = SessionDep):
+def opportunities(workflow_id: str, reduction_pct: float | None = None, session: Session = SessionDep):
+    """Calculator numbers (fixed formula) + the Automation Agent's advice (WBS 4.5.1).
+
+    The advice is cached until the steps change. Savings under half an hour a week, or advice
+    that says not_feasible, give a not-feasible opportunity. An analysed workflow moves to
+    automation_proposed or not_feasible here.
+    """
     w = wf.get(session, workflow_id)
     if not w.steps:
         raise AppError("INSUFFICIENT_DATA", "Analyse the workflow before estimating savings.")
+    if reduction_pct is not None and not 0 <= reduction_pct <= 100:
+        raise AppError("VALIDATION", "reduction_pct must be between 0 and 100.")
     inp = inputs_service.get(session, workflow_id)
     seconds = (inp.manual_seconds_per_run if inp and inp.manual_seconds_per_run else None) or sum(
         s.estimated_seconds or 0 for s in w.steps
     )
-    est = compute_savings(seconds, w.frequency.per_day, w.frequency.working_days_per_week, reduction_pct)
-    advice = stubs.load_fixture("opportunity.demo_b.json")  # LLM advice replaces this in 4.5.1
+    if seconds <= 0:
+        raise AppError("INSUFFICIENT_DATA", "Add the seconds each step takes before estimating savings.")
+    advice, origin = opportunities_agent.cached_advice(session, w, seconds)
+    pct = advice.reduction_pct if reduction_pct is None else reduction_pct
+    est = compute_savings(seconds, w.frequency.per_day, w.frequency.working_days_per_week, pct)
+    feasible = advice.feasibility != "not_feasible" and is_worth_automating(est)
+    risks = advice.risks
+    if not feasible and advice.reason:
+        risks = [advice.reason, *risks]
     opp = AutomationOpportunity.model_validate(
         {
-            **advice,
             "id": f"opp_{workflow_id}",
             "workflowId": workflow_id,
-            "stepIds": [s.id for s in w.steps],
+            "title": advice.title,
+            "stepIds": advice.step_ids,
+            "feasibility": advice.feasibility if feasible else "not_feasible",
             "secondsPerTransaction": seconds,
             "transactionsPerDay": w.frequency.per_day,
             "workingDaysPerWeek": w.frequency.working_days_per_week,
-            "reductionPct": reduction_pct,
+            "reductionPct": pct,
             "weeklyManualHours": est.weeklyManualHours,
             "weeklySavingsHours": est.weeklySavingsHours,
+            "technology": advice.technology,
+            "requiredInputs": advice.required_inputs,
+            "expectedOutputs": advice.expected_outputs,
+            "risks": risks,
         }
     )
-    return _envelope_ok([opp.dump()], "computed")
+    target = "automation_proposed" if feasible else "not_feasible"
+    if w.status == "analyzed" or (w.status == "not_feasible" and feasible):
+        if w.status == "not_feasible":
+            wf.set_status(session, workflow_id, "analyzed")
+        wf.set_status(session, workflow_id, target)
+    return _envelope_ok([opp.dump()], origin)
 
 
 @router.post("/workflows/{workflow_id}/script")

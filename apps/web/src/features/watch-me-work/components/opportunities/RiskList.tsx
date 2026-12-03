@@ -1,73 +1,24 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/opportunities/RiskList.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.5.1 Opportunities and time-saving calculator (P0, 2.5 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec – Sun 6 Dec 2026 (Days 5–6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: RiskList — Risks of the automation. Used on /automations/[id]/opportunities (Automation
- *   opportunities).
- *
- * Responsibilities:
- *   - Risks of the automation.
- *   - Page context (P16): Quantify the repeated work and propose what to automate.
- *
- * Implementation Steps:
- *   1. Define RiskListProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Risks of the automation.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function RiskList(props: RiskListProps)
- *
- * Dependencies:
- *   - [WBS 4.5.1 depends on] 4.4.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.5.1] Formula unit-tested (Demo B 4.17 h); estimates labeled until tested.
- *   - [Page spec P16] Formula exact; estimates labeled; not-feasible state.
- *
- * Testing Instructions:
- *   - [WBS 4.5.1] Calculator tests.
- *   - Component test for RiskList: renders with fixture data in EN and AR; key interactions fire
- *     callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
- */
+'use client';
+/** RiskList — what the employee should check before trusting the automation. WBS 4.5.1. Owner: Member 4. */
+import { AlertTriangle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+
+export function RiskList({ risks }: { risks: string[] }) {
+  const t = useTranslations('wmw.opportunities.risks');
+  if (!risks.length) return null;
+  return (
+    <section aria-labelledby="wmw-risks-title" className="flex flex-col gap-2 rounded-xl border border-border p-4">
+      <h2 id="wmw-risks-title" className="font-semibold">
+        {t('title')}
+      </h2>
+      <ul className="flex flex-col gap-2 text-sm">
+        {risks.map((r) => (
+          <li key={r} dir="auto" className="flex items-start gap-2">
+            <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
+            {r}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

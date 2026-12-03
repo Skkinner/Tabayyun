@@ -193,14 +193,23 @@ export const wmwMockService: WmwService = {
     if (!w) return later(fail<AutomationOpportunity[]>('NOT_FOUND', 'Workflow not found'));
     if (!w.steps.length) return later(fail<AutomationOpportunity[]>('INSUFFICIENT_DATA', 'Analyse the workflow first.'));
     const base = clone(opportunityFixture as AutomationOpportunity);
+    // Demo B uses the stated 25 s per invoice (4.17 h/week) when no inputs were saved in this session.
     const seconds = inputs.get(id)?.manualSecondsPerRun ?? base.secondsPerTransaction;
     const est = computeSavings(seconds, w.frequency.perDay, w.frequency.workingDaysPerWeek, base.reductionPct);
+    // Same rule as the API: under half an hour saved a week is not worth automating.
+    const feasible = est.weeklySavingsHours >= 0.5;
+    if (w.status === 'analyzed' || (w.status === 'not_feasible' && feasible)) {
+      w.status = feasible ? 'automation_proposed' : 'not_feasible';
+      w.updatedAt = now();
+    }
     return later(
       ok([
         {
           ...base,
           id: `opp_${id}`,
           workflowId: id,
+          feasibility: feasible ? base.feasibility : 'not_feasible',
+          risks: feasible ? base.risks : ['The time saved is too small to be worth automating.', ...base.risks],
           stepIds: w.steps.map((s) => s.id),
           secondsPerTransaction: seconds,
           transactionsPerDay: w.frequency.perDay,

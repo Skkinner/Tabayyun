@@ -1,0 +1,14 @@
+{
+  "title": "Extract invoice number, date and total from PDFs into the Excel register",
+  "feasibility": "high",
+  "reductionPct": 90,
+  "stepIds": ["step-1", "step-2", "step-3", "step-4", "step-5", "step-6"],
+  "technology": ["Python", "pdfplumber", "openpyxl"],
+  "requiredInputs": ["Folder of invoice PDFs", "Excel register (invoices_register.xlsx)"],
+  "expectedOutputs": ["Excel rows with invoice_number, invoice_date (Gregorian), total"],
+  "risks": [
+    "Invoices with a different layout may not be read; they are listed for manual entry.",
+    "Hijri dates are converted with the Umm al-Qura calendar; check the first run."
+  ],
+  "reason": "Every step copies fields from a PDF into Excel by fixed rules, so a script can do it end to end."
+}

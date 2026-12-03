@@ -1,76 +1,97 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/opportunities/SavingsCalculator.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.5.1 Opportunities and time-saving calculator (P0, 2.5 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec – Sun 6 Dec 2026 (Days 5–6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: SavingsCalculator — Editable inputs: seconds per transaction, transactions/day, working
- *   days/week, reduction %; weekly = s × n × d ÷ 3600; savings = weekly × %. Used on
- *   /automations/[id]/opportunities (Automation opportunities).
- *
- * Responsibilities:
- *   - Editable inputs: seconds per transaction, transactions/day, working days/week, reduction %;
- *     weekly = s × n × d ÷ 3600; savings = weekly × %.
- *   - Page context (P16): Quantify the repeated work and propose what to automate.
- *
- * Implementation Steps:
- *   1. Define SavingsCalculatorProps using types from contracts/watch-me-work.ts; do not
- *      redefine contract types locally.
- *   2. Render: Editable inputs: seconds per transaction, transactions/day, working days/week,
- *      reduction %; weekly = s × n × d ÷ 3600; savings = weekly × %.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function SavingsCalculator(props: SavingsCalculatorProps)
- *
- * Dependencies:
- *   - [WBS 4.5.1 depends on] 4.4.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.5.1] Formula unit-tested (Demo B 4.17 h); estimates labeled until tested.
- *   - [Page spec P16] Formula exact; estimates labeled; not-feasible state.
- *
- * Testing Instructions:
- *   - [WBS 4.5.1] Calculator tests.
- *   - Component test for SavingsCalculator: renders with fixture data in EN and AR; key
- *     interactions fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * SavingsCalculator — the four numbers behind the estimate: seconds per run, runs per day,
+ * working days per week, share removed by the automation. Accepts Arabic-Indic digits.
+ * weekly = s × n × d ÷ 3600; savings = weekly × %. WBS 4.5.1. Owner: Member 4.
  */
+import { useId } from 'react';
+import { useTranslations } from 'next-intl';
+import { fieldCls } from '../input/TextDescriptionInput';
+
+export interface CalcDraft {
+  seconds: string;
+  perDay: string;
+  days: string;
+  reductionPct: string;
+}
+export interface CalcValues {
+  seconds: number;
+  perDay: number;
+  days: number;
+  reductionPct: number;
+}
+export type CalcErrors = Partial<Record<keyof CalcDraft, true>>;
+
+const toWestern = (raw: string) => raw.trim().replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[,٬]/g, '').replace('٫', '.');
+
+function num(raw: string): number | null {
+  const w = toWestern(raw);
+  return /^\d+(\.\d+)?$/.test(w) ? Number(w) : null;
+}
+
+/** Valid numbers, or the fields that are wrong. */
+export function parseCalc(d: CalcDraft): { values: CalcValues | null; errors: CalcErrors } {
+  const seconds = num(d.seconds);
+  const perDay = num(d.perDay);
+  const days = num(d.days);
+  const reductionPct = num(d.reductionPct);
+  const errors: CalcErrors = {};
+  if (seconds == null || seconds <= 0) errors.seconds = true;
+  if (perDay == null || perDay <= 0) errors.perDay = true;
+  if (days == null || days <= 0 || days > 7) errors.days = true;
+  if (reductionPct == null || reductionPct > 100) errors.reductionPct = true;
+  if (Object.keys(errors).length) return { values: null, errors };
+  return { values: { seconds: seconds!, perDay: perDay!, days: days!, reductionPct: reductionPct! }, errors };
+}
+
+export interface SavingsCalculatorProps {
+  draft: CalcDraft;
+  errors: CalcErrors;
+  onChange(next: CalcDraft): void;
+  onReset(): void;
+  changed: boolean;
+}
+
+const FIELDS: (keyof CalcDraft)[] = ['seconds', 'perDay', 'days', 'reductionPct'];
+
+export function SavingsCalculator({ draft, errors, onChange, onReset, changed }: SavingsCalculatorProps) {
+  const t = useTranslations('wmw.opportunities.calculator');
+  const id = useId();
+  return (
+    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3 rounded-xl border border-border p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id={`${id}-title`} className="font-semibold">
+          {t('title')}
+        </h2>
+        {changed && (
+          <button type="button" onClick={onReset} className="text-sm text-primary hover:underline">
+            {t('reset')}
+          </button>
+        )}
+      </div>
+      <div className="grid grid-cols-2 gap-3 tablet:grid-cols-4">
+        {FIELDS.map((f) => (
+          <label key={f} htmlFor={`${id}-${f}`} className="flex flex-col gap-1 text-xs font-semibold text-muted">
+            {t(`field.${f}`)}
+            <input
+              id={`${id}-${f}`}
+              inputMode="decimal"
+              dir="ltr"
+              value={draft[f]}
+              aria-invalid={errors[f] ? true : undefined}
+              aria-describedby={errors[f] ? `${id}-${f}-err` : undefined}
+              onChange={(e) => onChange({ ...draft, [f]: e.target.value })}
+              className={`${fieldCls} ${errors[f] ? 'border-error' : ''}`}
+            />
+            {errors[f] && (
+              <span id={`${id}-${f}-err`} className="font-normal text-error">
+                {t(`error.${f}`)}
+              </span>
+            )}
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-muted">{t('formula')}</p>
+    </section>
+  );
+}

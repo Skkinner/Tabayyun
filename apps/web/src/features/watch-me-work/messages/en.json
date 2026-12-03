@@ -314,5 +314,74 @@
       "submitting": "Analysing…",
       "editInputs": "Edit inputs"
     }
+  },
+  "opportunities": {
+    "heading": "Automation opportunities",
+    "intro": "How much time the repeated work takes, and what an automation would do. All hours are estimates until the script is tested.",
+    "choose": "Choose an opportunity",
+    "stepsCovered": "{count, plural, one {Covers # step} other {Covers # steps}}",
+    "feasibility": {
+      "high": "High feasibility",
+      "medium": "Medium feasibility",
+      "low": "Low feasibility",
+      "not_feasible": "Not feasible"
+    },
+    "empty": {
+      "title": "No steps to estimate yet",
+      "body": "Analyse the workflow and confirm its steps first.",
+      "action": "Go to the analysis"
+    },
+    "notFeasible": {
+      "title": "Not worth automating right now",
+      "body": "The reasons are listed under risks. If the task runs more often than recorded, change the numbers and check again."
+    },
+    "calculator": {
+      "title": "Time-saving calculator",
+      "reset": "Reset",
+      "field": {
+        "seconds": "Seconds per run",
+        "perDay": "Runs per day",
+        "days": "Working days per week",
+        "reductionPct": "Time removed (%)"
+      },
+      "error": {
+        "seconds": "Enter a number above 0",
+        "perDay": "Enter a number above 0",
+        "days": "Between 1 and 7",
+        "reductionPct": "Between 0 and 100"
+      },
+      "formula": "Weekly hours = seconds × runs per day × days ÷ 3600. Saved = weekly hours × time removed."
+    },
+    "chart": {
+      "title": "Manual time and estimated savings",
+      "estimate": "Estimate",
+      "hours": "{h} h",
+      "saved": "{h} h saved",
+      "period": {
+        "daily": "Per day",
+        "weekly": "Per week",
+        "monthly": "Per month",
+        "annual": "Per year"
+      },
+      "barCaption": "One week of this task",
+      "barLabel": "Per week: {saved} hours saved, {left} hours still manual",
+      "legendSaved": "Saved by automation",
+      "legendLeft": "Still manual (checking)"
+    },
+    "tech": {
+      "title": "How it would work",
+      "technology": "Technology",
+      "requiredInputs": "You provide",
+      "expectedOutputs": "It produces"
+    },
+    "risks": {
+      "title": "Check before trusting it"
+    },
+    "frequencyWillSave": "The new runs per day and working days will be saved on this workflow.",
+    "editSteps": "Edit steps",
+    "generate": "Generate script",
+    "generating": "Writing the script…",
+    "recheck": "Save numbers and check again",
+    "rechecking": "Checking…"
   }
 }

@@ -13,6 +13,7 @@ from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine
 
 from app.modules.wmw import stubs
+from app.modules.wmw.agents import opportunities as _opps  # noqa: F401  (registers table)
 from app.modules.wmw.router import router
 from app.modules.wmw.services import analyses as _analyses  # noqa: F401  (registers table)
 from app.modules.wmw.services import inputs as _inputs  # noqa: F401  (registers table)
