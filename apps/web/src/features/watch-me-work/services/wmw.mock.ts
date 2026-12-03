@@ -30,7 +30,7 @@ import runFailed from '../mocks/test-run.failed.json';
 import runPassed from '../mocks/test-run.passed.json';
 import workflowsFixture from '../mocks/workflows.json';
 import { computeSavings, MIN_TEXT_CHARS } from './savings';
-import type { AnalysisResult, NewWorkflow, WmwService, WorkflowPatch } from './wmw.service';
+import type { AnalysisResult, ApprovalRecord, LabState, NewWorkflow, WmwService, WorkflowPatch } from './wmw.service';
 import { analyzeBlockers, toWorkflowInput, type InputDraft } from './inputDraft';
 
 const ANALYSIS: Record<string, unknown> = {
@@ -59,6 +59,9 @@ let workflows: Workflow[] = clone(workflowsFixture as Workflow[]);
 const inputs = new Map<ID, WorkflowInput>();
 const runs = new Map<ID, number>();
 const analyses = new Map<ID, AnalysisResult>();
+/** Scripts in creation order (last = latest for its workflow) and the user's decisions. */
+const scripts = new Map<ID, { workflowId: ID; script: AutomationScript; lastRun?: AutomationTestResult }>();
+const decisions = new Map<ID, ApprovalRecord[]>();
 
 function seedAnalyses(): void {
   analyses.clear();
@@ -72,6 +75,8 @@ export function resetWmwMock(): void {
   workflows = clone(workflowsFixture as Workflow[]);
   inputs.clear();
   runs.clear();
+  scripts.clear();
+  decisions.clear();
   seedAnalyses();
 }
 
@@ -223,12 +228,67 @@ export const wmwMockService: WmwService = {
 
   async generateScript(id: ID) {
     if (!find(id)) return later(fail<AutomationScript>('NOT_FOUND', 'Workflow not found'));
-    return later(ok(clone(scriptFixture as AutomationScript)), 900);
+    const script = { ...clone(scriptFixture as AutomationScript), id: `scr_${Math.random().toString(36).slice(2, 10)}`, opportunityId: `opp_${id}` };
+    scripts.set(script.id, { workflowId: id, script });
+    return later(ok(clone(script)), 900);
   },
 
   async testScript(scriptId: ID) {
+    const entry = scripts.get(scriptId);
     const n = (runs.get(scriptId) ?? 0) + 1;
     runs.set(scriptId, n);
-    return later(ok(clone((n === 1 ? runFailed : runPassed) as AutomationTestResult)), 1200);
+    const result = { ...clone((n === 1 ? runFailed : runPassed) as AutomationTestResult), id: `run_${n}_${scriptId}`, scriptId };
+    if (entry) {
+      entry.lastRun = clone(result);
+      const w = find(entry.workflowId);
+      if (w?.status === 'automation_proposed') w.status = 'testing';
+    }
+    return later(ok(result), 1200);
+  },
+
+  async getLab(workflowId: ID) {
+    if (!find(workflowId)) return later(fail<LabState>('NOT_FOUND', `Workflow ${workflowId} not found`));
+    const mine = [...scripts.values()].filter((s) => s.workflowId === workflowId);
+    const latest = mine[mine.length - 1];
+    const supporting = inputs.get(workflowId)?.supportingFiles?.map((f) => f.name).sort() ?? [];
+    const expected = supporting.find((n) => /^expected.*\.(xlsx|csv)$/i.test(n)) ?? null;
+    const samples: LabState['samples'] = supporting.length
+      ? { source: 'uploaded', inputs: supporting.filter((n) => n !== expected), expected }
+      : workflowId === 'wf_demo_b'
+        ? { source: 'demo', inputs: Array.from({ length: 10 }, (_, i) => `INV-${1001 + i}.pdf`), expected: 'expected.xlsx' }
+        : { source: 'none', inputs: [] };
+    return later(
+      ok<LabState>({
+        script: latest ? clone(latest.script) : null,
+        lastRun: latest?.lastRun ? clone(latest.lastRun) : null,
+        samples,
+        history: clone(decisions.get(workflowId) ?? []),
+      }),
+    );
+  },
+
+  async getScript(scriptId: ID) {
+    const entry = scripts.get(scriptId);
+    return later(entry ? ok(clone(entry.script)) : fail<AutomationScript>('NOT_FOUND', 'Script not found'));
+  },
+
+  async decideScript(scriptId: ID, decision: ApprovalRecord['decision'], note?: string) {
+    const entry = scripts.get(scriptId);
+    if (!entry) return later(fail<ApprovalRecord>('NOT_FOUND', 'Script not found'));
+    const mine = [...scripts.values()].filter((s) => s.workflowId === entry.workflowId);
+    if (mine[mine.length - 1]?.script.id !== scriptId) {
+      return later(fail<ApprovalRecord>('VALIDATION', 'Only the latest script version can be approved or rejected.'));
+    }
+    if (decision === 'approved' && entry.lastRun?.status !== 'passed') {
+      return later(fail<ApprovalRecord>('VALIDATION', 'Run the test and get a passing result before approving.'));
+    }
+    const rec: ApprovalRecord = { id: `apr_${Math.random().toString(36).slice(2, 10)}`, scriptId, decision, note: note?.trim() || null, decidedAt: now() };
+    decisions.set(entry.workflowId, [...(decisions.get(entry.workflowId) ?? []), rec]);
+    const w = find(entry.workflowId);
+    if (w) {
+      w.status = decision;
+      w.updatedAt = now();
+    }
+    return later(ok(clone(rec)));
   },
 };

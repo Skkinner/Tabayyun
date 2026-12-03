@@ -11,7 +11,7 @@ from .schemas import ModuleSummary
 from .services.workflows import WorkflowRow
 
 ACTIVE = {"draft", "input_ready", "analyzing", "analyzed", "needs_info", "automation_proposed", "testing"}
-NEEDS_REVIEW = {"analyzed", "needs_info", "automation_proposed"}
+NEEDS_REVIEW = {"analyzed", "needs_info", "automation_proposed", "testing"}
 
 
 def get_module_summary(session: Session) -> ModuleSummary:

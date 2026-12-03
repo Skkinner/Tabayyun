@@ -15,7 +15,7 @@ import type {
 } from '@/contracts/watch-me-work';
 
 type WorkflowStatus = Workflow['status'];
-import type { AnalysisResult, NewWorkflow, WmwService, WorkflowPatch } from './wmw.service';
+import type { AnalysisResult, ApprovalRecord, LabState, NewWorkflow, WmwService, WorkflowPatch } from './wmw.service';
 import { filesToUpload, toUploadMeta, type InputDraft } from './inputDraft';
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8004';
@@ -76,4 +76,11 @@ export const wmwApiService: WmwService = {
     apiFetch<AutomationScript>(`/api/workflows/${encodeURIComponent(id)}/script`, { method: 'POST' }),
   testScript: (scriptId: ID) =>
     apiFetch<AutomationTestResult>(`/api/scripts/${encodeURIComponent(scriptId)}/test`, { method: 'POST' }),
+  getLab: (workflowId: ID) => apiFetch<LabState>(`/api/workflows/${encodeURIComponent(workflowId)}/lab`),
+  getScript: (scriptId: ID) => apiFetch<AutomationScript>(`/api/scripts/${encodeURIComponent(scriptId)}`),
+  decideScript: (scriptId: ID, decision: ApprovalRecord['decision'], note?: string) =>
+    apiFetch<ApprovalRecord>(`/api/scripts/${encodeURIComponent(scriptId)}/decision`, {
+      method: 'POST',
+      ...json({ decision, note: note?.trim() || undefined }),
+    }),
 };

@@ -1,56 +1,134 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/tests/lab.test.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.6.2 Automation lab and results UI (P0, 3 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec – Sun 6 Dec 2026 (Days 5–6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: Frontend test placeholder: Logs, retry, measured vs estimated shown separately.
- *
- * Responsibilities:
- *   - Logs, retry, measured vs estimated shown separately.
- *
- * Implementation Steps:
- *   1. Write Vitest + Testing Library tests against the mock service.
- *   2. Render in both locales (dir ltr/rtl).
- *   3. Run in CI with tsc and lint.
- *
- * Required Technologies:
- *   - Vitest
- *   - Testing Library
- *
- * Expected Interfaces:
- *   - describe/it test suites (no production exports).
- *
- * Dependencies:
- *   - [WBS 4.6.2 depends on] 4.6.1
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Avoid real network calls; use the mock service.
- *
- * Acceptance Criteria:
- *   - [WBS 4.6.2] Measured duration shown separately from estimate.
- *
- * Testing Instructions:
- *   - [WBS 4.6.2] Component tests.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * WBS 4.6.2 acceptance (lab): script shown read-only with download; sample files listed; run →
+ * logs + comparison; failed run → retry; approve only after a pass, then results; reject is
+ * recorded; measured/simulated shown apart from the estimate; EN + AR.
  */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import type { ReactNode } from 'react';
+import { LabView } from '../components/lab/LabView';
+import { resetWmwMock, wmwMockService as svc } from '../services/wmw.mock';
+import en from '../messages/en.json';
+import ar from '../messages/ar.json';
+
+const push = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+
+const WAIT = { timeout: 5000 };
+const L = en.lab;
+
+const wrap = (ui: ReactNode, locale: 'en' | 'ar' = 'en') =>
+  render(
+    <NextIntlClientProvider locale={locale} messages={{ wmw: locale === 'en' ? en : ar }}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+
+async function withScript(id = 'wf_demo_b') {
+  await svc.getOpportunities(id); // analysed → automation_proposed
+  const s = await svc.generateScript(id);
+  if (!s.ok) throw new Error('no script');
+  return s.data;
+}
+
+beforeEach(() => {
+  resetWmwMock();
+  push.mockReset();
+});
+afterEach(cleanup);
+
+describe('LabView', () => {
+  it('shows the script, libraries, sample files and the simulated banner', async () => {
+    const script = await withScript();
+    wrap(<LabView workflowId="wf_demo_b" />);
+    expect(await screen.findByText(script.entryPoint, {}, WAIT)).toBeTruthy();
+    expect(screen.getByText(/import pdfplumber/)).toBeTruthy();
+    expect(screen.getAllByText('openpyxl').length).toBeGreaterThan(0);
+    expect(screen.getByText('INV-1001.pdf')).toBeTruthy();
+    expect(screen.getByText('expected.xlsx')).toBeTruthy();
+    expect(screen.getByText(L.banner.simulatedTitle)).toBeTruthy();
+    expect(screen.getByText(L.notRunYet)).toBeTruthy();
+    expect(screen.getByRole('button', { name: L.decision.approve })).toHaveProperty('disabled', true);
+  });
+
+  it('downloads the script as a file without running it', async () => {
+    await withScript();
+    const create = vi.fn(() => 'blob:x');
+    const revoke = vi.fn();
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    wrap(<LabView workflowId="wf_demo_b" />);
+    fireEvent.click(await screen.findByRole('button', { name: L.code.download }, WAIT));
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(revoke).toHaveBeenCalledWith('blob:x');
+    click.mockRestore();
+  });
+
+  it('run 1 fails with logs and a retry, run 2 passes, then approve opens results', async () => {
+    await withScript();
+    wrap(<LabView workflowId="wf_demo_b" />);
+    fireEvent.click(await screen.findByRole('button', { name: L.run.run }, WAIT));
+
+    expect(await screen.findByText(L.compare.failed, {}, WAIT)).toBeTruthy();
+    expect(screen.getByText(/SKIPPED INV-1007.pdf/)).toBeTruthy();
+    expect(screen.getByText(/Dates were written in Hijri/)).toBeTruthy();
+    expect(screen.getAllByText(L.compare.simulated).length).toBeGreaterThan(1); // header badge + comparison
+    expect(screen.getByRole('button', { name: L.decision.approve })).toHaveProperty('disabled', true);
+    const w = await svc.getWorkflow('wf_demo_b');
+    expect(w.ok && w.data.status).toBe('testing');
+
+    fireEvent.click(screen.getByRole('button', { name: L.run.retry }));
+    expect(await screen.findByText(L.compare.passed, {}, WAIT)).toBeTruthy();
+    expect(screen.getByText(/faster on this batch/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(L.decision.note), { target: { value: 'Checked all 10 rows' } });
+    fireEvent.click(screen.getByRole('button', { name: L.decision.approve }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/automations/wf_demo_b/results'), WAIT);
+    const lab = await svc.getLab('wf_demo_b');
+    expect(lab.ok && lab.data.history.map((h) => [h.decision, h.note])).toEqual([['approved', 'Checked all 10 rows']]);
+  }, 15000);
+
+  it('records a rejection and locks the decision', async () => {
+    await withScript();
+    wrap(<LabView workflowId="wf_demo_b" />);
+    fireEvent.click(await screen.findByRole('button', { name: L.decision.reject }, WAIT));
+    expect(await screen.findByText(L.decision.rejectedAlready, {}, WAIT)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: L.decision.approve })).toBeNull();
+    expect(screen.getByRole('button', { name: L.run.run })).toHaveProperty('disabled', true);
+    const w = await svc.getWorkflow('wf_demo_b');
+    expect(w.ok && w.data.status).toBe('rejected');
+  });
+
+  it('offers to generate a script when there is none, and asks for samples when missing', async () => {
+    wrap(<LabView workflowId="wf_demo_b" />);
+    fireEvent.click(await screen.findByRole('button', { name: L.noScript.generate }, WAIT));
+    expect(await screen.findByRole('button', { name: L.run.run }, WAIT)).toBeTruthy();
+    cleanup();
+
+    await svc.updateWorkflow('wf_weekly_report', { steps: [] });
+    wrap(<LabView workflowId="wf_weekly_report" />);
+    expect(await screen.findByText(L.noScript.noSteps, {}, WAIT)).toBeTruthy();
+    cleanup();
+
+    await withScript('wf_weekly_report').catch(() => undefined);
+    await svc.generateScript('wf_weekly_report');
+    wrap(<LabView workflowId="wf_weekly_report" />);
+    expect(await screen.findByText(L.samples.none, {}, WAIT)).toBeTruthy();
+    expect(screen.getByRole('button', { name: L.run.run })).toHaveProperty('disabled', true);
+  }, 15000);
+
+  it('shows an error for an unknown workflow', async () => {
+    wrap(<LabView workflowId="wf_nope" />);
+    expect(await screen.findByText(en.errors.NOT_FOUND, {}, WAIT)).toBeTruthy();
+  });
+
+  it('renders in Arabic with the code left-to-right', async () => {
+    await withScript();
+    wrap(<LabView workflowId="wf_demo_b" />, 'ar');
+    expect(await screen.findByRole('button', { name: ar.lab.run.run }, WAIT)).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(ar.lab.heading);
+    expect(screen.getByLabelText(/^السكربت /).getAttribute('dir')).toBe('ltr');
+  });
+});

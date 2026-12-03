@@ -17,6 +17,7 @@ from app.modules.wmw.agents import opportunities as _opps  # noqa: F401  (regist
 from app.modules.wmw.router import router
 from app.modules.wmw.services import analyses as _analyses  # noqa: F401  (registers table)
 from app.modules.wmw.services import inputs as _inputs  # noqa: F401  (registers table)
+from app.modules.wmw.services import lab as _lab  # noqa: F401  (registers table)
 from app.modules.wmw.services import scripts as _scripts  # noqa: F401
 from app.modules.wmw.services import workflows as _workflows  # noqa: F401
 

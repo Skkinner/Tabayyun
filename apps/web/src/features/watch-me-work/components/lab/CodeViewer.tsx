@@ -1,73 +1,62 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/lab/CodeViewer.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.6.2 Automation lab and results UI (P0, 3 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec – Sun 6 Dec 2026 (Days 5–6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: CodeViewer — Generated script viewer (e.g. invoice_to_excel.py), LTR monospace,
- *   download. Used on /automations/[id]/test (Automation lab).
- *
- * Responsibilities:
- *   - Generated script viewer (e.g. invoice_to_excel.py), LTR monospace, download.
- *   - Page context (P17): Show the generated script and a simulated test against sample files.
- *
- * Implementation Steps:
- *   1. Define CodeViewerProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Generated script viewer (e.g. invoice_to_excel.py), LTR monospace, download.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function CodeViewer(props: CodeViewerProps)
- *
- * Dependencies:
- *   - [WBS 4.6.2 depends on] 4.6.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.6.2] Measured duration shown separately from estimate.
- *   - [Page spec P17] Never executes code; logs stream; retry; comparison; download.
- *
- * Testing Instructions:
- *   - [WBS 4.6.2] Component tests.
- *   - Component test for CodeViewer: renders with fixture data in EN and AR; key interactions fire
- *     callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * CodeViewer — the generated script, read-only, LTR monospace with line numbers, plus download.
+ * The code is shown as text only; nothing on this page executes it. WBS 4.6.2. Owner: Member 4.
  */
+import { Download } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import type { AutomationScript } from '@/contracts/watch-me-work';
+
+/** Download the script as a .py file (client-side; the code never runs in the browser). */
+export function downloadScript(script: Pick<AutomationScript, 'code' | 'entryPoint'>): void {
+  const blob = new Blob([script.code], { type: 'text/x-python;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = script.entryPoint.replace(/[^\w.-]/g, '_') || 'automation.py';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export function CodeViewer({ script }: { script: AutomationScript }) {
+  const t = useTranslations('wmw.lab.code');
+  const lines = script.code.replace(/\n$/, '').split('\n');
+  return (
+    <section aria-labelledby="wmw-code-title" className="flex min-w-0 flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="wmw-code-title" className="flex items-center gap-2 font-semibold">
+          <span dir="ltr" className="font-mono">
+            {script.entryPoint}
+          </span>
+          <span className="rounded-full bg-muted/15 px-2 py-0.5 text-xs text-muted">{t('version', { v: script.version })}</span>
+        </h2>
+        <button
+          type="button"
+          onClick={() => downloadScript(script)}
+          className="flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-sm hover:border-primary"
+        >
+          <Download aria-hidden className="size-4" /> {t('download')}
+        </button>
+      </div>
+      <pre
+        dir="ltr"
+        tabIndex={0}
+        aria-label={t('label', { name: script.entryPoint })}
+        className="max-h-[28rem] overflow-auto rounded-xl border border-border bg-muted/10 p-3 text-start font-mono text-xs leading-5"
+      >
+        <code>
+          {lines.map((line, i) => (
+            <span key={i} className="block">
+              <span aria-hidden className="me-3 inline-block w-8 select-none text-end text-muted">
+                {i + 1}
+              </span>
+              {line || ' '}
+            </span>
+          ))}
+        </code>
+      </pre>
+    </section>
+  );
+}

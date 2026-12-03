@@ -383,5 +383,77 @@
     "generating": "Writing the script…",
     "recheck": "Save numbers and check again",
     "rechecking": "Checking…"
+  },
+  "lab": {
+    "heading": "Automation lab",
+    "intro": "Read the script, run it on the sample files and compare the result with the expected output. Approve it only when the test passes.",
+    "notRunYet": "Run the test to see the comparison.",
+    "banner": {
+      "sandboxTitle": "Runs in a locked container.",
+      "sandboxBody": "No network, 512 MB memory, 1 CPU, 30 seconds, input files read-only. Your browser never runs the code.",
+      "simulatedTitle": "Simulated run.",
+      "simulatedBody": "The sandbox is not available here, so the results below are sample results; the code was not executed."
+    },
+    "code": {
+      "version": "v{v}",
+      "download": "Download script",
+      "label": "Script {name}"
+    },
+    "libraries": {
+      "title": "Libraries",
+      "allowlisted": "Only libraries on the sandbox allow-list can be used."
+    },
+    "samples": {
+      "title": "Sample files",
+      "uploaded": "{count, plural, one {# uploaded file} other {# uploaded files}}",
+      "demo": "{count} synthetic Demo B invoices",
+      "none": "No sample files yet. Upload a few input files (and an Excel named expected….xlsx) on the input page.",
+      "expected": "Compared with",
+      "noExpected": "No expected file: the output will not be checked.",
+      "change": "Change sample files"
+    },
+    "run": {
+      "run": "Run test",
+      "retry": "Run again",
+      "running": "Running…"
+    },
+    "logs": {
+      "title": "Log",
+      "running": "Running in the sandbox…",
+      "empty": "No run yet."
+    },
+    "compare": {
+      "title": "Automated vs expected output",
+      "simulated": "Simulated",
+      "measured": "Measured in the sandbox",
+      "passed": "Test passed",
+      "failed": "Test failed",
+      "rowsCompared": "Rows compared",
+      "matched": "Rows matching",
+      "mismatches": "Rows different",
+      "manualTime": "Time by hand (sample batch)",
+      "automatedTime": "Time by script",
+      "seconds": "{s} s",
+      "faster": "About {x}× faster on this batch. The weekly hours on the opportunities page are still an estimate."
+    },
+    "noScript": {
+      "title": "No script yet",
+      "body": "Write the automation script from the confirmed steps.",
+      "noSteps": "Analyse the workflow and confirm its steps first.",
+      "generate": "Generate script",
+      "generating": "Writing the script…",
+      "toAnalysis": "Go to the analysis"
+    },
+    "decision": {
+      "ready": "The test passed. Approve the automation, or reject it if it should not be used.",
+      "needsPass": "You can approve after a test run passes on this version.",
+      "note": "Note (optional)",
+      "approve": "Approve automation",
+      "reject": "Reject",
+      "saving": "Saving…",
+      "approvedAlready": "You approved this version.",
+      "rejectedAlready": "You rejected this version.",
+      "toResults": "See results"
+    }
   }
 }

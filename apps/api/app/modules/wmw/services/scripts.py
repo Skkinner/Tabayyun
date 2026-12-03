@@ -22,6 +22,7 @@ import shutil
 import tempfile
 import time
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import JSON, Column
@@ -64,7 +65,8 @@ def save(
             version=script.version,
             repaired_from=repaired_from,
             data=script.dump(),
-            created_at=stubs.now_iso(),
+            # Microseconds so two versions saved in the same second still sort (latest = newest).
+            created_at=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         )
     )
     session.commit()

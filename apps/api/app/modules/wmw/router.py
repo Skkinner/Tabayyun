@@ -13,6 +13,9 @@ Endpoint status on Day 1:
     GET  /workflows/{id}/opportunities ...... calculator numbers + agent advice
     POST /workflows/{id}/script ............. Automation Agent (MOCK fixtures until the gateway lands)
     POST /scripts/{id}/test ................. Docker sandbox + one repair (fixtures without Docker)
+    GET  /workflows/{id}/lab ................ latest script, last run, samples, decisions
+    GET  /scripts/{id} ...................... one script version
+    POST /scripts/{id}/decision ............. approve (needs a passed run) or reject
     GET  /wmw/summary ....................... live (DB)
 """
 
@@ -44,6 +47,7 @@ from .schemas import (
 )
 from .services import analyses as analyses_service
 from .services import inputs as inputs_service
+from .services import lab as lab_service
 from .services import scripts as scripts_service
 from .services import workflows as wf
 from .services.opportunities import compute_savings, is_worth_automating
@@ -119,6 +123,7 @@ def delete_workflow(workflow_id: str, session: Session = SessionDep):
     wf.delete(session, workflow_id)
     analyses_service.delete(session, workflow_id)
     opportunities_agent.delete(session, workflow_id)
+    lab_service.delete_for_workflow(session, workflow_id)
     return _envelope_ok({"id": workflow_id, "deleted": True}, "user")
 
 
@@ -351,14 +356,35 @@ def test_script(script_id: str, session: Session = SessionDep):
     Without Docker (or WMW_SANDBOX=off) the fixtures stand in: the first run fails and the
     second passes, labelled origin "simulated".
     """
-    scripts_service.get_row(session, script_id)
+    row = scripts_service.get_row(session, script_id)
+    lab_service.mark_testing(session, row.workflow_id)
     if scripts_service.sandbox_enabled():
         result = scripts_service.run_test(session, script_id)
         return _envelope_ok(result.dump(), "computed")
     n = _RUNS[script_id] = _RUNS.get(script_id, 0) + 1
     fixture = "test-run.failed.json" if n == 1 else "test-run.passed.json"
-    result = AutomationTestResult.model_validate(stubs.load_fixture(fixture))
+    result = AutomationTestResult.model_validate(
+        {**stubs.load_fixture(fixture), "id": new_id("run"), "scriptId": script_id}
+    )
+    lab_service.record_run(session, script_id, result)
     return _envelope_ok(result.dump(), "simulated")
+
+
+@router.get("/workflows/{workflow_id}/lab")
+def lab_state(workflow_id: str, session: Session = SessionDep):
+    """Latest script, its last run, the sample files and the decision history (WBS 4.6.2)."""
+    return _envelope_ok(lab_service.state(session, workflow_id).dump(), "computed")
+
+
+@router.get("/scripts/{script_id}")
+def get_script(script_id: str, session: Session = SessionDep):
+    return _envelope_ok(scripts_service.get(session, script_id).dump(), "computed")
+
+
+@router.post("/scripts/{script_id}/decision")
+def decide_script(script_id: str, body: lab_service.DecisionInput, session: Session = SessionDep):
+    """The user approves (needs a passed run on this exact version) or rejects the automation."""
+    return _envelope_ok(lab_service.decide(session, script_id, body).dump(), "user")
 
 
 # ------------------------------------------------------------------ dashboard

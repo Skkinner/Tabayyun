@@ -51,6 +51,26 @@ export interface AnalysisResult {
   origin: 'simulated' | 'computed' | 'user' | 'ai';
 }
 
+/** GET /api/workflows/{id}/lab (LabState in wmw/services/lab.py). */
+export interface LabSamples {
+  source: 'uploaded' | 'demo' | 'none';
+  inputs: string[];
+  expected?: string | null;
+}
+export interface ApprovalRecord {
+  id: ID;
+  scriptId: ID;
+  decision: 'approved' | 'rejected';
+  note?: string | null;
+  decidedAt: string;
+}
+export interface LabState {
+  script?: AutomationScript | null;
+  lastRun?: AutomationTestResult | null;
+  samples: LabSamples;
+  history: ApprovalRecord[];
+}
+
 export interface WmwService {
   listWorkflows(status?: WorkflowStatus): Promise<ApiResponse<Workflow[]>>;
   getWorkflow(id: ID): Promise<ApiResponse<Workflow>>;
@@ -70,6 +90,11 @@ export interface WmwService {
   getOpportunities(id: ID): Promise<ApiResponse<AutomationOpportunity[]>>;
   generateScript(id: ID): Promise<ApiResponse<AutomationScript>>;
   testScript(scriptId: ID): Promise<ApiResponse<AutomationTestResult>>;
+  /** Latest script, its last run, the sample files and past decisions. */
+  getLab(workflowId: ID): Promise<ApiResponse<LabState>>;
+  getScript(scriptId: ID): Promise<ApiResponse<AutomationScript>>;
+  /** Approve (needs a passed run on this exact version) or reject. */
+  decideScript(scriptId: ID, decision: ApprovalRecord['decision'], note?: string): Promise<ApiResponse<ApprovalRecord>>;
 }
 
 export type DataSource = 'mock' | 'api';
