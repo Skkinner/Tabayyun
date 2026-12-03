@@ -65,5 +65,86 @@
   "nav": {
     "projects": "Projects",
     "project": "Project"
+  },
+  "quality": {
+    "subtitle": "How clean is this file? The score, what lowers it, and what to fix first.",
+    "loading": "Checking the file…",
+    "error": "The quality report could not be loaded. Try again.",
+    "notFound": "There is no quality report for this file yet.",
+    "download": "Download report (HTML)",
+    "toCleaning": "Go to cleaning",
+    "simulated": "Simulated",
+    "score": "Quality score",
+    "formulaNote": "Weighted average of five dimensions. Prototype formula, not an NDMO certification.",
+    "dimensionsTitle": "Dimensions",
+    "dimensions": {
+      "completeness": "Completeness",
+      "validity": "Validity",
+      "consistency": "Consistency",
+      "uniqueness": "Uniqueness",
+      "timeliness": "Timeliness"
+    },
+    "kpis": {
+      "rows": "Rows",
+      "columns": "Columns",
+      "missingCells": "Missing cells",
+      "duplicateRows": "Duplicate rows",
+      "invalidValues": "Invalid values"
+    },
+    "missingTitle": "Missing values by column",
+    "distributionOf": "Column",
+    "distributionTitle": "Most common values",
+    "statsTitle": "Number columns",
+    "statsNote": "From the raw file: total rows and text such as '1,243' are still inside, so the max can be very large.",
+    "stats": {
+      "count": "Count",
+      "mean": "Mean",
+      "std": "Std",
+      "min": "Min",
+      "25p": "25%",
+      "50p": "Median",
+      "75p": "75%",
+      "max": "Max"
+    },
+    "issuesTitle": "Issues ({count})",
+    "severityFilter": "Filter by severity",
+    "noIssues": "No issues with this severity.",
+    "issue": "Issue",
+    "severityLabel": "Severity",
+    "column": "Column",
+    "affectedRows": "Rows",
+    "examples": "Examples",
+    "fix": "Recommended fix",
+    "severity": {
+      "all": "All",
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "types": {
+      "mixed_calendar": "Hijri and Gregorian dates mixed",
+      "arabic_indic_digits": "Arabic-Indic digits",
+      "region_name_variant": "Region written several ways",
+      "hospital_name_variant": "Hospital written several ways",
+      "arabic_normalization": "Arabic spelling variants",
+      "aggregate_row": "Total rows",
+      "missing_as_text": "Missing written as text",
+      "pii": "Personal data",
+      "duplicate": "Duplicate rows",
+      "type_mismatch": "Numbers stored as text"
+    },
+    "fixes": {
+      "mixed_calendar": "Convert Hijri and day-first dates to ISO (Umm al-Qura).",
+      "arabic_indic_digits": "Convert Arabic-Indic digits to Western digits.",
+      "region_name_variant": "Map region spellings to the 13 official regions.",
+      "hospital_name_variant": "Map hospital names to hospital_id from the directory.",
+      "arabic_normalization": "Normalize أ/إ/ا, ة/ه, ى/ي before matching.",
+      "aggregate_row": "Remove total rows (المجموع / Total / الإجمالي).",
+      "missing_as_text": "Convert '-', 'لا يوجد', 'N/A' to empty; ask about 0.",
+      "pii": "Mask names and mobile numbers before any AI step.",
+      "duplicate": "Remove exact duplicate rows.",
+      "type_mismatch": "Remove thousands separators and % signs before using as numbers."
+    }
   }
 }

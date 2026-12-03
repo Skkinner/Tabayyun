@@ -122,3 +122,41 @@ def planned_all_approved(raw):
     for step in session.steps:
         step.decision = "approved"
     return session
+
+
+# ------------------------------------------------------------------ endpoints (3.2.2 + 3.3.2)
+
+@pytest.fixture(scope="module")
+def client():
+    fastapi = pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    from app.modules.data.router import router
+
+    app = fastapi.FastAPI()
+    app.include_router(router, prefix="/api")
+    return TestClient(app)
+
+
+def test_eda_endpoint(client):
+    body = client.get("/api/datasets/ds_er_visits/quality/eda").json()
+    assert body["ok"] and body["origin"] == "computed"
+    assert set(body["data"]) == {"missingByColumn", "numbers", "categories"}
+    assert "supervisor_name" not in body["data"]["categories"]
+
+
+def test_schema_endpoint(client):
+    body = client.get("/api/datasets/ds_er_visits/quality/schema").json()
+    assert body["ok"] and body["data"]["passed"] is False
+
+
+def test_report_endpoint_downloads_html(client):
+    r = client.get("/api/datasets/ds_er_visits/quality/report")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    assert "attachment" in r.headers["content-disposition"]
+
+
+def test_unknown_dataset_is_404(client):
+    for path in ("eda", "schema", "report"):
+        r = client.get(f"/api/datasets/nope/quality/{path}")
+        assert r.status_code == 404 and r.json()["error"]["code"] == "NOT_FOUND"

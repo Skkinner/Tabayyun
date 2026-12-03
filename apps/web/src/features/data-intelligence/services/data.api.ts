@@ -3,6 +3,7 @@
 import type { ApiResponse } from "@/contracts/common";
 import type { CleaningResult, Dataset, IntegrationResult, QualityReport } from "@/contracts/data";
 
+import type { EdaStats } from "../components/quality/quality-utils";
 import type { BenchResults, DataService } from "./data.service";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "/api";
@@ -54,6 +55,8 @@ export const dataApi: DataService = {
   },
 
   getQuality: (datasetId) => request<QualityReport>(`/datasets/${datasetId}/quality`),
+  getEda: (datasetId) => request<EdaStats>(`/datasets/${datasetId}/quality/eda`),
+  reportUrl: (datasetId) => `${BASE}/datasets/${datasetId}/quality/report`,
   getCleaning: (datasetId) => request<CleaningResult>(`/datasets/${datasetId}/cleaning`),
   decide: (datasetId, decisions) => request<CleaningResult>(`/datasets/${datasetId}/cleaning/decisions`, json(decisions)),
   integrate: (projectId, leftDatasetId, rightDatasetId, skip = false) =>

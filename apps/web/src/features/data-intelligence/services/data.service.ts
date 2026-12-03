@@ -3,6 +3,7 @@
 import type { ApiResponse } from "@/contracts/common";
 import type { CleaningResult, Dataset, IntegrationResult, QualityReport } from "@/contracts/data";
 
+import type { EdaStats } from "../components/quality/quality-utils";
 import { dataApi } from "./data.api";
 import { dataMock } from "./data.mock";
 
@@ -14,6 +15,9 @@ export interface DataService {
   /** onProgress: 0–100 while the file is sent (API mode reports real progress). */
   uploadDataset(projectId: string, file: File, onProgress?: (percent: number) => void): Promise<ApiResponse<Dataset>>;
   getQuality(datasetId: string): Promise<ApiResponse<QualityReport>>;
+  getEda(datasetId: string): Promise<ApiResponse<EdaStats>>;
+  /** Downloadable HTML report (3.2.2). */
+  reportUrl(datasetId: string): string;
   getCleaning(datasetId: string): Promise<ApiResponse<CleaningResult>>;
   decide(datasetId: string, decisions: CleaningDecisionInput[]): Promise<ApiResponse<CleaningResult>>;
   integrate(projectId: string, leftDatasetId: string, rightDatasetId: string, skip?: boolean): Promise<ApiResponse<IntegrationResult>>;

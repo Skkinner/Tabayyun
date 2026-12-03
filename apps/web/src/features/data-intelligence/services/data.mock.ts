@@ -7,8 +7,10 @@ import type { CleaningResult, Dataset, IntegrationResult, QualityReport } from "
 import bench from "../mocks/bench.results.json";
 import cleaning from "../mocks/cleaning.demo_a.json";
 import datasets from "../mocks/datasets.demo_a.json";
+import eda from "../mocks/eda.demo_a.json";
 import integration from "../mocks/integration.demo_a.json";
 import quality from "../mocks/quality.demo_a.json";
+import type { EdaStats } from "../components/quality/quality-utils";
 import type { BenchResults, CleaningDecisionInput, DataService } from "./data.service";
 
 const DEMO_DATASETS = datasets as unknown as Dataset[];
@@ -50,6 +52,15 @@ export const dataMock: DataService = {
   getQuality(datasetId) {
     if (datasetId !== WITH_REPORTS) return notFound(`quality of ${datasetId}`);
     return ok({ ...(quality as unknown as QualityReport), datasetId });
+  },
+
+  getEda(datasetId) {
+    if (datasetId !== WITH_REPORTS) return notFound(`EDA of ${datasetId}`);
+    return ok(eda as unknown as EdaStats);
+  },
+
+  reportUrl(datasetId) {
+    return `/api/datasets/${datasetId}/quality/report`;
   },
 
   getCleaning(datasetId) {

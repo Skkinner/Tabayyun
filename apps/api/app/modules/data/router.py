@@ -8,6 +8,7 @@ benchmark 3.6.1); the paths and shapes do not change.
   POST /api/projects/{id}/datasets            → Dataset              (multipart upload)
   GET  /api/projects/{id}/datasets            → Dataset[]
   GET  /api/datasets/{id}/quality             → QualityReport
+  GET  /api/datasets/{id}/quality/eda         → EDA stats (missing, numbers, top values)
   GET  /api/datasets/{id}/quality/schema      → schema checks (pandera)
   GET  /api/datasets/{id}/quality/report      → HTML report (download)
   GET  /api/datasets/{id}/cleaning            → CleaningResult
@@ -103,6 +104,16 @@ def get_quality(dataset_id: str):
     if dataset_id in profiling.DATASET_FILES:
         return ok(dump(profiling.profile(dataset_id)), origin="computed")
     return ok(dump(QualityReport.model_validate(dict(fixture("quality.demo_a"), datasetId=dataset_id))))
+
+
+@router.get("/datasets/{dataset_id}/quality/eda")
+def get_quality_eda(dataset_id: str):
+    """EDA numbers for the quality page (3.3.2): missing by column, numeric stats, top category values."""
+    if dataset_id not in profiling.DATASET_FILES:
+        return error(404, "NOT_FOUND", f"No file for dataset {dataset_id}.", datasetId=dataset_id)
+    stats = profiling.eda(profiling.read_table(profiling.DATASET_FILES[dataset_id]))
+    return ok({"missingByColumn": stats["missing_by_column"], "numbers": stats["numbers"],
+               "categories": stats["categories"]}, origin="computed")
 
 
 @router.get("/datasets/{dataset_id}/quality/schema")
