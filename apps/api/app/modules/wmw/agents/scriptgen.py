@@ -1,84 +1,137 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/wmw/agents/scriptgen.py
-# Module: Watch Me Work
-# Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
-# Branch: feature/watch-me-work
-# WBS Task ID: 4.6.1 Script generation and Docker sandbox runner (P0, 4.5 h)
-# Priority: P0
-# Scheduled Date: Wed 2 Dec – Sun 6 Dec 2026 (Days 2–6) · includes Friday 4 Dec half day (~4 h at
-#   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Automation Agent (files path): Claude writes a Python script limited to the allow-list
-#   (pdfplumber, openpyxl, pandas, pathlib) from the confirmed workflow; one automatic repair
-#   attempt on failure.
-#
-# Responsibilities:
-#   - Generate AutomationScript (code, libraries, entryPoint, inputs, outputs, version).
-#   - Run services/static_checks.py before any execution.
-#   - On sandbox failure: send logs to prompt scriptgen_repair.v1 once, then stop.
-#
-# Implementation Steps:
-#   1. Prompt wmw/scriptgen.v1 (high effort) with confirmed steps + sample input description.
-#   2. Validate output schema.
-#   3. Static checks.
-#   4. Hand to services/sandbox.py.
-#   5. Repair once on failure.
-#   6. pytest with a stub script + real container run.
-#
-# Required Technologies:
-#   - Claude via core.llm
-#   - pdfplumber
-#   - openpyxl
-#   - pandas
-#
-# Expected Interfaces:
-#   - generate_script(opportunity_id) -> AutomationScript
-#   - repair_script(script_id, logs) -> AutomationScript
-#
-# Dependencies:
-#   - [WBS 4.6.1 depends on] 4.4.1
-#
-# Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
-#   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
-#   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
-#   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
-#   to Compose on D3.
-#
-# Edge Cases:
-#   - Model returns forbidden imports → rejected by static checks.
-#   - Hijri invoice dates (step 4 inferred) handled by the script.
-#
-# AI / ML Design Notes:
-#   - Agent / model purpose: Turn a confirmed workflow into a safe, runnable automation script.
-#   - Inputs → outputs: Confirmed Workflow + opportunity → AutomationScript.
-#   - Prompting strategy: scriptgen.v1: allow-listed imports only, read inputs from /in
-#     (read-only), write to /out, no network, deterministic output; repair prompt includes error
-#     logs.
-#   - Structured output: AutomationScript model.
-#   - Model / algorithm selection (from WBS): claude-opus-5-5 high effort.
-#   - Evaluation metrics: % tasks fully automated; rows matching (Demo B ≥ 9/10).
-#   - Human approval: User approves automation on the lab page; nothing runs outside the sandbox.
-#   - Failure and fallback: Static check fails → reject before running; second failure → show
-#     logs, no further retries.
-#   - Mock-mode behaviour: script.demo_b fixture; test-run failed then passed.
-#   - LLM gateway integration: core.llm.complete_structured().
-#   - Privacy and security: Only sample files (synthetic) go to the sandbox; code never runs in
-#     the browser or API process.
-#
-# Acceptance Criteria:
-#   - [WBS 4.6.1] Demo B script processes 10 invoices with ≥ 9/10 rows matching; forbidden imports
-#     rejected before running; never runs in the browser or the API process.
-#
-# Testing Instructions:
-#   - [WBS 4.6.1] pytest with stub script + real container run.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
-#   dependency on Discovery or Data at any point (section 25); it must not import their internals.
-#   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
-#   integration requests; sandbox/** changes need an M1 security review.
+"""Automation Agent, files path (WBS 4.6.1). Owner: Member 4 (feature/watch-me-work).
+
+Turns a confirmed workflow into a Python script limited to the sandbox allow-list
+(sandbox/allowlist.txt, files profile), and repairs it once from the sandbox logs.
+
+* ``generate_script``  prompt wmw/scriptgen.v1 (high effort) → GeneratedScript → AutomationScript v1
+* ``repair_script``    prompt wmw/scriptgen_repair.v1 with the failed run's error and logs →
+                       next version. Called at most once per script family (services/scripts.py).
+
+The model output is validated by the GeneratedScript schema; the static checks run in
+services/sandbox.execute before anything reaches Docker, so a script with a forbidden import is
+rejected (and handed to the single repair) without ever running. Live mode goes through
+core.llm.complete_structured once M1 releases it; until then ``stubs.complete_structured``
+serves fixtures/llm/wmw.scriptgen*.json in mock mode.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from pydantic import Field
+
+from .. import stubs
+from ..schemas import AutomationScript, CamelModel, LogLine, Workflow
+from ..services.static_checks import load_allowlist
+from .analysis import render
+
+LLM = Callable[..., Any]
+LOG_LINES_FOR_REPAIR = 30
+
+
+class GeneratedScript(CamelModel):
+    """What the model returns; the server adds id, opportunity id and version."""
+
+    code: str = Field(min_length=1, max_length=60_000)
+    libraries: list[str] = Field(default_factory=list, max_length=20)
+    entry_point: str = Field(default="automation.py", max_length=80)
+    inputs: list[str] = Field(default_factory=lambda: ["/in/*"], max_length=20)
+    outputs: list[str] = Field(min_length=1, max_length=10)
+    notes: str = Field(default="", max_length=1000)
+
+
+def _allowlist() -> str:
+    return ", ".join(sorted(load_allowlist()["files"]))
+
+
+def _steps_text(workflow: Workflow) -> str:
+    lines = []
+    for s in sorted(workflow.steps, key=lambda s: s.order):
+        extra = "; ".join(
+            x for x in (s.input and f"input: {s.input}", s.output and f"output: {s.output}") if x
+        )
+        flag = " (inferred)" if s.certainty == "inferred" else ""
+        lines.append(f"{s.order}. [{s.application}] {s.description}{flag}" + (f" — {extra}" if extra else ""))
+    return "\n".join(lines)
+
+
+def _to_script(
+    out: GeneratedScript, *, script_id: str, opportunity_id: str, version: int
+) -> AutomationScript:
+    return AutomationScript(
+        id=script_id,
+        opportunity_id=opportunity_id,
+        code=out.code,
+        libraries=out.libraries,
+        entry_point=out.entry_point,
+        inputs=out.inputs,
+        outputs=out.outputs,
+        version=version,
+    )
+
+
+def generate_script(
+    workflow: Workflow,
+    opportunity_id: str,
+    *,
+    samples: Sequence[str] = (),
+    expected_output: str | None = None,
+    llm: LLM | None = None,
+) -> AutomationScript:
+    """Write version 1 of the automation script for ``workflow``'s confirmed steps."""
+    if not workflow.steps:
+        raise stubs.AppError("INSUFFICIENT_DATA", "Analyse and confirm the steps before generating a script.")
+    prompt = render(
+        "scriptgen.v1",
+        allowlist=_allowlist(),
+        name=workflow.name,
+        expected_output=expected_output or "",
+        steps=_steps_text(workflow),
+        samples="\n".join(f"- {n}" for n in samples) or "none uploaded yet",
+    )
+    out = (llm or stubs.complete_structured)(
+        GeneratedScript, prompt, route="wmw.scriptgen", effort="high", module="wmw"
+    )
+    assert isinstance(out, GeneratedScript)
+    script = _to_script(out, script_id=stubs.new_id("scr"), opportunity_id=opportunity_id, version=1)
+    stubs.emit(
+        {
+            "agent": "automation",
+            "scope": {"workflowId": workflow.id},
+            "action": f"Wrote automation script v1 ({len(out.code.splitlines())} lines)",
+            "status": "succeeded",
+        }
+    )
+    return script
+
+
+def repair_script(
+    script: AutomationScript,
+    error: str | None,
+    logs: Sequence[LogLine],
+    *,
+    workflow_name: str = "",
+    llm: LLM | None = None,
+) -> AutomationScript:
+    """One repair attempt from the failed run's error and logs → version + 1, new id."""
+    tail = "\n".join(f"[{line.level}] {line.message}" for line in list(logs)[-LOG_LINES_FOR_REPAIR:])
+    prompt = render(
+        "scriptgen_repair.v1",
+        allowlist=_allowlist(),
+        name=workflow_name,
+        error=error or "",
+        logs=tail,
+        version=str(script.version),
+        code=script.code,
+    )
+    out = (llm or stubs.complete_structured)(
+        GeneratedScript, prompt, route="wmw.scriptgen_repair", effort="high", module="wmw"
+    )
+    assert isinstance(out, GeneratedScript)
+    return _to_script(
+        out,
+        script_id=stubs.new_id("scr"),
+        opportunity_id=script.opportunity_id,
+        version=script.version + 1,
+    )

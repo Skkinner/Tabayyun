@@ -11,7 +11,8 @@ Endpoint status on Day 1:
     POST /workflows/{id}/inputs ............. multipart upload (files) or JSON metadata
     POST /workflows/{id}/analyze ............ agent (MOCK fixtures until the gateway lands)
     GET  /workflows/{id}/opportunities ...... calculator numbers + fixture advice
-    POST /workflows/{id}/script, /scripts/{id}/test ... fixtures until 4.6.1
+    POST /workflows/{id}/script ............. Automation Agent (MOCK fixtures until the gateway lands)
+    POST /scripts/{id}/test ................. Docker sandbox + one repair (fixtures without Docker)
     GET  /wmw/summary ....................... live (DB)
 """
 
@@ -29,9 +30,9 @@ from sqlmodel import Session
 
 from . import public, stubs
 from .agents import analysis as analysis_agent
+from .agents import scriptgen as scriptgen_agent
 from .schemas import (
     AutomationOpportunity,
-    AutomationScript,
     AutomationTestResult,
     NewWorkflowInput,
     WorkflowInput,
@@ -39,6 +40,7 @@ from .schemas import (
     WorkflowStatus,
 )
 from .services import inputs as inputs_service
+from .services import scripts as scripts_service
 from .services import workflows as wf
 from .services.opportunities import compute_savings
 from .stubs import AppError, new_id
@@ -260,8 +262,16 @@ def opportunities(workflow_id: str, reduction_pct: float = 90, session: Session 
 
 @router.post("/workflows/{workflow_id}/script")
 def generate_script(workflow_id: str, session: Session = SessionDep):
-    wf.get(session, workflow_id)
-    script = AutomationScript.model_validate(stubs.load_fixture("script.demo_b.json"))
+    """Automation Agent writes script v1 from the confirmed steps (WBS 4.6.1)."""
+    w = wf.get(session, workflow_id)
+    inp = inputs_service.get(session, workflow_id)
+    script = scriptgen_agent.generate_script(
+        w,
+        f"opp_{workflow_id}",
+        samples=scripts_service.sample_names(session, workflow_id),
+        expected_output=inp.text.expected_output if inp and inp.text else None,
+    )
+    scripts_service.save(session, script, workflow_id)
     return _envelope_ok(script.dump(), _mock_origin())
 
 
@@ -269,8 +279,16 @@ _RUNS: dict[str, int] = {}
 
 
 @router.post("/scripts/{script_id}/test")
-def test_script(script_id: str):
-    """Fixture behaviour until 4.6.1: first run fails, the repaired second run passes."""
+def test_script(script_id: str, session: Session = SessionDep):
+    """Run the script in the Docker sandbox on the sample files, with one automatic repair.
+
+    Without Docker (or WMW_SANDBOX=off) the fixtures stand in: the first run fails and the
+    second passes, labelled origin "simulated".
+    """
+    scripts_service.get_row(session, script_id)
+    if scripts_service.sandbox_enabled():
+        result = scripts_service.run_test(session, script_id)
+        return _envelope_ok(result.dump(), "computed")
     n = _RUNS[script_id] = _RUNS.get(script_id, 0) + 1
     fixture = "test-run.failed.json" if n == 1 else "test-run.passed.json"
     result = AutomationTestResult.model_validate(stubs.load_fixture(fixture))

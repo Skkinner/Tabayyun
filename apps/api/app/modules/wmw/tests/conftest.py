@@ -3,6 +3,7 @@
 import os
 
 os.environ.setdefault("LLM_MODE", "mock")
+os.environ.setdefault("WMW_SANDBOX", "off")  # router tests use the simulated runs; real runs opt in
 
 import pytest
 from fastapi import FastAPI
@@ -13,6 +14,7 @@ from sqlmodel import Session, SQLModel, create_engine
 from app.modules.wmw import stubs
 from app.modules.wmw.router import router
 from app.modules.wmw.services import inputs as _inputs  # noqa: F401  (registers table)
+from app.modules.wmw.services import scripts as _scripts  # noqa: F401
 from app.modules.wmw.services import workflows as _workflows  # noqa: F401
 
 
