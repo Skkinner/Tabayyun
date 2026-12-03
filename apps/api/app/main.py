@@ -83,7 +83,7 @@
 #   modules plug in through their own routers, features and public APIs.
 
 """FastAPI application factory: CORS, request ids, ApiError handlers, database startup, /health
-and the core routers. 1.2.4 adds files/events/approvals; 5.1.1 the module routers.
+and the core routers (projects, files, events, approvals); 5.1.1 adds the module routers.
 There is no auth middleware by design.
 """
 
@@ -99,7 +99,7 @@ from pydantic import BaseModel
 from app.core import db
 from app.core.config import get_settings
 from app.core.errors import REQUEST_ID_HEADER, register_error_handlers, unhandled_error
-from app.routers import projects
+from app.routers import approvals, events, files, projects
 
 
 class Health(BaseModel):
@@ -155,6 +155,9 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(projects.router)
+    app.include_router(files.router)
+    app.include_router(events.router)
+    app.include_router(approvals.router)
     return app
 
 
