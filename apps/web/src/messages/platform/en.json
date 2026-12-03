@@ -7,9 +7,22 @@
     "label": "Language",
     "switchTo": "العربية"
   },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
   "shell": {
     "breadcrumbs": "Breadcrumbs",
-    "actions": "Page actions"
+    "actions": "Page actions",
+    "skipToContent": "Skip to content",
+    "primaryNav": "Main",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "activity": "Agent activity"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -23,5 +36,116 @@
   },
   "placeholder": {
     "comingSoon": "This page arrives in a later shared release."
+  },
+  "status": {
+    "approved": "Approved",
+    "inProgress": "In progress",
+    "needsReview": "Needs review",
+    "failed": "Failed",
+    "simulated": "Simulated",
+    "done": "Done",
+    "pending": "Pending"
+  },
+  "origin": {
+    "ai": "AI-generated",
+    "simulated": "Simulated",
+    "aiHint": "Produced by Claude. Review before relying on it.",
+    "simulatedHint": "Example data from MOCK mode, not a real result."
+  },
+  "simulatedBanner": {
+    "title": "Simulated data",
+    "body": "This page runs in MOCK mode. Numbers and outputs are examples, not real results."
+  },
+  "states": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "unavailable": "Not available",
+    "errorTitle": "Something went wrong",
+    "requestId": "Reference: {id}"
+  },
+  "errors": {
+    "VALIDATION": "Some information is missing or not valid. Check the highlighted fields.",
+    "UNSUPPORTED_FILE": "This file type is not supported here.",
+    "FILE_TOO_LARGE": "This file is larger than allowed.",
+    "UPLOAD_FAILED": "The upload did not finish. Please try again.",
+    "NOT_FOUND": "We could not find what you were looking for.",
+    "INSUFFICIENT_DATA": "There is not enough data to continue.",
+    "MISSING_TARGET": "Choose the column you want to predict first.",
+    "SANDBOX_FAILED": "The script could not run in the sandbox.",
+    "UNKNOWN": "Something went wrong. Please try again."
+  },
+  "metric": {
+    "delta": "Change: {value}"
+  },
+  "progress": {
+    "label": "Progress",
+    "steps": "{current} of {total} stages · {percent}%",
+    "percent": "{percent}%"
+  },
+  "stepper": {
+    "label": "Project stages",
+    "done": "Done",
+    "current": "Current",
+    "upcoming": "Upcoming",
+    "needsReview": "Needs review",
+    "skipped": "Skipped",
+    "stages": {
+      "interview": "Interview",
+      "problem": "Problem",
+      "data": "Data",
+      "quality": "Quality",
+      "cleaning": "Cleaning",
+      "integration": "Integration",
+      "feasibility": "Feasibility",
+      "report": "Report"
+    }
+  },
+  "dropzone": {
+    "prompt": "Drop files here or",
+    "browse": "browse",
+    "limits": "{types} · up to {size} each",
+    "limitsCount": "{types} · up to {size} each · max {count} files",
+    "remove": "Remove {name}",
+    "rejected": "Not added",
+    "limitReached": "File limit reached",
+    "results": "{added} added, {rejected} not added",
+    "reasons": {
+      "type": "This file type is not accepted here.",
+      "size": "Larger than {size}.",
+      "count": "Only {count} files allowed.",
+      "empty": "The file is empty.",
+      "duplicate": "Already added."
+    }
+  },
+  "confirm": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "reset": "Reset",
+    "approve": "Approve"
+  },
+  "approval": {
+    "title": "Your decision is needed",
+    "approve": "Approve",
+    "reject": "Reject",
+    "submit": "Send answer",
+    "answerLabel": "Your answer",
+    "decided": "Decision recorded",
+    "answered": "Answered: {answer}",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "saveFailed": "Your decision was not saved. Please try again.",
+    "saving": "Saving…"
+  },
+  "table": {
+    "sortAsc": "Sorted ascending",
+    "sortDesc": "Sorted descending",
+    "sortBy": "Sort by {column}",
+    "selectRow": "Select row",
+    "selectAll": "Select all rows",
+    "empty": "No rows to show.",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}",
+    "changed": "Changed"
   }
 }

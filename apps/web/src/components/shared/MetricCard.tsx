@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/MetricCard.tsx
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  * Priority: P0
  * Scheduled Date: Thu 3 Dec – Fri 4 Dec 2026 (Days 3–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.2 (Thu 3 Dec, shared release 0.3)
  *
  * Purpose: MetricCard: Key number with label, optional delta and optional Simulated badge (e.g.
  *   "71 Data quality score (prototype)").
@@ -80,3 +79,94 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import type * as React from "react";
+import type { DataOrigin } from "@/contracts/common";
+import { cn } from "@/lib/utils";
+import { AiBadge } from "./AiBadge";
+import { Skeleton } from "./Skeleton";
+
+export interface MetricDelta {
+  /** Already formatted, e.g. "+4" or "−2.1%". */
+  value: string;
+  direction: "up" | "down" | "flat";
+  /** Whether this change is good news (colours it success, otherwise warning). */
+  positive?: boolean;
+}
+
+export interface MetricCardProps {
+  /** Already translated, e.g. "Data quality score (prototype)". */
+  label: string;
+  /** Already formatted number or text. Ignored while loading or on error. */
+  value: React.ReactNode;
+  delta?: MetricDelta;
+  /** Shows the AI-generated / Simulated badge. */
+  origin?: DataOrigin;
+  href?: string;
+  loading?: boolean;
+  /** Shows "—" with an explanation instead of the value. */
+  error?: boolean;
+  className?: string;
+}
+
+/** Unicode isolates: keep a signed number left-to-right inside Arabic text. */
+const LRI = "\u2066";
+const PDI = "\u2069";
+
+const deltaIcon = { up: ArrowUpRight, down: ArrowDownRight, flat: Minus } as const;
+
+/** Key number with its label (read together), optional delta, honesty badge and link. */
+export function MetricCard({ label, value, delta, origin, href, loading, error, className }: MetricCardProps) {
+  const t = useTranslations("platform");
+  if (loading) return <Skeleton variant="card" className={className} />;
+
+  const DeltaIcon = delta ? deltaIcon[delta.direction] : null;
+  const body = (
+    <dl className="flex flex-col gap-1">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="font-display text-[26px] font-extrabold leading-8 ltr-isolate">
+        {error ? (
+          <span title={t("states.unavailable")} aria-label={t("states.unavailable")}>
+            —
+          </span>
+        ) : (
+          value
+        )}
+      </dd>
+      {delta && DeltaIcon && !error && (
+        <dd
+          className={cn(
+            "flex items-center gap-1 text-sm",
+            delta.direction === "flat" ? "text-muted" : delta.positive ? "text-success" : "text-warning",
+          )}
+        >
+          <DeltaIcon aria-hidden className="size-4 rtl:-scale-x-100" />
+          {/* Isolate only the signed value (LRI…PDI) so "+4" stays "+4" inside Arabic text. */}
+          <span>{t("metric.delta", { value: `${LRI}${delta.value}${PDI}` })}</span>
+        </dd>
+      )}
+    </dl>
+  );
+
+  return (
+    <div className={cn("relative flex flex-col gap-3 rounded-md border border-border bg-surface p-4", className)}>
+      {origin && (
+        <div className="flex">
+          <AiBadge origin={origin} />
+        </div>
+      )}
+      {href ? (
+        <Link href={href} className="rounded-sm after:absolute after:inset-0 hover:[&_dt]:text-text">
+          {body}
+        </Link>
+      ) : (
+        body
+      )}
+    </div>
+  );
+}

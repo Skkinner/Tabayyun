@@ -1,6 +1,5 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+# TALI'A (طليعة) — implementation brief (kept for reference).
+# Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
 #
 # File: apps/api/app/routers/events.py
 # Module: Platform & Core (shared)
@@ -9,7 +8,7 @@
 # WBS Task ID: 1.2.4 Agent event bus, SSE stream, approvals API (P0, 2.5 h)
 # Priority: P0
 # Scheduled Date: Thu 3 Dec 2026 (Day 3)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+# Status: Implemented — WBS 1.2.4 (Thu 3 Dec)
 #
 # Purpose: GET /api/events/stream?projectId=|workflowId= — Server-Sent Events stream of
 #   AgentEvent.
@@ -57,3 +56,109 @@
 #   "integration-request", or "contracts" for contract changes) as described in
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
+
+"""Agent activity: ``GET /api/events/stream`` (Server-Sent Events) and ``GET /api/events`` (recent
+history for the activity drawer's first paint).
+
+Each SSE frame carries ``id: <event id>`` and the camelCase AgentEvent as ``data``. The stream
+starts with a ``retry`` hint and a ``: connected`` comment, sends ``: ping`` every
+``HEARTBEAT_SECONDS`` and closes after ``MAX_STREAM_SECONDS``; EventSource then reconnects with
+``Last-Event-ID`` and the missed events are replayed from the database, so nothing is lost.
+Caddy flushes text/event-stream responses immediately; ``X-Accel-Buffering: no`` covers nginx.
+"""
+
+import asyncio
+from collections.abc import AsyncIterator
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Header, Query, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import StreamingResponse
+from sqlmodel import Session
+
+from app.core import events
+from app.core.db import get_session
+from app.core.errors import get_request_id
+from app.schemas.common import AgentEvent, ApiSuccess
+
+router = APIRouter(prefix="/api/events", tags=["events"])
+
+SessionDep = Annotated[Session, Depends(get_session)]
+ProjectQ = Annotated[str | None, Query(alias="projectId", max_length=40)]
+WorkflowQ = Annotated[str | None, Query(alias="workflowId", max_length=40)]
+
+HEARTBEAT_SECONDS = 15.0
+MAX_STREAM_SECONDS = 600.0
+RETRY_MS = 3000
+REPLAY_LIMIT = 500
+
+
+async def _stream(
+    request: Request,
+    project_id: str | None,
+    workflow_id: str | None,
+    last_event_id: str | None,
+) -> AsyncIterator[str]:
+    # Subscribe before replaying so nothing emitted in between is missed; duplicates are skipped.
+    sub = events.register(project_id, workflow_id)
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + MAX_STREAM_SECONDS
+    try:
+        yield f"retry: {RETRY_MS}\n: connected\n\n"
+        replayed: set[str] = set()
+        if last_event_id:
+            missed = await run_in_threadpool(
+                events.history,
+                project_id,
+                workflow_id,
+                after_id=last_event_id,
+                limit=REPLAY_LIMIT,
+            )
+            for event in missed:
+                replayed.add(event.id)
+                yield events.encode_sse(event)
+        while (remaining := deadline - loop.time()) > 0:
+            try:
+                event = await asyncio.wait_for(sub.queue.get(), timeout=min(HEARTBEAT_SECONDS, remaining))
+            except TimeoutError:
+                if await request.is_disconnected():
+                    return
+                if deadline - loop.time() > 0:
+                    yield ": ping\n\n"
+                continue
+            if event.id not in replayed:
+                yield events.encode_sse(event)
+    finally:
+        events.unregister(sub)
+
+
+@router.get(
+    "/stream",
+    response_class=StreamingResponse,
+    responses={200: {"content": {"text/event-stream": {}}, "description": "AgentEvent stream"}},
+)
+async def stream_events(
+    request: Request,
+    project_id: ProjectQ = None,
+    workflow_id: WorkflowQ = None,
+    last_event_id: Annotated[str | None, Header(alias="Last-Event-ID", max_length=40)] = None,
+) -> StreamingResponse:
+    """Live AgentEvents for a project or workflow (no filter = every event, for the dashboard)."""
+    return StreamingResponse(
+        _stream(request, project_id, workflow_id, last_event_id),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@router.get("", response_model=ApiSuccess[list[AgentEvent]], response_model_exclude_none=True)
+def list_events(
+    request: Request,
+    session: SessionDep,
+    project_id: ProjectQ = None,
+    workflow_id: WorkflowQ = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> ApiSuccess[list[AgentEvent]]:
+    """The latest events for a scope, oldest first (what the stream would have shown)."""
+    data = events.history(project_id, workflow_id, limit=limit, session=session)
+    return ApiSuccess[list[AgentEvent]](data=data, origin="computed", request_id=get_request_id(request))

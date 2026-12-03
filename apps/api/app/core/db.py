@@ -9,7 +9,8 @@
 #   bus, SSE stream, approvals API (P0, 2.5 h)
 # Priority: P0
 # Scheduled Date: Wed 2 Dec – Thu 3 Dec 2026 (Days 2–3)
-# Status: In progress — engine, session, projects table done (1.2.1); other core tables 1.2.2–1.2.4
+# Status: Implemented — projects (1.2.1), llm_calls (1.2.2), files (1.2.3), agent_events and
+#   approval_requests (1.2.4)
 #
 # Purpose: SQLModel engine/session for PostgreSQL 16 and the core tables: projects, files,
 #   agent_events, approval_requests, llm_calls (token + cost log).
@@ -75,8 +76,8 @@
 
 """SQLModel engine, session dependency and core tables.
 
-1.2.1 ships the engine, ``get_session`` and ``projects``; 1.2.2 adds ``llm_calls``. Files, agent
-events and approvals join the same metadata with 1.2.3–1.2.4. Module tables register on
+1.2.1 ships the engine, ``get_session`` and ``projects``; 1.2.2 adds ``llm_calls``; 1.2.3 ``files``;
+1.2.4 ``agent_events`` and ``approval_requests``. Module tables register on
 ``SQLModel.metadata`` from their own packages, so ``create_all`` covers them.
 """
 
@@ -85,7 +86,7 @@ from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Any
 
-from sqlalchemy import JSON, Column, DateTime, event
+from sqlalchemy import JSON, Column, DateTime, ForeignKey, String, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.pool import StaticPool
 from sqlmodel import Field, Session, SQLModel, create_engine
@@ -202,3 +203,93 @@ class LlmCall(SQLModel, table=True):
     latency_ms: int = 0
     provider_request_id: str | None = Field(default=None, max_length=120)
     error_code: str | None = Field(default=None, max_length=40)
+
+
+class StoredFile(SQLModel, table=True):
+    """Metadata for one uploaded file (1.2.3). The bytes live on the private storage volume under
+    ``storage_name``; the original file name is kept for display only and never used on disk.
+
+    Files belong to a project (rows cascade with it) or to a Watch Me Work workflow (``workflow_id``
+    has no foreign key: the workflows table is owned by the wmw module, which deletes its files).
+    """
+
+    __tablename__ = "files"
+
+    id: str = Field(primary_key=True, max_length=40)
+    project_id: str | None = Field(
+        default=None,
+        sa_column=Column(
+            String(40), ForeignKey("projects.id", ondelete="CASCADE"), nullable=True, index=True
+        ),
+    )
+    workflow_id: str | None = Field(default=None, index=True, max_length=40)
+    owner_module: str = Field(index=True, max_length=16)  # discovery | data | wmw
+    kind: str = Field(max_length=8)  # csv | xlsx | pdf | png | ... (validated, see core/storage.py)
+    original_name: str = Field(max_length=255)
+    mime_type: str = Field(max_length=120)
+    size_bytes: int
+    sha256: str = Field(max_length=64)
+    # Path relative to STORAGE_DIR, e.g. projects/prj_x/3f2a....csv (random name, server-chosen).
+    storage_name: str = Field(max_length=255, unique=True)
+    created_at: datetime = Field(
+        default_factory=utcnow, sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+
+
+class AgentEventRow(SQLModel, table=True):
+    """Storage shape of contracts/agents.ts ``AgentEvent`` (1.2.4). ``seq`` orders events for SSE
+    replay (Last-Event-ID); the contract id stays the public identifier."""
+
+    __tablename__ = "agent_events"
+
+    seq: int | None = Field(default=None, primary_key=True)
+    id: str = Field(unique=True, max_length=40)
+    project_id: str | None = Field(
+        default=None,
+        sa_column=Column(
+            String(40), ForeignKey("projects.id", ondelete="CASCADE"), nullable=True, index=True
+        ),
+    )
+    workflow_id: str | None = Field(default=None, index=True, max_length=40)
+    agent: str = Field(max_length=32)
+    action: str = Field(max_length=200)
+    status: str = Field(max_length=24)
+    progress: float | None = None
+    artifact: dict[str, str] | None = Field(default=None, sa_column=Column(JSON, nullable=True))
+    message: str | None = None
+    approval_request_id: str | None = Field(default=None, max_length=40)
+    simulated: bool = False
+    at: datetime = Field(
+        default_factory=utcnow, sa_column=Column(DateTime(timezone=True), nullable=False, index=True)
+    )
+
+
+class ApprovalRequestRow(SQLModel, table=True):
+    """Storage shape of contracts/agents.ts ``HumanApprovalRequest`` plus the module callback key
+    and context handed back to that callback on decide (1.2.4)."""
+
+    __tablename__ = "approval_requests"
+
+    id: str = Field(primary_key=True, max_length=40)
+    project_id: str | None = Field(
+        default=None,
+        sa_column=Column(
+            String(40), ForeignKey("projects.id", ondelete="CASCADE"), nullable=True, index=True
+        ),
+    )
+    workflow_id: str | None = Field(default=None, index=True, max_length=40)
+    agent: str = Field(max_length=32)
+    title: str = Field(max_length=200)
+    question: str
+    options: list[dict[str, str]] = Field(sa_column=Column(JSON, nullable=False))
+    status: str = Field(index=True, max_length=16)
+    answer: str | None = None
+    decided_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+    # Not part of the contract: which module handler resumes the paused step, and its context.
+    handler_key: str | None = Field(default=None, max_length=120)
+    context: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON, nullable=True))
+    created_at: datetime = Field(
+        default_factory=utcnow, sa_column=Column(DateTime(timezone=True), nullable=False, index=True)
+    )
