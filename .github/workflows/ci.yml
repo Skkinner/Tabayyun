@@ -1,6 +1,5 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+# TALI'A (طليعة) — implementation brief (kept for reference).
+# Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
 #
 # File: .github/workflows/ci.yml
 # Module: Platform & Core (shared)
@@ -9,7 +8,7 @@
 # WBS Task ID: 1.1.2 Monorepo scaffold: web, api, Docker Compose, CI (P0, 3.5 h)
 # Priority: P0
 # Scheduled Date: Tue 1 Dec 2026 (Day 1)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+# Status: Implemented — WBS 1.1.2 (Day 1)
 #
 # Purpose: GitHub Actions CI for both apps: lint, type-check, tests, builds and a secret scan on
 #   every PR to develop/main and on pushes to feature branches (draft PRs from Day 2).
@@ -57,3 +56,79 @@
 #   "integration-request", or "contracts" for contract changes) as described in
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main, "feature/**"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      LLM_MODE: mock # no live LLM calls in CI
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      # Python version comes from apps/api/.python-version (3.12, same as the Docker image).
+      # Module extras are installed so module tests (langgraph, pandas, ...) can import; "ml" stays out.
+      - run: uv sync --frozen --extra modules
+      - run: uv run ruff check .
+      - run: uv run ruff format --check app/main.py app/core app/schemas tests/core
+      - run: uv run python -c "import app.schemas.common"
+      - run: uv run pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build api web
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    # gitleaks lists the PR's commits through the API on pull_request events.
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

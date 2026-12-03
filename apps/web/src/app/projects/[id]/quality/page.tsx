@@ -117,3 +117,8 @@
  *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
  *   (contracts, core, components, dependencies) go to M1 as integration requests.
  */
+
+// Day-1 build stub added by M1 (WBS 1.1.2) so `next build` passes. Replace it when implementing this page.
+export default function Page() {
+  return null;
+}

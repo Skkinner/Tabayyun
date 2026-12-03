@@ -1,6 +1,5 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+# TALI'A (طليعة) — implementation brief (kept for reference).
+# Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
 #
 # File: apps/api/app/main.py
 # Module: Platform & Core (shared)
@@ -12,7 +11,7 @@
 # Priority: P0
 # Scheduled Date: Tue 1 Dec – Sun 6 Dec 2026 (Days 1–6) · includes Friday 4 Dec half day (~4 h at
 #   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+# Status: In progress — 1.1.2 and 1.2.1 done; 1.2.4 core routers and 5.1.1 module routers pending
 #
 # Purpose: FastAPI application factory: mounts the core routers (projects, files, events,
 #   approvals) and the three module routers (discovery, data, wmw), CORS, error handlers, request
@@ -82,3 +81,81 @@
 #   "integration-request", or "contracts" for contract changes) as described in
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
+
+"""FastAPI application factory: CORS, request ids, ApiError handlers, database startup, /health
+and the core routers. 1.2.4 adds files/events/approvals; 5.1.1 the module routers.
+There is no auth middleware by design.
+"""
+
+import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Literal
+
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+from app.core import db
+from app.core.config import get_settings
+from app.core.errors import REQUEST_ID_HEADER, register_error_handlers, unhandled_error
+from app.routers import projects
+
+
+class Health(BaseModel):
+    ok: Literal[True] = True
+    environment: str
+    llmMode: str  # noqa: N815 — camelCase on the wire like every contract
+    llmProvider: str  # noqa: N815
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    db.create_all()
+    yield
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(title="Tali'a API", version="0.1.0", lifespan=lifespan)
+    register_error_handlers(app)
+
+    @app.middleware("http")
+    async def request_id(request: Request, call_next) -> Response:
+        """Every request gets an id (reused from the client if sent); envelopes echo it.
+
+        Crashes are turned into the UNKNOWN envelope here, inside CORS, so the browser can read
+        them (Starlette's outermost error middleware would answer without CORS headers).
+        """
+        rid = request.headers.get(REQUEST_ID_HEADER) or f"req_{uuid.uuid4().hex[:12]}"
+        request.state.request_id = rid
+        try:
+            response = await call_next(request)
+        except Exception as exc:  # noqa: BLE001 — every crash becomes an ApiError
+            response = await unhandled_error(request, exc)
+        response.headers[REQUEST_ID_HEADER] = rid
+        return response
+
+    # Added last so it wraps everything above, error responses included.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        expose_headers=[REQUEST_ID_HEADER],
+    )
+
+    @app.get("/health", response_model=Health, tags=["platform"])
+    def health() -> Health:
+        return Health(
+            environment=settings.environment,
+            llmMode=settings.llm_mode,
+            llmProvider=settings.llm_provider,
+        )
+
+    app.include_router(projects.router)
+    return app
+
+
+app = create_app()
