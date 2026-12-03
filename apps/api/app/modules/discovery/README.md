@@ -133,10 +133,10 @@ cd apps/api
 LLM_MODE=mock uv run python -m pytest app/modules/discovery/tests -q
 uv run python -m app.modules.discovery.rag.index --rebuild
 uv run python -m app.modules.discovery.rag.evaluate
-LLM_MODE=mock uv run uvicorn app.modules.discovery.dev_app:app --port 8000
+uv run uvicorn app.modules.discovery.dev_app:app --port 8000
 ```
 
-`dev_app.py` runs only this module until M1 mounts the router in `app/main.py` on Day 6.
+`dev_app.py` is M1's `create_app()` (error handlers, CORS, `llm_calls` table, projects API) plus this router, until M1 mounts the router in `app/main.py` on Day 6. Mode comes from `apps/api/.env`: `LLM_MODE=live` with `ANTHROPIC_API_KEY` calls Claude through the gateway; without the key it stays in mock. `/health` shows the active `llmMode`. For the web app to use this API, set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` and `NEXT_PUBLIC_DATA_SOURCE_DISCOVERY=api` in `apps/web/.env.local`.
 
 ## Evaluation status
 
