@@ -23,7 +23,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.routing import APIRoute
 from pydantic import ValidationError
 from sqlmodel import Session
@@ -41,6 +41,7 @@ from .schemas import (
     WorkflowPatch,
     WorkflowStatus,
 )
+from .services import analyses as analyses_service
 from .services import inputs as inputs_service
 from .services import scripts as scripts_service
 from .services import workflows as wf
@@ -115,6 +116,7 @@ def patch_workflow(workflow_id: str, body: WorkflowPatch, session: Session = Ses
 @router.delete("/workflows/{workflow_id}")
 def delete_workflow(workflow_id: str, session: Session = SessionDep):
     wf.delete(session, workflow_id)
+    analyses_service.delete(session, workflow_id)
     return _envelope_ok({"id": workflow_id, "deleted": True}, "user")
 
 
@@ -234,7 +236,36 @@ def analyze_workflow(workflow_id: str, session: Session = SessionDep):
         # Privacy: the recording is removed once its steps are extracted (WBS 4.3.2).
         inputs_service.delete_recording(session, workflow_id)
     wf.set_status(session, workflow_id, result.status)
+    analyses_service.save(session, result)
     return _envelope_ok(result.dump(), result.origin)
+
+
+@router.get("/workflows/{workflow_id}/analysis")
+def last_analysis(workflow_id: str, session: Session = SessionDep):
+    """The latest analysis result (WBS 4.4.3). Steps come from the workflow, so user edits show."""
+    w = wf.get(session, workflow_id)
+    result = analyses_service.get(session, workflow_id)
+    if not result:
+        raise AppError("NOT_FOUND", "This workflow has not been analysed yet.", status=404)
+    if result.status == "analyzed" and w.steps:
+        result.steps = w.steps
+    return _envelope_ok(result.dump(), result.origin)
+
+
+@router.get("/workflows/{workflow_id}/screenshots/{screenshot_id}")
+def screenshot_image(workflow_id: str, screenshot_id: str, session: Session = SessionDep):
+    """One uploaded screenshot of this workflow, for the evidence panel (WBS 4.4.3)."""
+    wf.get(session, workflow_id)
+    inp = inputs_service.get(session, workflow_id)
+    shot = next((s for s in (inp.screenshots or []) if s.id == screenshot_id), None) if inp else None
+    if not shot:
+        raise AppError("NOT_FOUND", "Screenshot not found.", status=404)
+    data = inputs_service.image_loader(session, workflow_id)(screenshot_id)
+    return Response(
+        data,
+        media_type=shot.mime_type,
+        headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"},
+    )
 
 
 # ------------------------------------------------------------------ opportunities, script, test

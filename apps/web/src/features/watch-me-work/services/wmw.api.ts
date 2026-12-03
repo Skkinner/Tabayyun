@@ -67,6 +67,9 @@ export const wmwApiService: WmwService = {
   },
   getInputs: (workflowId: ID) => apiFetch<WorkflowInput>(`/api/workflows/${encodeURIComponent(workflowId)}/inputs`),
   analyze: (id: ID) => apiFetch<AnalysisResult>(`/api/workflows/${encodeURIComponent(id)}/analyze`, { method: 'POST' }),
+  getAnalysis: (id: ID) => apiFetch<AnalysisResult>(`/api/workflows/${encodeURIComponent(id)}/analysis`),
+  screenshotUrl: (workflowId: ID, screenshotId: ID) =>
+    `${BASE}/api/workflows/${encodeURIComponent(workflowId)}/screenshots/${encodeURIComponent(screenshotId)}`,
   getOpportunities: (id: ID) =>
     apiFetch<AutomationOpportunity[]>(`/api/workflows/${encodeURIComponent(id)}/opportunities`),
   generateScript: (id: ID) =>

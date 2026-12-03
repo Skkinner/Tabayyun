@@ -216,5 +216,103 @@
       "tooLarge": "file is too large",
       "tooMany": "limit reached"
     }
+  },
+  "analysis": {
+    "heading": "Workflow analysis",
+    "intro": "Check each step against its evidence. Fix anything that is wrong, confirm the guessed steps, then continue.",
+    "analyzing": "Analysing your inputs…",
+    "combination": {
+      "C1": "Text only",
+      "C2": "Screenshots only",
+      "C3": "Video only",
+      "C4": "Text + screenshots",
+      "C5": "Text + video",
+      "C6": "Screenshots + video",
+      "C7": "Text + screenshots + video"
+    },
+    "empty": {
+      "title": "Nothing to analyse yet",
+      "body": "Add a description, screenshots or a screen recording first.",
+      "action": "Add inputs"
+    },
+    "summary": "{count, plural, one {# step} other {# steps}} · about {sec} s per run",
+    "unsaved": "Unsaved changes",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Changes saved.",
+    "continue": "Continue to opportunities",
+    "blockers": {
+      "title": "Before you continue",
+      "noSteps": "Add at least one step.",
+      "inferred": "{count, plural, one {Confirm # guessed step.} other {Confirm # guessed steps.}}",
+      "incomplete": "{count, plural, one {# step needs a description and an application.} other {# steps need a description and an application.}}",
+      "conflict": "Confirm the conflicting numbers."
+    },
+    "editor": {
+      "title": "Steps ({count})",
+      "add": "Add step",
+      "certainty": {
+        "observed": "Observed",
+        "inferred": "Guessed — confirm",
+        "user_confirmed": "Confirmed by you"
+      },
+      "repeated": "Repeats",
+      "repeatedTimes": "Repeats ×{count}",
+      "confirm": "Confirm",
+      "up": "Move step {n} up",
+      "down": "Move step {n} down",
+      "delete": "Delete step {n}",
+      "description": "Step",
+      "application": "Application",
+      "seconds": "Seconds",
+      "input": "Input",
+      "output": "Output"
+    },
+    "evidence": {
+      "title": "Evidence",
+      "pick": "Select a step to see where it came from.",
+      "untitled": "(no description)",
+      "certainty": {
+        "observed": "Observed",
+        "inferred": "Guessed",
+        "user_confirmed": "Confirmed by you"
+      },
+      "confidence": "Confidence {pct}%",
+      "none": "No evidence — this step was added by you.",
+      "source": {
+        "text": "Description",
+        "screenshots": "Screenshot",
+        "video": "Recording"
+      },
+      "screenshotAlt": "Screenshot {name}",
+      "noPreview": "Preview not available",
+      "videoDeleted": "The recording was deleted after analysis to protect your privacy."
+    },
+    "timeline": {
+      "title": "Step timeline",
+      "loopTitle": "One repetition of the routine",
+      "repeats": "{count, plural, one {Repeats # time} other {Repeats # times}}",
+      "perRepetition": "{sec} s each",
+      "barLabel": "Steps by duration",
+      "recording": "Recording {time}"
+    },
+    "conflict": {
+      "title": "Your inputs disagree",
+      "field": {
+        "frequencyPerDay": "Times per day",
+        "manualSecondsPerRun": "Seconds per run"
+      },
+      "values": "description says {text}, observed {observed}.",
+      "confirm": "I have checked this and want to continue"
+    },
+    "questions": {
+      "title": "A few questions would make the map more accurate",
+      "blockingTitle": "We need more information",
+      "body": "Optional. Your answers are added to the description and the analysis runs again.",
+      "blockingBody": "The inputs were not enough to map the steps. Answer below or add more inputs.",
+      "submit": "Send answers and analyse again",
+      "submitting": "Analysing…",
+      "editInputs": "Edit inputs"
+    }
   }
 }

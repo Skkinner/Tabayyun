@@ -58,12 +58,21 @@ const later = <T>(value: T, ms = 250) => new Promise<T>((r) => setTimeout(() => 
 let workflows: Workflow[] = clone(workflowsFixture as Workflow[]);
 const inputs = new Map<ID, WorkflowInput>();
 const runs = new Map<ID, number>();
+const analyses = new Map<ID, AnalysisResult>();
+
+function seedAnalyses(): void {
+  analyses.clear();
+  // The seeded Demo B workflow is already analysed with all three inputs (C7).
+  analyses.set('wf_demo_b', clone(analysisAll as AnalysisResult));
+}
+seedAnalyses();
 
 /** Reset in-memory state (tests). */
 export function resetWmwMock(): void {
   workflows = clone(workflowsFixture as Workflow[]);
   inputs.clear();
   runs.clear();
+  seedAnalyses();
 }
 
 function find(id: ID): Workflow | undefined {
@@ -159,9 +168,24 @@ export const wmwMockService: WmwService = {
     const result = clone((thin ? analysisInsufficient : ANALYSIS[modes.join('+')]) as AnalysisResult);
     result.workflowId = id;
     if (result.status === 'analyzed') w.steps = clone(result.steps);
+    analyses.set(id, clone(result));
     w.status = result.status;
     w.updatedAt = now();
     return later(ok(result), 900);
+  },
+
+  async getAnalysis(id: ID) {
+    const w = find(id);
+    const a = analyses.get(id);
+    if (!w) return later(fail<AnalysisResult>('NOT_FOUND', 'Workflow not found'));
+    if (!a) return later(fail<AnalysisResult>('NOT_FOUND', 'This workflow has not been analysed yet.'));
+    const result = clone(a);
+    if (result.status === 'analyzed' && w.steps.length) result.steps = clone(w.steps);
+    return later(ok(result));
+  },
+
+  screenshotUrl(workflowId: ID, screenshotId: ID) {
+    return inputs.get(workflowId)?.screenshots?.find((s) => s.id === screenshotId)?.objectUrl ?? null;
   },
 
   async getOpportunities(id: ID) {

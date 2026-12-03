@@ -1,78 +1,103 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/analysis/VideoTimeline.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.4.3 Workflow analysis UI (P0, 4.5 h)
- * Priority: P0
- * Scheduled Date: Fri 4 Dec – Sat 5 Dec 2026 (Days 4–5) · includes Friday 4 Dec half day (~4 h at
- *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: VideoTimeline — Timeline with action timestamps and the detected repeated sequence
- *   (e.g. ×11); click to seek. Used on /automations/[id]/analysis (Workflow analysis).
- *
- * Responsibilities:
- *   - Timeline with action timestamps and the detected repeated sequence (e.g. ×11); click to
- *     seek.
- *   - Page context (P15): Show the extracted workflow with its evidence and let the user correct
- *     it.
- *
- * Implementation Steps:
- *   1. Define VideoTimelineProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Timeline with action timestamps and the detected repeated sequence (e.g. ×11);
- *      click to seek.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function VideoTimeline(props: VideoTimelineProps)
- *
- * Dependencies:
- *   - [WBS 4.4.3 depends on] 4.4.1, 4.4.2 (fixtures until then)
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.4.3] Inferred steps need confirmation; edits saved through the API.
- *   - [Page spec P15] Layout adapts per combo; every step shows evidence and certainty; conflicts
- *     need confirmation.
- *
- * Testing Instructions:
- *   - [WBS 4.4.3] 7 combo render tests.
- *   - Component test for VideoTimeline: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * VideoTimeline — one iteration of the routine as a time bar (each step sized by its seconds)
+ * plus the detected repetition (×11 · 27.5 s each). Click a step to select it. Time runs left
+ * to right in both languages, like the video it comes from. WBS 4.4.3. Owner: Member 4.
  */
+import { Repeat } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import type { WorkflowStep } from '@/contracts/watch-me-work';
+import type { AnalysisResult } from '../../services/wmw.service';
+import { clock } from '../../services/stepsEdit';
+
+export interface VideoTimelineProps {
+  steps: WorkflowStep[];
+  repetition?: AnalysisResult['repetitions'][number];
+  recordingSec?: number;
+  selectedId: string | null;
+  onSelect(id: string): void;
+}
+
+const COLORS = ['bg-primary/70', 'bg-accent', 'bg-success/60', 'bg-warning/60', 'bg-primary/40', 'bg-muted/40'];
+
+function videoTime(s: WorkflowStep): { start?: number; end?: number } {
+  const ev = s.evidence.find((e) => e.source === 'video' && e.startSec != null);
+  return { start: ev?.startSec, end: ev?.endSec };
+}
+
+export function VideoTimeline({ steps, repetition, recordingSec, selectedId, onSelect }: VideoTimelineProps) {
+  const t = useTranslations('wmw.analysis.timeline');
+  const loop = repetition ? steps.filter((s) => repetition.stepIds.includes(s.id)) : [];
+  const shown = loop.length ? loop : steps;
+  const seconds = shown.map((s) => {
+    const { start, end } = videoTime(s);
+    return start != null && end != null ? end - start : (s.estimatedSeconds ?? 0);
+  });
+  const total = seconds.reduce((a, b) => a + b, 0);
+  if (!shown.length || total <= 0) return null;
+
+  return (
+    <section aria-labelledby="wmw-timeline-title" className="flex flex-col gap-3 rounded-xl border border-border p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="wmw-timeline-title" className="font-semibold">
+          {repetition ? t('loopTitle') : t('title')}
+        </h2>
+        {repetition && (
+          <p className="flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-sm font-semibold text-accent-foreground">
+            <Repeat aria-hidden className="size-4" />
+            {t('repeats', { count: repetition.repeatCount })}
+            {repetition.secondsPerRepetition != null && <> · {t('perRepetition', { sec: repetition.secondsPerRepetition })}</>}
+          </p>
+        )}
+      </div>
+
+      <ol dir="ltr" className="flex h-14 w-full overflow-hidden rounded-lg border border-border" aria-label={t('barLabel')}>
+        {shown.map((s, i) => {
+          const sec = seconds[i] ?? 0;
+          const { start } = videoTime(s);
+          const active = s.id === selectedId;
+          return (
+            <li key={s.id} style={{ flexGrow: Math.max(sec, 0.5), flexBasis: 0 }} className="min-w-0">
+              <button
+                type="button"
+                onClick={() => onSelect(s.id)}
+                aria-pressed={active}
+                title={`${s.order}. ${s.description}`}
+                className={`flex h-full w-full flex-col items-start justify-center overflow-hidden border-e border-background px-1.5 text-start text-xs ${
+                  COLORS[i % COLORS.length]
+                } ${active ? 'ring-2 ring-inset ring-text' : 'hover:brightness-110'}`}
+              >
+                <span className="font-semibold">{s.order}</span>
+                <span className="truncate">{start != null ? clock(start) : `${sec}s`}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+
+      {repetition && recordingSec ? (
+        <div dir="ltr" className="flex flex-col gap-1">
+          <div className="relative h-2 rounded-full bg-muted/20" aria-hidden>
+            {Array.from({ length: repetition.repeatCount }, (_, k) => {
+              const per = repetition.secondsPerRepetition ?? total;
+              return (
+                <span
+                  key={k}
+                  className="absolute top-0 h-2 rounded-full bg-primary/60"
+                  style={{
+                    left: `${Math.min(100, ((k * per) / recordingSec) * 100)}%`,
+                    width: `${Math.max(0.5, (per / recordingSec) * 100 - 0.4)}%`,
+                  }}
+                />
+              );
+            })}
+          </div>
+          <p className="flex justify-between text-xs text-muted">
+            <span>00:00</span>
+            <span>{t('recording', { time: clock(recordingSec) })}</span>
+          </p>
+        </div>
+      ) : null}
+    </section>
+  );
+}

@@ -63,6 +63,10 @@ export interface WmwService {
   /** Saved inputs; NOT_FOUND when nothing was saved yet. */
   getInputs(workflowId: ID): Promise<ApiResponse<WorkflowInput>>;
   analyze(id: ID): Promise<ApiResponse<AnalysisResult>>;
+  /** Latest analysis (steps include the user's edits); NOT_FOUND before the first run. */
+  getAnalysis(id: ID): Promise<ApiResponse<AnalysisResult>>;
+  /** Image URL of an uploaded screenshot, or null when it cannot be shown (mock fixtures). */
+  screenshotUrl(workflowId: ID, screenshotId: ID): string | null;
   getOpportunities(id: ID): Promise<ApiResponse<AutomationOpportunity[]>>;
   generateScript(id: ID): Promise<ApiResponse<AutomationScript>>;
   testScript(scriptId: ID): Promise<ApiResponse<AutomationTestResult>>;
