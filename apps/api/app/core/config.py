@@ -8,7 +8,7 @@
 # WBS Task ID: 1.2.1 API core: config, PostgreSQL, projects API (P0, 3.5 h)
 # Priority: P0
 # Scheduled Date: Wed 2 Dec 2026 (Day 2)
-# Status: In progress — Day-1 subset for 1.1.2 (mode, CORS); 1.2.1 completes it
+# Status: Implemented — WBS 1.2.1 (Day 2)
 #
 # Purpose: Typed settings via pydantic-settings, read from apps/api/.env (server only).
 #
@@ -61,13 +61,13 @@
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
 
-"""Typed settings read from apps/api/.env (server only). Day 1 subset; 1.2.1 adds the rest."""
+"""Typed settings read from apps/api/.env (server only). Every variable is documented in .env.example."""
 
 import logging
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 log = logging.getLogger(__name__)
@@ -77,16 +77,39 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     environment: Literal["development", "test", "staging", "production"] = "development"
+
+    # PostgreSQL 16 in Compose and production (postgresql+psycopg://...). The SQLite default only
+    # keeps `uv run uvicorn app.main:app` working on a clean clone; unit tests use in-memory SQLite.
     database_url: str = "sqlite:///./talia.db"
+    database_echo: bool = False
 
     # LLM (1.2.2). Mock is the safe default in development and CI.
     llm_mode: Literal["mock", "live"] = "mock"
     llm_provider: Literal["claude", "ollama"] = "claude"
     llm_model: str = "claude-opus-5-5"
-    anthropic_api_key: str | None = None
+    anthropic_api_key: SecretStr | None = None
+    # SDK retries on connection errors, 408/409/429 and 5xx (exponential backoff).
+    llm_max_retries: int = Field(default=3, ge=0)
+    # Server-side refusal fallback ("default" routing by refusal category) on Claude calls.
+    llm_refusal_fallback: bool = True
     ollama_base_url: str = "http://localhost:11434"
+    # Open models for on-premises mode: multilingual (Arabic + English) text and vision.
+    ollama_text_model: str = "qwen3:8b"
+    ollama_vision_model: str = "qwen2.5vl:7b"
 
+    # Files (1.2.3): private volume, never served statically.
     storage_dir: str = "./storage"
+    # Global ceiling; per-module limits are in core/storage.py (largest: 200 MB recordings).
+    max_upload_mb: int = Field(default=200, gt=0)
+
+    # Watch Me Work sandbox (4.6.1): no network, 512 MB, 1 CPU, 30 s.
+    sandbox_provider: Literal["docker", "e2b"] = "docker"
+    sandbox_image: str = "talia-sandbox:latest"
+    sandbox_memory_mb: int = 512
+    sandbox_cpus: float = 1.0
+    sandbox_timeout_s: int = 30
+    e2b_api_key: SecretStr | None = None
+
     cors_origins: list[str] = ["http://localhost:3000"]
 
     @model_validator(mode="after")
@@ -95,6 +118,10 @@ class Settings(BaseSettings):
             log.warning("LLM_MODE=live but ANTHROPIC_API_KEY is missing; falling back to mock mode.")
             self.llm_mode = "mock"
         return self
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1024 * 1024
 
 
 @lru_cache

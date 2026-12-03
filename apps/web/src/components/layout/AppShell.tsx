@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/layout/AppShell.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.1 App shell: sidebar, header, breadcrumbs, language switch (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Thu 3 Dec 2026 (Day 3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.1 (Thu 3 Dec, shared release 0.2)
  *
  * Purpose: AppShell: Final application shell (sidebar + header + breadcrumbs + content max 1280
  *   px). Same props as ModuleShell so swapping needs zero module changes.
@@ -71,3 +70,129 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+import { type Breadcrumb, Breadcrumbs } from "./Breadcrumbs";
+import { Header } from "./Header";
+import { MobileNav } from "./MobileNav";
+import { Sidebar } from "./Sidebar";
+
+/**
+ * Same props as ModuleShell (frozen with release 0.1) plus optional extras, so pages written
+ * against ModuleShell render in the full shell with zero changes.
+ */
+export interface AppShellProps {
+  /** Page heading, already translated. */
+  title: string;
+  /** Optional one-line description under the heading. */
+  description?: string;
+  breadcrumbs?: Breadcrumb[];
+  /** Page-level actions (buttons, links) shown at the end of the heading row. */
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  /** Optional context in the header bar (e.g. the project stepper). */
+  headerSlot?: React.ReactNode;
+}
+
+export const sidebarCollapsedKey = "talia-sidebar-collapsed";
+
+/** The user's collapse choice (from 1024 px), remembered in localStorage. */
+function useSidebarCollapsed(): [boolean, () => void] {
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    try {
+      setCollapsed(window.localStorage.getItem(sidebarCollapsedKey) === "1");
+    } catch {
+      // Storage blocked (private mode): keep the default.
+    }
+  }, []);
+  const toggle = useCallback(() => {
+    setCollapsed((value) => {
+      try {
+        window.localStorage.setItem(sidebarCollapsedKey, value ? "0" : "1");
+      } catch {
+        // Not persisted; the toggle still works for this page view.
+      }
+      return !value;
+    });
+  }, []);
+  return [collapsed, toggle];
+}
+
+/**
+ * Sidebar + 64 px header + breadcrumbs + content (max 1280 px).
+ * ≥ 1024 px: 264 px sidebar (collapsible to an icon rail) · 768–1023 px: icon rail ·
+ * < 768 px: no sidebar, a menu button opens the navigation sheet. Logical properties throughout,
+ * so in Arabic the sidebar docks right and the layout mirrors with no overrides.
+ */
+export function AppShell({
+  title,
+  description,
+  breadcrumbs,
+  actions,
+  children,
+  className,
+  headerSlot,
+}: AppShellProps) {
+  const t = useTranslations("platform.shell");
+  const pathname = usePathname();
+  const [collapsed, toggleCollapsed] = useSidebarCollapsed();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const openMenu = useCallback(() => setMenuOpen(true), []);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  useEffect(() => setMenuOpen(false), [pathname]);
+
+  return (
+    <div className="min-h-dvh bg-background">
+      <a
+        href="#content"
+        className="sr-only rounded-sm bg-surface px-4 py-2 text-sm font-medium text-text shadow-overlay focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60]"
+      >
+        {t("skipToContent")}
+      </a>
+
+      <aside
+        className={cn(
+          "fixed inset-y-0 start-0 z-40 hidden tablet:block",
+          collapsed ? "w-rail" : "w-rail laptop:w-sidebar",
+        )}
+      >
+        <Sidebar variant={collapsed ? "collapsed" : "auto"} onToggleCollapse={toggleCollapsed} />
+      </aside>
+      <MobileNav open={menuOpen} onClose={closeMenu} />
+
+      <div className={cn("flex min-h-dvh flex-col", collapsed ? "tablet:ms-rail" : "tablet:ms-rail laptop:ms-sidebar")}>
+        <Header onOpenMenu={openMenu} menuOpen={menuOpen} slot={headerSlot} />
+
+        <main
+          id="content"
+          tabIndex={-1}
+          className={cn("mx-auto w-full max-w-content flex-1 px-4 py-6 focus:outline-none tablet:px-6 tablet:py-8", className)}
+        >
+          {breadcrumbs && <Breadcrumbs items={breadcrumbs} className="mb-4" />}
+
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-display">{title}</h1>
+              {description && <p className="mt-1 text-muted">{description}</p>}
+            </div>
+            {actions && (
+              <div role="group" aria-label={t("actions")} className="flex flex-wrap items-center gap-2">
+                {actions}
+              </div>
+            )}
+          </div>
+
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

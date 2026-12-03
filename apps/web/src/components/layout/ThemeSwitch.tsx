@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/layout/ThemeSwitch.tsx
  * Module: Platform & Core (shared)
@@ -12,7 +11,7 @@
  * Priority: P0
  * Scheduled Date: Thu 3 Dec – Sat 5 Dec 2026 (Days 3–5) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Header control implemented in WBS 1.3.1 (Thu 3 Dec); Settings ThemeSelect follows in 1.3.6
  *
  * Purpose: ThemeSwitch: Light / dark / system theme control used in the header and Settings
  *   (ThemeSelect).
@@ -75,3 +74,51 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { type ThemePreference, resolveTheme, setThemePreference, themeCookie, themes } from "@/lib/theme";
+import { cn } from "@/lib/utils";
+
+const icons = { light: Sun, dark: Moon, system: Monitor } as const;
+
+function readThemeCookie(): ThemePreference {
+  const match = document.cookie.split("; ").find((c) => c.startsWith(`${themeCookie}=`));
+  return resolveTheme(match?.split("=")[1]);
+}
+
+export interface ThemeSwitchProps {
+  className?: string;
+}
+
+/** Header control: one button that cycles light → dark → system and persists the choice. */
+export function ThemeSwitch({ className }: ThemeSwitchProps) {
+  const t = useTranslations("platform.theme");
+  // The server already applied the cookie to <html>; read it after mount to avoid a mismatch.
+  const [theme, setTheme] = useState<ThemePreference>("system");
+  useEffect(() => setTheme(readThemeCookie()), []);
+
+  const next = themes[(themes.indexOf(theme) + 1) % themes.length];
+  const Icon = icons[theme];
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setThemePreference(next);
+        setTheme(next);
+      }}
+      aria-label={`${t("label")}: ${t(theme)}`}
+      title={`${t("label")}: ${t(theme)}`}
+      className={cn(
+        "inline-flex size-9 items-center justify-center rounded-sm text-muted hover:bg-accent hover:text-text",
+        className,
+      )}
+    >
+      <Icon aria-hidden className="size-5" />
+    </button>
+  );
+}
