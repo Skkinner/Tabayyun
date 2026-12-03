@@ -17,18 +17,19 @@ def test_openapi_lists_discovery_endpoints(client):
         assert path in paths
 
 
-def test_feasibility_defaults_to_go(client):
-    body = client.get("/api/projects/p1/feasibility").json()
+def test_feasibility_go_scenario_fixture(client):
+    body = client.get("/api/projects/p1/feasibility?scenario=go").json()
     assert body["ok"] is True
     assert body["origin"] == "simulated"
     assert body["data"]["decision"] == "go"
     assert body["data"]["projectId"] == "p1"
 
 
-def test_feasibility_for_demo_c_is_no_go(client):
+def test_feasibility_without_scenario_needs_an_approved_problem(client):
     core_bridge.remember_project({"id": "proj_demo_c", "demo": "C"})
-    body = client.get("/api/projects/proj_demo_c/feasibility").json()
-    assert body["data"]["decision"] == "no_go"
+    response = client.get("/api/projects/proj_demo_c/feasibility")
+    assert response.status_code == 422
+    assert response.json()["error"]["details"]["needsApproval"] is True
 
 
 def test_feasibility_scenario_parameter(client):

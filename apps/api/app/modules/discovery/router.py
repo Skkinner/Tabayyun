@@ -16,6 +16,7 @@ from app.modules.discovery.schemas import (
     ProblemStatement,
     ProblemVersion,
 )
+from app.modules.discovery.services import feasibility as feasibility_service
 from app.modules.discovery.services import problem as problem_service
 
 router = APIRouter(prefix="/api", tags=["discovery"])
@@ -110,19 +111,26 @@ def get_problem_versions(project_id: str, request: Request):
     return run(request, work, "computed")
 
 
-@router.get(
-    "/projects/{project_id}/feasibility", response_model=None, summary="Feasibility result (fixture until 2.5.1)"
-)
+@router.get("/projects/{project_id}/feasibility", response_model=None, summary="Assess AI feasibility")
 def get_feasibility(
     project_id: str,
     request: Request,
     scenario: Optional[Literal["go", "no_go", "needs_more_data"]] = None,
+    locale: Optional[Literal["en", "ar"]] = None,
+    refresh: bool = False,
 ):
-    def work():
-        data = fixtures_store.feasibility_for(project_id, scenario, project_demo(project_id))
-        return FeasibilityResult.model_validate(data).model_dump(by_alias=True)
+    if scenario is not None:
 
-    return run(request, work, "simulated")
+        def fixture():
+            data = fixtures_store.feasibility_for(project_id, scenario, project_demo(project_id), locale or "en")
+            return FeasibilityResult.model_validate(data).model_dump(by_alias=True)
+
+        return run(request, fixture, "simulated")
+
+    def work():
+        return feasibility_service.assess(project_id, locale=locale, refresh=refresh)
+
+    return run(request, work, lambda data: data["origin"])
 
 
 @router.get("/projects/{project_id}/report", response_model=None, summary="Diagnostic report (fixture until 2.6.1)")

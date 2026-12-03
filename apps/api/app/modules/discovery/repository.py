@@ -3,7 +3,12 @@ import json
 from sqlmodel import Session, SQLModel, select
 
 from app.modules.discovery import core_bridge
-from app.modules.discovery.models import DiscoveryInterviewRow, DiscoveryMessageRow, DiscoveryProblemRow
+from app.modules.discovery.models import (
+    DiscoveryFeasibilityRow,
+    DiscoveryInterviewRow,
+    DiscoveryMessageRow,
+    DiscoveryProblemRow,
+)
 
 _ready = {"engine": None}
 
@@ -15,6 +20,7 @@ def get_session():
             DiscoveryMessageRow.__table__,
             DiscoveryProblemRow.__table__,
             DiscoveryInterviewRow.__table__,
+            DiscoveryFeasibilityRow.__table__,
         ]
         SQLModel.metadata.create_all(engine, tables=tables)
         _ready["engine"] = engine
@@ -138,5 +144,32 @@ def set_approval_request(project_id, version, request_id):
         if row is None:
             return
         row.approval_request_id = request_id
+        session.add(row)
+        session.commit()
+
+
+def get_feasibility(project_id, locale):
+    with get_session() as session:
+        row = session.get(DiscoveryFeasibilityRow, project_id + "_" + locale)
+        if row is None:
+            return None
+        return {"cache_key": row.cache_key, "data": json.loads(row.data), "created_at": row.created_at}
+
+
+def save_feasibility(project_id, locale, cache_key, data, created_at):
+    with get_session() as session:
+        row = session.get(DiscoveryFeasibilityRow, project_id + "_" + locale)
+        if row is None:
+            row = DiscoveryFeasibilityRow(
+                id=project_id + "_" + locale,
+                project_id=project_id,
+                locale=locale,
+                cache_key=cache_key,
+                data="{}",
+                created_at=created_at,
+            )
+        row.cache_key = cache_key
+        row.data = json.dumps(data, ensure_ascii=False)
+        row.created_at = created_at
         session.add(row)
         session.commit()

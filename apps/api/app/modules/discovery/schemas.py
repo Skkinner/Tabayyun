@@ -239,3 +239,16 @@ class InterviewSummary(BaseModel):
     assumptions: list[str]
     initial_recommendation: str
     potential_ai_task: AiTask
+
+
+CriterionStatus = Literal["pass", "warn", "fail"]
+
+
+class FeasibilityJudgment(BaseModel):
+    business_fit_status: CriterionStatus
+    business_fit_note: str
+    rule_alternative_status: CriterionStatus
+    rule_alternative_note: str
+    rule_alternative: str
+    next_steps: list[str]
+    limitations: list[str]

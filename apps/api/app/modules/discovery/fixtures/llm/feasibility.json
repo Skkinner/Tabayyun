@@ -1,0 +1,29 @@
+{
+  "description": "Recorded FeasibilityJudgment responses replayed in order by the stand-in gateway (stubs.complete_structured) when LLM_MODE=live and Member 1's gateway is not available. Response 1 matches Demo A, response 2 matches Demo C.",
+  "responses": [
+    {
+      "business_fit_status": "pass",
+      "business_fit_note": "The operations director sets ER rosters daily for the next 14 days, so a 14-day forecast of visits per hospital feeds that decision directly.",
+      "rule_alternative_status": "warn",
+      "rule_alternative_note": "Last year's visits on the same Hijri day is a sensible rule; the best model must stay clearly below its error to be worth running.",
+      "rule_alternative": "Plan each hospital's ER shifts with last year's visits for the same Hijri day.",
+      "next_steps": [
+        "Agree the staffing rule (patients per nurse per shift) with the cluster."
+      ],
+      "limitations": [
+        "The forecast is for patient demand; turning it into staff numbers needs the cluster's staffing rules."
+      ]
+    },
+    {
+      "business_fit_status": "pass",
+      "business_fit_note": "The permits office manager decides each morning which permits to escalate, so an early warning would be used.",
+      "rule_alternative_status": "fail",
+      "rule_alternative_note": "Every permit without civil-defense approval is on hold (100% of the rows with \"no\"); this fixed rule explains the delays without any model.",
+      "rule_alternative": "Flag every permit submitted without civil-defense approval on the day it arrives and email the applicant what is missing.",
+      "next_steps": [
+        "Add the civil-defense check to the submission form."
+      ],
+      "limitations": []
+    }
+  ]
+}

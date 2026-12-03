@@ -6,6 +6,12 @@ export type FieldName = keyof ProblemStatementFields;
 export type InterviewAction = 'start' | 'answer' | 'finish';
 export type FeasibilityScenario = 'go' | 'no_go' | 'needs_more_data';
 
+export interface FeasibilityOptions {
+  scenario?: FeasibilityScenario;
+  locale?: Locale;
+  refresh?: boolean;
+}
+
 export interface ProjectContext {
   id: ID;
   name?: string;

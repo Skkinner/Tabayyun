@@ -2,27 +2,49 @@
   "projectId": "proj_demo_c",
   "decision": "no_go",
   "criteria": [
-    {"key": "data_available", "status": "warn", "note": "About 380 permits over 4 months."},
-    {"key": "target_defined", "status": "fail", "note": "No column records whether a permit was delayed."},
-    {"key": "history_sufficient", "status": "fail", "note": "Four months is less than one yearly cycle."},
-    {"key": "features_relevant", "status": "warn", "note": "Approval flags exist, but most other fields are free text."},
-    {"key": "business_fit", "status": "pass", "note": "Early escalation each morning is a clear decision."},
-    {"key": "rule_alternative", "status": "pass", "note": "A missing civil defense approval explains almost every delay (fixed 21-day hold)."}
+    {
+      "key": "data_available",
+      "status": "warn",
+      "note": "380 rows and 8 columns: enough to start, but small."
+    },
+    {
+      "key": "target_defined",
+      "status": "fail",
+      "note": "No column in the data matches the target \"Whether a permit will be delayed or not, yes or no\". It has to be recorded before a model can learn it."
+    },
+    {
+      "key": "history_sufficient",
+      "status": "fail",
+      "note": "Only 120 days of history; at least 12 months are needed to judge a model fairly."
+    },
+    {
+      "key": "features_relevant",
+      "status": "pass",
+      "note": "6 input columns (district, building_type, floors, engineering_office, civil_defense_approval, …) with 0.0% missing cells."
+    },
+    {
+      "key": "business_fit",
+      "status": "pass",
+      "note": "The decision to improve, who makes it and how often are all defined, so a model's output has a clear place to go."
+    },
+    {
+      "key": "rule_alternative",
+      "status": "fail",
+      "note": "When civil_defense_approval is \"no\", status is \"on_hold\" in 100% of 119 rows. A simple rule explains this without AI."
+    }
   ],
   "suggestedTask": "rule_based",
-  "recommendedBaseline": "Flag permits missing civil defense approval on submission",
-  "ruleAlternative": "If civil defense approval is missing at submission, flag the permit and email the applicant the same day.",
-  "evaluations": [
-    {"model": "rule_based", "label": "Missing civil defense approval rule", "metric": "F1", "value": 0.9, "illustrative": true}
-  ],
+  "recommendedBaseline": "No model: the rule alternative is enough.",
+  "ruleAlternative": "Flag every record where civil_defense_approval is \"no\" as soon as it arrives and act on it straight away, for example by telling the applicant what is missing.",
+  "evaluations": [],
   "limitations": [
-    "There is no recorded target, so no model can be trained or tested yet.",
-    "These numbers are illustrative until measured."
+    "These results come from a synthetic stand-in dataset until the Data module connects the client's cleaned data."
   ],
   "nextSteps": [
-    "Apply the civil defense rule at submission.",
-    "Send an automatic email to applicants with missing approvals.",
-    "Collect 12 or more months of data with a defined delayed field, then reassess."
+    "Put the rule in place now and count how many cases it catches each week.",
+    "Agree the target \"Whether a permit will be delayed or not, yes or no\" with the decision maker and start recording it in its own column.",
+    "Collect at least 12 months of records (two Hajj seasons for seasonal forecasts), then run this assessment again.",
+    "Run this assessment again on the client's cleaned data once the Data module is connected."
   ],
   "origin": "simulated"
 }

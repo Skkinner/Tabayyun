@@ -1,67 +1,121 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/discovery/rag/index.py
-# Module: AI Discovery & Feasibility
-# Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
-# Branch: feature/ai-discovery
-# WBS Task ID: 2.6.0 RAG index over data-governance documents (P0, 2 h)
-# Priority: P0
-# Scheduled Date: Sat 5 Dec 2026 (Day 5)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: FAISS index build/load/save for governance chunks.
-#
-# Responsibilities:
-#   - Build index from embeddings; persist with chunk metadata.
-#
-# Implementation Steps:
-#   1. Implement build and load.
-#   2. CLI entry to rebuild the index.
-#
-# Required Technologies:
-#   - faiss-cpu
-#
-# Expected Interfaces:
-#   - build_index(chunks)
-#   - load_index()
-#
-# Dependencies:
-#   - [WBS 2.6.0 depends on] 1.1.2
-#
-# Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
-#   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
-#   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
-#   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
-#   change only. Train and test on apps/api/data/demo_a clean fixture until
-#   data.public.get_clean_dataset() is wired on Day 6.
-#
-# Edge Cases:
-#   - Index/metadata mismatch → rebuild.
-#
-# AI / ML Design Notes:
-#   - Agent / model purpose: Ground report context and risk sections in NDMO / MOH governance
-#     documents.
-#   - Data preparation: NDMO data management standards PDF (downloaded manually from sdaia.gov.sa
-#     in a browser), MOH data-governance policy, Deloitte NDMO summary — stored in
-#     apps/api/data/docs.
-#   - Evaluation metrics: Top-3 relevance on 10 test questions (AR + EN).
-#   - Failure and fallback: Index missing → report sections omit governance context with a note.
-#   - Mock-mode behaviour: Fixed snippets in fixtures.
-#   - Privacy and security: Public documents only.
-#
-# Acceptance Criteria:
-#   - [WBS 2.6.0] Top-3 results relevant for 10 test questions (AR + EN); every chunk keeps its
-#     source.
-#
-# Testing Instructions:
-#   - [WBS 2.6.0] Retrieval test set.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
-#   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
-#   cross-module data is read only through data.public (backend) or the other feature's index.ts
-#   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
-#   pyproject.toml) are requested from M1 as integration requests.
+import hashlib
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+import faiss
+import numpy as np
+
+from app.modules.discovery.rag import chunking, embeddings, ingest
+
+_cache = {}
+
+
+def index_dir():
+    value = os.getenv("DISCOVERY_RAG_INDEX_DIR", "").strip()
+    if value:
+        return Path(value)
+    return Path(tempfile.gettempdir()) / "talia_discovery_rag"
+
+
+def docs_fingerprint(directory=None):
+    parts = []
+    for path in ingest.document_files(directory):
+        stat = path.stat()
+        parts.append(path.name + ":" + str(stat.st_size) + ":" + str(int(stat.st_mtime)))
+    parts.append("size=" + str(chunking.CHUNK_SIZE) + ",overlap=" + str(chunking.OVERLAP))
+    return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:20]
+
+
+def previous_vectors(folder, model):
+    meta_path = folder / "meta.json"
+    if not meta_path.exists():
+        return {}
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if meta.get("model") != model:
+            return {}
+        chunks = json.loads((folder / "chunks.json").read_text(encoding="utf-8"))
+        vectors = np.load(folder / "vectors.npy")
+    except (OSError, ValueError):
+        return {}
+    result = {}
+    for item, vector in zip(chunks, vectors, strict=False):
+        result[chunking.Chunk.from_dict(item).fingerprint()] = vector
+    return result
+
+
+def build_index(chunks, directory=None, folder=None):
+    folder = Path(folder) if folder else index_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    embedder = embeddings.get_embedder()
+    known = previous_vectors(folder, embedder.name)
+    missing = []
+    for item in chunks:
+        if item.fingerprint() not in known:
+            missing.append(item)
+    if missing:
+        fresh = embedder.embed_passages([item.text for item in missing])
+        for item, vector in zip(missing, fresh, strict=True):
+            known[item.fingerprint()] = vector
+    dimensions = embedder.dimensions
+    vectors = np.zeros((len(chunks), dimensions), dtype="float32")
+    for position, item in enumerate(chunks):
+        vectors[position] = known[item.fingerprint()]
+    index = faiss.IndexFlatIP(dimensions)
+    if len(chunks):
+        index.add(vectors)
+    faiss.write_index(index, str(folder / "index.faiss"))
+    np.save(folder / "vectors.npy", vectors)
+    (folder / "chunks.json").write_text(
+        json.dumps([item.to_dict() for item in chunks], ensure_ascii=False), encoding="utf-8"
+    )
+    meta = {
+        "model": embedder.name,
+        "dimensions": dimensions,
+        "chunks": len(chunks),
+        "documents": sorted({item.source for item in chunks}),
+        "fingerprint": docs_fingerprint(directory),
+        "chunkSize": chunking.CHUNK_SIZE,
+        "overlap": chunking.OVERLAP,
+        "reusedVectors": len(chunks) - len(missing),
+    }
+    (folder / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    _cache.clear()
+    return index, chunks, meta
+
+
+def load_index(folder=None):
+    folder = Path(folder) if folder else index_dir()
+    try:
+        meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+        items = json.loads((folder / "chunks.json").read_text(encoding="utf-8"))
+        index = faiss.read_index(str(folder / "index.faiss"))
+    except (OSError, ValueError, RuntimeError):
+        return None
+    if index.ntotal != len(items) or index.ntotal != meta.get("chunks"):
+        return None
+    return index, [chunking.Chunk.from_dict(item) for item in items], meta
+
+
+def ensure_index(directory=None, folder=None, rebuild=False):
+    fingerprint = docs_fingerprint(directory)
+    model = embeddings.get_embedder().name
+    key = (str(folder or index_dir()), fingerprint, model)
+    if not rebuild and key in _cache:
+        return _cache[key]
+    loaded = None if rebuild else load_index(folder)
+    if loaded is not None and loaded[2].get("fingerprint") == fingerprint and loaded[2].get("model") == model:
+        _cache[key] = loaded
+        return loaded
+    documents = ingest.load_documents(directory)
+    built = build_index(chunking.chunk(documents), directory, folder)
+    _cache[key] = built
+    return built
+
+
+if __name__ == "__main__":
+    index, chunks, meta = ensure_index(rebuild="--rebuild" in sys.argv)
+    print(json.dumps(meta, ensure_ascii=False, indent=2))

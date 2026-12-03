@@ -1,7 +1,7 @@
 export { NewProjectScreen } from './components/new-project/NewProjectScreen';
 export { InterviewScreen } from './components/interview/InterviewScreen';
 export { ProblemScreen } from './components/problem/ProblemScreen';
-export { FeasibilityPreview } from './components/feasibility/FeasibilityPreview';
+export { FeasibilityScreen } from './components/feasibility/FeasibilityScreen';
 export { ReportPreview } from './components/report/ReportPreview';
 export { useInterview } from './hooks/useInterview';
 export { useProblemStatement } from './hooks/useProblemStatement';

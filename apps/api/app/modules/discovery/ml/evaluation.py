@@ -1,76 +1,131 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/discovery/ml/evaluation.py
-# Module: AI Discovery & Feasibility
-# Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
-# Branch: feature/ai-discovery
-# WBS Task ID: 2.5.2 Baseline models: scikit-learn, XGBoost, AutoGluon (P0, 5 h); 2.5.4
-#   Time-series models: LSTM (Keras) and Prophet (P0, 3.5 h)
-# Priority: P0
-# Scheduled Date: Thu 3 Dec – Sat 5 Dec 2026 (Days 3–5) · includes Friday 4 Dec half day (~4 h at
-#   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Shared metric helpers (MAE, MAPE, delta vs naive) and the comparison that selects the
-#   best model.
-#
-# Responsibilities:
-#   - Metric functions with zero-division-safe MAPE.
-#   - select_best(evals) by MAE.
-#
-# Implementation Steps:
-#   1. Implement metrics.
-#   2. Unit-test on known arrays.
-#
-# Required Technologies:
-#   - scikit-learn metrics
-#   - NumPy
-#
-# Expected Interfaces:
-#   - mae(y, yhat)
-#   - mape(y, yhat)
-#   - select_best(evals)
-#
-# Dependencies:
-#   - [WBS 2.5.2 depends on] Cleaned dataset (fixture CSV until integration)
-#   - [WBS 2.5.4 depends on] 2.5.2
-#
-# Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
-#   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
-#   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
-#   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
-#   change only. Train and test on apps/api/data/demo_a clean fixture until
-#   data.public.get_clean_dataset() is wired on Day 6.
-#
-# Edge Cases:
-#   - Zero actuals in MAPE → skip those points and note it.
-#
-# AI / ML Design Notes:
-#   - Data preparation: Cleaned Demo A ER visits (fixture CSV until integration); features: date,
-#     Hijri day of Dhu al-Hijjah, Ramadan flag, hospital, region, lags.
-#   - Evaluation metrics: MAE and MAPE on a time-ordered holdout vs naive seasonal.
-#   - Human approval: Results shown on /feasibility; user sees measured numbers.
-#   - Failure and fallback: Model fails to train → excluded with a logged reason; naive baseline
-#     always present.
-#   - Mock-mode behaviour: Feasibility fixtures until real metrics exist.
-#   - Privacy and security: Aggregated counts only; no personal data.
-#
-# Acceptance Criteria:
-#   - [WBS 2.5.2] No leakage (split by time); results reproducible with fixed seed; numbers shown
-#     are measured, not illustrative.
-#   - [WBS 2.5.4] Both models evaluated on the same time split; results appear in the comparison
-#     chart; seeds fixed.
-#
-# Testing Instructions:
-#   - [WBS 2.5.2] pytest on fixture CSV.
-#   - [WBS 2.5.4] pytest on fixture series.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
-#   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
-#   cross-module data is read only through data.public (backend) or the other feature's index.ts
-#   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
-#   pyproject.toml) are requested from M1 as integration requests.
+import numpy as np
+from sklearn.metrics import f1_score, mean_absolute_error
+
+from app.modules.discovery.schemas import ModelEvaluation
+
+
+class ModelOutcome:
+    def __init__(self, key, label, predictions=None, note=None, metric="MAE"):
+        self.key = key
+        self.label = label
+        self.predictions = predictions
+        self.note = note
+        self.metric = metric
+
+    def succeeded(self):
+        return self.predictions is not None
+
+
+def mae(y, yhat):
+    return float(mean_absolute_error(np.asarray(y, dtype=float), np.asarray(yhat, dtype=float)))
+
+
+def mape(y, yhat):
+    actual = np.asarray(y, dtype=float)
+    predicted = np.asarray(yhat, dtype=float)
+    keep = actual != 0
+    skipped = int(len(actual) - keep.sum())
+    if keep.sum() == 0:
+        return None, skipped
+    value = float(np.mean(np.abs((actual[keep] - predicted[keep]) / actual[keep])) * 100)
+    return value, skipped
+
+
+def f1(y, yhat, positive):
+    labels = set(list(y)) | set(list(yhat))
+    if len(labels) <= 2:
+        return float(f1_score(list(y), list(yhat), pos_label=positive, zero_division=0))
+    return float(f1_score(list(y), list(yhat), average="macro", zero_division=0))
+
+
+def rounded(value):
+    return round(float(value), 2)
+
+
+def regression_evaluations(outcomes, y_test, naive_key="naive_seasonal"):
+    scores = {}
+    for outcome in outcomes:
+        if outcome.succeeded():
+            mape_value, skipped = mape(y_test, outcome.predictions)
+            scores[outcome.key] = {"mae": mae(y_test, outcome.predictions), "mape": mape_value, "skipped": skipped}
+    naive = scores.get(naive_key)
+    evaluations = []
+    for outcome in outcomes:
+        if outcome.key not in scores:
+            continue
+        score = scores[outcome.key]
+        delta_mae = None
+        delta_mape = None
+        if naive is not None and outcome.key != naive_key:
+            delta_mae = rounded(score["mae"] - naive["mae"])
+            if score["mape"] is not None and naive["mape"] is not None:
+                delta_mape = rounded(score["mape"] - naive["mape"])
+        evaluations.append(
+            ModelEvaluation(
+                model=outcome.key,
+                label=outcome.label,
+                metric="MAE",
+                value=rounded(score["mae"]),
+                delta_vs_naive=delta_mae,
+                illustrative=False,
+            )
+        )
+        if score["mape"] is not None:
+            evaluations.append(
+                ModelEvaluation(
+                    model=outcome.key,
+                    label=outcome.label,
+                    metric="MAPE",
+                    value=rounded(score["mape"]),
+                    delta_vs_naive=delta_mape,
+                    illustrative=False,
+                )
+            )
+    return evaluations
+
+
+def classification_evaluations(outcomes, y_test, positive, naive_key="rule_based"):
+    scores = {}
+    for outcome in outcomes:
+        if outcome.succeeded():
+            scores[outcome.key] = f1(y_test, outcome.predictions, positive)
+    naive = scores.get(naive_key)
+    evaluations = []
+    for outcome in outcomes:
+        if outcome.key not in scores:
+            continue
+        delta = None
+        if naive is not None and outcome.key != naive_key:
+            delta = rounded(scores[outcome.key] - naive)
+        evaluations.append(
+            ModelEvaluation(
+                model=outcome.key,
+                label=outcome.label,
+                metric="F1",
+                value=rounded(scores[outcome.key]),
+                delta_vs_naive=delta,
+                illustrative=False,
+            )
+        )
+    return evaluations
+
+
+def select_best(evals, metric="MAE"):
+    best = None
+    for item in evals:
+        if item.metric != metric:
+            continue
+        if best is None:
+            best = item
+        elif metric == "F1" and item.value > best.value:
+            best = item
+        elif metric != "F1" and item.value < best.value:
+            best = item
+    return best
+
+
+def find(evals, model, metric):
+    for item in evals:
+        if item.model == model and item.metric == metric:
+            return item
+    return None

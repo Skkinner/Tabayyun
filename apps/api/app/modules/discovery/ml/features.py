@@ -1,74 +1,121 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/discovery/ml/features.py
-# Module: AI Discovery & Feasibility
-# Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
-# Branch: feature/ai-discovery
-# WBS Task ID: 2.5.2 Baseline models: scikit-learn, XGBoost, AutoGluon (P0, 5 h)
-# Priority: P0
-# Scheduled Date: Fri 4 Dec – Sat 5 Dec 2026 (Days 4–5) · includes Friday 4 Dec half day (~4 h at
-#   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Feature engineering for ER-visit forecasting: calendar features (Gregorian date, Hijri
-#   day of Dhu al-Hijjah, Ramadan flag), hospital, region, lag features — computed without leakage.
-#
-# Responsibilities:
-#   - Build features per (hospital, date/shift).
-#   - Lags computed only from past values.
-#   - Automatic preprocessing (bootcamp lesson 5-1): categorical encoding, scaling fitted on train
-#     only, date features.
-#   - Hijri conversions via hijridate (same as Data rules).
-#
-# Implementation Steps:
-#   1. Define feature builder.
-#   2. Unit-test no future information is used.
-#
-# Required Technologies:
-#   - pandas
-#   - hijridate
-#
-# Expected Interfaces:
-#   - build_features(df) -> DataFrame
-#
-# Dependencies:
-#   - [WBS 2.5.2 depends on] Cleaned dataset (fixture CSV until integration)
-#
-# Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
-#   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
-#   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
-#   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
-#   change only. Train and test on apps/api/data/demo_a clean fixture until
-#   data.public.get_clean_dataset() is wired on Day 6.
-#
-# Edge Cases:
-#   - Missing days/hospitals → explicit gaps, not zeros.
-#
-# AI / ML Design Notes:
-#   - Data preparation: Cleaned Demo A ER visits (fixture CSV until integration); features: date,
-#     Hijri day of Dhu al-Hijjah, Ramadan flag, hospital, region, lags.
-#   - Evaluation metrics: MAE and MAPE on a time-ordered holdout vs naive seasonal.
-#   - Human approval: Results shown on /feasibility; user sees measured numbers.
-#   - Failure and fallback: Model fails to train → excluded with a logged reason; naive baseline
-#     always present.
-#   - Mock-mode behaviour: Feasibility fixtures until real metrics exist.
-#   - Privacy and security: Aggregated counts only; no personal data.
-#   - Pipeline (preprocess → train → evaluate → validate → compare): Feature step of preprocess →
-#     train → evaluate.
-#
-# Acceptance Criteria:
-#   - [WBS 2.5.2] No leakage (split by time); results reproducible with fixed seed; numbers shown
-#     are measured, not illustrative.
-#
-# Testing Instructions:
-#   - [WBS 2.5.2] pytest on fixture CSV.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
-#   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
-#   cross-module data is read only through data.public (backend) or the other feature's index.ts
-#   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
-#   pyproject.toml) are requested from M1 as integration requests.
+import numpy as np
+import pandas as pd
+from hijridate import Gregorian, Hijri
+
+NUMERIC_FEATURES = [
+    "day_of_week",
+    "hijri_month",
+    "hijri_day",
+    "dhu_al_hijjah_day",
+    "hajj_window",
+    "hajj_peak",
+    "ramadan",
+    "ramadan_last_ten",
+    "lag_horizon",
+    "lag_horizon_7",
+    "lag_horizon_14",
+    "mean_7_before_horizon",
+    "same_hijri_day_last_year",
+]
+CATEGORY_FEATURES = ["group", "region"]
+
+_hijri_cache = {}
+
+
+def hijri_of(day):
+    key = day.date()
+    if key not in _hijri_cache:
+        hijri = Gregorian(key.year, key.month, key.day).to_hijri()
+        _hijri_cache[key] = (hijri.year, hijri.month, hijri.day)
+    return _hijri_cache[key]
+
+
+def gregorian_of(year, month, day):
+    try:
+        result = Hijri(year, month, day).to_gregorian()
+    except (ValueError, OverflowError):
+        return None
+    return pd.Timestamp(result.year, result.month, result.day)
+
+
+def calendar_columns(frame):
+    months = []
+    days = []
+    hijri_years = []
+    for day in frame["date"]:
+        year, month, hday = hijri_of(day)
+        hijri_years.append(year)
+        months.append(month)
+        days.append(hday)
+    frame["hijri_year"] = hijri_years
+    frame["hijri_month"] = months
+    frame["hijri_day"] = days
+    frame["day_of_week"] = frame["date"].dt.dayofweek
+    frame["dhu_al_hijjah_day"] = np.where(frame["hijri_month"] == 12, frame["hijri_day"], 0)
+    frame["hajj_window"] = ((frame["hijri_month"] == 12) & (frame["hijri_day"] <= 15)).astype(int)
+    frame["hajj_peak"] = ((frame["hijri_month"] == 12) & (frame["hijri_day"] >= 8) & (frame["hijri_day"] <= 13)).astype(
+        int
+    )
+    frame["ramadan"] = (frame["hijri_month"] == 9).astype(int)
+    frame["ramadan_last_ten"] = ((frame["hijri_month"] == 9) & (frame["hijri_day"] >= 20)).astype(int)
+    return frame
+
+
+def full_daily_series(part, start, end):
+    days = pd.date_range(start, end, freq="D")
+    part = part.drop_duplicates(subset=["date"], keep="last").set_index("date")
+    part = part.reindex(days)
+    part.index.name = "date"
+    return part.reset_index()
+
+
+def last_year_values(series_frame):
+    years = list(series_frame["hijri_year"])
+    months = list(series_frame["hijri_month"])
+    days = list(series_frame["hijri_day"])
+    targets = list(series_frame["target"])
+    lookup = {}
+    for year, month, day, value in zip(years, months, days, targets, strict=True):
+        lookup[(year, month, day)] = value
+    values = []
+    for year, month, day in zip(years, months, days, strict=True):
+        value = lookup.get((year - 1, month, day))
+        if value is None and day == 30:
+            value = lookup.get((year - 1, month, 29))
+        if value is None:
+            value = np.nan
+        values.append(value)
+    return values
+
+
+def build_features(df, date_col, target_col, group_col=None, region_col=None, horizon=14):
+    data = pd.DataFrame()
+    data["date"] = pd.to_datetime(df[date_col], errors="coerce")
+    data["target"] = pd.to_numeric(df[target_col], errors="coerce")
+    if group_col:
+        data["group"] = df[group_col].astype(str)
+    else:
+        data["group"] = "all"
+    if region_col:
+        data["region"] = df[region_col].astype(str)
+    else:
+        data["region"] = "all"
+    data = data.dropna(subset=["date"])
+    start = data["date"].min()
+    end = data["date"].max()
+    parts = []
+    for group in sorted(data["group"].unique()):
+        part = data[data["group"] == group][["date", "target", "region"]]
+        region = part["region"].iloc[0]
+        series = full_daily_series(part, start, end)
+        series["group"] = group
+        series["region"] = region
+        series = calendar_columns(series)
+        series["lag_horizon"] = series["target"].shift(horizon)
+        series["lag_horizon_7"] = series["target"].shift(horizon + 7)
+        series["lag_horizon_14"] = series["target"].shift(horizon + 14)
+        series["mean_7_before_horizon"] = series["target"].shift(horizon).rolling(7, min_periods=4).mean()
+        series["same_hijri_day_last_year"] = last_year_values(series)
+        parts.append(series)
+    result = pd.concat(parts, ignore_index=True)
+    return result.sort_values(["date", "group"]).reset_index(drop=True)

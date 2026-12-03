@@ -2,7 +2,7 @@ import type { ApiResponse, Locale } from '@/contracts/common';
 import type { ProblemStatement } from '@/contracts/discovery';
 import type { DiagnosticReport, FeasibilityResult } from '@/contracts/feasibility';
 import type {
-  FeasibilityScenario,
+  FeasibilityOptions,
   InterviewRequest,
   InterviewState,
   InterviewTurnResult,
@@ -41,6 +41,15 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<Api
   return body as ApiResponse<T>;
 }
 
+export function feasibilityQuery(options: FeasibilityOptions): string {
+  const params = new URLSearchParams();
+  if (options.scenario) params.set('scenario', options.scenario);
+  if (options.locale) params.set('locale', options.locale);
+  if (options.refresh) params.set('refresh', 'true');
+  const text = params.toString();
+  return text ? `?${text}` : '';
+}
+
 function path(projectId: string, rest: string): string {
   return `/api/projects/${encodeURIComponent(projectId)}${rest}`;
 }
@@ -54,7 +63,7 @@ export const apiDiscoveryService: DiscoveryService = {
     apiFetch<ProblemStatement>(path(projectId, '/problem'), { method: 'PUT', body: JSON.stringify(patch) }),
   approveProblem: (projectId) => apiFetch<ProblemStatement>(path(projectId, '/problem/approve'), { method: 'POST' }),
   getProblemVersions: (projectId) => apiFetch<ProblemVersion[]>(path(projectId, '/problem/versions')),
-  getFeasibility: (projectId, scenario?: FeasibilityScenario) =>
-    apiFetch<FeasibilityResult>(path(projectId, `/feasibility${scenario ? `?scenario=${scenario}` : ''}`)),
+  getFeasibility: (projectId, options: FeasibilityOptions = {}) =>
+    apiFetch<FeasibilityResult>(path(projectId, `/feasibility${feasibilityQuery(options)}`)),
   getReport: (projectId, locale: Locale) => apiFetch<DiagnosticReport>(path(projectId, `/report?locale=${locale}`)),
 };

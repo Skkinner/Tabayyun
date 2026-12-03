@@ -1,6 +1,6 @@
 # Discovery module (backend)
 
-Owner: Member 2 · branch `feature/ai-discovery` · done so far: WBS 2.1.1, 2.1.2, 2.2.1 (front end), 2.3.1, 2.3.2 (front end), 2.4.1.
+Owner: Member 2 · branch `feature/ai-discovery` · done so far: WBS 2.1.1, 2.1.2, 2.2.1 (front end), 2.3.1, 2.3.2 (front end), 2.4.1, 2.5.1, 2.5.2, 2.5.3 (front end), 2.5.4, 2.6.0.
 
 ## Endpoints
 
@@ -14,7 +14,7 @@ All responses use the `ApiResponse` envelope `{ ok, data, origin, requestId }`, 
 | PUT | `/api/projects/{id}/problem` | `{ version, ...changed fields }` (partial) | `ProblemStatement`; editing an approved version creates version N+1 with status `needs_review` |
 | POST | `/api/projects/{id}/problem/approve` | | approved `ProblemStatement`, or `VALIDATION` with `details.missing` |
 | GET | `/api/projects/{id}/problem/versions` | | `ProblemVersion[]` |
-| GET | `/api/projects/{id}/feasibility` | `?scenario=go\|no_go\|needs_more_data` | fixture until 2.5.1 |
+| GET | `/api/projects/{id}/feasibility` | `?locale=en\|ar&refresh=true` | `FeasibilityResult` measured on the project's data; `VALIDATION` with `details.needsApproval` before the problem is approved. `?scenario=go\|no_go\|needs_more_data` returns the recorded fixture instead |
 | GET / POST | `/api/projects/{id}/report` | `?locale=en\|ar` | fixture until 2.6.1 |
 | GET | `/api/discovery/summary` | | `ModuleSummary` for the dashboard (path to confirm with M1, Q08) |
 
@@ -62,6 +62,41 @@ Required fields: businessObjective, painPoints, decisionToImprove, decisionMaker
 - **Conflicts:** a `PUT` with an outdated `version` returns `VALIDATION` with `details: { conflict: true, latestVersion }`.
 - **Approval handler:** `discovery.problem.approve` is registered with core approvals, so deciding the request from the dashboard also approves the statement.
 
+## Feasibility (2.5.1)
+
+`services/feasibility.py` → `assess(project_id, locale=None, refresh=False)`:
+
+1. Loads the approved problem statement and the project's cleaned dataset through `data_bridge.py` (Member 3's `data.public.get_clean_dataset`, or the stand-in fixture for Demo A and Demo C until Day 6).
+2. `services/data_profile.py` finds the date, target, group and region columns (English and Arabic words), the forecast horizon, the history length, Hajj seasons covered, missing cells and strong one-column rules (for example "civil_defense_approval = no → status = on_hold in 100% of rows").
+3. Four deterministic checks: `data_available`, `target_defined`, `history_sufficient`, `features_relevant`.
+4. Runs the models in `ml/` when the checks pass.
+5. Judgment for `business_fit` and `rule_alternative`: Claude through `prompts/feasibility.v1.md` in live mode (only summaries and metrics are sent, never rows); fixed rules in mock mode or when Claude fails.
+6. Decision: a rule that explains the outcome → `no_go`; a failed data check → `needs_more_data`; best model at least 10% below the naive MAE (or +0.10 F1) → `go`; otherwise `no_go`.
+
+Every criterion has a note in English or Arabic (`services/feasibility_text.py`). Results are cached per project and language until the problem version or the data changes; model results are shared between languages. `origin` is `simulated` on stand-in data, `ai` with Claude through the real gateway, `computed` otherwise.
+
+## Models (2.5.2, 2.5.4)
+
+`ml/runner.py` runs every model on the same time-ordered split (holdout = last 180 days; every feature is at least the horizon old, 14 days by default):
+
+| Model | File | Notes |
+|---|---|---|
+| Naive seasonal | `ml/baselines.py` | value on the same Hijri day last year; the bar to beat |
+| Linear regression (ridge) | `ml/baselines.py` | one-hot hospital/region, scaling fitted on train only |
+| HistGradientBoosting | `ml/baselines.py` | small grid, 3-fold `TimeSeriesSplit` on the training period only |
+| XGBoost | `ml/baselines.py` | same tuning; skipped with a note when not installed |
+| AutoGluon Tabular | `ml/automl.py` | `DISCOVERY_AUTOGLUON_SECONDS` (default 300), no neural nets |
+| LSTM (Keras) | `ml/timeseries.py` | 28-day windows ending 14 days before the target day, early stopping, op determinism |
+| Prophet | `ml/timeseries.py` | Hajj, Ramadan, Dhu al-Qadah and late Dhu al-Hijjah holidays; refitted every `DISCOVERY_PROPHET_BLOCK_DAYS` (28) |
+
+Features (`ml/features.py`): Hijri month/day, day of Dhu al-Hijjah, Hajj window and peak, Ramadan and its last ten days, day of week, lags at 14/21/28 days, 7-day mean before the horizon, same Hijri day last year. Missing days stay as gaps. Seed 1446. `DISCOVERY_MODELS` limits the models (tests use the four fast ones). Classification targets get majority-class, logistic regression and gradient boosting baselines with F1.
+
+Stand-in Demo A result (synthetic data, 1,066 holdout rows): naive 27.08 MAE, linear 23.82, gradient boosting 22.13, XGBoost 21.37, AutoGluon 21.15, LSTM 21.46, Prophet 24.43 → Go.
+
+## RAG index (2.6.0)
+
+See `rag/README.md`. `retrieve(query, k=3)` returns snippets with source and page from the governance PDFs in `apps/api/data/docs`.
+
 ## Connection to Member 1's code
 
 `core_bridge.py` is the only file that imports M1's code. It tries each of these and uses `stubs.py` until it exists:
@@ -76,6 +111,8 @@ Required fields: businessObjective, painPoints, decisionToImprove, decisionMaker
 
 Nothing needs editing when M1 releases. Delete `stubs.py` after Day 6.
 
+`data_bridge.py` does the same for Member 3's `data.public.get_clean_dataset(project_id)`.
+
 ## Fixtures
 
 See `fixtures/README.md`. To re-record the transcripts and copy every fixture to the web app, run this from `apps/api`:
@@ -84,11 +121,15 @@ See `fixtures/README.md`. To re-record the transcripts and copy every fixture to
 uv run python -m app.modules.discovery.sync_fixtures
 ```
 
+`--feasibility-only` re-records only the six feasibility fixtures (English and Arabic) by running the real assessment with all seven models (about one minute).
+
 ## Run and test
 
 ```
 cd apps/api
 LLM_MODE=mock uv run python -m pytest app/modules/discovery/tests -q
+uv run python -m app.modules.discovery.rag.index --rebuild
+uv run python -m app.modules.discovery.rag.evaluate
 LLM_MODE=mock uv run uvicorn app.modules.discovery.dev_app:app --port 8000
 ```
 
@@ -99,3 +140,5 @@ LLM_MODE=mock uv run uvicorn app.modules.discovery.dev_app:app --port 8000
 - Demo A reaches the real need within 8 answers in English and Arabic (scripted mode).
 - The recorded Claude session drops an invented field (quote check) and reaches the summary in 5 answers.
 - The live role-play evaluation (5 clients, task 5.2.2) needs M1's gateway and an API key.
+- Feasibility: Demo A → go, Demo C → no_go (rule), Demo C without the approval column → needs_more_data, missing target → needs_more_data. The 10-case Go/No-Go evaluation is task 5.2.5.
+- RAG top-3 relevance on the 10 questions: pending until the governance PDFs are added (see `rag/README.md`).

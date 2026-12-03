@@ -1,58 +1,82 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/discovery/tests/test_timeseries.py
-# Module: AI Discovery & Feasibility
-# Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
-# Branch: feature/ai-discovery
-# WBS Task ID: 2.5.4 Time-series models: LSTM (Keras) and Prophet (P0, 3.5 h); 5.2.2 Discovery
-#   tests and AI evaluation (P0, 2 h)
-# Priority: P0
-# Scheduled Date: Thu 3 Dec – Sun 6 Dec 2026 (Days 3–6) · includes Friday 4 Dec half day (~4 h at
-#   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Discovery test placeholder: LSTM and Prophet on the same holdout.
-#
-# Responsibilities:
-#   - LSTM and Prophet on the same holdout.
-#
-# Implementation Steps:
-#   1. Write pytest tests with recorded LLM responses (no live calls in CI).
-#   2. Use fixtures from ../fixtures.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - [WBS 2.5.4 depends on] 2.5.2
-#
-# Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
-#   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
-#   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
-#   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
-#   change only. Train and test on apps/api/data/demo_a clean fixture until
-#   data.public.get_clean_dataset() is wired on Day 6.
-#
-# Edge Cases:
-#   - Flaky LLM output is avoided by recorded responses.
-#
-# Acceptance Criteria:
-#   - [WBS 2.5.4] Both models evaluated on the same time split; results appear in the comparison
-#     chart; seeds fixed.
-#   - [WBS 5.2.2] Rubric average recorded; all tests pass in CI.
-#
-# Testing Instructions:
-#   - [WBS 2.5.4] pytest on fixture series.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
-#   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
-#   cross-module data is read only through data.public (backend) or the other feature's index.ts
-#   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
-#   pyproject.toml) are requested from M1 as integration requests.
+import builtins
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from app.modules.discovery import demo_data
+from app.modules.discovery.ml import timeseries
+from app.modules.discovery.ml.evaluation import mae
+from app.modules.discovery.ml.features import build_features
+from app.modules.discovery.ml.split import cutoff_date
+
+
+def prepared():
+    frame = pd.read_csv(demo_data.DEMO_A_FILE)
+    frame = frame[frame["hospital_id"].isin(["H01", "H05"])]
+    full = build_features(frame, "visit_date", "er_visits", "hospital_id", "region", 14)
+    cutoff = cutoff_date(full, "date", 180)
+    usable = full.dropna(subset=["target", "same_hijri_day_last_year"])
+    test = usable[usable["date"] >= cutoff].reset_index(drop=True)
+    return full, test, cutoff
+
+
+def test_hijri_holidays_cover_hajj_and_ramadan():
+    holidays = timeseries.hijri_holidays(1444, 1445)
+    hajj = holidays[(holidays["holiday"] == "hajj")]
+    assert pd.Timestamp("2024-06-14") in list(hajj["ds"])
+    ramadan = holidays[(holidays["holiday"] == "ramadan")]
+    assert pd.Timestamp("2024-03-11") in list(ramadan["ds"])
+    assert set(holidays["holiday"]) == {"hajj", "ramadan", "dhu_al_qadah", "late_dhu_al_hijjah"}
+
+
+def test_lstm_is_evaluated_on_the_same_holdout_rows():
+    pytest.importorskip("tensorflow")
+    full, test, cutoff = prepared()
+    first = timeseries.run_lstm(full, test, cutoff, 14, epochs=4)
+    assert first.succeeded(), first.note
+    assert len(first.predictions) == len(test)
+    naive = mae(test["target"], test["same_hijri_day_last_year"])
+    assert mae(test["target"], first.predictions) < naive * 1.5
+    second = timeseries.run_lstm(full, test, cutoff, 14, epochs=4)
+    assert np.allclose(first.predictions, second.predictions, atol=1e-3)
+
+
+def test_lstm_windows_end_before_the_horizon():
+    full, test, cutoff = prepared()
+    scaling = timeseries.group_scaling(full, cutoff)
+    wanted = {(test["date"].iloc[0], test["group"].iloc[0])}
+    samples = timeseries.lstm_samples(full, cutoff, 14, scaling, wanted)
+    key = (test["date"].iloc[0], test["group"].iloc[0])
+    window = samples[key][0].reshape(-1)
+    part = full[full["group"] == key[1]].sort_values("date").reset_index(drop=True)
+    position = part.index[part["date"] == key[0]][0]
+    mean, std = scaling[key[1]]
+    expected = ((part["target"] - mean) / std).ffill().fillna(0.0).to_numpy()[position - 14 - 27 : position - 13]
+    assert np.allclose(window, expected)
+
+
+def test_prophet_forecasts_every_holdout_day(monkeypatch):
+    pytest.importorskip("prophet")
+    monkeypatch.setenv("DISCOVERY_PROPHET_BLOCK_DAYS", "90")
+    full, test, cutoff = prepared()
+    outcome = timeseries.run_prophet(full, test, cutoff, 14)
+    assert outcome.succeeded(), outcome.note
+    assert len(outcome.predictions) == len(test)
+    assert not np.isnan(outcome.predictions).any()
+
+
+def test_models_are_skipped_with_a_note_when_packages_are_missing(monkeypatch):
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name.startswith("tensorflow") or name.startswith("prophet"):
+            raise ImportError("not installed")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    full, test, cutoff = prepared()
+    lstm = timeseries.run_lstm(full, test, cutoff, 14)
+    prophet = timeseries.run_prophet(full, test, cutoff, 14)
+    assert not lstm.succeeded() and "TensorFlow" in lstm.note
+    assert not prophet.succeeded() and "Prophet" in prophet.note

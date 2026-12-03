@@ -8,14 +8,19 @@ describe('discovery fixtures', () => {
     for (const project of DEMO_PROJECTS) expect(Object.keys(project.stages)).toHaveLength(8);
   });
 
-  it('covers go, no_go and needs_more_data with a note on every criterion', () => {
-    expect(Object.values(FEASIBILITY).map((result) => result.decision).sort()).toEqual(['go', 'needs_more_data', 'no_go']);
-    for (const result of Object.values(FEASIBILITY)) {
-      expect(result.criteria).toHaveLength(6);
-      for (const criterion of result.criteria) expect(criterion.note.length).toBeGreaterThan(0);
-      expect(result.ruleAlternative.length).toBeGreaterThan(0);
-      for (const evaluation of result.evaluations) expect(evaluation.illustrative).toBe(true);
+  it('covers go, no_go and needs_more_data in both languages with a note on every criterion', () => {
+    for (const locale of ['en', 'ar'] as const) {
+      const results = Object.values(FEASIBILITY[locale]);
+      expect(results.map((result) => result.decision).sort()).toEqual(['go', 'needs_more_data', 'no_go']);
+      for (const result of results) {
+        expect(result.criteria).toHaveLength(6);
+        for (const criterion of result.criteria) expect(criterion.note.length).toBeGreaterThan(0);
+        expect(result.ruleAlternative.length).toBeGreaterThan(0);
+        for (const evaluation of result.evaluations) expect(evaluation.illustrative).toBe(false);
+      }
     }
+    expect(FEASIBILITY.en.go.evaluations.map((item) => item.value)).toEqual(FEASIBILITY.ar.go.evaluations.map((item) => item.value));
+    expect(FEASIBILITY.ar.go.criteria[0].note).toMatch(/عدد الصفوف/);
   });
 
   it('has 11 report sections in English and Arabic', () => {

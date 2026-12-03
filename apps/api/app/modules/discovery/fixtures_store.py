@@ -9,7 +9,7 @@ def load(name):
         return json.load(file)
 
 
-def feasibility_for(project_id, scenario, demo):
+def feasibility_for(project_id, scenario, demo, locale="en"):
     if scenario is None:
         if demo == "C":
             scenario = "no_go"
@@ -20,7 +20,10 @@ def feasibility_for(project_id, scenario, demo):
         "no_go": "feasibility.no_go.json",
         "needs_more_data": "feasibility.needs_more_data.json",
     }
-    data = load(names[scenario])
+    name = names[scenario]
+    if locale == "ar":
+        name = name.replace(".json", ".ar.json")
+    data = load(name)
     data["projectId"] = project_id
     return data
 

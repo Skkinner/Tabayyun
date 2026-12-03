@@ -1,77 +1,43 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/discovery/components/feasibility/DecisionCard.tsx
- * Module: AI Discovery & Feasibility
- * Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
- * Branch: feature/ai-discovery
- * WBS Task ID: 2.5.3 Feasibility UI (P0, 2 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: DecisionCard — GO / NO-GO / NEEDS MORE DATA decision with suggested task and
- *   recommended baseline. Used on /projects/[id]/feasibility (AI feasibility assessment).
- *
- * Responsibilities:
- *   - GO / NO-GO / NEEDS MORE DATA decision with suggested task and recommended baseline.
- *   - Page context (P11): Decide honestly whether AI helps, with a baseline to prove it.
- *
- * Implementation Steps:
- *   1. Define DecisionCardProps using types from contracts/discovery.ts,
- *      contracts/feasibility.ts, contracts/project.ts; do not redefine contract types locally.
- *   2. Render: GO / NO-GO / NEEDS MORE DATA decision with suggested task and recommended
- *      baseline.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "discovery" next-intl namespace (features/discovery/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/discovery/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function DecisionCard(props: DecisionCardProps)
- *
- * Dependencies:
- *   - [WBS 2.5.3 depends on] 2.5.1
- *   - features/discovery/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
- *   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
- *   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
- *   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
- *   change only. Train and test on apps/api/data/demo_a clean fixture until
- *   data.public.get_clean_dataset() is wired on Day 6.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 2.5.3] Three decisions render; chart readable in RTL/dark.
- *   - [Page spec P11] Three decisions render; rule alternative always shown; metrics labeled
- *     Illustrative.
- *
- * Testing Instructions:
- *   - [WBS 2.5.3] Component tests.
- *   - Component test for DecisionCard: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
- *   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
- *   cross-module data is read only through data.public (backend) or the other feature's index.ts
- *   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
- *   pyproject.toml) are requested from M1 as integration requests.
- */
+'use client';
+
+import { useTranslations } from 'next-intl';
+import type { FeasibilityResult } from '@/contracts/feasibility';
+import type { DiscoveryOrigin } from '../../types';
+import { AiBadge } from '../shared/AiBadge';
+import { cardClass } from '../shared/styles';
+import { DECISION_STYLE } from './statusStyles';
+
+export interface DecisionCardProps {
+  decision: FeasibilityResult['decision'];
+  suggestedTask: FeasibilityResult['suggestedTask'];
+  recommendedBaseline: string;
+  origin: DiscoveryOrigin;
+}
+
+export function DecisionCard({ decision, suggestedTask, recommendedBaseline, origin }: DecisionCardProps) {
+  const t = useTranslations('discovery');
+  return (
+    <section className={`${cardClass} flex flex-col gap-4`} aria-labelledby="feasibility-decision">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="feasibility-decision" className="text-base font-semibold">
+          {t('feasibility.decisionTitle')}
+        </h2>
+        <AiBadge origin={origin} />
+      </div>
+      <div className={`rounded-[10px] border p-4 ${DECISION_STYLE[decision]}`} data-testid="feasibility-decision">
+        <p className="text-2xl font-bold tracking-tight">{t(`feasibility.decision.${decision}`)}</p>
+        <p className="mt-1 text-sm">{t(`feasibility.decisionHint.${decision}`)}</p>
+      </div>
+      <dl className="grid gap-3 text-sm">
+        <div>
+          <dt className="font-semibold">{t('feasibility.suggestedTask')}</dt>
+          <dd className="text-muted-foreground">{t(`aiTasks.${suggestedTask}`)}</dd>
+        </div>
+        <div>
+          <dt className="font-semibold">{t('feasibility.recommendedBaseline')}</dt>
+          <dd className="text-muted-foreground [unicode-bidi:plaintext]">{recommendedBaseline}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}

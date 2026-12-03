@@ -33,3 +33,13 @@ class DiscoveryInterviewRow(SQLModel, table=True):
     finished: bool = False
     project_context: str = "{}"
     updated_at: str = ""
+
+
+class DiscoveryFeasibilityRow(SQLModel, table=True):
+    __tablename__ = "discovery_feasibility"
+    id: str = Field(primary_key=True)
+    project_id: str = Field(index=True)
+    locale: str
+    cache_key: str
+    data: str
+    created_at: str

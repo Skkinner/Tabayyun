@@ -2,29 +2,165 @@
   "projectId": "proj_demo_a",
   "decision": "go",
   "criteria": [
-    {"key": "data_available", "status": "pass", "note": "ER visits for 5 Hajj seasons (1441 to 1445) across 46 hospitals."},
-    {"key": "target_defined", "status": "pass", "note": "ER visits per hospital per shift."},
-    {"key": "history_sufficient", "status": "pass", "note": "Five seasons cover the yearly Hajj peak pattern."},
-    {"key": "features_relevant", "status": "pass", "note": "Day of Dhu al-Hijjah, hospital, region and recent visit counts are available."},
-    {"key": "business_fit", "status": "pass", "note": "The forecast feeds the daily roster decision 14 days ahead."},
-    {"key": "rule_alternative", "status": "warn", "note": "Last season's visits per shift is a reasonable rule; any model must clearly beat it."}
+    {
+      "key": "data_available",
+      "status": "pass",
+      "note": "10,579 rows and 7 columns."
+    },
+    {
+      "key": "target_defined",
+      "status": "pass",
+      "note": "The target is the column er_visits."
+    },
+    {
+      "key": "history_sufficient",
+      "status": "pass",
+      "note": "1,772 days of history (2019-08-31 to 2024-07-06) covering 5 Hajj seasons."
+    },
+    {
+      "key": "features_relevant",
+      "status": "pass",
+      "note": "5 input columns (hijri_date, region, hospital_id, hospital, staff_on_shift) with 0.0% missing cells. Hijri calendar features (day of Dhu al-Hijjah, Ramadan) and past values are added automatically."
+    },
+    {
+      "key": "business_fit",
+      "status": "pass",
+      "note": "The decision to improve, who makes it and how often are all defined, so a model's output has a clear place to go."
+    },
+    {
+      "key": "rule_alternative",
+      "status": "warn",
+      "note": "Using the value from the same Hijri day last year is a sensible rule; a model has to clearly beat it to be worth building."
+    }
   ],
   "suggestedTask": "forecasting",
-  "recommendedBaseline": "Gradient boosting on 5 Hajj seasons",
-  "ruleAlternative": "Use last season's visits per shift for the same Hijri day.",
+  "recommendedBaseline": "AutoGluon Tabular: MAE 21.15 against 27.08 for the naive seasonal baseline (22% lower).",
+  "ruleAlternative": "Plan with last year's value for the same Hijri day.",
   "evaluations": [
-    {"model": "naive_seasonal", "label": "Naive seasonal (same Hijri day last season)", "metric": "MAE", "value": 41.0, "illustrative": true},
-    {"model": "linear_regression", "label": "Linear regression", "metric": "MAE", "value": 33.5, "deltaVsNaive": -7.5, "illustrative": true},
-    {"model": "gradient_boosting", "label": "Gradient boosting", "metric": "MAE", "value": 24.8, "deltaVsNaive": -16.2, "illustrative": true}
+    {
+      "model": "naive_seasonal",
+      "label": "Naive seasonal (same Hijri day last year)",
+      "metric": "MAE",
+      "value": 27.08,
+      "deltaVsNaive": null,
+      "illustrative": false
+    },
+    {
+      "model": "naive_seasonal",
+      "label": "Naive seasonal (same Hijri day last year)",
+      "metric": "MAPE",
+      "value": 9.58,
+      "deltaVsNaive": null,
+      "illustrative": false
+    },
+    {
+      "model": "linear_regression",
+      "label": "Linear regression (ridge)",
+      "metric": "MAE",
+      "value": 23.82,
+      "deltaVsNaive": -3.26,
+      "illustrative": false
+    },
+    {
+      "model": "linear_regression",
+      "label": "Linear regression (ridge)",
+      "metric": "MAPE",
+      "value": 8.07,
+      "deltaVsNaive": -1.5,
+      "illustrative": false
+    },
+    {
+      "model": "gradient_boosting",
+      "label": "Gradient boosting (HistGradientBoosting)",
+      "metric": "MAE",
+      "value": 22.13,
+      "deltaVsNaive": -4.95,
+      "illustrative": false
+    },
+    {
+      "model": "gradient_boosting",
+      "label": "Gradient boosting (HistGradientBoosting)",
+      "metric": "MAPE",
+      "value": 7.37,
+      "deltaVsNaive": -2.2,
+      "illustrative": false
+    },
+    {
+      "model": "xgboost",
+      "label": "XGBoost",
+      "metric": "MAE",
+      "value": 21.37,
+      "deltaVsNaive": -5.71,
+      "illustrative": false
+    },
+    {
+      "model": "xgboost",
+      "label": "XGBoost",
+      "metric": "MAPE",
+      "value": 7.12,
+      "deltaVsNaive": -2.46,
+      "illustrative": false
+    },
+    {
+      "model": "autogluon",
+      "label": "AutoGluon Tabular",
+      "metric": "MAE",
+      "value": 21.15,
+      "deltaVsNaive": -5.93,
+      "illustrative": false
+    },
+    {
+      "model": "autogluon",
+      "label": "AutoGluon Tabular",
+      "metric": "MAPE",
+      "value": 6.98,
+      "deltaVsNaive": -2.59,
+      "illustrative": false
+    },
+    {
+      "model": "lstm",
+      "label": "LSTM (Keras)",
+      "metric": "MAE",
+      "value": 21.46,
+      "deltaVsNaive": -5.62,
+      "illustrative": false
+    },
+    {
+      "model": "lstm",
+      "label": "LSTM (Keras)",
+      "metric": "MAPE",
+      "value": 7.08,
+      "deltaVsNaive": -2.49,
+      "illustrative": false
+    },
+    {
+      "model": "prophet",
+      "label": "Prophet with Hajj and Ramadan holidays",
+      "metric": "MAE",
+      "value": 24.43,
+      "deltaVsNaive": -2.65,
+      "illustrative": false
+    },
+    {
+      "model": "prophet",
+      "label": "Prophet with Hajj and Ramadan holidays",
+      "metric": "MAPE",
+      "value": 7.69,
+      "deltaVsNaive": -1.89,
+      "illustrative": false
+    }
   ],
   "limitations": [
-    "Tali'a forecasts patient demand, not staffing. Turning visits into staff numbers needs staffing rules from the client.",
-    "These numbers are illustrative until the models are measured in task 2.5.2."
+    "These results come from a synthetic stand-in dataset until the Data module connects the client's cleaned data.",
+    "Tali'a forecasts patient demand, not staffing. Turning visits into staff numbers needs the client's staffing rules (for example, patients per nurse per shift).",
+    "The data has one row per hospital_id per day, so the forecasts are per day, not per shift.",
+    "Holdout: 2024-01-09 to 2024-07-06 (1,066 rows). Every forecast uses only data at least 14 days old.",
+    "Prophet is refitted every 28 days, so some of its forecasts use data older than 14 days."
   ],
   "nextSteps": [
-    "Confirm the staffing rule (patients per nurse per shift) with the cluster.",
-    "Measure the baselines on a time-ordered holdout.",
-    "Review the forecast with two hospital ER managers before Hajj."
+    "Agree the staffing rule (patients per nurse per shift) with the client before turning forecasts into rosters.",
+    "Review the forecasts for the last Hajj season with two people who know the operation before relying on them.",
+    "Run this assessment again on the client's cleaned data once the Data module is connected."
   ],
   "origin": "simulated"
 }

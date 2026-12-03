@@ -1,6 +1,6 @@
 import type { ApiResponse, Locale } from '@/contracts/common';
 import { DEMO_PROJECTS, FEASIBILITY, REPORTS } from '../mocks';
-import type { FeasibilityScenario } from '../types';
+import type { FeasibilityOptions } from '../types';
 import type { DiscoveryService } from './discovery.service';
 import {
   EngineError,
@@ -43,10 +43,10 @@ export const mockDiscoveryService: DiscoveryService = {
   updateProblem: (projectId, patch) => respond(() => mockUpdateProblem(projectId, patch)),
   approveProblem: (projectId) => respond(() => mockApproveProblem(projectId)),
   getProblemVersions: (projectId) => respond(() => mockProblemVersions(projectId)),
-  getFeasibility: (projectId, scenario?: FeasibilityScenario) =>
+  getFeasibility: (projectId, options: FeasibilityOptions = {}) =>
     respond(() => {
-      const chosen = scenario ?? (demoOf(projectId) === 'C' ? 'no_go' : 'go');
-      return { ...FEASIBILITY[chosen], projectId };
+      const chosen = options.scenario ?? (demoOf(projectId) === 'C' ? 'no_go' : 'go');
+      return { ...FEASIBILITY[options.locale ?? 'en'][chosen], projectId };
     }),
   getReport: (projectId, locale: Locale) =>
     respond(() => {

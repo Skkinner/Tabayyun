@@ -41,6 +41,16 @@ export function afterProblemApproved(project: Pick<Project, 'status' | 'currentS
   };
 }
 
+export function afterFeasibilityAssessed(project: Pick<Project, 'status' | 'currentStage' | 'stages'>): Partial<Project> {
+  const laterStatus = STATUS_ORDER.indexOf(project.status) > STATUS_ORDER.indexOf('feasibility');
+  const currentIndex = STAGE_ORDER.indexOf(project.currentStage);
+  return {
+    status: laterStatus ? project.status : 'feasibility',
+    currentStage: currentIndex > STAGE_ORDER.indexOf('feasibility') ? project.currentStage : 'feasibility',
+    stages: { ...project.stages, feasibility: 'done' },
+  };
+}
+
 export function afterProblemEditedPostApproval(project: Pick<Project, 'stages'>): Partial<Project> {
   const stages = { ...project.stages, problem: 'needs_review' as StageState };
   for (const stage of STAGE_ORDER.slice(STAGE_ORDER.indexOf('problem') + 1)) {

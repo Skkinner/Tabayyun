@@ -3,8 +3,11 @@ import type { ModuleSummary } from '@/contracts/agents';
 import type { InterviewMessage, ProblemStatement } from '@/contracts/discovery';
 import type { Project } from '@/contracts/project';
 import type { FieldName, InterviewProgress } from '../types';
+import feasibilityGoAr from './fixtures/feasibility.go.ar.json';
 import feasibilityGo from './fixtures/feasibility.go.json';
+import feasibilityNeedsMoreDataAr from './fixtures/feasibility.needs_more_data.ar.json';
 import feasibilityNeedsMoreData from './fixtures/feasibility.needs_more_data.json';
+import feasibilityNoGoAr from './fixtures/feasibility.no_go.ar.json';
 import feasibilityNoGo from './fixtures/feasibility.no_go.json';
 import interviewDemoAAr from './fixtures/interview.demo_a.ar.json';
 import interviewDemoAEn from './fixtures/interview.demo_a.json';
@@ -64,10 +67,9 @@ export const INTERVIEWS = {
   C: { en: interviewDemoCEn, ar: interviewDemoCAr },
 } as unknown as Record<'A' | 'C', Bilingual<InterviewFixture>>;
 export const FEASIBILITY = {
-  go: feasibilityGo,
-  no_go: feasibilityNoGo,
-  needs_more_data: feasibilityNeedsMoreData,
-} as unknown as Record<FeasibilityResult['decision'], FeasibilityResult>;
+  en: { go: feasibilityGo, no_go: feasibilityNoGo, needs_more_data: feasibilityNeedsMoreData },
+  ar: { go: feasibilityGoAr, no_go: feasibilityNoGoAr, needs_more_data: feasibilityNeedsMoreDataAr },
+} as unknown as Bilingual<Record<FeasibilityResult['decision'], FeasibilityResult>>;
 export const REPORTS = {
   A: { en: reportDemoAEn, ar: reportDemoAAr },
   C: { en: reportDemoCEn, ar: reportDemoCEn },

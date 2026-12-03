@@ -1,0 +1,49 @@
+{
+  "projectId": "proj_demo_c",
+  "decision": "needs_more_data",
+  "criteria": [
+    {
+      "key": "data_available",
+      "status": "warn",
+      "note": "عدد الصفوف 380 وعدد الأعمدة 7: تكفي للبدء لكنها قليلة."
+    },
+    {
+      "key": "target_defined",
+      "status": "fail",
+      "note": "لا يوجد عمود في البيانات يطابق المتغير المستهدف «Whether a permit will be delayed or not, yes or no». يجب تسجيله قبل أن يتعلمه أي نموذج."
+    },
+    {
+      "key": "history_sufficient",
+      "status": "fail",
+      "note": "طول السجل بالأيام 120 فقط؛ نحتاج 12 شهرًا على الأقل للحكم على أي نموذج بإنصاف."
+    },
+    {
+      "key": "features_relevant",
+      "status": "pass",
+      "note": "عدد الأعمدة المدخلة 5 (district, building_type, floors, engineering_office, status)، ونسبة الخلايا الناقصة 0.0%."
+    },
+    {
+      "key": "business_fit",
+      "status": "pass",
+      "note": "القرار المطلوب تحسينه ومن يتخذه وكم مرة يُتخذ كلها محددة، فلمخرجات النموذج مكان واضح."
+    },
+    {
+      "key": "rule_alternative",
+      "status": "warn",
+      "note": "توقع النتيجة الأكثر تكرارًا دائمًا هو القاعدة التي يجب التفوق عليها."
+    }
+  ],
+  "suggestedTask": "classification",
+  "recommendedBaseline": "ابدأ بالخط الأساسي البسيط بعد جمع البيانات الناقصة.",
+  "ruleAlternative": "استمر في الإجراء الحالي وسجل النتيجة في عمود خاص بها حتى يمكن قياسها.",
+  "evaluations": [],
+  "limitations": [
+    "هذه النتائج مبنية على بيانات بديلة اصطناعية إلى أن تربط وحدة البيانات بيانات العميل المنظفة."
+  ],
+  "nextSteps": [
+    "اتفق مع صاحب القرار على المتغير المستهدف «Whether a permit will be delayed or not, yes or no» وابدأ تسجيله في عمود خاص به.",
+    "اجمع سجلات 12 شهرًا على الأقل (موسمي حج للتوقعات الموسمية) ثم أعد هذا التقييم.",
+    "أعد هذا التقييم على بيانات العميل المنظفة بعد ربط وحدة البيانات."
+  ],
+  "origin": "simulated"
+}

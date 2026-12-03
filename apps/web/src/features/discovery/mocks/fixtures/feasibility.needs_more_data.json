@@ -2,24 +2,48 @@
   "projectId": "proj_demo_c",
   "decision": "needs_more_data",
   "criteria": [
-    {"key": "data_available", "status": "pass", "note": "Permit records are available and can be shared."},
-    {"key": "target_defined", "status": "fail", "note": "The delayed outcome is not recorded in the data."},
-    {"key": "history_sufficient", "status": "warn", "note": "Only 4 months of history."},
-    {"key": "features_relevant", "status": "warn", "note": "Some useful fields are missing for older records."},
-    {"key": "business_fit", "status": "pass", "note": "The decision is clear and made every working day."},
-    {"key": "rule_alternative", "status": "warn", "note": "A simple rule covers many cases but not all."}
+    {
+      "key": "data_available",
+      "status": "warn",
+      "note": "380 rows and 7 columns: enough to start, but small."
+    },
+    {
+      "key": "target_defined",
+      "status": "fail",
+      "note": "No column in the data matches the target \"Whether a permit will be delayed or not, yes or no\". It has to be recorded before a model can learn it."
+    },
+    {
+      "key": "history_sufficient",
+      "status": "fail",
+      "note": "Only 120 days of history; at least 12 months are needed to judge a model fairly."
+    },
+    {
+      "key": "features_relevant",
+      "status": "pass",
+      "note": "5 input columns (district, building_type, floors, engineering_office, status) with 0.0% missing cells."
+    },
+    {
+      "key": "business_fit",
+      "status": "pass",
+      "note": "The decision to improve, who makes it and how often are all defined, so a model's output has a clear place to go."
+    },
+    {
+      "key": "rule_alternative",
+      "status": "warn",
+      "note": "Always predicting the most common outcome is the rule to beat."
+    }
   ],
   "suggestedTask": "classification",
-  "recommendedBaseline": "Rule-based flag until a delayed field exists",
-  "ruleAlternative": "Flag permits with missing approvals at submission.",
+  "recommendedBaseline": "Start with the naive baseline once the missing data is collected.",
+  "ruleAlternative": "Keep the current process and record the outcome in its own column so it can be measured.",
   "evaluations": [],
   "limitations": [
-    "A model cannot be evaluated without a recorded target."
+    "These results come from a synthetic stand-in dataset until the Data module connects the client's cleaned data."
   ],
   "nextSteps": [
-    "Add a delayed yes or no field to the permit system.",
-    "Collect at least 12 months of records.",
-    "Reassess feasibility with the new data."
+    "Agree the target \"Whether a permit will be delayed or not, yes or no\" with the decision maker and start recording it in its own column.",
+    "Collect at least 12 months of records (two Hajj seasons for seasonal forecasts), then run this assessment again.",
+    "Run this assessment again on the client's cleaned data once the Data module is connected."
   ],
   "origin": "simulated"
 }

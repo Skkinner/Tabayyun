@@ -13,10 +13,12 @@ Frontend half of the Member 2 slice. Pages in `src/app/projects/...` stay thin a
   - `ProblemApprovalGate`.
   - `VersionBadge`.
   - `ProblemScreen`: wires them to `useProblemStatement` and confirms before creating a new version after approval.
-- `components/feasibility/FeasibilityPreview.tsx`, `components/report/ReportPreview.tsx`: fixture previews so the routes work (2.1.2). The other files in those folders are placeholders for 2.5.3 and 2.6.2.
+- `components/feasibility/` (2.5.3): `FeasibilityScreen` composes `DecisionCard`, `ReadinessChecklist` (six criteria with notes), `RuleAlternativeCard` (always visible), `ModelComparisonChart` (Recharts bars, mirrored in Arabic), `MetricsTable` (MAE/MAPE or F1 with the difference from the baseline), `NextSteps` (limitations, including the demand-vs-staffing caveat, and next steps) and `ScenarioSwitch` (mock mode only). In API mode the page shows a "Run again" button, a loading message for the first model run, and an "approve the problem statement first" state.
+- `components/report/ReportPreview.tsx`: fixture preview so the route works (2.1.2). The other report files are placeholders for 2.6.2.
+- `lib/model-metrics.ts`: turns `ModelEvaluation[]` into one row per model and marks the baseline and the best model.
 - `components/shared/`: `AiBadge`, loading/empty/error blocks and class names. Swap for M1's shared components after release 0.3.
 - `hooks/`:
-  - `useInterview`, `useProblemStatement`, `useFeasibility`, `useReport`: return `{ data, status, error, actions }` and ignore late results after unmount.
+  - `useInterview`, `useProblemStatement`, `useFeasibility`, `useReport`: return `{ data, status, error, actions }` and ignore late results after unmount. `useFeasibility` sends the page language, re-runs with `refresh`, switches mock scenarios and marks the feasibility stage done.
   - `useProject`, `useCreateProject`.
 - `services/`:
   - `discovery.service.ts`: interface and the mock/api switch.

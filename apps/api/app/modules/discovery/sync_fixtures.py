@@ -5,11 +5,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+import pandas as pd
 from sqlmodel import create_engine
 
-from app.modules.discovery import core_bridge
+from app.modules.discovery import core_bridge, data_bridge, demo_data, repository, stubs
 from app.modules.discovery.agents import interview as interview_agent
 from app.modules.discovery.agents import scripted
+from app.modules.discovery.services import feasibility
 
 MODULE_DIR = Path(__file__).resolve().parent
 FIXTURES_DIR = MODULE_DIR / "fixtures"
@@ -85,6 +87,44 @@ def build_interview_fixtures():
     shutil.rmtree(folder)
 
 
+def approve_demo_problem(demo):
+    with open(FIXTURES_DIR / ("problem.demo_" + demo.lower() + ".json"), encoding="utf-8") as file:
+        problem = json.load(file)
+    problem["status"] = "approved"
+    problem["approvedAt"] = "2026-12-01T08:00:00Z"
+    stubs.save_project(demo_project(demo))
+    repository.save_problem_row(problem, "2026-12-01T08:00:00Z")
+    return problem["projectId"]
+
+
+def without_approval_column(project_id, demo=None):
+    frame = pd.read_csv(demo_data.DEMO_C_FILE).drop(columns=["civil_defense_approval"])
+    return data_bridge.LoadedDataset(frame, "stand_in", demo_data.DEMO_C_FILE)
+
+
+def build_feasibility_fixtures():
+    os.environ["LLM_MODE"] = "mock"
+    folder = tempfile.mkdtemp()
+    core_bridge.use_engine(create_engine("sqlite:///" + folder + "/feasibility.db"))
+    decisions = []
+    for locale in ["en", "ar"]:
+        suffix = ".json" if locale == "en" else ".ar.json"
+        go = feasibility.assess(approve_demo_problem("A"), locale=locale)
+        write_json(FIXTURES_DIR / ("feasibility.go" + suffix), go)
+        no_go = feasibility.assess(approve_demo_problem("C"), locale=locale, refresh=True)
+        write_json(FIXTURES_DIR / ("feasibility.no_go" + suffix), no_go)
+        real_loader = data_bridge.load_dataset
+        feasibility.data_bridge.load_dataset = without_approval_column
+        try:
+            more = feasibility.assess(approve_demo_problem("C"), locale=locale, refresh=True)
+        finally:
+            feasibility.data_bridge.load_dataset = real_loader
+        write_json(FIXTURES_DIR / ("feasibility.needs_more_data" + suffix), more)
+        decisions.append(locale + ": " + go["decision"] + ", " + no_go["decision"] + ", " + more["decision"])
+    print("recorded feasibility", decisions)
+    shutil.rmtree(folder)
+
+
 def copy_to_web():
     if not WEB_FIXTURES_DIR.parent.exists():
         print("web feature folder not found, skipped copy:", WEB_FIXTURES_DIR)
@@ -96,6 +136,9 @@ def copy_to_web():
 
 
 if __name__ == "__main__":
-    if "--copy-only" not in sys.argv:
+    if "--copy-only" not in sys.argv and "--feasibility-only" not in sys.argv:
+        demo_data.write_all()
         build_interview_fixtures()
+    if "--copy-only" not in sys.argv:
+        build_feasibility_fixtures()
     copy_to_web()

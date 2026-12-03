@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { apiDiscoveryService } from '../services/discovery.api';
+import { apiDiscoveryService, feasibilityQuery } from '../services/discovery.api';
 import { mockDiscoveryService } from '../services/discovery.mock';
 import { discoveryDataSource, getDiscoveryService } from '../services/discovery.service';
 
@@ -39,9 +39,9 @@ describe('discovery services', () => {
   });
 
   it('api and mock return the same envelope keys', async () => {
-    const mock = await mockDiscoveryService.getFeasibility('p1', 'go');
+    const mock = await mockDiscoveryService.getFeasibility('p1', { scenario: 'go' });
     vi.stubGlobal('fetch', respond(200, { ok: true, origin: 'simulated', requestId: 'req_1', data: (mock as { data: unknown }).data }));
-    const api = await apiDiscoveryService.getFeasibility('p1', 'go');
+    const api = await apiDiscoveryService.getFeasibility('p1', { scenario: 'go' });
     expect(shapeOf(api)).toEqual(shapeOf(mock));
     expect(shapeOf((api as { data: unknown }).data)).toEqual(shapeOf((mock as { data: unknown }).data));
   });
@@ -85,5 +85,13 @@ describe('discovery services', () => {
     expect(await apiDiscoveryService.getInterview('p1')).toMatchObject({ ok: false, error: { code: 'UNKNOWN', details: { retry: true, network: true } } });
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ status: 502, json: async () => { throw new Error('html'); } }));
     expect(await apiDiscoveryService.getInterview('p1')).toMatchObject({ ok: false, error: { code: 'UNKNOWN', details: { status: 502 } } });
+  });
+});
+
+describe('feasibility query', () => {
+  it('builds the scenario, locale and refresh parameters', () => {
+    expect(feasibilityQuery({})).toBe('');
+    expect(feasibilityQuery({ scenario: 'no_go' })).toBe('?scenario=no_go');
+    expect(feasibilityQuery({ locale: 'ar', refresh: true })).toBe('?locale=ar&refresh=true');
   });
 });

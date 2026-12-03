@@ -2,7 +2,7 @@ import type { ApiResponse, Locale } from '@/contracts/common';
 import type { ProblemStatement } from '@/contracts/discovery';
 import type { DiagnosticReport, FeasibilityResult } from '@/contracts/feasibility';
 import type {
-  FeasibilityScenario,
+  FeasibilityOptions,
   InterviewRequest,
   InterviewState,
   InterviewTurnResult,
@@ -21,7 +21,7 @@ export interface DiscoveryService {
   updateProblem(projectId: string, patch: ProblemPatch): Promise<ApiResponse<ProblemStatement>>;
   approveProblem(projectId: string): Promise<ApiResponse<ProblemStatement>>;
   getProblemVersions(projectId: string): Promise<ApiResponse<ProblemVersion[]>>;
-  getFeasibility(projectId: string, scenario?: FeasibilityScenario): Promise<ApiResponse<FeasibilityResult>>;
+  getFeasibility(projectId: string, options?: FeasibilityOptions): Promise<ApiResponse<FeasibilityResult>>;
   getReport(projectId: string, locale: Locale): Promise<ApiResponse<DiagnosticReport>>;
 }
 
