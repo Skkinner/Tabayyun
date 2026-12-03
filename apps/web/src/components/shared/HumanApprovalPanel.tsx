@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/HumanApprovalPanel.tsx
  * Module: Platform & Core (shared)
@@ -12,7 +11,7 @@
  * Priority: P0
  * Scheduled Date: Thu 3 Dec – Fri 4 Dec 2026 (Days 3–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.2 (Thu 3 Dec, shared release 0.3)
  *
  * Purpose: HumanApprovalPanel: Renders a HumanApprovalRequest (binary, multi-option or free text)
  *   and posts the decision to POST /api/approvals/{id}/decide.
@@ -88,3 +87,180 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useId, useState } from "react";
+import { CircleCheck, CircleX, MessageSquareText } from "lucide-react";
+import type { HumanApprovalRequest } from "@/contracts/agents";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+export type ApprovalDecision =
+  | { status: "approved" | "rejected"; answer?: string }
+  | { status: "answered"; answer: string };
+
+export type ApprovalMode = "binary" | "options" | "text";
+
+/**
+ * Default decider: POST /api/approvals/{id}/decide (WBS 1.2.4). Returns the updated request.
+ * Pages in MOCK mode pass their own `onDecide` instead.
+ */
+export async function postApprovalDecision(id: string, decision: ApprovalDecision): Promise<HumanApprovalRequest> {
+  const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+  const response = await fetch(`${base}/api/approvals/${encodeURIComponent(id)}/decide`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(decision),
+  });
+  const body = (await response.json().catch(() => null)) as { ok?: boolean; data?: HumanApprovalRequest } | null;
+  if (!response.ok || !body?.ok || !body.data) throw new Error(`decide failed (${response.status})`);
+  return body.data;
+}
+
+export interface HumanApprovalPanelProps {
+  request: HumanApprovalRequest;
+  /** Defaults to options.length ? "options" : "binary". */
+  mode?: ApprovalMode;
+  /** Saves the decision; defaults to postApprovalDecision. Throw to show the error state. */
+  onDecide?: (id: string, decision: ApprovalDecision) => Promise<HumanApprovalRequest | void>;
+  /** Called with the updated request after a successful save. */
+  onDecided?: (request: HumanApprovalRequest) => void;
+  headingLevel?: 2 | 3 | 4;
+  className?: string;
+}
+
+/** Asks the user to decide (amber panel). Read-only once decided. */
+export function HumanApprovalPanel({
+  request,
+  mode,
+  onDecide = postApprovalDecision,
+  onDecided,
+  headingLevel = 3,
+  className,
+}: HumanApprovalPanelProps) {
+  const t = useTranslations("platform.approval");
+  const answerId = useId();
+  const [current, setCurrent] = useState(request);
+  const [pending, setPending] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [text, setText] = useState("");
+  const kind: ApprovalMode = mode ?? (request.options.length ? "options" : "binary");
+  const Heading = `h${headingLevel}` as const;
+  const decided = current.status !== "pending";
+
+  async function decide(key: string, decision: ApprovalDecision) {
+    setPending(key);
+    setFailed(false);
+    try {
+      const updated = await onDecide(current.id, decision);
+      const next: HumanApprovalRequest = updated ?? {
+        ...current,
+        status: decision.status,
+        answer: decision.answer,
+        decidedAt: new Date().toISOString(),
+      };
+      setCurrent(next);
+      onDecided?.(next);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(null);
+    }
+  }
+
+  const optionLabel = (value?: string) => current.options.find((o) => o.value === value)?.label ?? value ?? "";
+
+  return (
+    <section
+      aria-labelledby={`${answerId}-q`}
+      className={cn(
+        "flex flex-col gap-3 rounded-md border bg-surface p-4",
+        decided ? "border-border" : "border-warning",
+        className,
+      )}
+    >
+      <p className="text-xs font-semibold uppercase tracking-wide text-warning">{current.title || t("title")}</p>
+      <Heading id={`${answerId}-q`} className="text-base font-semibold">
+        {current.question}
+      </Heading>
+
+      {decided ? (
+        <p role="status" className="flex items-center gap-2 text-sm">
+          {current.status === "rejected" ? (
+            <CircleX aria-hidden className="size-4 text-error" />
+          ) : (
+            <CircleCheck aria-hidden className="size-4 text-success" />
+          )}
+          <span className="font-medium">{t("decided")}:</span>
+          <span>
+            {current.status === "answered"
+              ? t("answered", { answer: optionLabel(current.answer) })
+              : t(current.status === "approved" ? "approved" : "rejected")}
+          </span>
+        </p>
+      ) : kind === "text" ? (
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (text.trim()) void decide("text", { status: "answered", answer: text.trim() });
+          }}
+        >
+          <label htmlFor={answerId} className="text-sm font-medium">
+            {t("answerLabel")}
+          </label>
+          <Textarea id={answerId} value={text} onChange={(e) => setText(e.target.value)} disabled={pending !== null} />
+          <div>
+            <Button type="submit" loading={pending === "text"} disabled={!text.trim() || pending !== null}>
+              {pending !== "text" && <MessageSquareText aria-hidden />}
+              {t("submit")}
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {kind === "options"
+            ? current.options.map((option, i) => (
+                <Button
+                  key={option.value}
+                  variant={i === 0 ? "primary" : "secondary"}
+                  loading={pending === option.value}
+                  disabled={pending !== null}
+                  onClick={() => decide(option.value, { status: "answered", answer: option.value })}
+                >
+                  {option.label}
+                </Button>
+              ))
+            : (
+                <>
+                  <Button
+                    loading={pending === "approved"}
+                    disabled={pending !== null}
+                    onClick={() => decide("approved", { status: "approved" })}
+                  >
+                    {t("approve")}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    loading={pending === "rejected"}
+                    disabled={pending !== null}
+                    onClick={() => decide("rejected", { status: "rejected" })}
+                  >
+                    {t("reject")}
+                  </Button>
+                </>
+              )}
+        </div>
+      )}
+
+      {failed && (
+        <p role="alert" className="text-sm text-error">
+          {t("saveFailed")}
+        </p>
+      )}
+    </section>
+  );
+}

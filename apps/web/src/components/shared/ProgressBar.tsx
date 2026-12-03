@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/ProgressBar.tsx
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  * Priority: P0
  * Scheduled Date: Thu 3 Dec – Fri 4 Dec 2026 (Days 3–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.2 (Thu 3 Dec, shared release 0.3)
  *
  * Purpose: ProgressBar: Linear or stepped completion indicator (e.g. "3 of 7 stages · 42%").
  *
@@ -78,3 +77,64 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+
+export interface ProgressBarProps {
+  /** 0–100. Omit for an indeterminate bar (loading). */
+  value?: number;
+  /** Stepped variant: segments for "3 of 7 stages". */
+  steps?: { current: number; total: number };
+  tone?: "default" | "error";
+  /** Accessible name; defaults to "Progress". */
+  label?: string;
+  /** Show the text value next to the bar ("42%" or "3 of 7 stages · 42%"). */
+  showValue?: boolean;
+  className?: string;
+}
+
+const clamp = (n: number) => Math.min(100, Math.max(0, n));
+
+/** 8 px completion bar; fills from the inline start, so from the right in Arabic. */
+export function ProgressBar({ value, steps, tone = "default", label, showValue, className }: ProgressBarProps) {
+  const t = useTranslations("platform.progress");
+  const percent =
+    value !== undefined ? Math.round(clamp(value)) : steps ? Math.round((steps.current / steps.total) * 100) : undefined;
+  const text =
+    percent === undefined
+      ? undefined
+      : steps
+        ? t("steps", { current: steps.current, total: steps.total, percent })
+        : t("percent", { percent });
+  const fill = tone === "error" ? "bg-error" : "bg-primary";
+
+  return (
+    <div className={cn("flex items-center gap-3", className)}>
+      <div
+        role="progressbar"
+        aria-label={label ?? t("label")}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        aria-valuetext={text}
+        className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-border/70"
+      >
+        {percent === undefined ? (
+          <div className={cn("h-full w-1/3 animate-pulse rounded-full", fill)} />
+        ) : steps ? (
+          <div className="flex h-full gap-1">
+            {Array.from({ length: steps.total }, (_, i) => (
+              <div key={i} className={cn("h-full flex-1", i < steps.current ? fill : "bg-transparent")} />
+            ))}
+          </div>
+        ) : (
+          <div className={cn("h-full rounded-full transition-[width]", fill)} style={{ width: `${percent}%` }} />
+        )}
+      </div>
+      {showValue && text && <span className="shrink-0 text-sm text-muted">{text}</span>}
+    </div>
+  );
+}

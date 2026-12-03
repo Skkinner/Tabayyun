@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/ConfirmDialog.tsx
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  * Priority: P0
  * Scheduled Date: Thu 3 Dec – Fri 4 Dec 2026 (Days 3–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.2 (Thu 3 Dec, shared release 0.3)
  *
  * Purpose: ConfirmDialog: Explicit confirmation for irreversible actions (delete, reset, approve).
  *
@@ -76,3 +75,100 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useRef, useState } from "react";
+import type * as React from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+
+export type ConfirmVariant = "delete" | "reset" | "approve";
+
+export interface ConfirmDialogProps {
+  variant: ConfirmVariant;
+  /** Already-translated question, e.g. "Delete this project?" */
+  title: string;
+  /** What happens and that it cannot be undone. */
+  description: string;
+  /** Defaults to Delete / Reset / Approve. */
+  confirmLabel?: string;
+  /** May be async; the dialog stays open with a spinner until it resolves, and stays open if it throws. */
+  onConfirm: () => void | Promise<void>;
+  /** Element that opens the dialog (uncontrolled use). */
+  trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+/** Explicit confirmation for irreversible actions. Focus starts on Cancel; Radix traps focus. */
+export function ConfirmDialog({
+  variant,
+  title,
+  description,
+  confirmLabel,
+  onConfirm,
+  trigger,
+  open,
+  onOpenChange,
+}: ConfirmDialogProps) {
+  const t = useTranslations("platform.confirm");
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const isOpen = open ?? internalOpen;
+
+  function setOpen(next: boolean) {
+    if (busy) return;
+    if (open === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
+  }
+
+  async function confirm() {
+    setBusy(true);
+    try {
+      await onConfirm();
+      setBusy(false);
+      if (open === undefined) setInternalOpen(false);
+      onOpenChange?.(false);
+    } catch {
+      setBusy(false); // the caller reports the error; keep the dialog open to retry or cancel
+    }
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setOpen}>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+      <DialogContent
+        role="alertdialog"
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          cancelRef.current?.focus();
+        }}
+        onInteractOutside={(e) => e.preventDefault()}
+      >
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button ref={cancelRef} variant="secondary" onClick={() => setOpen(false)} disabled={busy}>
+            {t("cancel")}
+          </Button>
+          <Button variant={variant === "approve" ? "primary" : "destructive"} onClick={confirm} loading={busy}>
+            {confirmLabel ?? t(variant)}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

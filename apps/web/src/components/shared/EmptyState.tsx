@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/EmptyState.tsx
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  * Priority: P0
  * Scheduled Date: Thu 3 Dec – Fri 4 Dec 2026 (Days 3–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.2 (Thu 3 Dec, shared release 0.3)
  *
  * Purpose: EmptyState: Icon, title, one sentence and one CTA (e.g. "No projects yet — Start with a
  *   business question").
@@ -78,3 +77,65 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type { LucideIcon } from "lucide-react";
+import { Inbox, SearchX, TriangleAlert } from "lucide-react";
+import type * as React from "react";
+import { cn } from "@/lib/utils";
+
+export type EmptyStateVariant = "first-time" | "filtered" | "error";
+
+const defaultIcon: Record<EmptyStateVariant, LucideIcon> = {
+  "first-time": Inbox,
+  filtered: SearchX,
+  error: TriangleAlert,
+};
+
+export interface EmptyStateProps {
+  variant?: EmptyStateVariant;
+  /** Already-translated title, e.g. "No projects yet". */
+  title: string;
+  /** One sentence. */
+  description?: string;
+  /** One call to action (a Button or Link). */
+  action?: React.ReactNode;
+  icon?: LucideIcon;
+  /** Pick the level that fits the page outline (h1 is the page title). */
+  headingLevel?: 2 | 3 | 4;
+  className?: string;
+}
+
+/** Nothing yet: icon, title, one sentence and one CTA, centred (also in RTL). */
+export function EmptyState({
+  variant = "first-time",
+  title,
+  description,
+  action,
+  icon,
+  headingLevel = 2,
+  className,
+}: EmptyStateProps) {
+  const Icon = icon ?? defaultIcon[variant];
+  const Heading = `h${headingLevel}` as const;
+  return (
+    <div
+      className={cn(
+        "flex flex-col items-center gap-3 rounded-md border border-border bg-surface px-6 py-12 text-center",
+        className,
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "flex size-12 items-center justify-center rounded-full",
+          variant === "error" ? "bg-warning/10 text-warning" : "bg-accent text-accent-foreground",
+        )}
+      >
+        <Icon className="size-6" />
+      </span>
+      <Heading className="text-lg font-semibold">{title}</Heading>
+      {description && <p className="max-w-md text-muted">{description}</p>}
+      {action && <div className="mt-2">{action}</div>}
+    </div>
+  );
+}

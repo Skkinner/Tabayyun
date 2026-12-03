@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/SimulatedBanner.tsx
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  * Priority: P0
  * Scheduled Date: Thu 3 Dec – Fri 4 Dec 2026 (Days 3–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.2 (Thu 3 Dec, shared release 0.3)
  *
  * Purpose: SimulatedBanner — page-level notice for MOCK mode (supports section 01 rule: mock
  *   outputs carry a Simulated badge). Listed as "SimulatedBanner" in page spec P17.
@@ -73,3 +72,35 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import { FlaskConical } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export interface SimulatedBannerProps {
+  /** True when the page runs on mock data (MOCK mode). The banner renders nothing in live mode. */
+  simulated: boolean;
+  className?: string;
+}
+
+/** Page-level notice that complements the per-item AiBadge when a whole page is mock data. */
+export function SimulatedBanner({ simulated, className }: SimulatedBannerProps) {
+  const t = useTranslations("platform.simulatedBanner");
+  if (!simulated) return null;
+  return (
+    <div
+      role="note"
+      className={cn(
+        "flex items-start gap-3 rounded-md border border-dashed border-muted/60 bg-surface px-4 py-3 text-sm",
+        className,
+      )}
+    >
+      <FlaskConical aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
+      <p>
+        <span className="font-semibold">{t("title")}.</span> <span className="text-muted">{t("body")}</span>
+      </p>
+    </div>
+  );
+}
