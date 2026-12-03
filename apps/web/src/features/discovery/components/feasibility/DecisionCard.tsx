@@ -31,11 +31,11 @@ export function DecisionCard({ decision, suggestedTask, recommendedBaseline, ori
       <dl className="grid gap-3 text-sm">
         <div>
           <dt className="font-semibold">{t('feasibility.suggestedTask')}</dt>
-          <dd className="text-muted-foreground">{t(`aiTasks.${suggestedTask}`)}</dd>
+          <dd className="text-muted">{t(`aiTasks.${suggestedTask}`)}</dd>
         </div>
         <div>
           <dt className="font-semibold">{t('feasibility.recommendedBaseline')}</dt>
-          <dd className="text-muted-foreground [unicode-bidi:plaintext]">{recommendedBaseline}</dd>
+          <dd className="text-muted [unicode-bidi:plaintext]">{recommendedBaseline}</dd>
         </div>
       </dl>
     </section>

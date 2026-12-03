@@ -1,4 +1,4 @@
-from typing import Literal, Optional
+from typing import Literal
 
 from fastapi import APIRouter, Request
 
@@ -21,7 +21,9 @@ from app.modules.discovery.services import problem as problem_service
 
 router = APIRouter(prefix="/api", tags=["discovery"])
 
-core_bridge.register_approval_handler(problem_service.APPROVAL_HANDLER_KEY, problem_service.on_approval_decided)
+core_bridge.register_approval_handler(
+    problem_service.APPROVAL_HANDLER_KEY, problem_service.on_approval_decided
+)
 
 
 def project_demo(project_id):
@@ -60,7 +62,9 @@ def get_interview(project_id: str, request: Request):
 
 
 @router.post(
-    "/projects/{project_id}/interview/messages", response_model=None, summary="Start, answer or finish the interview"
+    "/projects/{project_id}/interview/messages",
+    response_model=None,
+    summary="Start, answer or finish the interview",
 )
 def post_interview_message(project_id: str, body: InterviewRequest, request: Request):
     def work():
@@ -73,7 +77,9 @@ def post_interview_message(project_id: str, body: InterviewRequest, request: Req
 @router.get("/projects/{project_id}/problem", response_model=None, summary="Latest problem statement")
 def get_problem(project_id: str, request: Request):
     def work():
-        return ProblemStatement.model_validate(problem_service.get_problem(project_id)).model_dump(by_alias=True)
+        return ProblemStatement.model_validate(problem_service.get_problem(project_id)).model_dump(
+            by_alias=True
+        )
 
     return run(request, work, origin_of)
 
@@ -91,7 +97,9 @@ def put_problem(project_id: str, body: ProblemPatch, request: Request):
 
 
 @router.post(
-    "/projects/{project_id}/problem/approve", response_model=None, summary="Approve the latest problem statement"
+    "/projects/{project_id}/problem/approve",
+    response_model=None,
+    summary="Approve the latest problem statement",
 )
 def approve_problem(project_id: str, request: Request):
     def work():
@@ -115,14 +123,16 @@ def get_problem_versions(project_id: str, request: Request):
 def get_feasibility(
     project_id: str,
     request: Request,
-    scenario: Optional[Literal["go", "no_go", "needs_more_data"]] = None,
-    locale: Optional[Literal["en", "ar"]] = None,
+    scenario: Literal["go", "no_go", "needs_more_data"] | None = None,
+    locale: Literal["en", "ar"] | None = None,
     refresh: bool = False,
 ):
     if scenario is not None:
 
         def fixture():
-            data = fixtures_store.feasibility_for(project_id, scenario, project_demo(project_id), locale or "en")
+            data = fixtures_store.feasibility_for(
+                project_id, scenario, project_demo(project_id), locale or "en"
+            )
             return FeasibilityResult.model_validate(data).model_dump(by_alias=True)
 
         return run(request, fixture, "simulated")
@@ -133,7 +143,9 @@ def get_feasibility(
     return run(request, work, lambda data: data["origin"])
 
 
-@router.get("/projects/{project_id}/report", response_model=None, summary="Diagnostic report (fixture until 2.6.1)")
+@router.get(
+    "/projects/{project_id}/report", response_model=None, summary="Diagnostic report (fixture until 2.6.1)"
+)
 def get_report(project_id: str, request: Request, locale: Literal["en", "ar"] = "en"):
     def work():
         data = fixtures_store.report_for(project_id, locale, project_demo(project_id))
@@ -142,7 +154,9 @@ def get_report(project_id: str, request: Request, locale: Literal["en", "ar"] = 
     return run(request, work, "simulated")
 
 
-@router.post("/projects/{project_id}/report", response_model=None, summary="Generate the report (fixture until 2.6.1)")
+@router.post(
+    "/projects/{project_id}/report", response_model=None, summary="Generate the report (fixture until 2.6.1)"
+)
 def post_report(project_id: str, request: Request, locale: Literal["en", "ar"] = "en"):
     return get_report(project_id, request, locale)
 

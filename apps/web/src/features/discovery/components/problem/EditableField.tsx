@@ -60,7 +60,7 @@ export function EditableField({ id, label, kind, value, options, disabled, onSav
         <div className="min-w-0 flex-1">
           <p className={labelClass}>{label}</p>
           {empty ? (
-            <p className="mt-0.5 text-sm italic text-muted-foreground">{t('common.notCaptured')}</p>
+            <p className="mt-0.5 text-sm italic text-muted">{t('common.notCaptured')}</p>
           ) : Array.isArray(shown) ? (
             <ul className="mt-0.5 list-disc ps-5 text-sm">
               {shown.map((item) => (

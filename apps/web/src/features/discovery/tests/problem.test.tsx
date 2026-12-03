@@ -1,3 +1,4 @@
+import './reset-storage';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -123,7 +124,7 @@ describe('ProblemScreen', () => {
   it('renders in Arabic', async () => {
     completeDemoA();
     renderWithIntl(<ProblemScreen projectId="proj_demo_a" />, 'ar');
-    expect(await screen.findByRole('heading', { name: 'تعريف المشكلة' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'اعتماد تعريف المشكلة' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'اعتماد تعريف المشكلة' })).toBeInTheDocument();
+    expect(screen.getAllByText('الهدف من العمل').length).toBeGreaterThan(0);
   });
 });

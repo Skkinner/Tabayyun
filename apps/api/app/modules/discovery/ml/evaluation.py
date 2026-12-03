@@ -47,7 +47,11 @@ def regression_evaluations(outcomes, y_test, naive_key="naive_seasonal"):
     for outcome in outcomes:
         if outcome.succeeded():
             mape_value, skipped = mape(y_test, outcome.predictions)
-            scores[outcome.key] = {"mae": mae(y_test, outcome.predictions), "mape": mape_value, "skipped": skipped}
+            scores[outcome.key] = {
+                "mae": mae(y_test, outcome.predictions),
+                "mape": mape_value,
+                "skipped": skipped,
+            }
     naive = scores.get(naive_key)
     evaluations = []
     for outcome in outcomes:

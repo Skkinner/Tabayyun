@@ -51,7 +51,9 @@ def test_missing_fields_and_progress():
 
 
 def test_personal_data_is_masked():
-    text = field_rules.mask_personal_data("Call 0551234567 or +966551234567, ID 1012345678, mail a.b@moh.gov.sa")
+    text = field_rules.mask_personal_data(
+        "Call 0551234567 or +966551234567, ID 1012345678, mail a.b@moh.gov.sa"
+    )
     assert "0551234567" not in text
     assert "1012345678" not in text
     assert "moh.gov.sa" not in text

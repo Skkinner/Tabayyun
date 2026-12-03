@@ -3,11 +3,23 @@ import os
 import pandas as pd
 
 from app.modules.discovery.ml import automl, baselines, timeseries
-from app.modules.discovery.ml.evaluation import classification_evaluations, regression_evaluations, select_best
+from app.modules.discovery.ml.evaluation import (
+    classification_evaluations,
+    regression_evaluations,
+    select_best,
+)
 from app.modules.discovery.ml.features import build_features
-from app.modules.discovery.ml.split import InsufficientData, cutoff_date, time_split, time_split_share
+from app.modules.discovery.ml.split import InsufficientDataError, cutoff_date, time_split, time_split_share
 
-ALL_MODELS = ["naive_seasonal", "linear_regression", "gradient_boosting", "xgboost", "autogluon", "lstm", "prophet"]
+ALL_MODELS = [
+    "naive_seasonal",
+    "linear_regression",
+    "gradient_boosting",
+    "xgboost",
+    "autogluon",
+    "lstm",
+    "prophet",
+]
 HOLDOUT_DAYS = 180
 
 
@@ -64,7 +76,7 @@ def run_forecasting(df, spec, models=None, progress=None):
     train = usable[usable["date"] < cutoff].reset_index(drop=True)
     test = usable[usable["date"] >= cutoff].reset_index(drop=True)
     if len(train) < 100 or len(test) < 14:
-        raise InsufficientData("Not enough rows with a value for the same Hijri day last year.")
+        raise InsufficientDataError("Not enough rows with a value for the same Hijri day last year.")
     report.train_rows = len(train)
     report.test_rows = len(test)
     report.holdout_start = test["date"].min().date().isoformat()
@@ -132,7 +144,7 @@ def run_classification(df, spec, progress=None):
     numeric, categories = classification_columns(data, spec)
     train, test = time_split_share(data, spec.date_col)
     if train[spec.target_col].nunique() < 2:
-        raise InsufficientData("The target has only one value in the training period.")
+        raise InsufficientDataError("The target has only one value in the training period.")
     positive = positive_label(list(data[spec.target_col]))
     report.positive = positive
     report.train_rows = len(train)

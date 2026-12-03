@@ -101,7 +101,7 @@ export function NewProjectForm({ onSubmit, submitting, failed }: NewProjectFormP
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`np-${key}`} className={labelClass}>
           {label}
-          {optional ? null : <span className="text-destructive" aria-hidden="true"> *</span>}
+          {optional ? null : <span className="text-error" aria-hidden="true"> *</span>}
         </label>
         {control({
           id: `np-${key}`,
@@ -114,12 +114,12 @@ export function NewProjectForm({ onSubmit, submitting, failed }: NewProjectFormP
           disabled: submitting,
         })}
         {hint ? (
-          <p id={`np-${key}-hint`} className="text-xs text-muted-foreground">
+          <p id={`np-${key}-hint`} className="text-xs text-muted">
             {hint}
           </p>
         ) : null}
         {message ? (
-          <p id={`np-${key}-error`} className="text-xs font-medium text-destructive">
+          <p id={`np-${key}-error`} className="text-xs font-medium text-error">
             {message}
           </p>
         ) : null}
@@ -131,11 +131,9 @@ export function NewProjectForm({ onSubmit, submitting, failed }: NewProjectFormP
     <div className="mx-auto max-w-3xl">
       <PageHeader
         eyebrow={t('eyebrow')}
-        title={t('title')}
-        description={t('description')}
         actions={
           <div className="flex flex-wrap items-center gap-2" aria-label={t('prefill')} role="group">
-            <span className="text-xs text-muted-foreground">{t('prefill')}:</span>
+            <span className="text-xs text-muted">{t('prefill')}:</span>
             <DemoPrefillButton demo="A" onPrefill={prefill} disabled={submitting} />
             <DemoPrefillButton demo="C" onPrefill={prefill} disabled={submitting} />
           </div>
@@ -177,7 +175,7 @@ export function NewProjectForm({ onSubmit, submitting, failed }: NewProjectFormP
           true,
         )}
         {failed ? (
-          <p role="alert" className="text-sm font-medium text-destructive">
+          <p role="alert" className="text-sm font-medium text-error">
             {t('errors.createFailed')}
           </p>
         ) : null}

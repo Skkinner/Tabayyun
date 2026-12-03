@@ -45,9 +45,9 @@ Required fields: businessObjective, painPoints, decisionToImprove, decisionMaker
 | `LLM_MODE` | Brain | `origin` |
 |---|---|---|
 | `mock` (default) | `agents/scripted.py` over `fixtures/interview_script.json` | `simulated` |
-| `live` | `complete_structured(schema, prompt, route="interview" \| "interview_summary", effort="medium", module="discovery")` | `ai` with M1's gateway; `simulated` while the stub replays `fixtures/llm/*.json` |
+| `live` | `app.core.llm.complete_structured(schema, get_prompt("discovery", name, 1), user=context, module="discovery", route="interview" \| "interview_summary" \| "feasibility", effort=..., project_id=...)` | `result.origin` (`ai`) |
 
-`LLM_MODE` is read from the environment first, then from `core.config.get_settings()`. The module never reads `ANTHROPIC_API_KEY`; the key lives only in `apps/api/.env` and is used by M1's gateway.
+Live mode needs `LLM_MODE=live` and the gateway settings in live mode too. Without `ANTHROPIC_API_KEY` the gateway forces mock, so the module stays on the scripted interviewer; the gateway's single-fixture mock is not used, because a multi-turn interview needs the scripted engine. The prompt file is the system prompt; the conversation, problem fields and data summary go in `user`. The module never reads `ANTHROPIC_API_KEY`; the key lives only in `apps/api/.env` and is used by M1's gateway.
 
 ## Prompts
 
@@ -99,13 +99,16 @@ See `rag/README.md`. `retrieve(query, k=3)` returns snippets with source and pag
 
 ## Connection to Member 1's code
 
-`core_bridge.py` is the only file that imports M1's code. It tries each of these and uses `stubs.py` until it exists:
+`core_bridge.py` is the only file that imports M1's code. Since release 0.2 it calls these directly:
 
-- `core.llm.complete_structured`
+- `core.llm.complete_structured` (every model call; the stub is never used for live calls)
+- `core.prompts.registry.get_prompt`
+
+It tries these and uses `stubs.py` until they exist:
+
 - `core.events.emit` and `schemas.common.AgentEvent`
 - `core.approvals.create_request` / `decide` / `register_handler`
-- `core.db.engine`
-- `core.prompts.registry.get_prompt`
+- `core.db.get_engine`
 - `core.errors.AppError`
 - `schemas.common.CamelModel`
 

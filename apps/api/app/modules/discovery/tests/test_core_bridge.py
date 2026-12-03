@@ -1,9 +1,9 @@
-from enum import Enum
+from enum import StrEnum
 
 from app.modules.discovery import core_bridge
 
 
-class Mode(str, Enum):
+class Mode(StrEnum):
     live = "live"
     mock = "mock"
 

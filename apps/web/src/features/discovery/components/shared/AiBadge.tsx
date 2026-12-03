@@ -10,10 +10,10 @@ export function AiBadge({ origin }: { origin: DiscoveryOrigin | undefined }) {
     return <span className={`${chipClass} border-primary/40 bg-accent text-accent-foreground`}>{t('ai')}</span>;
   }
   if (origin === 'simulated') {
-    return <span className={`${chipClass} border-transparent bg-amber-100 font-semibold text-amber-900`}>{t('simulated')}</span>;
+    return <span className={`${chipClass} border-transparent bg-warning/15 font-semibold text-warning`}>{t('simulated')}</span>;
   }
   if (origin === 'user') {
-    return <span className={`${chipClass} border-border bg-muted text-muted-foreground`}>{t('user')}</span>;
+    return <span className={`${chipClass} border-border bg-background text-muted`}>{t('user')}</span>;
   }
   return null;
 }

@@ -1,3 +1,4 @@
+import './reset-storage';
 import { describe, expect, it } from 'vitest';
 import { DEMO_PROJECTS, INTERVIEWS, SCRIPT } from '../mocks';
 import {

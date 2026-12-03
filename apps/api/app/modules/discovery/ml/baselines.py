@@ -44,7 +44,9 @@ def safe_run(key, label, train_function):
     try:
         predictions = train_function()
     except ImportError as error:
-        return ModelOutcome(key, label, note=label + " was skipped because a package is missing: " + str(error))
+        return ModelOutcome(
+            key, label, note=label + " was skipped because a package is missing: " + str(error)
+        )
     except Exception as error:
         return ModelOutcome(key, label, note=label + " failed to train and was excluded: " + str(error)[:160])
     return ModelOutcome(key, label, predictions=np.asarray(predictions, dtype=float))
@@ -52,7 +54,9 @@ def safe_run(key, label, train_function):
 
 def naive_seasonal(test):
     return ModelOutcome(
-        "naive_seasonal", LABELS["naive_seasonal"], predictions=test["same_hijri_day_last_year"].to_numpy(dtype=float)
+        "naive_seasonal",
+        LABELS["naive_seasonal"],
+        predictions=test["same_hijri_day_last_year"].to_numpy(dtype=float),
     )
 
 
@@ -73,10 +77,16 @@ def linear_regression(train, test, seed=SEED):
 def gradient_boosting(train, test, seed=SEED):
     def train_and_predict():
         model = HistGradientBoostingRegressor(max_iter=300, categorical_features=[0, 1], random_state=seed)
-        pipeline = Pipeline([("prep", ordinal_preprocessor(NUMERIC_FEATURES, CATEGORY_FEATURES)), ("model", model)])
+        pipeline = Pipeline(
+            [("prep", ordinal_preprocessor(NUMERIC_FEATURES, CATEGORY_FEATURES)), ("model", model)]
+        )
         grid = {"model__learning_rate": [0.05, 0.1], "model__max_leaf_nodes": [15, 31]}
         best = tune(
-            pipeline, grid, train[NUMERIC_FEATURES + CATEGORY_FEATURES], train["target"], "neg_mean_absolute_error"
+            pipeline,
+            grid,
+            train[NUMERIC_FEATURES + CATEGORY_FEATURES],
+            train["target"],
+            "neg_mean_absolute_error",
         )
         return best.predict(test[NUMERIC_FEATURES + CATEGORY_FEATURES])
 
@@ -95,10 +105,16 @@ def xgboost_model(train, test, seed=SEED):
             random_state=seed,
             n_jobs=2,
         )
-        pipeline = Pipeline([("prep", one_hot_preprocessor(NUMERIC_FEATURES, CATEGORY_FEATURES)), ("model", model)])
+        pipeline = Pipeline(
+            [("prep", one_hot_preprocessor(NUMERIC_FEATURES, CATEGORY_FEATURES)), ("model", model)]
+        )
         grid = {"model__max_depth": [4, 6], "model__learning_rate": [0.05, 0.1]}
         best = tune(
-            pipeline, grid, train[NUMERIC_FEATURES + CATEGORY_FEATURES], train["target"], "neg_mean_absolute_error"
+            pipeline,
+            grid,
+            train[NUMERIC_FEATURES + CATEGORY_FEATURES],
+            train["target"],
+            "neg_mean_absolute_error",
         )
         return best.predict(test[NUMERIC_FEATURES + CATEGORY_FEATURES])
 
@@ -122,7 +138,10 @@ def majority_class(train, test, target):
     majority = counts.index[0]
     predictions = [majority] * len(test)
     return ModelOutcome(
-        "rule_based", "Majority class (always predict " + str(majority) + ")", predictions=predictions, metric="F1"
+        "rule_based",
+        "Majority class (always predict " + str(majority) + ")",
+        predictions=predictions,
+        metric="F1",
     )
 
 
@@ -160,7 +179,14 @@ def run_classification_baselines(train, test, numeric, categories, target, seed=
     )
     outcomes.append(
         classification_run(
-            "gradient_boosting", "Gradient boosting classifier", boosting, train, test, numeric, categories, target
+            "gradient_boosting",
+            "Gradient boosting classifier",
+            boosting,
+            train,
+            test,
+            numeric,
+            categories,
+            target,
         )
     )
     return outcomes

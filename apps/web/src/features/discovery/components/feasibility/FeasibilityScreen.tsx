@@ -33,7 +33,7 @@ export function FeasibilityScreen({ projectId }: { projectId: string }) {
         {feasibility.rerunning ? t('feasibility.rerunning') : t('feasibility.runAgain')}
       </button>
     );
-  const header = <PageHeader eyebrow="2.5" title={t('feasibility.title')} description={t('feasibility.description')} actions={actions} />;
+  const header = <PageHeader eyebrow="2.5" actions={actions} />;
 
   if (status === 'needsApproval') {
     return (
@@ -63,7 +63,7 @@ export function FeasibilityScreen({ projectId }: { projectId: string }) {
     return (
       <div>
         {header}
-        <p className="mb-3 text-sm text-muted-foreground" aria-live="polite">
+        <p className="mb-3 text-sm text-muted" aria-live="polite">
           {t('feasibility.loadingSlow')}
         </p>
         <LoadingBlock lines={6} />

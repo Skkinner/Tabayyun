@@ -45,7 +45,7 @@ export function InterviewScreen({ projectId }: { projectId: string }) {
 
   return (
     <div>
-      <PageHeader eyebrow={eyebrow} title={t('interview.title')} description={t('interview.description')} />
+      <PageHeader eyebrow={eyebrow} />
       <div className="mb-4">
         <InterviewProgress
           progress={progress}

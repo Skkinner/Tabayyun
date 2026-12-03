@@ -8,6 +8,7 @@ from app.modules.discovery import core_bridge, data_bridge, demo_data, repositor
 from app.modules.discovery.core_bridge import AppError
 from app.modules.discovery.schemas import FeasibilityResult
 from app.modules.discovery.services import data_profile, feasibility
+from app.modules.discovery.tests.fakes import recorded_gateway
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 KEYS = [
@@ -62,7 +63,9 @@ def test_demo_a_is_go_with_measured_models():
     assert result["decision"] == "go"
     assert result["suggestedTask"] == "forecasting"
     criteria = criteria_of(result)
-    assert criteria["target_defined"]["status"] == "pass" and "er_visits" in criteria["target_defined"]["note"]
+    assert (
+        criteria["target_defined"]["status"] == "pass" and "er_visits" in criteria["target_defined"]["note"]
+    )
     assert criteria["rule_alternative"]["status"] == "warn"
     models = [item["model"] for item in result["evaluations"] if item["metric"] == "MAE"]
     assert models[0] == "naive_seasonal" and len(models) >= 3
@@ -179,6 +182,7 @@ def test_arabic_notes_follow_the_interview_language():
 
 def test_live_mode_uses_the_recorded_claude_judgment(monkeypatch):
     monkeypatch.setenv("LLM_MODE", "live")
+    monkeypatch.setattr(core_bridge, "core_complete_structured", recorded_gateway())
     project_id = approved_project("C")
     stubs.REPLAY["feasibility"] = 1
     result = feasibility.assess(project_id)
@@ -190,30 +194,23 @@ def test_live_mode_uses_the_recorded_claude_judgment(monkeypatch):
 
 
 def test_claude_sees_summaries_but_never_rows(monkeypatch):
-    prompts = []
-
-    def capture(schema, prompt, images=None, *, route, effort, module):
-        prompts.append(prompt)
-        return stubs.complete_structured(schema, prompt, route=route, effort=effort, module=module)
-
+    calls = []
     monkeypatch.setenv("LLM_MODE", "live")
-    monkeypatch.setattr(core_bridge, "core_complete_structured", capture)
+    monkeypatch.setattr(core_bridge, "core_complete_structured", recorded_gateway(calls))
     project_id = approved_project("C")
     result = feasibility.assess(project_id)
-    assert len(prompts) == 1
-    assert "civil_defense_approval" in prompts[0]
-    assert "P-24-0001" not in prompts[0]
-    assert "DATA SUMMARY (no rows are shared)" in prompts[0]
+    assert len(calls) == 1
+    assert calls[0]["route"] == "feasibility"
+    assert "civil_defense_approval" in calls[0]["user"]
+    assert "P-24-0001" not in calls[0]["text"]
+    assert "DATA SUMMARY (no rows are shared)" in calls[0]["user"]
     assert result["origin"] == "simulated"
 
 
 def test_live_claude_on_real_data_is_labelled_ai(monkeypatch):
-    def gateway(schema, prompt, images=None, *, route, effort, module):
-        return stubs.complete_structured(schema, prompt, route=route, effort=effort, module=module)
-
     frame = pd.read_csv(demo_data.DEMO_C_FILE)
     monkeypatch.setenv("LLM_MODE", "live")
-    monkeypatch.setattr(core_bridge, "core_complete_structured", gateway)
+    monkeypatch.setattr(core_bridge, "core_complete_structured", recorded_gateway())
     use_frame(monkeypatch, frame, "data_module")
     project_id = approved_project("C")
     result = feasibility.assess(project_id)
@@ -222,7 +219,7 @@ def test_live_claude_on_real_data_is_labelled_ai(monkeypatch):
 
 
 def test_claude_failure_falls_back_to_fixed_rules(monkeypatch):
-    def broken(schema, prompt, images=None, *, route, effort, module):
+    def broken(schema, prompt, images=(), **rest):
         raise RuntimeError("overloaded")
 
     monkeypatch.setenv("LLM_MODE", "live")

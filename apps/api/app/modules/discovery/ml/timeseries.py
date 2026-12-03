@@ -73,7 +73,9 @@ def run_lstm(full, test, cutoff, horizon=14, seed=1446, epochs=40):
         import tensorflow as tf
         from tensorflow import keras
     except ImportError:
-        return ModelOutcome("lstm", LSTM_LABEL, note="LSTM was skipped because TensorFlow is not installed (ml extra).")
+        return ModelOutcome(
+            "lstm", LSTM_LABEL, note="LSTM was skipped because TensorFlow is not installed (ml extra)."
+        )
     try:
         keras.utils.set_random_seed(seed)
         try:
@@ -87,7 +89,9 @@ def run_lstm(full, test, cutoff, horizon=14, seed=1446, epochs=40):
         samples = lstm_samples(full, cutoff, horizon, scaling, wanted)
         train_keys = sorted(key for key in samples if samples[key][3])
         if len(train_keys) < 200:
-            return ModelOutcome("lstm", LSTM_LABEL, note="LSTM was skipped because there are too few training windows.")
+            return ModelOutcome(
+                "lstm", LSTM_LABEL, note="LSTM was skipped because there are too few training windows."
+            )
         windows = np.array([samples[key][0] for key in train_keys])
         sides = np.array([samples[key][1] for key in train_keys])
         targets = np.array([samples[key][2] for key in train_keys])
@@ -131,7 +135,9 @@ def run_lstm(full, test, cutoff, horizon=14, seed=1446, epochs=40):
                 predictions.append(float(raw[position][0]) * std + mean)
             position = position + 1
     except Exception as error:
-        return ModelOutcome("lstm", LSTM_LABEL, note="LSTM failed to train and was excluded: " + str(error)[:160])
+        return ModelOutcome(
+            "lstm", LSTM_LABEL, note="LSTM failed to train and was excluded: " + str(error)[:160]
+        )
     return ModelOutcome("lstm", LSTM_LABEL, predictions=np.asarray(predictions, dtype=float))
 
 
@@ -199,7 +205,9 @@ def run_prophet(full, test, cutoff, horizon=14):
         predictions = np.asarray(predictions, dtype=float)
         if np.isnan(predictions).any():
             return ModelOutcome(
-                "prophet", PROPHET_LABEL, note="Prophet could not forecast every holdout day and was excluded."
+                "prophet",
+                PROPHET_LABEL,
+                note="Prophet could not forecast every holdout day and was excluded.",
             )
     except Exception as error:
         return ModelOutcome(

@@ -16,8 +16,8 @@ export function ScenarioSwitch({ value, fallback, onChange, disabled }: Scenario
   const t = useTranslations('discovery.feasibility');
   const selected = value ?? fallback;
   return (
-    <div role="radiogroup" aria-label={t('scenario')} className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1">
-      <span className="px-2 text-xs font-medium text-muted-foreground">{t('scenario')}</span>
+    <div role="radiogroup" aria-label={t('scenario')} className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-surface p-1">
+      <span className="px-2 text-xs font-medium text-muted">{t('scenario')}</span>
       {OPTIONS.map((option) => (
         <button
           key={option}
@@ -27,7 +27,7 @@ export function ScenarioSwitch({ value, fallback, onChange, disabled }: Scenario
           disabled={disabled}
           onClick={() => onChange(option)}
           className={`rounded-md px-3 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 ${
-            selected === option ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+            selected === option ? 'bg-primary text-primary-foreground' : 'text-text hover:bg-accent'
           }`}
         >
           {t(`decision.${option}`)}

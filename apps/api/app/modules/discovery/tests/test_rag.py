@@ -5,32 +5,43 @@ import pytest
 from app.modules.discovery.rag import chunking, embeddings, evaluate, index, ingest, retrieve
 
 ENGLISH = (
-    "Data Quality\n\nData quality is measured by completeness, accuracy, consistency, timeliness and validity. "
-    "Each entity defines quality rules for its critical data elements and reports issues to the data management office."
+    "Data Quality\n\n"
+    "Data quality is measured by completeness, accuracy, consistency, timeliness and validity. "
+    "Each entity defines quality rules for its critical data elements "
+    "and reports issues to the data management office."
     "\f"
-    "Data Classification\n\nGovernment data is classified into four levels: top secret, secret, restricted and public. "
+    "Data Classification\n\n"
+    "Government data is classified into four levels: top secret, secret, restricted and public. "
     "The data owner decides the classification level and reviews it regularly."
     "\f"
-    "Data Sharing\n\nA data sharing request states the purpose, the legal basis and the data required. "
+    "Data Sharing\n\n"
+    "A data sharing request states the purpose, the legal basis and the data required. "
     "Entities share only the minimum data needed for the purpose."
 )
 ARABIC = (
     "حماية البيانات الشخصية\n\n"
-    "لا تعالج الجهة البيانات الشخصية إلا بعد موافقة صاحب البيانات أو وجود سند نظامي، وتحفظها بشكل آمن."
+    "لا تعالج الجهة البيانات الشخصية إلا بعد موافقة صاحب البيانات أو وجود سند نظامي، "
+    "وتحفظها بشكل آمن."
     "\f"
-    "مكتب إدارة البيانات\n\nيتولى مكتب إدارة البيانات في الجهة وضع السياسات ومتابعة الالتزام بها وتعيين أمناء البيانات."
+    "مكتب إدارة البيانات\n\n"
+    "يتولى مكتب إدارة البيانات في الجهة وضع السياسات ومتابعة الالتزام بها وتعيين أمناء البيانات."
 )
 
 
 def tiny_pdf(path, pages):
-    objects = ["<< /Type /Catalog /Pages 2 0 R >>", None, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        None,
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
     kids = []
     for lines in pages:
         content = "BT /F1 12 Tf 72 720 Td " + " ".join("(" + line + ") Tj 0 -16 Td" for line in lines) + " ET"
         objects.append("<< /Length " + str(len(content)) + " >>\nstream\n" + content + "\nendstream")
         content_id = len(objects)
         objects.append(
-            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents "
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            + "/Resources << /Font << /F1 3 0 R >> >> /Contents "
             + str(content_id)
             + " 0 R >>"
         )
@@ -107,7 +118,9 @@ def test_every_chunk_keeps_its_metadata_and_size():
         "source": "a.pdf",
         "page": 7,
     }
-    chunks = chunking.chunk([long_page, {"text": "Short page.", "source": "b.pdf", "page": 1}], size=400, overlap=80)
+    chunks = chunking.chunk(
+        [long_page, {"text": "Short page.", "source": "b.pdf", "page": 1}], size=400, overlap=80
+    )
     assert len(chunks) > 3
     for item in chunks:
         assert item.source in ("a.pdf", "b.pdf") and item.page in (7, 1)
@@ -145,7 +158,9 @@ def test_index_is_saved_and_reused(corpus):
 def test_changed_documents_rebuild_the_index_and_reuse_vectors(corpus):
     docs, folder = corpus
     before = index.ensure_index(docs, folder)
-    (docs / "extra.txt").write_text("Open Data\n\nPublic datasets are published with a licence.", encoding="utf-8")
+    (docs / "extra.txt").write_text(
+        "Open Data\n\nPublic datasets are published with a licence.", encoding="utf-8"
+    )
     after = index.ensure_index(docs, folder)
     assert after[0].ntotal == before[0].ntotal + 1
     assert after[2]["reusedVectors"] == before[0].ntotal

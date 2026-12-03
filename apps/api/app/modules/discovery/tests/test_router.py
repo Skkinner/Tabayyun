@@ -57,7 +57,9 @@ def test_module_summary_counts_pending_reviews(client):
         "initialProblem": "We want a dashboard to manage emergency departments during Hajj.",
         "demo": "A",
     }
-    client.post("/api/projects/p9/interview/messages", json={"action": "start", "locale": "en", "project": project})
+    client.post(
+        "/api/projects/p9/interview/messages", json={"action": "start", "locale": "en", "project": project}
+    )
     for question in scripted.load_script()["questions"]:
         client.post(
             "/api/projects/p9/interview/messages",

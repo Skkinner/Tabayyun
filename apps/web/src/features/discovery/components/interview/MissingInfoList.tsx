@@ -15,13 +15,13 @@ export function MissingInfoList({ items }: MissingInfoListProps) {
         {t('missingTitle')}
       </h2>
       {items.length ? (
-        <ul className="list-disc ps-5 text-sm text-amber-800">
+        <ul className="list-disc ps-5 text-sm text-warning">
           {items.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">{t('nothingMissing')}</p>
+        <p className="text-sm text-muted">{t('nothingMissing')}</p>
       )}
     </section>
   );

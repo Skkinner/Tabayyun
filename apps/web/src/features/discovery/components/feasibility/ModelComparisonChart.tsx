@@ -32,7 +32,7 @@ function valueLabel(rtl: boolean) {
         y={Number(y) + Number(height) / 2}
         textAnchor={rtl ? 'end' : 'start'}
         dominantBaseline="central"
-        fill="var(--foreground)"
+        fill="rgb(var(--color-text))"
         fontSize={12}
       >
         {value === undefined || value === null || typeof value === 'boolean' ? '' : String(value)}
@@ -42,9 +42,9 @@ function valueLabel(rtl: boolean) {
 }
 
 function barColor(isBaseline: boolean, isBest: boolean): string {
-  if (isBaseline) return 'var(--muted-foreground)';
-  if (isBest) return 'var(--primary)';
-  return 'color-mix(in oklab, var(--primary) 55%, transparent)';
+  if (isBaseline) return 'rgb(var(--color-muted))';
+  if (isBest) return 'rgb(var(--color-primary))';
+  return 'color-mix(in srgb, rgb(var(--color-primary)) 55%, rgb(var(--color-surface)))';
 }
 
 export function ModelComparisonChart({ evaluations }: ModelComparisonChartProps) {
@@ -69,19 +69,19 @@ export function ModelComparisonChart({ evaluations }: ModelComparisonChartProps)
       <h2 id="feasibility-models" className="text-base font-semibold">
         {t('models')}
       </h2>
-      <p className="mb-3 text-xs text-muted-foreground">{metric === 'F1' ? t('modelsHintF1') : t('modelsHintMae')}</p>
+      <p className="mb-3 text-xs text-muted">{metric === 'F1' ? t('modelsHintF1') : t('modelsHintMae')}</p>
       <figure role="img" aria-label={t('chartLabel', { metric, values: summary })} className="m-0" style={{ height, direction: 'ltr' }}>
         <ResponsiveContainer width="100%" height={height} initialDimension={{ width: 640, height }}>
           <BarChart data={rows} layout="vertical" margin={{ top: 4, right: rtl ? 8 : 44, bottom: 4, left: rtl ? 44 : 8 }}>
-            <CartesianGrid horizontal={false} stroke="var(--border)" />
-            <XAxis type="number" reversed={rtl} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} stroke="var(--border)" />
+            <CartesianGrid horizontal={false} stroke="rgb(var(--color-border))" />
+            <XAxis type="number" reversed={rtl} tick={{ fill: 'rgb(var(--color-muted))', fontSize: 12 }} stroke="rgb(var(--color-border))" />
             <YAxis
               type="category"
               dataKey="name"
               orientation={rtl ? 'right' : 'left'}
               width={112}
-              tick={{ fill: 'var(--foreground)', fontSize: 12 }}
-              stroke="var(--border)"
+              tick={{ fill: 'rgb(var(--color-text))', fontSize: 12 }}
+              stroke="rgb(var(--color-border))"
             />
             <Bar dataKey="value" radius={4} isAnimationActive={false}>
               {rows.map((row) => (

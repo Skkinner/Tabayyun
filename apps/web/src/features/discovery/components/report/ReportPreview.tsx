@@ -16,7 +16,7 @@ export function ReportPreview({ projectId }: { projectId: string }) {
   if (!report.data) return <LoadingBlock />;
   return (
     <div>
-      <PageHeader eyebrow="2.6" title={t('report.title')} description={t('report.pending')} actions={<AiBadge origin={report.data.origin} />} />
+      <PageHeader eyebrow="2.6" actions={<AiBadge origin={report.data.origin} />} />
       <article className={`${cardClass} flex flex-col gap-4`} dir={report.data.locale === 'ar' ? 'rtl' : 'ltr'}>
         {report.data.sections.map((section) => (
           <section key={section.key}>

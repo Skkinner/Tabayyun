@@ -21,7 +21,9 @@ def run_autogluon(train, test, seconds=None, seed=1446):
     try:
         from autogluon.tabular import TabularPredictor
     except ImportError:
-        return ModelOutcome("autogluon", LABEL, note="AutoGluon was skipped because the ml extra is not installed.")
+        return ModelOutcome(
+            "autogluon", LABEL, note="AutoGluon was skipped because the ml extra is not installed."
+        )
     columns = NUMERIC_FEATURES + CATEGORY_FEATURES
     folder = tempfile.mkdtemp(prefix="talia_autogluon_")
     try:
@@ -41,7 +43,9 @@ def run_autogluon(train, test, seconds=None, seed=1446):
         )
         predictions = predictor.predict(test[columns]).to_numpy(dtype=float)
     except Exception as error:
-        return ModelOutcome("autogluon", LABEL, note="AutoGluon failed to train and was excluded: " + str(error)[:160])
+        return ModelOutcome(
+            "autogluon", LABEL, note="AutoGluon failed to train and was excluded: " + str(error)[:160]
+        )
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     return ModelOutcome("autogluon", LABEL, predictions=predictions)

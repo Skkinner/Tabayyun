@@ -1,16 +1,12 @@
 import os
 import uuid
-from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from app.core.llm import complete_structured as core_complete_structured
+from app.core.prompts.registry import get_prompt as core_get_prompt
 from app.modules.discovery import stubs
-
-try:
-    from app.core.llm import complete_structured as core_complete_structured
-except ImportError:
-    core_complete_structured = None
 
 try:
     from app.core.events import emit as core_emit
@@ -32,19 +28,14 @@ except ImportError:
     core_register_handler = None
 
 try:
-    from app.core.db import engine as core_engine
+    from app.core.db import get_engine as core_get_engine
 except ImportError:
-    core_engine = None
+    core_get_engine = None
 
 try:
     from app.core.config import get_settings as core_get_settings
 except ImportError:
     core_get_settings = None
-
-try:
-    from app.core.prompts.registry import get_prompt as core_get_prompt
-except ImportError:
-    core_get_prompt = None
 
 try:
     from app.core.errors import AppError
@@ -59,11 +50,10 @@ except ImportError:
         model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
 
-PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 _engine = {"value": None}
 
 
-class LlmFailure(Exception):
+class LlmError(Exception):
     pass
 
 
@@ -93,8 +83,17 @@ def llm_mode():
     return str(value).strip().lower()
 
 
+def gateway_mode():
+    value = setting("LLM_MODE")
+    if value is None:
+        return None
+    return str(value).strip().lower()
+
+
 def is_live():
-    return llm_mode() == "live"
+    if llm_mode() != "live":
+        return False
+    return gateway_mode() in (None, "live")
 
 
 def has_real_gateway():
@@ -107,24 +106,30 @@ def live_origin():
     return "simulated"
 
 
-def complete_structured(schema, prompt, route, effort="medium"):
+def load_prompt(name, version):
+    return core_get_prompt("discovery", name, version)
+
+
+def complete_structured(schema, prompt, user, route, effort="medium", project_id=None):
+    if core_complete_structured is None:
+        raise LlmError("The LLM gateway is not available.")
     try:
-        if core_complete_structured is not None:
-            return core_complete_structured(schema, prompt, route=route, effort=effort, module="discovery")
-        return stubs.complete_structured(schema, prompt, route=route, effort=effort, module="discovery")
+        return core_complete_structured(
+            schema,
+            prompt,
+            user=user,
+            module="discovery",
+            route=route,
+            effort=effort,
+            project_id=project_id,
+        )
     except Exception as error:
-        raise LlmFailure(str(error)) from error
+        raise LlmError(str(error)) from error
 
 
-def get_prompt(name, version):
-    if core_get_prompt is not None:
-        return core_get_prompt("discovery", name, version)
-    path = PROMPTS_DIR / (name + ".v" + str(version) + ".md")
-    with open(path, encoding="utf-8") as file:
-        return file.read(), "discovery/" + name + ".v" + str(version)
-
-
-def emit_event(project_id, action, status, message="", progress=None, simulated=True, approval_request_id=None):
+def emit_event(
+    project_id, action, status, message="", progress=None, simulated=True, approval_request_id=None
+):
     event = {
         "id": "evt_" + uuid.uuid4().hex[:10],
         "agent": "discovery",
@@ -153,7 +158,12 @@ def request_approval(project_id, title, question, options, on_decide):
     scope = {"projectId": project_id}
     if core_create_request is not None:
         request = core_create_request(
-            agent="discovery", scope=scope, title=title, question=question, options=options, on_decide=on_decide
+            agent="discovery",
+            scope=scope,
+            title=title,
+            question=question,
+            options=options,
+            on_decide=on_decide,
         )
     else:
         request = stubs.create_request("discovery", scope, title, question, options, on_decide)
@@ -180,8 +190,8 @@ def register_approval_handler(key, fn):
 
 def get_engine():
     if _engine["value"] is None:
-        if core_engine is not None:
-            _engine["value"] = core_engine
+        if core_get_engine is not None:
+            _engine["value"] = core_get_engine()
         else:
             _engine["value"] = stubs.make_engine()
     return _engine["value"]

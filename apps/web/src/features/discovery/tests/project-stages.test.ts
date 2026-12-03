@@ -1,3 +1,4 @@
+import './reset-storage';
 import { describe, expect, it } from 'vitest';
 import type { Project } from '@/contracts/project';
 import { afterProblemApproved, afterProblemEditedPostApproval, afterProjectCreated, freshStages } from '../lib/project-stages';

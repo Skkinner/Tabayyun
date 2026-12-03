@@ -45,7 +45,7 @@ export function ListEditor({ id, label, items, onChange, disabled }: ListEditorP
             />
             <button
               type="button"
-              className="rounded-md px-2 py-1 text-lg leading-none text-muted-foreground hover:bg-muted hover:text-destructive"
+              className="rounded-md px-2 py-1 text-lg leading-none text-muted hover:bg-accent hover:text-error"
               aria-label={t('removeItem', { item })}
               onClick={() => onChange(items.filter((_, position) => position !== index))}
             >

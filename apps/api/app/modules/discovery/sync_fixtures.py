@@ -83,7 +83,15 @@ def build_interview_fixtures():
             write_json(FIXTURES_DIR / ("interview.demo_" + demo.lower() + suffix), data)
             if locale == "en":
                 write_json(FIXTURES_DIR / ("problem.demo_" + demo.lower() + ".json"), data["problem"])
-            print("recorded demo", demo, locale, "turns:", data["progress"]["userTurns"], "finished:", data["finished"])
+            print(
+                "recorded demo",
+                demo,
+                locale,
+                "turns:",
+                data["progress"]["userTurns"],
+                "finished:",
+                data["finished"],
+            )
     shutil.rmtree(folder)
 
 

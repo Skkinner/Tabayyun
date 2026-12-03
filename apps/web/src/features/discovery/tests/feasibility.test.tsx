@@ -1,3 +1,4 @@
+import './reset-storage';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { FeasibilityScreen } from '../components/feasibility/FeasibilityScreen';
@@ -45,6 +46,8 @@ describe('Feasibility page (2.5.3)', () => {
     const naive = document.querySelector('tr[data-model="naive_seasonal"]') as HTMLElement;
     expect(within(naive).getByText('Baseline')).toBeInTheDocument();
     expect(within(naive).getByText('27.08')).toBeInTheDocument();
+    expect(within(naive).getByText('Measured')).toBeInTheDocument();
+    expect(screen.queryByText('Illustrative')).not.toBeInTheDocument();
     expect(screen.getByText(/forecasts patient demand, not staffing/)).toBeInTheDocument();
     expect(screen.getByText('Simulated')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Rule-based alternative' })).getByText(FEASIBILITY.en.go.ruleAlternative)).toBeInTheDocument();

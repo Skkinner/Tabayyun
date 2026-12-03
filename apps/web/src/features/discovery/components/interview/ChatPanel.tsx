@@ -17,9 +17,9 @@ export interface ChatPanelProps {
 
 function bubbleClass(message: InterviewMessage): string {
   if (message.role === 'user') return 'ms-auto bg-primary text-primary-foreground';
-  if (message.kind === 'clarification') return 'me-auto border border-amber-600/60 border-s-4 bg-amber-50 text-amber-950';
-  if (message.kind === 'summary') return 'me-auto border border-primary/40 bg-accent text-foreground';
-  return 'me-auto border border-border bg-card text-foreground';
+  if (message.kind === 'clarification') return 'me-auto border border-warning/60 border-s-4 bg-warning/10 text-text';
+  if (message.kind === 'summary') return 'me-auto border border-primary/40 bg-accent text-text';
+  return 'me-auto border border-border bg-surface text-text';
 }
 
 export function ChatPanel({ messages, thinking, disabled, draft, onDraftChange, onSubmit }: ChatPanelProps) {
@@ -61,7 +61,7 @@ export function ChatPanel({ messages, thinking, disabled, draft, onDraftChange, 
           </article>
         ))}
         {thinking ? (
-          <div className="me-auto max-w-[85%] rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm text-muted-foreground" role="status">
+          <div className="me-auto max-w-[85%] rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-muted" role="status">
             <span className="me-2 inline-block h-2 w-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" aria-hidden="true" />
             {t('thinking')}
           </div>

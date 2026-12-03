@@ -6,7 +6,7 @@ export default async function FeasibilityPage({ params }: { params: Promise<{ id
   const { id } = await params;
   const t = await getTranslations('discovery');
   return (
-    <ModuleShell title={t('feasibility.title')}>
+    <ModuleShell title={t('feasibility.title')} description={t('feasibility.description')}>
       <FeasibilityScreen projectId={id} />
     </ModuleShell>
   );

@@ -1,3 +1,4 @@
+import './reset-storage';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { InterviewMessage, ProblemStatement } from '@/contracts/discovery';
 import { PROBLEMS } from '../mocks';

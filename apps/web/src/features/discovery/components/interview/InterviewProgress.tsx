@@ -32,7 +32,7 @@ export function InterviewProgress({ progress, finished, finishing, canFinish, on
             <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${percent}%` }} />
           </div>
           <span className="text-sm font-medium">{t('progress', { filled: progress.filled, required: progress.required })}</span>
-          <span className="text-sm text-muted-foreground">{t('turns', { used: progress.userTurns, max: progress.maxTurns })}</span>
+          <span className="text-sm text-muted">{t('turns', { used: progress.userTurns, max: progress.maxTurns })}</span>
         </>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">

@@ -52,7 +52,9 @@ class E5Embedder:
 
     def embed_passages(self, texts):
         prefixed = ["passage: " + text for text in texts]
-        vectors = self.model.encode(prefixed, batch_size=32, normalize_embeddings=True, show_progress_bar=False)
+        vectors = self.model.encode(
+            prefixed, batch_size=32, normalize_embeddings=True, show_progress_bar=False
+        )
         return np.asarray(vectors, dtype="float32")
 
     def embed_query(self, text):

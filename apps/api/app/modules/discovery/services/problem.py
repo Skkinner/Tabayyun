@@ -2,7 +2,12 @@ import uuid
 
 from app.modules.discovery import core_bridge, repository
 from app.modules.discovery.core_bridge import AppError
-from app.modules.discovery.schemas import ProblemPatch, ProblemStatement, ProblemStatementFields, ProblemVersion
+from app.modules.discovery.schemas import (
+    ProblemPatch,
+    ProblemStatement,
+    ProblemStatementFields,
+    ProblemVersion,
+)
 from app.modules.discovery.services import fields as field_rules
 
 FIELD_KEYS = list(field_rules.empty_fields().keys())
@@ -27,7 +32,9 @@ def get_latest(project_id):
 def get_problem(project_id):
     latest = get_latest(project_id)
     if latest is None:
-        raise AppError("NOT_FOUND", "No problem statement exists for this project yet. Finish the interview first.")
+        raise AppError(
+            "NOT_FOUND", "No problem statement exists for this project yet. Finish the interview first."
+        )
     return latest
 
 
@@ -133,7 +140,9 @@ def update_problem(project_id, patch: ProblemPatch):
     if patch.version is not None and patch.version != latest["version"]:
         raise AppError(
             "VALIDATION",
-            "This problem statement changed since you opened it. Reload to see version " + str(latest["version"]) + ".",
+            "This problem statement changed since you opened it. Reload to see version "
+            + str(latest["version"])
+            + ".",
             {"conflict": True, "latestVersion": latest["version"]},
         )
     changes = patch.model_dump(by_alias=True, exclude_unset=True)
@@ -163,7 +172,9 @@ def missing_for_approval(problem):
 def approve_problem(project_id):
     row = latest_row(project_id)
     if row is None:
-        raise AppError("NOT_FOUND", "No problem statement exists for this project yet. Finish the interview first.")
+        raise AppError(
+            "NOT_FOUND", "No problem statement exists for this project yet. Finish the interview first."
+        )
     latest = row["data"]
     if latest["status"] == "approved":
         return latest
@@ -207,7 +218,9 @@ def on_approval_decided(request):
     try:
         approve_problem(project_id)
     except AppError as error:
-        core_bridge.emit_event(project_id, "Approval could not be applied", "failed", str(error), simulated=False)
+        core_bridge.emit_event(
+            project_id, "Approval could not be applied", "failed", str(error), simulated=False
+        )
 
 
 def list_versions(project_id):

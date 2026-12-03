@@ -5,7 +5,7 @@ import { NewProjectScreen } from '@/features/discovery';
 export default async function NewProjectPage() {
   const t = await getTranslations('discovery');
   return (
-    <ModuleShell title={t('newProject.title')}>
+    <ModuleShell title={t('newProject.title')} description={t('newProject.description')}>
       <NewProjectScreen />
     </ModuleShell>
   );

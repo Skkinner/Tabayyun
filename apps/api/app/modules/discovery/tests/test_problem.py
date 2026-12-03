@@ -13,7 +13,8 @@ def finish_demo(client):
     client.post(BASE + "/interview/messages", json={"action": "start", "locale": "en", "project": DEMO_A})
     for question in scripted.load_script()["questions"]:
         client.post(
-            BASE + "/interview/messages", json={"action": "answer", "text": question["suggestions"]["A"]["en"][0]}
+            BASE + "/interview/messages",
+            json={"action": "answer", "text": question["suggestions"]["A"]["en"][0]},
         )
 
 
@@ -39,7 +40,8 @@ def test_approve_then_edit_creates_version_two(client):
     assert approved["status"] == "approved"
     assert approved["approvedAt"] is not None
     second = client.put(
-        BASE + "/problem", json={"version": 1, "constraints": approved["constraints"] + ["Arabic and English reports"]}
+        BASE + "/problem",
+        json={"version": 1, "constraints": approved["constraints"] + ["Arabic and English reports"]},
     ).json()["data"]
     assert second["version"] == 2
     assert second["status"] == "needs_review"
@@ -56,7 +58,9 @@ def test_approve_then_edit_creates_version_two(client):
 def test_saving_without_changes_keeps_the_version(client):
     finish_demo(client)
     approved = client.post(BASE + "/problem/approve").json()["data"]
-    same = client.put(BASE + "/problem", json={"version": 1, "decisionMaker": approved["decisionMaker"]}).json()["data"]
+    same = client.put(
+        BASE + "/problem", json={"version": 1, "decisionMaker": approved["decisionMaker"]}
+    ).json()["data"]
     assert same["version"] == 1
     assert same["status"] == "approved"
 
@@ -76,7 +80,8 @@ def test_approval_needs_mandatory_fields(client):
     questions = scripted.load_script()["questions"]
     client.post(BASE + "/interview/messages", json={"action": "start", "locale": "en", "project": DEMO_A})
     client.post(
-        BASE + "/interview/messages", json={"action": "answer", "text": questions[0]["suggestions"]["A"]["en"][0]}
+        BASE + "/interview/messages",
+        json={"action": "answer", "text": questions[0]["suggestions"]["A"]["en"][0]},
     )
     client.post(BASE + "/interview/messages", json={"action": "finish"})
     response = client.post(BASE + "/problem/approve")
@@ -123,20 +128,24 @@ def test_interview_after_approval_creates_new_version(client):
     questions = scripted.load_script()["questions"]
     client.post(BASE + "/interview/messages", json={"action": "start", "locale": "en", "project": DEMO_A})
     client.post(
-        BASE + "/interview/messages", json={"action": "answer", "text": questions[0]["suggestions"]["A"]["en"][0]}
+        BASE + "/interview/messages",
+        json={"action": "answer", "text": questions[0]["suggestions"]["A"]["en"][0]},
     )
     client.post(
-        BASE + "/interview/messages", json={"action": "answer", "text": questions[1]["suggestions"]["A"]["en"][0]}
+        BASE + "/interview/messages",
+        json={"action": "answer", "text": questions[1]["suggestions"]["A"]["en"][0]},
     )
     client.post(BASE + "/interview/messages", json={"action": "finish"})
     client.post(BASE + "/problem/approve")
     reopened = client.post(
-        BASE + "/interview/messages", json={"action": "answer", "text": "We would like to add more detail now."}
+        BASE + "/interview/messages",
+        json={"action": "answer", "text": "We would like to add more detail now."},
     ).json()["data"]
     assert reopened["reply"]["text"] == questions[2]["en"]
     assert reopened["problem"]["version"] == 1
     changed = client.post(
-        BASE + "/interview/messages", json={"action": "answer", "text": questions[2]["suggestions"]["A"]["en"][0]}
+        BASE + "/interview/messages",
+        json={"action": "answer", "text": questions[2]["suggestions"]["A"]["en"][0]},
     ).json()["data"]
     assert changed["problem"]["version"] == 2
     assert changed["problem"]["status"] == "needs_review"

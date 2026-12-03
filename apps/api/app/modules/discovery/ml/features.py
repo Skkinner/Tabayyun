@@ -53,9 +53,9 @@ def calendar_columns(frame):
     frame["day_of_week"] = frame["date"].dt.dayofweek
     frame["dhu_al_hijjah_day"] = np.where(frame["hijri_month"] == 12, frame["hijri_day"], 0)
     frame["hajj_window"] = ((frame["hijri_month"] == 12) & (frame["hijri_day"] <= 15)).astype(int)
-    frame["hajj_peak"] = ((frame["hijri_month"] == 12) & (frame["hijri_day"] >= 8) & (frame["hijri_day"] <= 13)).astype(
-        int
-    )
+    frame["hajj_peak"] = (
+        (frame["hijri_month"] == 12) & (frame["hijri_day"] >= 8) & (frame["hijri_day"] <= 13)
+    ).astype(int)
     frame["ramadan"] = (frame["hijri_month"] == 9).astype(int)
     frame["ramadan_last_ten"] = ((frame["hijri_month"] == 9) & (frame["hijri_day"] >= 20)).astype(int)
     return frame

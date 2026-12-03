@@ -14,7 +14,7 @@ export function SuggestedAnswers({ suggestions, onPick, disabled }: SuggestedAns
   if (suggestions.length === 0) return null;
   return (
     <section className={`${cardClass} py-3 sm:py-3`} aria-labelledby="suggested-answers-title">
-      <h2 id="suggested-answers-title" className="mb-2 text-xs font-semibold text-muted-foreground">
+      <h2 id="suggested-answers-title" className="mb-2 text-xs font-semibold text-muted">
         {t('suggestions')}
       </h2>
       <div className="flex flex-col gap-2">

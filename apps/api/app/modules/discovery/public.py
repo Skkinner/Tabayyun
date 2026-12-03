@@ -17,4 +17,9 @@ def get_module_summary():
             pending = pending + 1
         if last_activity is None or interview["updated_at"] > last_activity:
             last_activity = interview["updated_at"]
-    return {"module": "discovery", "active": active, "pendingReviews": pending, "lastActivityAt": last_activity}
+    return {
+        "module": "discovery",
+        "active": active,
+        "pendingReviews": pending,
+        "lastActivityAt": last_activity,
+    }

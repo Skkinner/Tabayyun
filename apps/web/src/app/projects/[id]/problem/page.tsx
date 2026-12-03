@@ -6,7 +6,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const t = await getTranslations('discovery');
   return (
-    <ModuleShell title={t('problem.title')}>
+    <ModuleShell title={t('problem.title')} description={t('problem.description')}>
       <ProblemScreen projectId={id} />
     </ModuleShell>
   );

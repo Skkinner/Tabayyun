@@ -71,7 +71,18 @@ ARABIC_WORDS = {
     "الموظفين": "staff",
     "حاله": "status",
 }
-OUTCOME_WORDS = ["status", "result", "outcome", "decision", "delay", "delayed", "approved", "late", "حاله", "نتيجه"]
+OUTCOME_WORDS = [
+    "status",
+    "result",
+    "outcome",
+    "decision",
+    "delay",
+    "delayed",
+    "approved",
+    "late",
+    "حاله",
+    "نتيجه",
+]
 GROUP_WORDS = ["hospital", "branch", "store", "site", "clinic", "facility", "station"]
 DATE_WORDS = ["date", "day", "time", "تاريخ"]
 
@@ -298,7 +309,8 @@ def profile(frame, problem):
     if result.target_col:
         checked.append(result.target_col)
         result.target_numeric = (
-            pd.api.types.is_numeric_dtype(frame[result.target_col]) and frame[result.target_col].nunique() > 10
+            pd.api.types.is_numeric_dtype(frame[result.target_col])
+            and frame[result.target_col].nunique() > 10
         )
     if checked and len(frame):
         cells = frame[checked].isna().sum().sum()

@@ -26,7 +26,7 @@ export function ReadinessChecklist({ criteria }: ReadinessChecklistProps) {
                 {t(`criterionStatus.${item.status}`)}
               </span>
             </div>
-            <p className="text-sm text-muted-foreground [unicode-bidi:plaintext]">{item.note}</p>
+            <p className="text-sm text-muted [unicode-bidi:plaintext]">{item.note}</p>
           </li>
         ))}
       </ul>

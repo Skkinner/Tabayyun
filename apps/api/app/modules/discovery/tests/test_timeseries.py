@@ -52,7 +52,9 @@ def test_lstm_windows_end_before_the_horizon():
     part = full[full["group"] == key[1]].sort_values("date").reset_index(drop=True)
     position = part.index[part["date"] == key[0]][0]
     mean, std = scaling[key[1]]
-    expected = ((part["target"] - mean) / std).ffill().fillna(0.0).to_numpy()[position - 14 - 27 : position - 13]
+    expected = (
+        ((part["target"] - mean) / std).ffill().fillna(0.0).to_numpy()[position - 14 - 27 : position - 13]
+    )
     assert np.allclose(window, expected)
 
 

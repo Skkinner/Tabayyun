@@ -100,7 +100,8 @@ def build_turn_context(state):
         "LATEST CLIENT ANSWER",
         latest,
         "",
-        "PREVIOUS AGENT MESSAGE WAS A CLARIFICATION: " + ("yes" if state.get("previous_was_clarification") else "no"),
+        "PREVIOUS AGENT MESSAGE WAS A CLARIFICATION: "
+        + ("yes" if state.get("previous_was_clarification") else "no"),
         "INTERFACE LANGUAGE: " + state["locale"],
         "CLIENT ANSWERS USED: " + str(state.get("user_turns", 0)) + " of " + str(scripted.max_turns()),
     ]
@@ -126,18 +127,20 @@ def build_summary_context(state):
     return "\n".join(lines)
 
 
-def full_prompt(prompt_name, context):
-    text, version = core_bridge.get_prompt(prompt_name[0], prompt_name[1])
-    return text + "\n\n---\n\n" + context, version
+def ask_model(schema, prompt_name, context, route, state):
+    prompt = core_bridge.load_prompt(prompt_name[0], prompt_name[1])
+    project_id = (state.get("project") or {}).get("id")
+    return core_bridge.complete_structured(
+        schema, prompt, context, route=route, effort="medium", project_id=project_id
+    )
 
 
 def brain_turn(state):
     if state["live"]:
-        prompt, version = full_prompt(INTERVIEW_PROMPT, build_turn_context(state))
-        result = core_bridge.complete_structured(InterviewTurn, prompt, route="interview", effort="medium")
-        data = result.model_dump()
+        answer = ask_model(InterviewTurn, INTERVIEW_PROMPT, build_turn_context(state), "interview", state)
+        data = answer.output.model_dump()
         data["question_key"] = None
-        return data, version
+        return data, answer.prompt_version
     turn = scripted.turn(
         state["action"],
         state.get("text") or "",
@@ -153,9 +156,10 @@ def brain_turn(state):
 
 def brain_summary(state):
     if state["live"]:
-        prompt, version = full_prompt(SUMMARY_PROMPT, build_summary_context(state))
-        result = core_bridge.complete_structured(InterviewSummary, prompt, route="interview_summary", effort="medium")
-        return result.model_dump(), version
+        answer = ask_model(
+            InterviewSummary, SUMMARY_PROMPT, build_summary_context(state), "interview_summary", state
+        )
+        return answer.output.model_dump(), answer.prompt_version
     return scripted.summary(state["fields"], state["locale"]), scripted.load_script()["version"]
 
 
@@ -262,7 +266,9 @@ def ask_node(state):
         progress_value(state["fields"]),
         not state["live"],
     )
-    return {"reply": {"kind": "question", "text": text, "suggestedAnswers": suggestions[:3], "questionKey": key}}
+    return {
+        "reply": {"kind": "question", "text": text, "suggestedAnswers": suggestions[:3], "questionKey": key}
+    }
 
 
 def clarify_node(state):
@@ -291,7 +297,9 @@ def clarify_node(state):
 
 def summarize_node(state):
     project_id = state["project_id"]
-    core_bridge.emit_event(project_id, "Summarizing the problem statement", "running", simulated=not state["live"])
+    core_bridge.emit_event(
+        project_id, "Summarizing the problem statement", "running", simulated=not state["live"]
+    )
     summary, version = brain_summary(state)
     fields = scripted.copy_fields(state["fields"])
     applied = list(state.get("applied") or [])
@@ -495,16 +503,19 @@ def run_turn(project_id, user_text, locale="en", action="answer", project=None):
         "user_turns": user_turns,
         "asked_keys": asked_keys,
         "last_question_key": None if last_agent is None else last_agent["question_key"],
-        "previous_was_clarification": last_agent is not None and last_agent["message"]["kind"] == "clarification",
+        "previous_was_clarification": last_agent is not None
+        and last_agent["message"]["kind"] == "clarification",
         "required_complete_before": len(field_rules.missing_fields(fields)) == 0,
         "live": live,
         "applied": [],
     }
     try:
         result = get_graph().invoke(inputs)
-    except core_bridge.LlmFailure as error:
+    except core_bridge.LlmError as error:
         core_bridge.emit_event(project_id, "Interview turn failed", "failed", str(error), simulated=not live)
-        raise AppError("UNKNOWN", "The AI service did not answer. Please try again.", {"retry": True}) from error
+        raise AppError(
+            "UNKNOWN", "The AI service did not answer. Please try again.", {"retry": True}
+        ) from error
 
     origin = core_bridge.live_origin() if live else "simulated"
     reply_locale = result.get("locale", turn_locale)
@@ -538,7 +549,9 @@ def run_turn(project_id, user_text, locale="en", action="answer", project=None):
         project_id, result["fields"], result.get("summary"), origin, reply_locale
     )
     repository.add_messages(project_id, items)
-    repository.save_interview(project_id, reply_locale, user_turns, finished, project_context, core_bridge.now_iso())
+    repository.save_interview(
+        project_id, reply_locale, user_turns, finished, project_context, core_bridge.now_iso()
+    )
     if reply_data["kind"] == "summary":
         problem_service.ensure_approval_request(project_id)
     return {

@@ -16,11 +16,11 @@ export function FieldValue({ name, problem }: { name: FieldName; problem: Proble
   const t = useTranslations('discovery');
   const value = problem ? problem[name] : undefined;
   if (name === 'potentialAiTask') {
-    if (!value || value === 'unknown') return <span className="text-muted-foreground italic">{t('common.notCaptured')}</span>;
+    if (!value || value === 'unknown') return <span className="text-muted italic">{t('common.notCaptured')}</span>;
     return <span>{t(`aiTasks.${value as string}`)}</span>;
   }
   if (Array.isArray(value)) {
-    if (value.length === 0) return <span className="text-muted-foreground italic">{t('common.notCaptured')}</span>;
+    if (value.length === 0) return <span className="text-muted italic">{t('common.notCaptured')}</span>;
     return (
       <ul className="list-disc ps-5">
         {value.map((item) => (
@@ -31,7 +31,7 @@ export function FieldValue({ name, problem }: { name: FieldName; problem: Proble
       </ul>
     );
   }
-  if (!value) return <span className="text-muted-foreground italic">{t('common.notCaptured')}</span>;
+  if (!value) return <span className="text-muted italic">{t('common.notCaptured')}</span>;
   return <span dir="auto">{value as string}</span>;
 }
 
@@ -58,7 +58,7 @@ export function LiveProblemPanel({ problem, highlighted }: LiveProblemPanelProps
             data-highlighted={highlighted.includes(name) ? 'true' : undefined}
             className={`rounded-md px-2 py-1.5 text-sm transition-colors duration-700 ${highlighted.includes(name) ? 'bg-accent' : ''}`}
           >
-            <dt className="text-xs font-semibold text-muted-foreground">
+            <dt className="text-xs font-semibold text-muted">
               {t(`fields.${name}`)}
               {REQUIRED_FIELDS.includes(name) ? null : <span className="font-normal"> · {t('common.optional')}</span>}
             </dt>

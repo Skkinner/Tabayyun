@@ -20,7 +20,7 @@ export function RuleAlternativeCard({ ruleAlternative, status }: RuleAlternative
         </h2>
         {status ? <span className={`${chipClass} ${CRITERION_STYLE[status]}`}>{t(`criterionStatus.${status}`)}</span> : null}
       </div>
-      <p className="mb-2 text-xs text-muted-foreground">{t('ruleAlternativeHint')}</p>
+      <p className="mb-2 text-xs text-muted">{t('ruleAlternativeHint')}</p>
       <p className="text-sm [unicode-bidi:plaintext]">{ruleAlternative}</p>
     </section>
   );

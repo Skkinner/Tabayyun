@@ -30,7 +30,9 @@ def test_projects_fixture_is_valid():
         ProjectContext.model_validate(project)
 
 
-@pytest.mark.parametrize("name", ["feasibility.go.json", "feasibility.no_go.json", "feasibility.needs_more_data.json"])
+@pytest.mark.parametrize(
+    "name", ["feasibility.go.json", "feasibility.no_go.json", "feasibility.needs_more_data.json"]
+)
 def test_feasibility_fixtures_are_valid(name):
     data = FeasibilityResult.model_validate(load(name))
     assert len(data.criteria) == 6
@@ -53,7 +55,13 @@ def test_report_fixtures_are_valid(name):
 
 
 @pytest.mark.parametrize(
-    "name", ["interview.demo_a.json", "interview.demo_a.ar.json", "interview.demo_c.json", "interview.demo_c.ar.json"]
+    "name",
+    [
+        "interview.demo_a.json",
+        "interview.demo_a.ar.json",
+        "interview.demo_c.json",
+        "interview.demo_c.ar.json",
+    ],
 )
 def test_interview_fixtures_are_valid(name):
     data = load(name)

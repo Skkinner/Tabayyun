@@ -1,7 +1,7 @@
 import json
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlmodel import create_engine
@@ -24,7 +24,7 @@ class AppError(Exception):
 
 
 def now_iso():
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def complete_structured(schema, prompt, images=None, *, route, effort="medium", module="discovery"):

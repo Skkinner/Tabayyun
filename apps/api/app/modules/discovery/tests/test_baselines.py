@@ -5,7 +5,7 @@ import pytest
 from app.modules.discovery import demo_data
 from app.modules.discovery.ml import baselines, evaluation, runner
 from app.modules.discovery.ml.features import build_features, hijri_of
-from app.modules.discovery.ml.split import InsufficientData, time_split
+from app.modules.discovery.ml.split import InsufficientDataError, time_split
 
 
 def small_demo_a():
@@ -36,7 +36,9 @@ def test_same_hijri_day_last_year_comes_from_the_previous_hijri_year():
     part = full[full["group"] == "H01"].reset_index(drop=True)
     row = part[part["date"] == pd.Timestamp("2024-06-15")].iloc[0]
     assert (row["hijri_year"], row["hijri_month"], row["hijri_day"]) == (1445, 12, 9)
-    last_year = part[(part["hijri_year"] == 1444) & (part["hijri_month"] == 12) & (part["hijri_day"] == 9)].iloc[0]
+    last_year = part[
+        (part["hijri_year"] == 1444) & (part["hijri_month"] == 12) & (part["hijri_day"] == 9)
+    ].iloc[0]
     assert row["same_hijri_day_last_year"] == last_year["target"]
     assert last_year["date"] < row["date"] - pd.Timedelta(days=300)
 
@@ -69,7 +71,7 @@ def test_holdout_dates_are_after_train_dates():
 def test_short_series_is_insufficient_data():
     frame = small_demo_a()
     frame = frame[frame["visit_date"] >= "2024-03-01"]
-    with pytest.raises(InsufficientData):
+    with pytest.raises(InsufficientDataError):
         runner.run_forecasting(frame, spec(), ["naive_seasonal"])
 
 
@@ -90,7 +92,9 @@ def test_baselines_are_measured_and_beat_the_naive_seasonal_baseline():
 
 
 def test_results_are_reproducible_with_the_fixed_seed():
-    first = runner.run_forecasting(small_demo_a(), spec(), ["naive_seasonal", "linear_regression", "gradient_boosting"])
+    first = runner.run_forecasting(
+        small_demo_a(), spec(), ["naive_seasonal", "linear_regression", "gradient_boosting"]
+    )
     second = runner.run_forecasting(
         small_demo_a(), spec(), ["naive_seasonal", "linear_regression", "gradient_boosting"]
     )
@@ -119,7 +123,9 @@ def test_a_failing_model_is_excluded_with_a_reason(monkeypatch):
 def test_constant_series_makes_every_model_equal_to_naive():
     days = pd.date_range("2021-01-01", "2023-12-31", freq="D")
     frame = pd.DataFrame({"day": days.strftime("%Y-%m-%d"), "visits": [100] * len(days)})
-    report = runner.run_forecasting(frame, runner.DatasetSpec("day", "visits"), ["naive_seasonal", "linear_regression"])
+    report = runner.run_forecasting(
+        frame, runner.DatasetSpec("day", "visits"), ["naive_seasonal", "linear_regression"]
+    )
     for item in report.evaluations:
         if item.metric == "MAE":
             assert item.value == pytest.approx(0, abs=0.5)
@@ -135,7 +141,9 @@ def test_metric_helpers():
 
 def test_select_best_uses_the_lowest_error():
     items = [
-        evaluation.ModelEvaluation(model="linear_regression", label="a", metric="MAE", value=5, illustrative=False),
+        evaluation.ModelEvaluation(
+            model="linear_regression", label="a", metric="MAE", value=5, illustrative=False
+        ),
         evaluation.ModelEvaluation(model="xgboost", label="b", metric="MAE", value=3, illustrative=False),
         evaluation.ModelEvaluation(model="xgboost", label="b", metric="MAPE", value=1, illustrative=False),
     ]

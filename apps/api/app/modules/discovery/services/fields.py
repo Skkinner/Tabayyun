@@ -19,7 +19,15 @@ MANDATORY_FOR_APPROVAL = ["businessObjective", "decisionToImprove", "decisionMak
 
 LIST_FIELDS = ["constraints", "successCriteria", "stakeholders", "painPoints"]
 
-AI_TASKS = ["forecasting", "classification", "regression", "clustering", "rule_based", "automation", "unknown"]
+AI_TASKS = [
+    "forecasting",
+    "classification",
+    "regression",
+    "clustering",
+    "rule_based",
+    "automation",
+    "unknown",
+]
 
 FIELD_LABELS = {
     "businessObjective": {"en": "Business objective", "ar": "الهدف من العمل"},

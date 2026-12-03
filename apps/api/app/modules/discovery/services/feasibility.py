@@ -4,9 +4,9 @@ import json
 import pandas as pd
 
 from app.modules.discovery import core_bridge, data_bridge, repository
-from app.modules.discovery.core_bridge import AppError, LlmFailure
+from app.modules.discovery.core_bridge import AppError, LlmError
 from app.modules.discovery.ml import runner, timeseries
-from app.modules.discovery.ml.split import InsufficientData
+from app.modules.discovery.ml.split import InsufficientDataError
 from app.modules.discovery.schemas import FeasibilityJudgment, FeasibilityResult
 from app.modules.discovery.services import data_profile
 from app.modules.discovery.services import problem as problem_service
@@ -50,14 +50,20 @@ def data_criteria(dataset, prof, problem, task, locale):
     if dataset is None:
         result["data_available"] = criterion("data_available", "fail", say(locale, "data_none"))
     elif prof.rows < 100:
-        result["data_available"] = criterion("data_available", "fail", say(locale, "data_fail", rows=f"{prof.rows:,}"))
+        result["data_available"] = criterion(
+            "data_available", "fail", say(locale, "data_fail", rows=f"{prof.rows:,}")
+        )
     elif prof.rows < 500:
         result["data_available"] = criterion(
-            "data_available", "warn", say(locale, "data_warn", rows=f"{prof.rows:,}", columns=len(prof.columns))
+            "data_available",
+            "warn",
+            say(locale, "data_warn", rows=f"{prof.rows:,}", columns=len(prof.columns)),
         )
     else:
         result["data_available"] = criterion(
-            "data_available", "pass", say(locale, "data_pass", rows=f"{prof.rows:,}", columns=len(prof.columns))
+            "data_available",
+            "pass",
+            say(locale, "data_pass", rows=f"{prof.rows:,}", columns=len(prof.columns)),
         )
     target_text = (problem.get("targetVariable") or "").strip()
     if prof is not None and prof.target_col:
@@ -67,7 +73,9 @@ def data_criteria(dataset, prof, problem, task, locale):
     elif not target_text:
         result["target_defined"] = criterion("target_defined", "fail", say(locale, "target_empty"))
     else:
-        result["target_defined"] = criterion("target_defined", "fail", say(locale, "target_fail", target=target_text))
+        result["target_defined"] = criterion(
+            "target_defined", "fail", say(locale, "target_fail", target=target_text)
+        )
     result["history_sufficient"] = history_criterion(prof, task, locale)
     result["features_relevant"] = features_criterion(prof, task, locale)
     return result
@@ -91,7 +99,9 @@ def history_criterion(prof, task, locale):
             return criterion("history_sufficient", "pass", note)
         if days >= 354:
             return criterion(
-                "history_sufficient", "warn", say(locale, "history_forecast_warn", days=f"{days:,}", seasons=seasons)
+                "history_sufficient",
+                "warn",
+                say(locale, "history_forecast_warn", days=f"{days:,}", seasons=seasons),
             )
         return criterion("history_sufficient", "fail", say(locale, "history_forecast_fail", days=f"{days:,}"))
     if days >= 365:
@@ -108,7 +118,9 @@ def features_criterion(prof, task, locale):
     names = ", ".join(prof.feature_columns[:5])
     if len(prof.feature_columns) > 5:
         names = names + ", …"
-    note = say(locale, "features_note", count=len(prof.feature_columns), names=names, missing=prof.missing_percent)
+    note = say(
+        locale, "features_note", count=len(prof.feature_columns), names=names, missing=prof.missing_percent
+    )
     if task == "forecasting":
         note = note + " " + say(locale, "features_calendar")
     if prof.missing_percent > 30:
@@ -195,8 +207,8 @@ def model_lines(report):
     return lines
 
 
-def judge_live(prof, problem, criteria, report, task, locale):
-    text, version = core_bridge.get_prompt(PROMPT[0], PROMPT[1])
+def judge_live(prof, problem, criteria, report, task, locale, project_id=None):
+    prompt = core_bridge.load_prompt(PROMPT[0], PROMPT[1])
     lines = ["WRITE IN: " + ("Arabic" if locale == "ar" else "English"), "", "PROBLEM STATEMENT"]
     lines = lines + problem_lines(problem)
     lines = lines + ["", "SUGGESTED TASK: " + task, "", "DATA SUMMARY (no rows are shared)"]
@@ -208,9 +220,11 @@ def judge_live(prof, problem, criteria, report, task, locale):
     for key in DATA_KEYS:
         lines.append("- " + key + ": " + criteria[key]["status"] + ". " + criteria[key]["note"])
     lines = lines + ["", "MODEL RESULTS (measured on a time-ordered holdout)"] + model_lines(report)
-    prompt = text + "\n\n---\n\n" + "\n".join(lines)
-    judgment = core_bridge.complete_structured(FeasibilityJudgment, prompt, route="feasibility", effort="low")
-    return judgment, version
+    user = "\n".join(lines)
+    answer = core_bridge.complete_structured(
+        FeasibilityJudgment, prompt, user, route="feasibility", effort="low", project_id=project_id
+    )
+    return answer.output, answer.prompt_version
 
 
 def clearly_better(report):
@@ -240,7 +254,11 @@ def recommended_baseline(decision, reason, report, locale):
     if decision == "go":
         if report.metric == "F1":
             return say(
-                locale, "baseline_go_f1", label=report.best.label, value=report.best.value, naive=report.naive.value
+                locale,
+                "baseline_go_f1",
+                label=report.best.label,
+                value=report.best.value,
+                naive=report.naive.value,
             )
         percent = round((1 - report.best.value / report.naive.value) * 100)
         return say(
@@ -259,7 +277,9 @@ def recommended_baseline(decision, reason, report, locale):
 
 
 def mentions_staffing(problem):
-    text = (str(problem.get("decisionToImprove") or "") + " " + str(problem.get("targetVariable") or "")).lower()
+    text = (
+        str(problem.get("decisionToImprove") or "") + " " + str(problem.get("targetVariable") or "")
+    ).lower()
     for word in STAFFING_WORDS:
         if word in text:
             return True
@@ -274,7 +294,9 @@ def asks_per_shift(problem):
 def has_shift_column(dataset):
     for column in dataset.frame.columns:
         name = str(column).lower()
-        if name in ("shift", "shift_name", "المناوبة") and not pd.api.types.is_numeric_dtype(dataset.frame[column]):
+        if name in ("shift", "shift_name", "المناوبة") and not pd.api.types.is_numeric_dtype(
+            dataset.frame[column]
+        ):
             return True
     return False
 
@@ -394,7 +416,9 @@ def run_models(dataset, prof, task, models, progress, refresh=False):
 
 def train_models(dataset, prof, task, models, progress):
     if task == "forecasting":
-        spec = runner.DatasetSpec(prof.date_col, prof.target_col, prof.group_col, prof.region_col, prof.horizon)
+        spec = runner.DatasetSpec(
+            prof.date_col, prof.target_col, prof.group_col, prof.region_col, prof.horizon
+        )
         return runner.run_forecasting(dataset.frame, spec, models, progress)
     spec = runner.DatasetSpec(prof.date_col, prof.target_col, task="classification")
     return runner.run_classification(dataset.frame, spec, progress)
@@ -436,21 +460,23 @@ def assess(project_id, locale=None, refresh=False, models=None):
 
         try:
             report = run_models(dataset, prof, task, models, progress, refresh)
-        except InsufficientData as error:
+        except InsufficientDataError as error:
             insufficient = str(error)
     judged_by_llm = False
     if core_bridge.is_live():
         emit(project_id, "Asking Claude about business fit and simpler rules", "running", 0.9, simulated)
         try:
-            judgment, _version = judge_live(prof, problem, criteria, report, task, locale)
+            judgment, _version = judge_live(prof, problem, criteria, report, task, locale, project_id)
             judged_by_llm = True
-        except LlmFailure:
+        except LlmError:
             judgment = judge_scripted(prof, problem, task, locale)
             judgment.business_fit_status = "warn"
             judgment.business_fit_note = say(locale, "llm_failed") + " " + judgment.business_fit_note
     else:
         judgment = judge_scripted(prof, problem, task, locale)
-    criteria["business_fit"] = criterion("business_fit", judgment.business_fit_status, judgment.business_fit_note)
+    criteria["business_fit"] = criterion(
+        "business_fit", judgment.business_fit_status, judgment.business_fit_note
+    )
     criteria["rule_alternative"] = criterion(
         "rule_alternative", judgment.rule_alternative_status, judgment.rule_alternative_note
     )
@@ -464,8 +490,12 @@ def assess(project_id, locale=None, refresh=False, models=None):
         origin = core_bridge.live_origin()
     else:
         origin = "computed"
-    limitations = build_limitations(dataset, prof, problem, report, task, locale, insufficient) + judgment.limitations
-    next_steps = judgment.next_steps + build_next_steps(decision, reason, dataset, problem, task, criteria, locale)
+    limitations = (
+        build_limitations(dataset, prof, problem, report, task, locale, insufficient) + judgment.limitations
+    )
+    next_steps = judgment.next_steps + build_next_steps(
+        decision, reason, dataset, problem, task, criteria, locale
+    )
     result = {
         "projectId": project_id,
         "decision": decision,
@@ -500,6 +530,10 @@ def latest(project_id, locale="en"):
 
 def summary_for_prompt(result):
     return json.dumps(
-        {"decision": result["decision"], "criteria": result["criteria"], "evaluations": result["evaluations"]},
+        {
+            "decision": result["decision"],
+            "criteria": result["criteria"],
+            "evaluations": result["evaluations"],
+        },
         ensure_ascii=False,
     )

@@ -3,6 +3,7 @@ from pathlib import Path
 
 from app.modules.discovery import core_bridge, stubs
 from app.modules.discovery.agents import scripted
+from app.modules.discovery.tests.fakes import recorded_gateway
 
 RECORDED = Path(__file__).resolve().parent.parent / "fixtures" / "llm" / "interview.json"
 DEMO_A = {
@@ -164,8 +165,9 @@ def test_finish_before_start_is_rejected(client):
 
 def test_live_mode_replays_recorded_claude_answers(client, monkeypatch):
     monkeypatch.setenv("LLM_MODE", "live")
+    monkeypatch.setattr(core_bridge, "core_complete_structured", recorded_gateway())
     start = send(client, "start", project=DEMO_A).json()
-    assert start["origin"] == "simulated"
+    assert start["origin"] == "ai"
     assert start["data"]["problem"]["businessObjective"] == "Manage emergency departments during Hajj"
     answers = recorded_answers()
     first = send(client, "answer", answers[0]).json()["data"]
@@ -188,40 +190,52 @@ def test_live_mode_replays_recorded_claude_answers(client, monkeypatch):
 
 
 def test_live_output_is_labelled_ai_when_the_real_gateway_exists(client, monkeypatch):
-    def gateway(schema, prompt, images=None, *, route, effort, module):
-        assert module == "discovery"
-        assert route == "interview"
-        assert effort == "medium"
-        return stubs.complete_structured(schema, prompt, route=route, effort=effort, module=module)
-
+    calls = []
     monkeypatch.setenv("LLM_MODE", "live")
-    monkeypatch.setattr(core_bridge, "core_complete_structured", gateway)
+    monkeypatch.setattr(core_bridge, "core_complete_structured", recorded_gateway(calls))
     body = send(client, "start", project=DEMO_A).json()
     assert body["origin"] == "ai"
     assert body["data"]["reply"]["origin"] == "ai"
+    assert calls[0]["module"] == "discovery"
+    assert calls[0]["route"] == "interview"
+    assert calls[0]["effort"] == "medium"
+    assert "CONVERSATION" in calls[0]["user"]
+
+
+def test_gateway_in_mock_mode_keeps_the_scripted_interviewer(client, monkeypatch):
+    class MockSettings:
+        llm_mode = "mock"
+
+    monkeypatch.setenv("LLM_MODE", "live")
+    monkeypatch.setattr(core_bridge, "core_get_settings", MockSettings)
+    monkeypatch.setattr(core_bridge, "core_complete_structured", recorded_gateway())
+    body = send(client, "start", project=DEMO_A).json()
+    assert body["origin"] == "simulated"
 
 
 def test_personal_data_never_reaches_the_model(client, monkeypatch):
-    prompts = []
-
-    def capture(schema, prompt, images=None, *, route, effort, module):
-        prompts.append(prompt)
-        return stubs.complete_structured(schema, prompt, route=route, effort=effort, module=module)
-
+    calls = []
     monkeypatch.setenv("LLM_MODE", "live")
-    monkeypatch.setattr(core_bridge, "core_complete_structured", capture)
+    monkeypatch.setattr(core_bridge, "core_complete_structured", recorded_gateway(calls))
     send(client, "start", project=DEMO_A)
     send(client, "answer", "Call me on 0551234567 or email sara@moh.gov.sa about ER shifts.")
-    assert "0551234567" not in prompts[-1]
-    assert "sara@moh.gov.sa" not in prompts[-1]
-    assert "[PHONE]" in prompts[-1]
-    assert "discovery/interview.v1" in prompts[-1]
+    assert "0551234567" not in calls[-1]["text"]
+    assert "sara@moh.gov.sa" not in calls[-1]["text"]
+    assert "[PHONE]" in calls[-1]["user"]
+    assert "discovery/interview.v1" in calls[-1]["text"]
+
+
+def test_live_mode_without_a_gateway_fails_with_retry(client, monkeypatch):
+    monkeypatch.setenv("LLM_MODE", "live")
+    response = send(client, "start", project=DEMO_A)
+    assert response.status_code == 503
+    assert response.json()["error"]["details"]["retry"] is True
 
 
 def test_llm_failure_returns_retry_error_and_saves_nothing(client, monkeypatch):
     send(client, "start", project=DEMO_A)
 
-    def broken(schema, prompt, images=None, *, route, effort, module):
+    def broken(schema, prompt, images=(), **rest):
         raise RuntimeError("timeout")
 
     monkeypatch.setenv("LLM_MODE", "live")

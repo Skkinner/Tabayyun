@@ -1,3 +1,4 @@
+import './reset-storage';
 import { describe, expect, it } from 'vitest';
 import { DEMO_PROJECTS, FEASIBILITY, INTERVIEWS, PREFILL, PROBLEMS, REPORTS, SCRIPT } from '../mocks';
 import { PANEL_ORDER } from '../lib/problem-fields';

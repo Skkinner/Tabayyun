@@ -1,3 +1,4 @@
+import './reset-storage';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiDiscoveryService, feasibilityQuery } from '../services/discovery.api';
 import { mockDiscoveryService } from '../services/discovery.mock';

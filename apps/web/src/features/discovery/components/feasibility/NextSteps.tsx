@@ -9,7 +9,7 @@ export interface NextStepsProps {
 }
 
 function List({ items, empty, ordered }: { items: string[]; empty: string; ordered?: boolean }) {
-  if (!items.length) return <p className="text-sm text-muted-foreground">{empty}</p>;
+  if (!items.length) return <p className="text-sm text-muted">{empty}</p>;
   const className = `flex flex-col gap-1.5 ps-5 text-sm ${ordered ? 'list-decimal' : 'list-disc'}`;
   const children = items.map((item) => (
     <li key={item} className="[unicode-bidi:plaintext]">

@@ -14,9 +14,9 @@ Single source for MOCK mode and tests. A copy lives in `apps/web/src/features/di
 | `projects.json` | Demo A and Demo C projects | in-memory project repository |
 | `new_project_prefill.json` | Demo A/C form values EN/AR | /projects/new prefill buttons |
 | `summary.json` | ModuleSummary | dashboard mock |
-| `llm/interview.json` | recorded Claude answers for route discovery/interview (Demo A, with one vague answer and one invented field) | pytest, stub replay |
-| `llm/interview_summary.json` | recorded Claude summary | pytest, stub replay |
-| `llm/feasibility.json` | recorded Claude feasibility judgments (Demo A, Demo C) | pytest, stub replay |
+| `llm/interview.json` | recorded Claude answers for route discovery/interview (Demo A, with one vague answer and one invented field) | pytest (fake gateway in `tests/fakes.py`) |
+| `llm/interview_summary.json` | recorded Claude summary | pytest (fake gateway in `tests/fakes.py`) |
+| `llm/feasibility.json` | recorded Claude feasibility judgments (Demo A, Demo C) | pytest (fake gateway in `tests/fakes.py`) |
 | `data/demo_a_er_visits.csv` | stand-in for Member 3's cleaned Demo A data: daily ER visits for 6 hospitals, 1441–1445 (10,579 rows) | feasibility and models until Day 6 |
 | `data/demo_c_permits.csv` | Demo C permits: 380 rows over 4 months, no `delayed` column | feasibility |
 

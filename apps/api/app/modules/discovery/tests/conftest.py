@@ -10,6 +10,7 @@ os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 from app.modules.discovery import core_bridge, stubs
 from app.modules.discovery.router import router
 from app.modules.discovery.services import feasibility
+from app.modules.discovery.tests.fakes import EnvSettings
 
 FAST_MODELS = "naive_seasonal,linear_regression,gradient_boosting,xgboost"
 
@@ -24,6 +25,8 @@ def fresh_state(tmp_path, monkeypatch):
     stubs.APPROVALS.clear()
     stubs.PROJECTS.clear()
     feasibility.MODEL_CACHE.clear()
+    monkeypatch.setattr(core_bridge, "core_complete_structured", None)
+    monkeypatch.setattr(core_bridge, "core_get_settings", EnvSettings)
     yield
 
 

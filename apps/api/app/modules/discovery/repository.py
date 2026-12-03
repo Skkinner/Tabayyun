@@ -80,7 +80,9 @@ def list_interviews():
         rows = session.exec(select(DiscoveryInterviewRow)).all()
         result = []
         for row in rows:
-            result.append({"project_id": row.project_id, "finished": row.finished, "updated_at": row.updated_at})
+            result.append(
+                {"project_id": row.project_id, "finished": row.finished, "updated_at": row.updated_at}
+            )
         return result
 
 

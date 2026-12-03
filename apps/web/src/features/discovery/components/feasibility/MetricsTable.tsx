@@ -22,7 +22,7 @@ export function MetricsTable({ evaluations }: MetricsTableProps) {
       </h2>
       <div className="overflow-x-auto rounded-[10px] border border-border">
         <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-xs text-muted-foreground">
+          <thead className="bg-background text-xs text-muted">
             <tr>
               <th scope="col" className="px-3 py-2 text-start font-semibold">
                 {t('column.model')}
@@ -52,9 +52,13 @@ export function MetricsTable({ evaluations }: MetricsTableProps) {
                 <th scope="row" className="px-3 py-2 text-start font-medium" title={row.label}>
                   <span className="inline-flex flex-wrap items-center gap-2">
                     {t(`model.${row.model}`)}
-                    {row.isBaseline ? <span className={`${chipClass} border-border bg-muted text-muted-foreground`}>{t('baseline')}</span> : null}
+                    {row.isBaseline ? <span className={`${chipClass} border-border bg-background text-muted`}>{t('baseline')}</span> : null}
                     {row.isBest ? <span className={`${chipClass} border-primary/40 bg-accent text-accent-foreground`}>{t('best')}</span> : null}
-                    {row.illustrative ? <span className={`${chipClass} border-amber-600/50 text-amber-900`}>{t('illustrative')}</span> : null}
+                    {row.illustrative ? (
+                      <span className={`${chipClass} border-warning/50 text-warning`}>{t('illustrative')}</span>
+                    ) : (
+                      <span className={`${chipClass} border-border text-muted`}>{t('measured')}</span>
+                    )}
                   </span>
                 </th>
                 {metric === 'F1' ? (

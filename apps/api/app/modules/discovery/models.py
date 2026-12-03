@@ -1,5 +1,3 @@
-from typing import Optional
-
 from sqlmodel import Field, SQLModel
 
 
@@ -8,8 +6,8 @@ class DiscoveryMessageRow(SQLModel, table=True):
     id: str = Field(primary_key=True)
     project_id: str = Field(index=True)
     position: int
-    question_key: Optional[str] = None
-    prompt_version: Optional[str] = None
+    question_key: str | None = None
+    prompt_version: str | None = None
     data: str
     created_at: str
 
@@ -22,7 +20,7 @@ class DiscoveryProblemRow(SQLModel, table=True):
     status: str
     data: str
     updated_at: str
-    approval_request_id: Optional[str] = None
+    approval_request_id: str | None = None
 
 
 class DiscoveryInterviewRow(SQLModel, table=True):

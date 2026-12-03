@@ -1,12 +1,15 @@
-from typing import Literal, Optional
+from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
 
 from app.modules.discovery.core_bridge import CamelModel
 
 DataOrigin = Literal["simulated", "computed", "user", "ai"]
 Locale = Literal["en", "ar"]
-AiTask = Literal["forecasting", "classification", "regression", "clustering", "rule_based", "automation", "unknown"]
+AiTask = Literal[
+    "forecasting", "classification", "regression", "clustering", "rule_based", "automation", "unknown"
+]
 MessageRole = Literal["agent", "user"]
 MessageKind = Literal["question", "answer", "clarification", "summary"]
 ProblemStatus = Literal["draft", "approved", "needs_review"]
@@ -37,14 +40,16 @@ ModelName = Literal[
 
 
 class ProjectContext(CamelModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="ignore")
+
     id: str
     name: str = ""
     organization: str = ""
     industry: str = ""
     initial_problem: str = ""
     desired_outcome: str = ""
-    notes: Optional[str] = None
-    demo: Optional[Literal["A", "C"]] = None
+    notes: str | None = None
+    demo: Literal["A", "C"] | None = None
 
 
 class ProblemStatementFields(CamelModel):
@@ -56,7 +61,7 @@ class ProblemStatementFields(CamelModel):
     decision_frequency: str = ""
     success_criteria: list[str] = Field(default_factory=list)
     potential_ai_task: AiTask = "unknown"
-    target_variable: Optional[str] = None
+    target_variable: str | None = None
     stakeholders: list[str] = Field(default_factory=list)
     pain_points: list[str] = Field(default_factory=list)
     business_impact: str = ""
@@ -71,34 +76,34 @@ class ProblemStatement(ProblemStatementFields):
     missing_information: list[str] = Field(default_factory=list)
     initial_recommendation: str = ""
     status: ProblemStatus = "draft"
-    approved_at: Optional[str] = None
+    approved_at: str | None = None
     origin: DataOrigin = "simulated"
 
 
 class ProblemPatch(CamelModel):
-    version: Optional[int] = None
-    business_objective: Optional[str] = None
-    decision_maker: Optional[str] = None
-    decision_to_improve: Optional[str] = None
-    current_process: Optional[str] = None
-    constraints: Optional[list[str]] = None
-    decision_frequency: Optional[str] = None
-    success_criteria: Optional[list[str]] = None
-    potential_ai_task: Optional[AiTask] = None
-    target_variable: Optional[str] = None
-    stakeholders: Optional[list[str]] = None
-    pain_points: Optional[list[str]] = None
-    business_impact: Optional[str] = None
-    summary: Optional[str] = None
-    assumptions: Optional[list[str]] = None
-    missing_information: Optional[list[str]] = None
-    initial_recommendation: Optional[str] = None
+    version: int | None = None
+    business_objective: str | None = None
+    decision_maker: str | None = None
+    decision_to_improve: str | None = None
+    current_process: str | None = None
+    constraints: list[str] | None = None
+    decision_frequency: str | None = None
+    success_criteria: list[str] | None = None
+    potential_ai_task: AiTask | None = None
+    target_variable: str | None = None
+    stakeholders: list[str] | None = None
+    pain_points: list[str] | None = None
+    business_impact: str | None = None
+    summary: str | None = None
+    assumptions: list[str] | None = None
+    missing_information: list[str] | None = None
+    initial_recommendation: str | None = None
 
 
 class ProblemVersion(CamelModel):
     version: int
     status: ProblemStatus
-    approved_at: Optional[str] = None
+    approved_at: str | None = None
     updated_at: str
     origin: DataOrigin
 
@@ -109,8 +114,8 @@ class InterviewMessage(CamelModel):
     role: MessageRole
     kind: MessageKind
     text: str
-    suggested_answers: Optional[list[str]] = None
-    fields_updated: Optional[list[FieldName]] = None
+    suggested_answers: list[str] | None = None
+    fields_updated: list[FieldName] | None = None
     created_at: str
     origin: DataOrigin
 
@@ -119,7 +124,7 @@ class InterviewRequest(CamelModel):
     action: Literal["start", "answer", "finish"] = "answer"
     text: str = ""
     locale: Locale = "en"
-    project: Optional[ProjectContext] = None
+    project: ProjectContext | None = None
 
 
 class InterviewProgress(CamelModel):
@@ -133,14 +138,14 @@ class InterviewProgress(CamelModel):
 class InterviewTurnResult(CamelModel):
     reply: InterviewMessage
     problem: ProblemStatement
-    user_message: Optional[InterviewMessage] = None
+    user_message: InterviewMessage | None = None
     progress: InterviewProgress
     finished: bool
 
 
 class InterviewState(CamelModel):
     messages: list[InterviewMessage]
-    problem: Optional[ProblemStatement] = None
+    problem: ProblemStatement | None = None
     progress: InterviewProgress
     finished: bool
 
@@ -150,7 +155,7 @@ class ModelEvaluation(CamelModel):
     label: str
     metric: Literal["MAE", "MAPE", "F1"]
     value: float
-    delta_vs_naive: Optional[float] = None
+    delta_vs_naive: float | None = None
     illustrative: bool
 
 
@@ -205,7 +210,7 @@ class DiagnosticReport(CamelModel):
     locale: Locale
     status: Literal["draft", "approved"]
     generated_at: str
-    approved_at: Optional[str] = None
+    approved_at: str | None = None
     origin: DataOrigin
     sections: list[ReportSection]
 
@@ -214,7 +219,7 @@ class ModuleSummary(CamelModel):
     module: Literal["discovery", "data", "wmw"]
     active: int
     pending_reviews: int
-    last_activity_at: Optional[str] = None
+    last_activity_at: str | None = None
 
 
 class FieldPatch(BaseModel):

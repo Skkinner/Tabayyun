@@ -6,7 +6,7 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
   const { id } = await params;
   const t = await getTranslations('discovery');
   return (
-    <ModuleShell title={t('interview.title')}>
+    <ModuleShell title={t('interview.title')} description={t('interview.description')}>
       <InterviewScreen projectId={id} />
     </ModuleShell>
   );

@@ -30,7 +30,11 @@ def retrieve(query, k=3, directory=None, folder=None):
         item = chunks[position]
         results.append(
             Snippet(
-                text=item.text, source=item.source, page=item.page, score=round(float(score), 4), chunk_id=item.chunk_id
+                text=item.text,
+                source=item.source,
+                page=item.page,
+                score=round(float(score), 4),
+                chunk_id=item.chunk_id,
             )
         )
     return results
@@ -41,4 +45,9 @@ def status(directory=None, folder=None):
         index, chunks, meta = ensure_index(directory, folder)
     except Exception as error:
         return {"ready": False, "reason": str(error)}
-    return {"ready": index.ntotal > 0, "documents": meta["documents"], "chunks": meta["chunks"], "model": meta["model"]}
+    return {
+        "ready": index.ntotal > 0,
+        "documents": meta["documents"],
+        "chunks": meta["chunks"],
+        "model": meta["model"],
+    }
