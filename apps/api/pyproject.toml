@@ -77,8 +77,10 @@ dependencies = [
     "sqlmodel>=0.0.22",
     "psycopg[binary]>=3.2",
     "python-multipart>=0.0.12",
-    "anthropic>=0.40",
+    "anthropic>=2.15",
     "ollama>=0.4",
+    # LLM gateway image helper (resize, PII blur) for vision calls.
+    "pillow>=11",
 ]
 
 [project.optional-dependencies]

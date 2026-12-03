@@ -6401,6 +6401,7 @@ dependencies = [
     { name = "anthropic" },
     { name = "fastapi" },
     { name = "ollama" },
+    { name = "pillow" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic" },
     { name = "pydantic-settings" },
@@ -6452,7 +6453,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "anthropic", specifier = ">=0.40" },
+    { name = "anthropic", specifier = ">=2.15" },
     { name = "autogluon-tabular", marker = "extra == 'ml'" },
     { name = "camel-tools", marker = "extra == 'modules'" },
     { name = "faiss-cpu", marker = "extra == 'modules'" },
@@ -6466,6 +6467,7 @@ requires-dist = [
     { name = "pandas", marker = "extra == 'modules'" },
     { name = "pandera", marker = "extra == 'modules'" },
     { name = "pdfplumber", marker = "extra == 'modules'" },
+    { name = "pillow", specifier = ">=11" },
     { name = "playwright", marker = "extra == 'modules'" },
     { name = "presidio-analyzer", marker = "extra == 'modules'" },
     { name = "presidio-anonymizer", marker = "extra == 'modules'" },
