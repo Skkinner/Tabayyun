@@ -455,5 +455,75 @@
       "rejectedAlready": "You rejected this version.",
       "toResults": "See results"
     }
+  },
+  "results": {
+    "heading": "Automation results",
+    "backToWorkspace": "Back to workspace",
+    "pending": {
+      "title": "No decision yet",
+      "body": "Test the script in the lab and approve or reject it to see the results.",
+      "action": "Open the lab"
+    },
+    "summary": {
+      "verdict": "Script v{version}: {matched} of {total} rows matched the expected output.",
+      "noRun": "Script v{version} was not tested."
+    },
+    "duration": {
+      "manual": "By hand",
+      "automated": "By the script",
+      "validated": "Rows validated",
+      "minPerDay": "{m} min/day",
+      "manualNote": "{s} s per item, from your inputs",
+      "perItem": "{s} s per item",
+      "measured": "Measured",
+      "simulated": "Simulated",
+      "rowsMatched": "matched the expected output"
+    },
+    "beforeAfter": {
+      "title": "Before and after",
+      "before": "Before: {count, plural, one {# manual step} other {# manual steps}}",
+      "after": "After: {count, plural, one {# step} other {# steps}}",
+      "provide": "Put in place: {x}",
+      "scriptDoes": "{name} does {count, plural, one {# step} other {# steps}} automatically",
+      "check": "Check: {x}",
+      "script": "Automated",
+      "you": "You"
+    },
+    "validation": {
+      "title": "Validation",
+      "check": "Check",
+      "result": "Result",
+      "rows": "Rows compared",
+      "matched": "Rows matching",
+      "mismatches": "Rows different",
+      "simulated": "Simulated run: these are sample numbers, not a real comparison."
+    },
+    "savings": {
+      "title": "Weekly time saved",
+      "estimated": "Estimated",
+      "estimatedNote": "From the calculator (time removed %).",
+      "measuredLabel": "From the test run",
+      "simulatedLabel": "From the simulated run",
+      "measuredNote": "Manual time minus the script's time, at your daily volume.",
+      "hoursPerWeek": "{h} h/week"
+    },
+    "next": {
+      "title": "What to do next",
+      "runReal": "Run the test in the real sandbox before relying on these numbers.",
+      "fixMismatches": "Fix the rows that did not match, then test again.",
+      "copyFirst": "Use the script on a copy of your files for the first week and compare with your manual work.",
+      "keepScript": "Keep the downloaded script with your team's files so others can reuse it."
+    },
+    "history": {
+      "title": "Approval history",
+      "empty": "No decisions yet.",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "downloads": {
+      "title": "Downloads",
+      "script": "Script ({name})",
+      "results": "Results (.json)"
+    }
   }
 }

@@ -1,73 +1,54 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/results/ValidationTable.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.6.2 Automation lab and results UI (P0, 3 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec – Sun 6 Dec 2026 (Days 5–6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: ValidationTable — Rows matched (e.g. 120/120) and mismatches. Used on
- *   /automations/[id]/results (Automation results).
- *
- * Responsibilities:
- *   - Rows matched (e.g. 120/120) and mismatches.
- *   - Page context (P18): Summarize what was automated, how well, and what to do next.
- *
- * Implementation Steps:
- *   1. Define ValidationTableProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Rows matched (e.g. 120/120) and mismatches.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function ValidationTable(props: ValidationTableProps)
- *
- * Dependencies:
- *   - [WBS 4.6.2 depends on] 4.6.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.6.2] Measured duration shown separately from estimate.
- *   - [Page spec P18] Estimated vs measured (simulated) shown; approval history; recommendations.
- *
- * Testing Instructions:
- *   - [WBS 4.6.2] Component tests.
- *   - Component test for ValidationTable: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
- */
+'use client';
+/** ValidationTable — how the script's output compared with the expected file. WBS 4.6.2. Owner: Member 4. */
+import { useLocale, useTranslations } from 'next-intl';
+import type { AutomationTestResult } from '@/contracts/watch-me-work';
+
+export function ValidationTable({ run }: { run: AutomationTestResult }) {
+  const t = useTranslations('wmw.results.validation');
+  const locale = useLocale();
+  const fmt = new Intl.NumberFormat(locale === 'ar' ? 'ar-SA-u-nu-latn' : 'en', { maximumFractionDigits: 1 });
+  const matched = Math.max(0, run.rowsCompared - run.mismatches);
+  const pct = run.rowsCompared ? (matched / run.rowsCompared) * 100 : 0;
+  return (
+    <section aria-labelledby="wmw-validation-title" className="flex flex-col gap-2 rounded-xl border border-border p-4">
+      <h2 id="wmw-validation-title" className="font-semibold">
+        {t('title')}
+      </h2>
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-border text-xs text-muted">
+            <th scope="col" className="py-1.5 text-start font-normal">
+              {t('check')}
+            </th>
+            <th scope="col" className="py-1.5 text-end font-normal">
+              {t('result')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="border-b border-border">
+            <th scope="row" className="py-1.5 text-start font-normal">
+              {t('rows')}
+            </th>
+            <td className="py-1.5 text-end font-semibold tabular-nums">{fmt.format(run.rowsCompared)}</td>
+          </tr>
+          <tr className="border-b border-border">
+            <th scope="row" className="py-1.5 text-start font-normal">
+              {t('matched')}
+            </th>
+            <td className="py-1.5 text-end font-semibold tabular-nums text-success">
+              {fmt.format(matched)} ({fmt.format(pct)}%)
+            </td>
+          </tr>
+          <tr>
+            <th scope="row" className="py-1.5 text-start font-normal">
+              {t('mismatches')}
+            </th>
+            <td className={`py-1.5 text-end font-semibold tabular-nums ${run.mismatches ? 'text-error' : ''}`}>{fmt.format(run.mismatches)}</td>
+          </tr>
+        </tbody>
+      </table>
+      {run.simulated && <p className="text-xs text-warning">{t('simulated')}</p>}
+    </section>
+  );
+}
