@@ -91,6 +91,8 @@ highlight is still a new step, as in Demo B "invoice number selected"):
 estimate. The recordings are synthetic: flat colours, no real fonts, no window animations,
 no notifications. A step shorter than 1 s cannot be seen at 1 fps sampling. Before relying on
 these numbers, record a few real routines (WBS 5.4.5 uses GUI-World / VideoGUI subsets).
+On 20 real GUI-World desktop recordings the same scan finds only 37 % of labelled actions, mostly
+because of the short-screen rule; see [gui-benchmarks.md](gui-benchmarks.md).
 
 ## 2. Analysis step accuracy (7 input combinations)
 

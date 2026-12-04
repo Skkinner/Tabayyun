@@ -1,0 +1,643 @@
+{
+  "dataset": "ONE-Lab/GUI-World",
+  "split": "benchmark / Annotation/benchmark/software.jsonl",
+  "selection": "single-app, 3-12 keyframes, random.Random(545).sample(·, 20)",
+  "tasks": [
+    {
+      "id": "software/155.mp4",
+      "system": "Windows",
+      "app": [
+        "Notion"
+      ],
+      "goal": "View the content of the page list.",
+      "keyframes": [
+        {
+          "frame": 67,
+          "subGoal": "Create a new custom button."
+        },
+        {
+          "frame": 133,
+          "subGoal": "Adjust custom button position"
+        },
+        {
+          "frame": 157,
+          "subGoal": "Slide to view more options."
+        },
+        {
+          "frame": 255,
+          "subGoal": "Slide to view more options."
+        },
+        {
+          "frame": 426,
+          "subGoal": "Collapse the list"
+        },
+        {
+          "frame": 487,
+          "subGoal": "Expand the list"
+        }
+      ]
+    },
+    {
+      "id": "software/173.mp4",
+      "system": "Windows",
+      "app": [
+        "Atom"
+      ],
+      "goal": "Create a python file named test.py in the work directory.",
+      "keyframes": [
+        {
+          "frame": 159,
+          "subGoal": "Right-click on the work folder to expand the operation submenu."
+        },
+        {
+          "frame": 240,
+          "subGoal": "Click \"new file\" to create a new file."
+        },
+        {
+          "frame": 427,
+          "subGoal": "Name the new file as test.py."
+        },
+        {
+          "frame": 416,
+          "subGoal": "Press enter to confirm the creation of the new file test.py."
+        }
+      ]
+    },
+    {
+      "id": "software/181.mp4",
+      "system": "macOS",
+      "app": [
+        "Android Studio"
+      ],
+      "goal": "Add Virtual Device",
+      "keyframes": [
+        {
+          "frame": 155,
+          "subGoal": "Click to view the settings of Virtual Devices."
+        },
+        {
+          "frame": 305,
+          "subGoal": "Click to select the device named Daniel."
+        },
+        {
+          "frame": 567,
+          "subGoal": "Move the mouse to the upper left corner and add a Virtual Device."
+        }
+      ]
+    },
+    {
+      "id": "software/271.mp4",
+      "system": "macOS",
+      "app": [
+        "eclipse"
+      ],
+      "goal": "Move the Javadocs window",
+      "keyframes": [
+        {
+          "frame": 97,
+          "subGoal": "Move the mouse to the bottom left corner and click on Javadoc."
+        },
+        {
+          "frame": 181,
+          "subGoal": "Click on Problems"
+        },
+        {
+          "frame": 220,
+          "subGoal": "Click the cancel arrow in the upper right corner of the Problems."
+        },
+        {
+          "frame": 35,
+          "subGoal": "Long press Javadoc"
+        },
+        {
+          "frame": 93,
+          "subGoal": "Drag Javadocs to the center of the screen."
+        },
+        {
+          "frame": 209,
+          "subGoal": "Long press Javadocs"
+        },
+        {
+          "frame": 311,
+          "subGoal": "Drag the Javadocs back to the bottom window."
+        }
+      ]
+    },
+    {
+      "id": "software/272.mp4",
+      "system": "macOS",
+      "app": [
+        "macOS System"
+      ],
+      "goal": "Open the eclipse-workspace folder.",
+      "keyframes": [
+        {
+          "frame": 64,
+          "subGoal": "Click on Finder to open the Finder page."
+        },
+        {
+          "frame": 162,
+          "subGoal": "Click on \"Users\" to enter the \"Users\" folder."
+        },
+        {
+          "frame": 191,
+          "subGoal": "Click on \"home\" to enter the \"home\" folder."
+        },
+        {
+          "frame": 242,
+          "subGoal": "Click on eclipse-workspace to enter the folder."
+        }
+      ]
+    },
+    {
+      "id": "software/281.mp4",
+      "system": "Windows",
+      "app": [
+        "Rstudio"
+      ],
+      "goal": "Run the selected portion of the code.",
+      "keyframes": [
+        {
+          "frame": 189,
+          "subGoal": "Selected content in a specific area"
+        },
+        {
+          "frame": 212,
+          "subGoal": "Select \"Code\" and enter the code submenu."
+        },
+        {
+          "frame": 269,
+          "subGoal": "Click \"Run Selected Line(s)\" to run the selected portion of the code."
+        }
+      ]
+    },
+    {
+      "id": "software/282.mp4",
+      "system": "Windows",
+      "app": [
+        "RStudio"
+      ],
+      "goal": "Clear all charts",
+      "keyframes": [
+        {
+          "frame": 62,
+          "subGoal": "Click \"previous plot\" to view the previous output graph."
+        },
+        {
+          "frame": 180,
+          "subGoal": "Click to clear all charts."
+        },
+        {
+          "frame": 214,
+          "subGoal": "Click \"yes\" to confirm clearing all charts."
+        }
+      ]
+    },
+    {
+      "id": "software/342.mp4",
+      "system": "Windows",
+      "app": [
+        "Logisim"
+      ],
+      "goal": "Test circuit",
+      "keyframes": [
+        {
+          "frame": 162,
+          "subGoal": "Click the gesture button to enter test mode."
+        },
+        {
+          "frame": 254,
+          "subGoal": "Click on the component to change the original state."
+        },
+        {
+          "frame": 329,
+          "subGoal": "Click on the component to change the original state."
+        },
+        {
+          "frame": 585,
+          "subGoal": "Click on the component to change the original state."
+        },
+        {
+          "frame": 663,
+          "subGoal": "Click on the component to change the original state."
+        },
+        {
+          "frame": 740,
+          "subGoal": "Click on the component to change the original state."
+        },
+        {
+          "frame": 850,
+          "subGoal": "Click on the component to change the original state."
+        },
+        {
+          "frame": 946,
+          "subGoal": "Click on the component to change the original state."
+        }
+      ]
+    },
+    {
+      "id": "software/351.mp4",
+      "system": "Windows",
+      "app": [
+        "Matlab"
+      ],
+      "goal": "Add the statement and run.",
+      "keyframes": [
+        {
+          "frame": 384,
+          "subGoal": "Students will analyze the novel's themes, characters, and literary devices to demonstrate their understanding."
+        },
+        {
+          "frame": 591,
+          "subGoal": "Display a yellow prompt box, select the required function."
+        },
+        {
+          "frame": 869,
+          "subGoal": "Complete the sentence"
+        }
+      ]
+    },
+    {
+      "id": "software/367.mp4",
+      "system": "Windows",
+      "app": [
+        "Zoom"
+      ],
+      "goal": "Adjust bar chart properties",
+      "keyframes": [
+        {
+          "frame": 28,
+          "subGoal": "View the meaning of the options."
+        },
+        {
+          "frame": 66,
+          "subGoal": "View the \"More Options\" of the bar chart properties."
+        },
+        {
+          "frame": 237,
+          "subGoal": "Open the \"Change Bar Chart Type\" menu."
+        },
+        {
+          "frame": 264,
+          "subGoal": "Change the bar chart type to \"horizontal bar chart\""
+        },
+        {
+          "frame": 291,
+          "subGoal": "Open the \"Change Bar Chart Type\" menu."
+        },
+        {
+          "frame": 315,
+          "subGoal": "Change the bar chart type to \"vertical bar chart\""
+        }
+      ]
+    },
+    {
+      "id": "software/3206.mp4",
+      "system": "Windows",
+      "app": [
+        "Kahoot!"
+      ],
+      "goal": "Understand the relevant content of Kahoot! software.",
+      "keyframes": [
+        {
+          "frame": 95,
+          "subGoal": "No operation"
+        },
+        {
+          "frame": 151,
+          "subGoal": "No operation"
+        },
+        {
+          "frame": 197,
+          "subGoal": "Scroll down the page to view the content that is not currently displayed."
+        },
+        {
+          "frame": 253,
+          "subGoal": "Scroll down the page to view the content that is not currently displayed."
+        },
+        {
+          "frame": 297,
+          "subGoal": "Scroll up to view the interface, then review the content above again."
+        }
+      ]
+    },
+    {
+      "id": "software/3354.mp4",
+      "system": "Windows",
+      "app": [
+        "Photoshop"
+      ],
+      "goal": "",
+      "keyframes": [
+        {
+          "frame": 64,
+          "subGoal": "Click the Layer button to display the secondary menu."
+        },
+        {
+          "frame": 94,
+          "subGoal": "Hover the mouse over the New button, the button turns blue, and a selection menu appears."
+        },
+        {
+          "frame": 142,
+          "subGoal": "The mouse hovers over the Background from Layer button in the selection menu, and the button turns blue."
+        },
+        {
+          "frame": 243,
+          "subGoal": "Click the \"Background from layer\" button to exit the menu."
+        },
+        {
+          "frame": 354,
+          "subGoal": "Click the OK button to exit the prompt box."
+        },
+        {
+          "frame": 403,
+          "subGoal": "Click the erase button in the left-hand toolbar."
+        },
+        {
+          "frame": 420,
+          "subGoal": "Click on the picture, drag the mouse, and paint in the picture."
+        },
+        {
+          "frame": 510,
+          "subGoal": "Use keyboard shortcuts to undo actions."
+        }
+      ]
+    },
+    {
+      "id": "software/3658.mp4",
+      "system": "Windows",
+      "app": [
+        "Facebook"
+      ],
+      "goal": "Change post",
+      "keyframes": [
+        {
+          "frame": 74,
+          "subGoal": "Hover the mouse over the button below to display the black tooltip box."
+        },
+        {
+          "frame": 100,
+          "subGoal": "Click the \"check in\" button to enter the \"Search for location\" interface."
+        },
+        {
+          "frame": 182,
+          "subGoal": "Click the return button to go back to the create post interface."
+        },
+        {
+          "frame": 256,
+          "subGoal": "Click the \"Add to your post\" button to enter the \"Add to your post\" interface."
+        },
+        {
+          "frame": 360,
+          "subGoal": "Click the back button to enter the create post interface."
+        },
+        {
+          "frame": 502,
+          "subGoal": "Click the Post button to complete the setup."
+        }
+      ]
+    },
+    {
+      "id": "software/3705.mp4",
+      "system": "Windows",
+      "app": [
+        "Scratch"
+      ],
+      "goal": "Attempt to add different extensions to the program.",
+      "keyframes": [
+        {
+          "frame": 23,
+          "subGoal": "Add the LEGO BOOST device to the program."
+        },
+        {
+          "frame": 98,
+          "subGoal": "Cancel addition"
+        },
+        {
+          "frame": 136,
+          "subGoal": "View the provided Extension."
+        },
+        {
+          "frame": 167,
+          "subGoal": "Add the LEGO Education WeDo 2.0 extension to the device."
+        },
+        {
+          "frame": 233,
+          "subGoal": "Cancel addition"
+        },
+        {
+          "frame": 260,
+          "subGoal": "View the provided Extension."
+        },
+        {
+          "frame": 325,
+          "subGoal": "Cancel addition"
+        }
+      ]
+    },
+    {
+      "id": "software/3844.mp4",
+      "system": "Windows",
+      "app": [
+        "Stellarium"
+      ],
+      "goal": "Shrink to observe the night sky with a wide angle.",
+      "keyframes": [
+        {
+          "frame": 69,
+          "subGoal": "Rotate the interface, observe the sky."
+        },
+        {
+          "frame": 202,
+          "subGoal": "Shrink the interface to view the stars with a wide angle."
+        },
+        {
+          "frame": 249,
+          "subGoal": "Shrink the interface to view the stars with a wide angle."
+        },
+        {
+          "frame": 305,
+          "subGoal": "Rotate the interface, observe the sky."
+        }
+      ]
+    },
+    {
+      "id": "software/4019.mp4",
+      "system": "Windows",
+      "app": [
+        "MATLAB"
+      ],
+      "goal": "",
+      "keyframes": [
+        {
+          "frame": 108,
+          "subGoal": "Hover the mouse over the upper right button of the Current Folder to display a prompt box."
+        },
+        {
+          "frame": 220,
+          "subGoal": "Edit document"
+        },
+        {
+          "frame": 265,
+          "subGoal": "Drag the mouse to highlight the text."
+        },
+        {
+          "frame": 657,
+          "subGoal": "Click the button in the upper right corner of the Current Folder to bring up the secondary menu."
+        },
+        {
+          "frame": 819,
+          "subGoal": "Hover over the Reports button to display the selection menu."
+        },
+        {
+          "frame": 888,
+          "subGoal": "Click the TODO/FIXME Report button to open the webpage."
+        }
+      ]
+    },
+    {
+      "id": "software/4095.mp4",
+      "system": "Windows",
+      "app": [
+        "stackoverflow"
+      ],
+      "goal": "Browse questions posted by users on the Stack Overflow platform, ask questions, answer questions, view code, and provide technical support.",
+      "keyframes": [
+        {
+          "frame": 115,
+          "subGoal": "View all company"
+        },
+        {
+          "frame": 269,
+          "subGoal": "Enter the search box"
+        },
+        {
+          "frame": 334,
+          "subGoal": "Search for companies related to open."
+        },
+        {
+          "frame": 433,
+          "subGoal": "Enter the Zeiss Group homepage."
+        },
+        {
+          "frame": 512,
+          "subGoal": "Follow the target company."
+        }
+      ]
+    },
+    {
+      "id": "software/4098.mp4",
+      "system": "Windows",
+      "app": [
+        "SAP"
+      ],
+      "goal": "Browse SAP official website and check SAP product details to obtain products.",
+      "keyframes": [
+        {
+          "frame": 36,
+          "subGoal": "View all SAP products."
+        },
+        {
+          "frame": 84,
+          "subGoal": "View products related to AI."
+        },
+        {
+          "frame": 244,
+          "subGoal": "Start using SAP ai copilot."
+        },
+        {
+          "frame": 368,
+          "subGoal": "Close the window."
+        },
+        {
+          "frame": 430,
+          "subGoal": "Browse the webpage"
+        },
+        {
+          "frame": 452,
+          "subGoal": "View content related to responsible AI."
+        },
+        {
+          "frame": 622,
+          "subGoal": "Browse the introduction"
+        },
+        {
+          "frame": 686,
+          "subGoal": "Obtain SAP handbook."
+        },
+        {
+          "frame": 868,
+          "subGoal": "Download target file"
+        }
+      ]
+    },
+    {
+      "id": "software/4118.mp4",
+      "system": "Windows",
+      "app": [
+        "gsmarena"
+      ],
+      "goal": "Browse technology digital news and electronic product reviews and information.",
+      "keyframes": [
+        {
+          "frame": 60,
+          "subGoal": "View opinions about mobile phones."
+        },
+        {
+          "frame": 193,
+          "subGoal": "View phone specifications."
+        },
+        {
+          "frame": 260,
+          "subGoal": "View phone photos"
+        },
+        {
+          "frame": 393,
+          "subGoal": "View phone photos"
+        },
+        {
+          "frame": 498,
+          "subGoal": "Compare with other phones"
+        },
+        {
+          "frame": 654,
+          "subGoal": "Search for other phones for comparison."
+        },
+        {
+          "frame": 759,
+          "subGoal": "Find phones related to Xiaomi."
+        },
+        {
+          "frame": 803,
+          "subGoal": "Select the target object."
+        }
+      ]
+    },
+    {
+      "id": "software/4462.mp4",
+      "system": "Windows",
+      "app": [
+        "windows system"
+      ],
+      "goal": "Instruct users on navigating the Windows operating system.",
+      "keyframes": [
+        {
+          "frame": 173,
+          "subGoal": "Highlight the sections requiring explanation."
+        },
+        {
+          "frame": 389,
+          "subGoal": "Demonstrate hovering as an example for a specific application."
+        },
+        {
+          "frame": 543,
+          "subGoal": "Please hover for an explanation."
+        },
+        {
+          "frame": 682,
+          "subGoal": "Return to the desktop."
+        }
+      ]
+    }
+  ]
+}
