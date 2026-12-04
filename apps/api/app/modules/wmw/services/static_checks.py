@@ -27,6 +27,8 @@ Profile = Literal["files", "web"]
 
 ALLOWED_ROOTS = ("/in", "/out")
 DEMO_FORM_ORIGIN = "http://127.0.0.1:8080"
+# First line of every desktop script (agents/desktopgen.py, WBS 4.6.5): never run by the server.
+DESKTOP_MARKER = "# TALI'A DESKTOP SCRIPT - RUN ON YOUR OWN COMPUTER ONLY"
 URL_SCHEMES = ("file:", "javascript:", "data:text/html", "about:")
 
 FORBIDDEN_CALLS = frozenset(

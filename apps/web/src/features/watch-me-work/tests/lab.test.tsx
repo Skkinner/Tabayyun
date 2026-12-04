@@ -131,4 +131,31 @@ describe('LabView', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(ar.lab.heading);
     expect(screen.getByLabelText(/^السكربت /).getAttribute('dir')).toBe('ltr');
   });
+
+  it('writes a desktop script for download only, with the local-run warning (WBS 4.6.5)', async () => {
+    const D = L.desktop;
+    const create = vi.fn(() => 'blob:x');
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    wrap(<LabView workflowId="wf_demo_b" />);
+    fireEvent.click(await screen.findByRole('button', { name: D.generate }, WAIT));
+    expect(await screen.findByText(D.warningTitle, {}, WAIT)).toBeTruthy();
+    expect(screen.getByRole('note').textContent).toContain(D.notTested);
+    expect(screen.getByText(/RUN ON YOUR OWN COMPUTER ONLY/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /invoice_routine_desktop\.py/ }));
+    expect(click).toHaveBeenCalledOnce();
+    const blob = (create.mock.calls[0] as unknown as [Blob])[0];
+    expect(await blob.text()).toMatch(/^# TALI'A DESKTOP SCRIPT/);
+    // download only: it did not become the lab script, so nothing can send it to the sandbox
+    const lab = await svc.getLab('wf_demo_b');
+    expect(lab.ok && lab.data.script).toBeFalsy();
+    click.mockRestore();
+  });
+
+  it('shows the desktop panel in Arabic', async () => {
+    await withScript();
+    wrap(<LabView workflowId="wf_demo_b" />, 'ar');
+    fireEvent.click(await screen.findByRole('button', { name: ar.lab.desktop.generate }, WAIT));
+    expect(await screen.findByText(ar.lab.desktop.warningTitle, {}, WAIT)).toBeTruthy();
+  });
 });

@@ -90,6 +90,8 @@ export interface WmwService {
   getOpportunities(id: ID): Promise<ApiResponse<AutomationOpportunity[]>>;
   generateScript(id: ID): Promise<ApiResponse<AutomationScript>>;
   testScript(scriptId: ID): Promise<ApiResponse<AutomationTestResult>>;
+  /** pyautogui script for desktop-only apps: download only, never run by Tali'a (WBS 4.6.5). */
+  generateDesktopScript(id: ID): Promise<ApiResponse<AutomationScript>>;
   /** Latest script, its last run, the sample files and past decisions. */
   getLab(workflowId: ID): Promise<ApiResponse<LabState>>;
   getScript(scriptId: ID): Promise<ApiResponse<AutomationScript>>;

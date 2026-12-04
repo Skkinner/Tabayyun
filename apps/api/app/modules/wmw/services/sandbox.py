@@ -35,7 +35,7 @@ from typing import Literal
 
 from .. import stubs
 from ..schemas import AutomationScript, AutomationTestResult, LogLine
-from .static_checks import Profile, check_script
+from .static_checks import DESKTOP_MARKER, Profile, check_script
 
 DEFAULT_IMAGE = "talia-sandbox:dev"
 DEFAULT_WEB_IMAGE = "talia-sandbox-web:dev"
@@ -171,6 +171,9 @@ def execute(
     cfg = config or SandboxConfig()
     logs: list[LogLine] = []
 
+    if DESKTOP_MARKER in code:  # WBS 4.6.5: desktop scripts run only on the employee's computer
+        _log(logs, "error", "Desktop scripts are never run on the server; download it and run it yourself.")
+        return RunResult(status="rejected", exit_code=None, duration_sec=0.0, logs=logs)
     violations = check_script(code, profile)
     if violations:
         for v in violations:

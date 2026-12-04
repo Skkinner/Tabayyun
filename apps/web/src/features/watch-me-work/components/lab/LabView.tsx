@@ -16,6 +16,7 @@ import { getWmwService, type ApprovalRecord, type LabSamples } from '../../servi
 import { fieldCls } from '../input/TextDescriptionInput';
 import { EmptyState, ErrorState, OriginBadge, Skeleton, useErrorText } from '../states';
 import { CodeViewer } from './CodeViewer';
+import { DesktopScriptPanel } from './DesktopScriptPanel';
 import { ComparisonTable } from './ComparisonTable';
 import { InputFilePicker } from './InputFilePicker';
 import { LibraryList } from './LibraryList';
@@ -268,6 +269,10 @@ export function LabView({ workflowId }: { workflowId: string }) {
             )}
           </footer>
         </>
+      )}
+
+      {(view || (load.state === 'noScript' && load.workflow.steps.length > 0)) && (
+        <DesktopScriptPanel workflowId={workflowId} />
       )}
     </div>
   );

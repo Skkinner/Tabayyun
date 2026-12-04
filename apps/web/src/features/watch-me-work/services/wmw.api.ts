@@ -74,6 +74,8 @@ export const wmwApiService: WmwService = {
     apiFetch<AutomationOpportunity[]>(`/api/workflows/${encodeURIComponent(id)}/opportunities`),
   generateScript: (id: ID) =>
     apiFetch<AutomationScript>(`/api/workflows/${encodeURIComponent(id)}/script`, { method: 'POST' }),
+  generateDesktopScript: (id: ID) =>
+    apiFetch<AutomationScript>(`/api/workflows/${encodeURIComponent(id)}/desktop-script`, { method: 'POST' }),
   testScript: (scriptId: ID) =>
     apiFetch<AutomationTestResult>(`/api/scripts/${encodeURIComponent(scriptId)}/test`, { method: 'POST' }),
   getLab: (workflowId: ID) => apiFetch<LabState>(`/api/workflows/${encodeURIComponent(workflowId)}/lab`),

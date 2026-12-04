@@ -35,6 +35,7 @@ from app.core.errors import AppError as CoreAppError
 
 from . import public, stubs
 from .agents import analysis as analysis_agent
+from .agents import desktopgen as desktopgen_agent
 from .agents import opportunities as opportunities_agent
 from .agents import scriptgen as scriptgen_agent
 from .schemas import (
@@ -343,6 +344,17 @@ def generate_script(workflow_id: str, session: Session = SessionDep):
         expected_output=inp.text.expected_output if inp and inp.text else None,
     )
     scripts_service.save(session, script, workflow_id)
+    return _envelope_ok(script.dump(), _mock_origin())
+
+
+@router.post("/workflows/{workflow_id}/desktop-script")
+def generate_desktop_script(workflow_id: str, session: Session = SessionDep):
+    """pyautogui script for desktop-only apps (WBS 4.6.5): returned for download only.
+
+    It is not saved as the lab script and is never run here: the employee reads it and runs it
+    on their own computer.
+    """
+    script = desktopgen_agent.generate_desktop_script(wf.get(session, workflow_id), f"opp_{workflow_id}")
     return _envelope_ok(script.dump(), _mock_origin())
 
 

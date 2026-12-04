@@ -25,6 +25,7 @@ import analysisTextScreens from '../mocks/analysis.text-screens.json';
 import analysisTextVideo from '../mocks/analysis.text-video.json';
 import analysisVideo from '../mocks/analysis.video.json';
 import opportunityFixture from '../mocks/opportunity.demo_b.json';
+import desktopFixture from '../mocks/script.desktop.json';
 import scriptFixture from '../mocks/script.demo_b.json';
 import runFailed from '../mocks/test-run.failed.json';
 import runPassed from '../mocks/test-run.passed.json';
@@ -231,6 +232,14 @@ export const wmwMockService: WmwService = {
     const script = { ...clone(scriptFixture as AutomationScript), id: `scr_${Math.random().toString(36).slice(2, 10)}`, opportunityId: `opp_${id}` };
     scripts.set(script.id, { workflowId: id, script });
     return later(ok(clone(script)), 900);
+  },
+
+  async generateDesktopScript(id: ID) {
+    const w = find(id);
+    if (!w) return later(fail<AutomationScript>('NOT_FOUND', 'Workflow not found'));
+    if (!w.steps.length) return later(fail<AutomationScript>('INSUFFICIENT_DATA', 'Confirm the steps first'));
+    // Download only: not stored as the lab script, never "run".
+    return later(ok({ ...clone(desktopFixture as AutomationScript), opportunityId: `opp_${id}` }), 700);
   },
 
   async testScript(scriptId: ID) {
