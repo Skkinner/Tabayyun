@@ -226,6 +226,20 @@ def test_reconnect_replays_missed_events(client, monkeypatch):
     assert [d["id"] for d in data_frames(body)] == [missed1.id, missed2.id]
 
 
+def test_last_event_id_query_param_replays_like_the_header(client, monkeypatch):
+    """A client-side reconnect (new EventSource, no custom headers) passes ?lastEventId=."""
+    monkeypatch.setattr(events_router, "MAX_STREAM_SECONDS", 0.3)
+    pid = make_project(client)
+    seen, missed = (
+        events.emit(events.new_event("profiling", f"Q {i}", "running", project_id=pid)) for i in range(2)
+    )
+
+    params = {"projectId": pid, "lastEventId": seen.id}
+    with client.stream("GET", "/api/events/stream", params=params) as response:
+        body = response.read().decode()
+    assert [d["id"] for d in data_frames(body)] == [missed.id]
+
+
 # ── Real server: latency and disconnect ──────────────────────────────────────
 
 

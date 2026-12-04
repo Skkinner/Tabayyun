@@ -54,6 +54,7 @@ Found while turning the plan into the repository skeleton. They are documented, 
 - **Issue:** One variable name is given but switching is per module.
 - **Suggested handling (needs owner decision):** Decide names (e.g. one variable per module or a comma list) in lib/api.ts and .env.example.
 - **Owner to decide:** M1
+- **Decision (M1, Fri 4 Dec, WBS 1.3.3):** `NEXT_PUBLIC_DATA_SOURCE_PLATFORM | _DISCOVERY | _DATA | _WMW` override `NEXT_PUBLIC_DATA_SOURCE`; unset or invalid values fall back to it, then to `mock`. Read with `dataSource(module)` from `apps/web/src/lib/api.ts`; base URL is `NEXT_PUBLIC_API_BASE_URL`. **Resolved.**
 
 ## Q08. Module summary endpoint paths
 
