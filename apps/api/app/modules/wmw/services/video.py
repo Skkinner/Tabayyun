@@ -41,8 +41,9 @@ MAX_KEYFRAMES = 30
 MAX_SEGMENTS = 1000  # memory bound: one PNG per segment
 SCAN_WIDTH = 320
 PIXEL_DELTA = 26  # of 255: a pixel "moved" when a colour channel changes by more than ~10 %
-CHANGED_FRACTION = 0.003  # share of moved pixels that makes a new screen
-MIN_SEGMENT_SEC = 1.0  # shorter segments are transitions (menus flashing, redraws)
+CHANGED_FRACTION = 0.003  # share of moved pixels between two samples that makes a new screen
+DRIFT_FRACTION = 0.05  # gradual change (typing, slow scrolling) splits only when this large
+MIN_SEGMENT_SEC = 1.0  # screens seen this long or less are transitions (menus flashing, redraws)
 STATE_SIZE = (32, 18)
 STATE_DISTANCE = 0.02  # mean colour difference (0–1): Demo B same screen ≤ 0.008, other app ≥ 0.028
 
@@ -118,6 +119,7 @@ def _segments(path: Path, sample_fps: float) -> tuple[list[Segment], float, int]
 
     segments: list[Segment] = []
     ref_small = None  # small copy of the first frame of the current segment
+    prev_small = None  # small copy of the previous sample
     seg_start = 0.0
     last_frame = None
     last_frame_t = 0.0
@@ -149,15 +151,21 @@ def _segments(path: Path, sample_fps: float) -> tuple[list[Segment], float, int]
                 frame, (SCAN_WIDTH, max(1, round(h * SCAN_WIDTH / w))), interpolation=cv2.INTER_AREA
             )
             if ref_small is None:
-                ref_small, seg_start = small, t
+                ref_small, prev_small, seg_start = small, small, t
             else:
                 # Any colour channel counts, so a change of colour alone is still a change.
-                moved = float(np.mean(cv2.absdiff(small, ref_small).max(axis=2) > PIXEL_DELTA))
-                if moved > CHANGED_FRACTION:
+                def moved(a, b) -> float:
+                    return float(np.mean(cv2.absdiff(a, b).max(axis=2) > PIXEL_DELTA))
+
+                # A new screen is a jump between two samples (a click, a highlight, a window).
+                # Typing or slow scrolling changes a little per sample; it splits only when the
+                # screen has drifted far from where the segment started.
+                if moved(small, prev_small) > CHANGED_FRACTION or moved(small, ref_small) > DRIFT_FRACTION:
                     close(t)
                     if len(segments) >= MAX_SEGMENTS:
                         break
                     ref_small, seg_start = small, t
+                prev_small = small
             last_frame, last_frame_t = frame, t
     finally:
         cap.release()
@@ -169,16 +177,28 @@ def _segments(path: Path, sample_fps: float) -> tuple[list[Segment], float, int]
 
 
 def _drop_transitions(segments: list[Segment], min_sec: float) -> list[Segment]:
-    """Fold very short segments into their neighbour so a flashing menu is not a step."""
+    """Fold transitions into the next screen so a flashing menu is not a step.
+
+    A transition is a screen seen for at most ``min_sec`` (one sample at 1 fps): a menu or a
+    dialog that flashes while the user moves to the next screen. It joins the segment after it
+    (the screen it leads to); at the very end it joins the one before.
+    """
     out: list[Segment] = []
+    carry: float | None = None  # start of transitions waiting for the next real screen
     for s in segments:
-        if s.seconds < min_sec and out:
-            out[-1].end_sec = s.end_sec
+        if s.seconds <= min_sec + 1e-6:
+            carry = s.start_sec if carry is None else carry
             continue
-        if out and out[-1].seconds < min_sec:  # a short first segment folds forward
-            s.start_sec = out[-1].start_sec
-            out.pop()
+        if carry is not None:
+            s.start_sec = carry
+            carry = None
         out.append(s)
+    if carry is not None:
+        if out:
+            out[-1].end_sec = segments[-1].end_sec
+        else:  # nothing but transitions: keep the longest as the only screen
+            out = [max(segments, key=lambda x: x.seconds)]
+            out[0].start_sec, out[0].end_sec = segments[0].start_sec, segments[-1].end_sec
     return out
 
 
