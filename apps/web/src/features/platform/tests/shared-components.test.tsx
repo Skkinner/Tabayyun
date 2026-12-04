@@ -486,7 +486,7 @@ describe("HumanApprovalPanel", () => {
 
   it("posts to the decide endpoint by default", async () => {
     const decided = { ...baseRequest, status: "answered" as const, answer: "zero" };
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, data: decided }) });
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true, data: decided, origin: "user", requestId: "r1" })));
     vi.stubGlobal("fetch", fetchMock);
     try {
       renderIn("en", <HumanApprovalPanel request={baseRequest} />);
