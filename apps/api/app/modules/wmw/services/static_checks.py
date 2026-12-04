@@ -9,7 +9,9 @@ contains a script. Rules:
 * every import must be a top-level module in sandbox/allowlist.txt for the profile;
 * no dynamic code or import: eval, exec, compile, __import__, globals, vars, breakpoint…;
 * no dunder attribute access used for sandbox escapes (__subclasses__, __globals__…);
-* literal file paths passed to open()/Path() must live under /in or /out.
+* literal file paths passed to open()/Path() must live under /in or /out;
+* web profile (WBS 4.6.3): every URL literal must point at the local demo form
+  (http://127.0.0.1:8080, served inside the container) — never an external site.
 """
 
 from __future__ import annotations
@@ -24,6 +26,8 @@ from typing import Literal
 Profile = Literal["files", "web"]
 
 ALLOWED_ROOTS = ("/in", "/out")
+DEMO_FORM_ORIGIN = "http://127.0.0.1:8080"
+URL_SCHEMES = ("file:", "javascript:", "data:text/html", "about:")
 
 FORBIDDEN_CALLS = frozenset(
     {
@@ -68,7 +72,7 @@ PATH_CALLS = frozenset({"open", "Path", "PurePath", "PosixPath"})
 
 @dataclass(frozen=True)
 class Violation:
-    rule: Literal["syntax", "import", "call", "attribute", "path"]
+    rule: Literal["syntax", "import", "call", "attribute", "path", "url"]
     message: str
     line: int
 
@@ -119,6 +123,14 @@ def _path_allowed(value: str) -> bool:
     return any(norm == PurePosixPath(r) or PurePosixPath(r) in norm.parents for r in ALLOWED_ROOTS)
 
 
+def url_allowed(value: str) -> bool:
+    """Web profile: a string that looks like a URL must stay on the local demo form."""
+    text = value.strip().lower()
+    if "://" not in text and not text.startswith(URL_SCHEMES):
+        return True
+    return text == DEMO_FORM_ORIGIN or text.startswith(DEMO_FORM_ORIGIN + "/")
+
+
 def check_script(code: str, profile: Profile = "files", allowlist_path: str | None = None) -> list[Violation]:
     """Return every rule violation in ``code``; an empty list means the script may run."""
     try:
@@ -156,5 +168,14 @@ def check_script(code: str, profile: Profile = "files", allowlist_path: str | No
             out.append(Violation("attribute", f"Access to '{node.attr}' is not allowed", node.lineno))
         elif isinstance(node, ast.Name) and node.id in {"__builtins__", "__loader__", "__spec__"}:
             out.append(Violation("attribute", f"Access to '{node.id}' is not allowed", node.lineno))
+        elif (
+            profile == "web"
+            and isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and not url_allowed(node.value)
+        ):
+            shown = node.value if len(node.value) <= 60 else node.value[:57] + "..."
+            message = f"URL '{shown}' is not the local demo form ({DEMO_FORM_ORIGIN})"
+            out.append(Violation("url", message, node.lineno))
 
     return sorted(out, key=lambda v: (v.line, v.rule))

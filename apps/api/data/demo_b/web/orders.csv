@@ -1,0 +1,9 @@
+customer,email,product,quantity,delivery_date,notes
+Noura Al-Qahtani,noura.q@example.com,A4 paper (box),12,2026-12-08,Deliver to reception
+محمد العتيبي,m.otaibi@example.com,Printer toner,3,2026-12-09,الدور الثاني
+Sara Al-Harbi,sara.h@example.com,Office chair,2,2026-12-10,
+Faisal Al-Dosari,faisal.d@example.com,Desk lamp,5,2026-12-10,Call before delivery
+ريم الشهري,reem.s@example.com,Whiteboard markers,20,2026-12-11,ألوان متنوعة
+Khalid Al-Mutairi,khalid.m@example.com,A4 paper (box),30,2026-12-14,
+Lama Al-Ghamdi,lama.g@example.com,Printer toner,1,2026-12-15,Urgent
+عبدالله الزهراني,a.zahrani@example.com,Office chair,4,2026-12-16,مكتب ٣٠٤

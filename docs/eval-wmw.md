@@ -25,6 +25,7 @@ The script prints the tables below and writes `apps/api/app/modules/wmw/tests/ev
 | Analysis step accuracy, 7 input combinations | 6/6 steps for C1–C7 | **Mock fixtures — checks the harness, not a model** |
 | Script success, Demo B (10 invoices) | v1 **passed 9/10 rows**; after one repair **10/10** | Real Docker sandbox run, one task |
 | Sandbox security | **39/39** tests pass with Docker | Real container |
+| Web form, dry run (WBS 4.6.3, 8 CSV orders) | **8/8 rows** filled and read back; unexpected page stopped at row 3 with a screenshot; submit blocked | Real `talia-sandbox-web` run, fixture script ([sandbox/web/README.md](../sandbox/web/README.md)) |
 
 ## 1. Video pipeline: steps and loops
 
