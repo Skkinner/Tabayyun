@@ -4,7 +4,7 @@ Pages: `/projects/[id]/data`, `/quality`, `/cleaning`, `/integration` (thin file
 Everything else lives here; other code imports only from `index.ts`.
 
 - `services/` · `data.service.ts` picks `data.mock.ts` (fixtures, origin "simulated") or `data.api.ts`
-  from the data-source switch (env `NEXT_PUBLIC_DATA_SOURCE_DATA`, then `dataSource("data")` from `lib/api.ts`).
+  from the data-source switch `dataSource("data")` in `lib/api.ts` (env `NEXT_PUBLIC_DATA_SOURCE_DATA=api`). API calls go through `apiFetch` / `apiUpload` (base URL `NEXT_PUBLIC_API_BASE_URL`).
 - `mocks/` · generated from the backend fixtures (single source).
 - `components/<page>/` · one folder per page. `hooks/` · data hooks. `messages/` · `data` namespace, en + ar.
 - `tests/` · Vitest.

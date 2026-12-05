@@ -2,6 +2,7 @@
 // Both implementations return ApiResponse<T> envelopes so callers handle one shape.
 import type { ApiResponse } from "@/contracts/common";
 import type { CleaningResult, Dataset, IntegrationResult, QualityReport } from "@/contracts/data";
+import { dataSource } from "@/lib/api";
 
 import type { EdaStats } from "../components/quality/quality-utils";
 import { dataApi } from "./data.api";
@@ -25,12 +26,7 @@ export interface DataService {
   exportUrl(datasetId: string): string;
 }
 
-// TODO(release 0.1): replace with `import { dataSource } from "@/lib/api"` → dataSource("data").
-function dataSource(): "mock" | "api" {
-  const v = process.env.NEXT_PUBLIC_DATA_SOURCE_DATA ?? process.env.NEXT_PUBLIC_DATA_SOURCE ?? "mock";
-  return v === "api" ? "api" : "mock";
-}
-
+/** Mock or API from Member 1's switch: NEXT_PUBLIC_DATA_SOURCE_DATA, else NEXT_PUBLIC_DATA_SOURCE, else mock. */
 export function getDataService(): DataService {
-  return dataSource() === "api" ? dataApi : dataMock;
+  return dataSource("data") === "api" ? dataApi : dataMock;
 }
