@@ -174,7 +174,7 @@
         "1,302",
         "1,515"
       ],
-      "recommendedFix": "Remove thousands separators before casting to numbers.",
+      "recommendedFix": "Remove thousands separators and % signs before casting to numbers.",
       "origin": "simulated"
     }
   ],

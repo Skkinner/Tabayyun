@@ -145,6 +145,74 @@
       "pii": "Mask names and mobile numbers before any AI step.",
       "duplicate": "Remove exact duplicate rows.",
       "type_mismatch": "Remove thousands separators and % signs before using as numbers."
+    },
+    "wholeRow": "(the whole row)"
+  },
+  "cleaning": {
+    "subtitle": "Approve or reject each fix. The original file never changes; only approved fixes reach the cleaned file and the script.",
+    "loading": "Preparing the fixes…",
+    "error": "The cleaning plan could not be loaded. Try again.",
+    "notFound": "There is no cleaning plan for this file yet.",
+    "saveError": "The decision was not saved. Try again.",
+    "downloadCsv": "Download cleaned CSV",
+    "toIntegration": "Go to integration",
+    "simulated": "Simulated",
+    "quality": "Quality before and after",
+    "before": "Before",
+    "after": "After",
+    "counts": "{pending} waiting · {approved} approved · {rejected} rejected",
+    "approveAll": "Approve all sure fixes ({count})",
+    "operations": "Fixes",
+    "cells": "{count} cells",
+    "approve": "Approve",
+    "reject": "Reject",
+    "undo": "Undo",
+    "kind": {
+      "deterministic": "Sure",
+      "ambiguous": "Needs your decision"
+    },
+    "decision": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "changes": "Changed cells",
+    "changesOf": "Changed cells · {op}",
+    "view": "View",
+    "views": {
+      "side": "Side by side",
+      "original": "Original",
+      "cleaned": "Cleaned"
+    },
+    "row": "Row",
+    "column": "Column",
+    "empty": "(empty)",
+    "removed": "Row removed / empty",
+    "noChanges": "No changes to show.",
+    "noApproved": "Nothing approved yet: the cleaned file is still the original.",
+    "diffNote": "A sample of the changed cells. Personal data is never shown.",
+    "script": "Generated pandas script",
+    "copy": "Copy",
+    "copied": "Copied",
+    "downloadScript": "Download .py",
+    "scriptNote": "Run on the original file, it rebuilds exactly the cleaned CSV. Rejected and waiting fixes are comments only.",
+    "historyTitle": "History",
+    "noHistory": "No decisions yet.",
+    "history": {
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "undone": "Undone"
+    },
+    "rules": {
+      "convert_hijri": "Convert Hijri and mixed dates to ISO",
+      "normalize_digits": "Arabic digits and '1,243' to plain numbers",
+      "map_region": "Region names to the 13 official regions",
+      "normalize_arabic": "Unify Arabic spelling (أ/إ/ا, ة/ه, ى/ي)",
+      "drop_aggregate_row": "Remove total rows",
+      "text_to_null": "'-' and 'لا يوجد' to empty",
+      "map_hospital": "Hospital names to hospital_id",
+      "mask_pii": "Mask names and mobile numbers",
+      "drop_duplicate": "Remove duplicate rows"
     }
   }
 }

@@ -14,7 +14,8 @@ benchmark 3.6.1); the paths and shapes do not change.
   GET  /api/datasets/{id}/cleaning            → CleaningResult
   POST /api/datasets/{id}/cleaning/decisions  → CleaningResult
   GET  /api/datasets/{id}/cleaning/export     → CSV
-  POST /api/projects/{id}/integration         → IntegrationResult
+  POST /api/projects/{id}/integration         → IntegrationResult (matching service for Demo A)
+  POST /api/projects/{id}/integration/decisions → accept / reject matches under review
   GET  /api/bench/results                     → benchmark JSON
   GET  /api/data/summary                      → module summary (path to confirm with M1)
 
@@ -29,14 +30,16 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import APIRouter, File, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
 from app.modules.data import stubs
-from app.modules.data.services import cleaning, profiling, report_html, validation
+from app.modules.data.services import cleaning, matching, ocr, profiling, report_html, validation
 from app.modules.data.schemas import (
     CleaningDecision,
     CleaningResult,
     Dataset,
+    IntegrationDecisions,
     IntegrationRequest,
     IntegrationResult,
     QualityReport,
@@ -85,7 +88,16 @@ async def upload_dataset(project_id: str, file: UploadFile = File(...)):
     base = next(d for d in fixture("datasets.demo_a") if d["uploadStatus"] == "uploaded")
     data = dict(base, id=stored.id, projectId=project_id, name=name, fileName=name, kind=ext,
                 sizeBytes=stored.size_bytes, ocrStatus="pending" if ext == "pdf" else "not_required")
+    if ext == "pdf":   # 3.7.1: text-layer table, else OCR of the scanned pages (pending without an engine)
+        data["ocrStatus"] = await run_in_threadpool(_pdf_ocr_status, content, project_id)
     return ok(dump(Dataset.model_validate(data)))
+
+
+def _pdf_ocr_status(content: bytes, project_id: str) -> str:
+    try:
+        return ocr.read_pdf(content, project_id).ocr_status
+    except Exception:  # a broken PDF must not fail the upload; the file is stored, OCR can be retried
+        return "failed"
 
 
 @router.get("/projects/{project_id}/datasets")
@@ -172,12 +184,33 @@ def export_cleaned(dataset_id: str):
 
 
 # ------------------------------------------------------------------ integration
+# Demo A (ds_er_visits ↔ ds_hospitals) runs the matching service (3.5.1); other pairs answer the fixture.
+def _computed_pair(req: IntegrationRequest | IntegrationDecisions) -> bool:
+    return req.left_dataset_id in profiling.DATASET_FILES and req.right_dataset_id in matching.REFERENCE_FILES
+
+
 @router.post("/projects/{project_id}/integration")
-async def post_integration(project_id: str, req: IntegrationRequest):
+def post_integration(project_id: str, req: IntegrationRequest):
+    if _computed_pair(req):
+        session = matching.session_for(project_id, req.left_dataset_id, req.right_dataset_id)
+        return ok(dump(matching.to_result(session, skipped=req.skip)), origin="computed")
     data = dict(fixture("integration.demo_a"), leftDatasetId=req.left_dataset_id, rightDatasetId=req.right_dataset_id)
     if req.skip:
         data.update(matches=[], matchedCount=0, unmatchedCount=0, skipped=True, mergedPreview=[])
     return ok(dump(IntegrationResult.model_validate(data)))
+
+
+@router.post("/projects/{project_id}/integration/decisions")
+def post_integration_decisions(project_id: str, req: IntegrationDecisions):
+    """accepted / rejected for matches that need review (module endpoint, not in Contracts v1)."""
+    if not _computed_pair(req):
+        return error(404, "NOT_FOUND", "No computed integration for these datasets.")
+    session = matching.session_for(project_id, req.left_dataset_id, req.right_dataset_id)
+    try:
+        matching.decide(session, [(d.match_id, d.decision) for d in req.decisions])
+    except ValueError as exc:
+        return error(422, "VALIDATION", str(exc))
+    return ok(dump(matching.to_result(session)), origin="computed")
 
 
 # ------------------------------------------------------------------ benchmark and summary

@@ -23,9 +23,10 @@ def test_quality_fixture_covers_all_issue_types():
                                           "missing_as_text", "pii"}
 
 
-def test_cleaning_fixture_has_8_operations_2_ambiguous():
+def test_cleaning_fixture_has_the_engine_operations_2_ambiguous():
     c = CleaningResult.model_validate(load("cleaning.demo_a"))
-    assert len(c.operations) == 8 and sum(op.kind == "ambiguous" for op in c.operations) == 2
+    assert len(c.operations) == 10 and sum(op.kind == "ambiguous" for op in c.operations) == 2
+    assert all(op.decision == "pending" for op in c.operations)
     assert all(op.question for op in c.operations if op.kind == "ambiguous")
 
 

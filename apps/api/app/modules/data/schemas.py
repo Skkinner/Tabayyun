@@ -124,7 +124,7 @@ class CleaningResult(Model):
 
 class CleaningDecision(Model):
     operation_id: str
-    decision: Literal["approved", "rejected"]
+    decision: Literal["approved", "rejected", "pending"]   # "pending" = undo (module-internal input)
 
 
 class DatasetMatch(Model):
@@ -158,6 +158,19 @@ class IntegrationRequest(Model):
     left_dataset_id: str
     right_dataset_id: str
     skip: bool = False
+
+
+class MatchDecision(Model):
+    """Module-internal (not in data.ts): decision on a needs_review match."""
+    match_id: str
+    decision: Literal["accepted", "rejected"]
+
+
+class IntegrationDecisions(Model):
+    """Module-internal body of POST /projects/{id}/integration/decisions."""
+    left_dataset_id: str
+    right_dataset_id: str
+    decisions: list[MatchDecision]
 
 
 # ---- module-internal (not in data.ts) ----

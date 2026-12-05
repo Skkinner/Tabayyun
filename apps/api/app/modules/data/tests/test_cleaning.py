@@ -215,3 +215,19 @@ def test_router_unknown_operation_is_422(client):
 def test_router_other_datasets_still_use_the_fixture(client):
     body = client.get("/api/datasets/d1/cleaning").json()
     assert body["origin"] == "simulated"
+
+
+def test_undo_puts_the_operation_back_to_pending(planned):
+    session = fresh(planned, None)
+    op = session.steps[0]
+    cleaning.decide(session, [(op.id, "approved")])
+    cleaning.decide(session, [(op.id, "pending")])
+    assert op.decision == "pending"
+    assert [h.decision for h in session.history] == ["approved", "undone"]
+    assert cleaning.export_csv(session) == cleaning.export_csv(fresh(planned, None))
+
+
+def test_personal_data_is_never_in_the_result(planned):
+    result = cleaning.to_result(fresh(planned))
+    masked = [c for c in result.changes if c.operation_id in {s.id for s in planned[1].steps if s.rule == "mask_pii"}]
+    assert masked and all(c.before == cleaning.HIDDEN for c in masked)

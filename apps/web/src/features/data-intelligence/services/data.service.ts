@@ -8,7 +8,8 @@ import type { EdaStats } from "../components/quality/quality-utils";
 import { dataApi } from "./data.api";
 import { dataMock } from "./data.mock";
 
-export type CleaningDecisionInput = { operationId: string; decision: "approved" | "rejected" };
+/** "pending" undoes an earlier decision (history records "undone"). */
+export type CleaningDecisionInput = { operationId: string; decision: "approved" | "rejected" | "pending" };
 export type BenchResults = { status: string; seed?: number; rows: unknown[]; baselines?: string[]; note?: string };
 
 export interface DataService {

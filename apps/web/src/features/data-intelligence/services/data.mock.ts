@@ -10,6 +10,7 @@ import datasets from "../mocks/datasets.demo_a.json";
 import eda from "../mocks/eda.demo_a.json";
 import integration from "../mocks/integration.demo_a.json";
 import quality from "../mocks/quality.demo_a.json";
+import { scaledQuality, scriptWithDecisions } from "../components/cleaning/cleaning-utils";
 import type { EdaStats } from "../components/quality/quality-utils";
 import type { BenchResults, CleaningDecisionInput, DataService } from "./data.service";
 
@@ -26,6 +27,26 @@ function notFound<T>(what: string): Promise<ApiResponse<T>> {
     error: { code: "NOT_FOUND", message: `No mock fixture for ${what}.` },
     requestId: "mock",
   } as ApiResponse<T>);
+}
+
+// Cleaning decisions live in memory for the session, like the API's session (reset on reload).
+const CLEANING = cleaning as unknown as CleaningResult;
+let cleaningState: Pick<CleaningResult, "operations" | "history"> = { operations: CLEANING.operations, history: [] };
+
+/** Back to the fixture (tests). */
+export function resetMockCleaning(): void {
+  cleaningState = { operations: CLEANING.operations, history: [] };
+}
+
+function cleaningView(datasetId: string): CleaningResult {
+  return {
+    ...CLEANING,
+    datasetId,
+    operations: cleaningState.operations,
+    history: cleaningState.history,
+    script: scriptWithDecisions(CLEANING.script, cleaningState.operations),
+    qualityAfter: scaledQuality(CLEANING.qualityBefore, CLEANING.qualityAfter, cleaningState.operations),
+  };
 }
 
 export const dataMock: DataService = {
@@ -65,17 +86,26 @@ export const dataMock: DataService = {
 
   getCleaning(datasetId) {
     if (datasetId !== WITH_REPORTS) return notFound(`cleaning of ${datasetId}`);
-    return ok({ ...(cleaning as unknown as CleaningResult), datasetId });
+    return ok(cleaningView(datasetId));
   },
 
   decide(datasetId, decisions: CleaningDecisionInput[]) {
     if (datasetId !== WITH_REPORTS) return notFound(`cleaning of ${datasetId}`);
-    const base = cleaning as unknown as CleaningResult;
-    const operations = base.operations.map((op) => {
-      const d = decisions.find((x) => x.operationId === op.id);
-      return d ? { ...op, decision: d.decision } : op;
-    });
-    return ok({ ...base, datasetId, operations });
+    const ids = new Set(cleaningState.operations.map((o) => o.id));
+    const bad = decisions.find((d) => !ids.has(d.operationId));
+    if (bad) {
+      return Promise.resolve({
+        ok: false,
+        error: { code: "VALIDATION", message: `unknown operation '${bad.operationId}'` },
+        requestId: "mock",
+      } as ApiResponse<CleaningResult>);
+    }
+    const at = new Date().toISOString();
+    for (const d of decisions) {
+      cleaningState.operations = cleaningState.operations.map((op) => (op.id === d.operationId ? { ...op, decision: d.decision } : op));
+      cleaningState.history = [...cleaningState.history, { at, operationId: d.operationId, decision: d.decision === "pending" ? "undone" : d.decision }];
+    }
+    return ok(cleaningView(datasetId));
   },
 
   integrate(_projectId, leftDatasetId, rightDatasetId, skip = false) {

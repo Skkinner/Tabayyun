@@ -7,6 +7,9 @@ import type { DataQualityIssue } from "@/contracts/data";
 
 import { SEVERITIES, type SeverityFilter, countBySeverity, filterIssues, formatNumber } from "./quality-utils";
 
+/** Example the API sends for row-level issues (duplicates, totals without a label). */
+const WHOLE_ROW = "(whole row)";
+
 const TONE: Record<DataQualityIssue["severity"], string> = {
   critical: "bg-red-100 text-red-900",
   high: "bg-amber-100 text-amber-900",
@@ -65,7 +68,7 @@ export function IssueTable({ issues }: { issues: DataQualityIssue[] }) {
                   </td>
                   <td className="p-2 font-mono" dir="ltr">{i.column ?? "—"}</td>
                   <td className="p-2 text-end tabular-nums">{formatNumber(i.affectedRows, locale)}</td>
-                  <td className="p-2" dir="auto">{i.type === "pii" ? "•••" : i.examples.join(" · ")}</td>
+                  <td className="p-2" dir="auto">{i.type === "pii" ? "•••" : i.examples.map((e) => (e === WHOLE_ROW ? t("wholeRow") : e)).join(" · ")}</td>
                   <td className="p-2">{t(`fixes.${i.type}`)}</td>
                 </tr>
               ))}

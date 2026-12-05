@@ -41,6 +41,7 @@ ISSUE_TYPES = {"normalize_digits": ("arabic_indic_digits", "type_mismatch")}
 
 MAX_PREVIEW = 200   # cell changes per operation returned to the UI; affectedCells has the full count
 DECISIONS = ("approved", "rejected")
+UNDO = "pending"   # decision value that undoes an earlier decision
 
 
 @dataclass
@@ -278,12 +279,21 @@ def to_result(session: Session, origin: str = "computed") -> CleaningResult:
                              affected_cells=s.affected, decision=s.decision, question=s.question,
                              code=_code(s))
            for s in session.steps]
-    changes = [CellChange(row=c.row, column=c.column, before="" if c.before is None else str(c.before),
-                          after=c.after, operation_id=s.id)
+    changes = [CellChange(row=c.row, column=c.column, before=_shown_before(s, c), after=c.after, operation_id=s.id)
                for s in session.steps for c in s.preview]
     return CleaningResult(dataset_id=session.dataset_id, operations=ops, changes=changes,
                           quality_before=session.quality_before, quality_after=_quality_after(session),
                           script=generate_script(session), history=list(session.history), origin=origin)
+
+
+HIDDEN = "•••"
+
+
+def _shown_before(step: Step, change: Change) -> str:
+    """Value shown in the UI before the change: personal data is never sent to the browser."""
+    if change.before is None:
+        return ""
+    return HIDDEN if step.rule == "mask_pii" else str(change.before)
 
 
 def _code(step: Step) -> str:
@@ -301,19 +311,24 @@ def session_for(dataset_id: str) -> Session:
 
 
 def decide(session: Session, decisions: list[tuple[str, str]]) -> Session:
-    """Record decisions. ValueError for an unknown operation or decision (nothing is changed then)."""
+    """Record decisions. ValueError for an unknown operation or decision (nothing is changed then).
+
+    "pending" is the undo (cleaning studio, 3.4.2): the operation goes back to pending and the
+    history records "undone".
+    """
     by_id = {s.id: s for s in session.steps}
     for op_id, decision in decisions:
         if op_id not in by_id:
             raise ValueError(f"unknown operation {op_id!r}")
-        if decision not in DECISIONS:
-            raise ValueError(f"decision must be one of {DECISIONS}")
+        if decision not in (*DECISIONS, UNDO):
+            raise ValueError(f"decision must be one of {(*DECISIONS, UNDO)}")
     now = datetime.now(timezone.utc).isoformat()
     for op_id, decision in decisions:
         step = by_id[op_id]
         step.decision = decision
-        session.history.append(CleaningHistoryItem(at=now, operation_id=op_id, decision=decision))
-        if step.request_id:
+        logged = "undone" if decision == UNDO else decision
+        session.history.append(CleaningHistoryItem(at=now, operation_id=op_id, decision=logged))
+        if step.request_id and decision != UNDO:
             stubs.decide(step.request_id, decision)
     stubs.emit(session.dataset_id, "cleaning", "decisions saved", count=len(decisions))
     return session

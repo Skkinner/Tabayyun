@@ -46,3 +46,34 @@ computed (`origin: "computed"`); other dataset ids still return the fixture.
 - `services/report_html.py`: one self-contained HTML file (Arabic + English, no scripts): score, dimensions, issues, schema checks, missing values, numeric stats, top values. `engine=ydata` gives the ydata-profiling report when installed.
 - Endpoints: `GET /api/datasets/{id}/quality/schema[?cleaned=true]` (JSON) and `GET /api/datasets/{id}/quality/report[?engine=ydata]` (HTML download).
 - To ask Member 1: add `pandera` and `ydata-profiling` to `apps/api/pyproject.toml` (shared file).
+
+## Matching service (WBS 3.5.1)
+
+`services/matching.py` links one column of a dataset to a reference table and returns an `IntegrationResult`.
+
+- **Small reference list** (≤ 1,000 rows, e.g. the 46-hospital directory): the rules library's hospital matcher, so cleaning and integration agree: exact name / id / alias → short code + city (`KAH - Makkah`) → RapidFuzz token ratio, all after `normalize_arabic`.
+- **Larger tables**: Splink probabilistic linkage when installed (`uv sync --extra ml`), otherwise blocked fuzzy scoring. `engine` says which ran.
+- **Bands**: ≥ 0.90 auto · 0.70–0.90 needs_review (an approval request is opened) · < 0.70 unmatched.
+- Decisions: `POST /api/projects/{id}/integration/decisions` with `{leftDatasetId, rightDatasetId, decisions: [{matchId, decision}]}` (module endpoint, not in Contracts v1).
+- Merged preview: auto + accepted matches only, directory columns prefixed `ref_`, personal data masked.
+- Demo A: 86 distinct hospital spellings → 70 auto, 16 short codes to review, 0 wrong (tested against the answer key).
+
+## Cleaning studio (WBS 3.4.2)
+
+Page `/projects/[id]/cleaning`, components in `apps/web/src/features/data-intelligence/components/cleaning/`.
+
+- Operations list: ambiguous ones first with their question; "Approve all sure fixes" for deterministic ones; approve / reject / undo per operation.
+- Changed cells: side by side, original, or cleaned. The cleaned view shows approved operations only.
+- Generated script (copy / download .py), history (approved, rejected, undone), quality before → after, cleaned CSV download.
+- Undo = decision `"pending"` on `POST /datasets/{id}/cleaning/decisions`; the history records `"undone"`.
+- Personal data never reaches the browser: `before` of `mask_pii` changes is `•••`.
+- The cleaning fixture / web mock is now the engine's own output (`build_fixtures.cleaning_fixture`): 10 operations, 2 ambiguous.
+
+## OCR of scanned PDF pages (WBS 3.7.1, part 2)
+
+`services/ocr.py`. Part 1 (`pdf_tables.py`) reads text-layer PDFs; scanned pages go here.
+
+- Pages rendered with pypdfium2 (144 dpi), text boxes read by PaddleOCR (Arabic model) when installed (`uv sync --extra ml`). Any `image → list[OcrBox]` function can be passed instead (tests use one).
+- Table rebuilt from the boxes: lines by vertical position, columns from the horizontal extents of the boxes (two words of one cell stay together), right to left when most words are Arabic.
+- Every cell keeps its confidence; cells under 0.80 are listed in `low_cells` for review. `confidence` = mean of the cells.
+- `read_pdf(file)`: text-layer table → `ocrStatus = not_required`; OCR table → `done`; no engine → `pending` (with a note); nothing found → `failed`. The upload endpoint now sets `ocrStatus` this way for PDFs.

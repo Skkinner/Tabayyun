@@ -19,9 +19,9 @@ describe("dataMock", () => {
     expect(res.ok && res.data.issues.length).toBeGreaterThanOrEqual(8);
   });
 
-  it("returns 8 cleaning operations, 2 ambiguous", async () => {
+  it("returns the 10 cleaning operations of the engine, 2 ambiguous", async () => {
     const res = await dataMock.getCleaning("ds_er_visits");
-    expect(res.ok && res.data.operations.length).toBe(8);
+    expect(res.ok && res.data.operations.length).toBe(10);
     expect(res.ok && res.data.operations.filter((o) => o.kind === "ambiguous").length).toBe(2);
   });
 
