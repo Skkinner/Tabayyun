@@ -11,7 +11,7 @@ from app.modules.discovery.schemas import InterviewMessage, InterviewSummary, In
 from app.modules.discovery.services import fields as field_rules
 from app.modules.discovery.services import problem as problem_service
 
-INTERVIEW_PROMPT = ("interview", 1)
+INTERVIEW_PROMPT = ("interview_turn", 1)
 SUMMARY_PROMPT = ("interview_summary", 1)
 
 
@@ -225,12 +225,27 @@ def check_missing_node(state):
     return {"missing": missing, "fallback": fallback}
 
 
+def word_count(text):
+    return len(field_rules.normalize(text or "").split())
+
+
+def generic_clarification_used(state):
+    generic = scripted.load_script()["clarification"]
+    for line in state.get("history") or []:
+        if line["role"] == "agent" and line["text"] in (generic["en"], generic["ar"]):
+            return True
+    return False
+
+
 def route_after_check(state):
     turn = state.get("turn") or {}
     action = state["action"]
+    text = state.get("text") or ""
     vague = bool(turn.get("answer_was_vague"))
-    if action == "answer" and scripted.is_vague(state.get("text") or ""):
+    if action == "answer" and scripted.is_vague(text) and (not state["live"] or word_count(text) < 3):
         vague = True
+    if vague and turn.get("kind") != "clarification" and generic_clarification_used(state):
+        vague = False
     if action == "answer" and vague and not state.get("previous_was_clarification", False):
         return "clarify"
     if state.get("user_turns", 0) >= scripted.max_turns():

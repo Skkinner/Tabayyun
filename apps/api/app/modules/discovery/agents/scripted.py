@@ -4,6 +4,8 @@ from pathlib import Path
 
 from app.modules.discovery.services import fields as field_rules
 
+VAGUE_WORD_LIMIT = 12
+
 SCRIPT_PATH = Path(__file__).resolve().parent.parent / "fixtures" / "interview_script.json"
 _cache = {}
 
@@ -56,8 +58,11 @@ def has_marker(text, marker):
 
 def is_vague(text):
     clean = field_rules.normalize(text)
-    if len(clean.split()) < 3:
+    words = len(clean.split())
+    if words < 3:
         return True
+    if words >= VAGUE_WORD_LIMIT:
+        return False
     for marker in load_script()["vagueMarkers"]:
         if has_marker(text, marker):
             return True

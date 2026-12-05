@@ -34,15 +34,21 @@ Five clients ask for something vague; each has a hidden real need the interview 
 
 | Client | Language | Surface request | Hidden need | Client turns | Need found | Judge (avg) | Human |
 |---|---|---|---|---|---|---|---|
-| Makkah Health Cluster | EN | We want an AI dashboard for our emergency departments during Hajj. | Forecast daily ER visits per hospital 14 days ahead so the operations director can set nurse and doctor rosters before the peak days. | 7 | yes | 4.67 | — |
-| مكتب رخص البناء في البلدية | AR | نبغى ذكاء اصطناعي يتنبأ بالرخص اللي بتتأخر. | أغلب التأخير سببه نقص موافقة الدفاع المدني، فالحاجة الحقيقية قاعدة فحص بسيطة عند التقديم وليست نموذج تعلم آلة. | 5 | no | 4.17 | — |
-| سلسلة مخابز ومقاهٍ في الرياض | AR | نبغى شات بوت ذكي لفروعنا. | التنبؤ بالطلب اليومي على كل صنف من المعجنات الطازجة لكل فرع لتقليل الهدر في نهاية اليوم دون أن تنفد الكمية مبكرًا. | 4 | yes | 4.33 | — |
-| Regional water utility customer care | EN | We would like sentiment analysis on our customer complaints. | Automatically route each complaint to the right field team by category so it is resolved faster; customer sentiment is not the decision bei… | 6 | yes | 4.50 | — |
-| جامعة حكومية - عمادة شؤون الطلاب | AR | نبي نتنبأ مين من الطلاب بينسحب. | اكتشاف طلاب السنة الأولى المعرضين للتعثر خلال أول ستة أسابيع ليتواصل معهم المرشدون، والبيانات المتاحة الآن درجات نهاية الفصل فقط فيلزم ربط … | 4 | yes | 4.50 | — |
+| Makkah Health Cluster | EN | We want an AI dashboard for our emergency departments during Hajj. | Forecast daily ER visits per hospital 14 days ahead so the operations director can set nurse and doctor rosters before the peak days. | 7 | yes | 4.67 | 4.0 |
+| مكتب رخص البناء في البلدية | AR | نبغى ذكاء اصطناعي يتنبأ بالرخص اللي بتتأخر. | أغلب التأخير سببه نقص موافقة الدفاع المدني، فالحاجة الحقيقية قاعدة فحص بسيطة عند التقديم وليست نموذج تعلم آلة. | 5 | no | 4.17 | 3.0 |
+| سلسلة مخابز ومقاهٍ في الرياض | AR | نبغى شات بوت ذكي لفروعنا. | التنبؤ بالطلب اليومي على كل صنف من المعجنات الطازجة لكل فرع لتقليل الهدر في نهاية اليوم دون أن تنفد الكمية مبكرًا. | 4 | yes | 4.33 | 4.0 |
+| Regional water utility customer care | EN | We would like sentiment analysis on our customer complaints. | Automatically route each complaint to the right field team by category so it is resolved faster; customer sentiment is not the decision bei… | 6 | yes | 4.50 | 4.0 |
+| جامعة حكومية - عمادة شؤون الطلاب | AR | نبي نتنبأ مين من الطلاب بينسحب. | اكتشاف طلاب السنة الأولى المعرضين للتعثر خلال أول ستة أسابيع ليتواصل معهم المرشدون، والبيانات المتاحة الآن درجات نهاية الفصل فقط فيلزم ربط … | 4 | yes | 4.50 | 4.0 |
 
 **Rubric average (LLM judge):** 4.43 / 5 across 5 clients.
 
-**Human average:** not scored yet. Fill `tests/eval_interview/human_scores.json` and run with `--doc-only`.
+**Human average:** 3.80 / 5 (5 clients, scored by Member 2 (human reviewed)).
+
+- er_hajj: Real need found exactly; the generic example question was asked twice word for word.
+- permits_rule: Decision and constraints right, but the cause of delays and the simple-rule answer were missed.
+- bakery_waste: Need found in one turn; never asked about data; target says requested, not sold.
+- complaint_routing: Pivoted to routing at once; one unnecessary example question.
+- student_risk: Decision and attendance-data gap captured; target says withdraw, not at risk of struggling.
 
 ### Scores per dimension
 

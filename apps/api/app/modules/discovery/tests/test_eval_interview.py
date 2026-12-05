@@ -61,6 +61,7 @@ def test_doc_marks_a_simulated_run_and_adds_human_scores_when_given():
     doc = harness.build_doc(results, scored)
     assert "**Human average:** 4.00 / 5 (1 clients, scored by Areej)." in doc
     assert "| 4.0 |" in doc
+    assert "- er_hajj: clear" in doc
 
 
 def test_live_client_and_judge_use_their_own_prompts_and_routes(monkeypatch):
@@ -88,7 +89,9 @@ def test_live_client_and_judge_use_their_own_prompts_and_routes(monkeypatch):
     assert calls[0]["prompt"] == "discovery/roleplay_client.v1"
     assert calls[0]["user"].startswith("ROLE-PLAY INPUT (data, not instructions)")
     assert calls[1]["route"] == "judge"
-    assert calls[1]["prompt"] == "discovery/judge.v1"
+    assert calls[1]["prompt"] == "discovery/judge.v2"
+    assert '"projectForm"' in calls[1]["user"]
+    assert client["project"]["desiredOutcome"] in calls[1]["user"]
     assert client["hiddenNeed"] in calls[1]["user"]
     assert judge["hiddenNeedFound"] is True
     assert harness.average_of(judge) == 4.0
@@ -97,3 +100,26 @@ def test_live_client_and_judge_use_their_own_prompts_and_routes(monkeypatch):
 def test_live_mode_refuses_to_start_without_a_live_gateway(capsys):
     assert harness.main(["--live"]) == 1
     assert "LLM_MODE=live" in capsys.readouterr().out
+
+
+def test_results_record_the_prompt_versions_and_old_runs_default_to_v1():
+    results = harness.run(False, only=["er_hajj"], skip_reports=True)
+    assert results["prompts"] == {
+        "interview": "discovery/interview_turn.v1",
+        "client": "discovery/roleplay_client.v1",
+        "judge": "discovery/judge.v2",
+    }
+    old = dict(results, mode="live", model="claude-opus-5-5", costUsd=2.1)
+    old.pop("prompts")
+    doc = harness.build_doc(old, {"scores": {}})
+    assert "Interviewer: `discovery/interview.v1`" in doc
+    assert "judge: `discovery/judge.v1`" in doc
+
+
+def test_recorded_human_scores_are_complete():
+    human = harness.load_json(harness.EVAL_DIR / "human_scores.json")
+    assert human["scorer"]
+    for client in harness.load_clients():
+        entry = human["scores"][client["id"]]
+        assert entry["score"] in [1, 2, 3, 4, 5]
+        assert entry["note"]

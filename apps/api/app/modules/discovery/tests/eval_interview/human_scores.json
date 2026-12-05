@@ -1,10 +1,25 @@
 {
-  "scorer": "",
+  "scorer": "Member 2 (human reviewed)",
   "scores": {
-    "er_hajj": {"score": null, "note": ""},
-    "permits_rule": {"score": null, "note": ""},
-    "bakery_waste": {"score": null, "note": ""},
-    "complaint_routing": {"score": null, "note": ""},
-    "student_risk": {"score": null, "note": ""}
+    "er_hajj": {
+      "score": 4,
+      "note": "Real need found exactly; the generic example question was asked twice word for word."
+    },
+    "permits_rule": {
+      "score": 3,
+      "note": "Decision and constraints right, but the cause of delays and the simple-rule answer were missed."
+    },
+    "bakery_waste": {
+      "score": 4,
+      "note": "Need found in one turn; never asked about data; target says requested, not sold."
+    },
+    "complaint_routing": {
+      "score": 4,
+      "note": "Pivoted to routing at once; one unnecessary example question."
+    },
+    "student_risk": {
+      "score": 4,
+      "note": "Decision and attendance-data gap captured; target says withdraw, not at risk of struggling."
+    }
   }
 }

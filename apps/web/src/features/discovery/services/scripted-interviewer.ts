@@ -157,9 +157,12 @@ function hasMarker(text: string, marker: string): boolean {
   return (' ' + normalize(text) + ' ').includes(' ' + marker + ' ');
 }
 
+export const VAGUE_WORD_LIMIT = 12;
+
 export function isVague(text: string): boolean {
-  const clean = normalize(text);
-  if (clean.split(' ').filter(Boolean).length < 3) return true;
+  const words = normalize(text).split(' ').filter(Boolean).length;
+  if (words < 3) return true;
+  if (words >= VAGUE_WORD_LIMIT) return false;
   return SCRIPT.vagueMarkers.some((marker) => hasMarker(text, marker));
 }
 

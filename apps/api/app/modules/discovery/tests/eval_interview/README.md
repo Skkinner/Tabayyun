@@ -30,4 +30,4 @@ uv run python -m app.modules.discovery.tests.eval_interview.run --doc-only
 3. Put one overall score (1 to 5) and a short note per client in `human_scores.json`, and your name in `scorer`.
 4. Run `--doc-only` to rebuild `docs/eval-discovery.md` with the human average next to the judge's.
 
-Prompts used: `discovery/interview.v1` (interviewer), `discovery/roleplay_client.v1` (clients), `discovery/judge.v1` (judge).
+Prompts used now: `discovery/interview_turn.v1` (interviewer), `discovery/roleplay_client.v1` (clients), `discovery/judge.v2` (judge). Each run records its prompt versions in the results file; the first live run used `interview.v1` and `judge.v1`.

@@ -222,7 +222,7 @@ def test_personal_data_never_reaches_the_model(client, monkeypatch):
     assert "0551234567" not in calls[-1]["text"]
     assert "sara@moh.gov.sa" not in calls[-1]["text"]
     assert "[PHONE]" in calls[-1]["user"]
-    assert "discovery/interview.v1" in calls[-1]["text"]
+    assert "discovery/interview_turn.v1" in calls[-1]["text"]
 
 
 def test_live_mode_without_a_gateway_fails_with_retry(client, monkeypatch):
@@ -259,3 +259,47 @@ def test_agent_events_are_emitted(client):
     for event in stubs.EVENTS:
         assert event["agent"] == "discovery"
         assert event["scope"]["projectId"] == "proj_demo_a"
+
+
+def route_state(text, live, turn, history=None, previous_was_clarification=False):
+    return {
+        "turn": turn,
+        "action": "answer",
+        "text": text,
+        "live": live,
+        "previous_was_clarification": previous_was_clarification,
+        "user_turns": 2,
+        "fallback": {"text": "Next question?", "key": "target", "suggestions": []},
+        "missing": ["targetVariable"],
+        "fields": {},
+        "required_complete_before": False,
+        "history": history or [],
+    }
+
+
+def test_a_detailed_answer_that_is_unsure_about_one_detail_is_not_vague():
+    from app.modules.discovery.agents import interview as agent
+
+    text = "I am not sure how close the numbers must be, but rosters are set every day for the next 14 days."
+    question = {"kind": "question", "reply": "What would success look like?", "answer_was_vague": False}
+    assert agent.route_after_check(route_state(text, True, question)) == "ask"
+    assert agent.route_after_check(route_state(text, False, question)) == "ask"
+
+
+def test_a_short_unsure_answer_still_gets_one_clarification():
+    from app.modules.discovery.agents import interview as agent
+
+    question = {"kind": "question", "reply": "Next?", "answer_was_vague": False}
+    assert agent.route_after_check(route_state("not sure really", False, question)) == "clarify"
+    claude = {"kind": "clarification", "reply": "Could you describe last season?", "answer_was_vague": True}
+    assert agent.route_after_check(route_state("It depends on the season.", True, claude)) == "clarify"
+
+
+def test_the_generic_clarification_is_never_asked_twice():
+    from app.modules.discovery.agents import interview as agent
+    from app.modules.discovery.agents import scripted as script
+
+    generic = script.load_script()["clarification"]["en"]
+    history = [{"role": "agent", "text": generic}, {"role": "user", "text": "Some detail."}]
+    question = {"kind": "question", "reply": "Next?", "answer_was_vague": False}
+    assert agent.route_after_check(route_state("not sure really", False, question, history)) == "ask"

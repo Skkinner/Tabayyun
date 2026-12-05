@@ -39,6 +39,7 @@ describe('text rules shared with the Python engine', () => {
 
   it('detects vague answers and AI tasks with word boundaries', () => {
     expect(isVague('not sure')).toBe(true);
+    expect(isVague('I am not sure about the exact number, but we roster nurses every day for 14 days')).toBe(false);
     expect(isVague('مدري والله')).toBe(true);
     expect(isVague('Rosters are set every day for the next 14 days.')).toBe(false);
     expect(detectAiTask('هل سيتأخر الترخيص أم لا')).toBe('classification');

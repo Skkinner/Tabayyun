@@ -54,7 +54,7 @@ Live mode needs `LLM_MODE=live` and the gateway settings in live mode too. Witho
 
 ## Prompts
 
-`prompts/interview.v1.md`, `prompts/interview_summary.v1.md`, `prompts/feasibility.v1.md`, `prompts/report.v1.md`, and for the evaluation `prompts/roleplay_client.v1.md` and `prompts/judge.v1.md`. They follow `core/prompts/README.md`: role, inputs, output schema, guardrails, language rule, few-shot examples. The prompt version (or the script version in mock mode) is stored with every agent message.
+`prompts/interview_turn.v1.md` (replaces `interview.v1.md`, kept for the record), `prompts/interview_summary.v1.md`, `prompts/feasibility.v1.md`, `prompts/report.v1.md`, and for the evaluation `prompts/roleplay_client.v1.md` and `prompts/judge.v2.md` (v1 kept). They follow `core/prompts/README.md`: role, inputs, output schema, guardrails, language rule, few-shot examples. The prompt version (or the script version in mock mode) is stored with every agent message.
 
 ## Problem statement (2.4.1)
 

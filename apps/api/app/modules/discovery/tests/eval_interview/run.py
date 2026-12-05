@@ -19,6 +19,13 @@ FIXTURES_DIR = MODULE_DIR / "fixtures"
 DOC_PATH = MODULE_DIR.parents[4] / "docs" / "eval-discovery.md"
 RESULTS_DIR = EVAL_DIR / "results"
 MAX_CLIENT_TURNS = 12
+JUDGE_PROMPT = ("judge", 2)
+CLIENT_PROMPT = ("roleplay_client", 1)
+DEFAULT_PROMPTS = {
+    "interview": "discovery/interview.v1",
+    "client": "discovery/roleplay_client.v1",
+    "judge": "discovery/judge.v1",
+}
 RUBRIC_KEYS = [
     "need_discovery",
     "decision_clarity",
@@ -74,7 +81,7 @@ def scripted_reply(client, project_id):
 
 
 def live_reply(client, project_id):
-    prompt = core_bridge.load_prompt("roleplay_client", 1)
+    prompt = core_bridge.load_prompt(CLIENT_PROMPT[0], CLIENT_PROMPT[1])
     data = {
         "language": "Arabic" if client["language"] == "ar" else "English",
         "persona": client["persona"],
@@ -135,7 +142,7 @@ def problem_fields(problem):
 
 
 def judge_live(client, rubric, interview):
-    prompt = core_bridge.load_prompt("judge", 1)
+    prompt = core_bridge.load_prompt(JUDGE_PROMPT[0], JUDGE_PROMPT[1])
     data = {
         "client": {
             "language": client["language"],
@@ -143,6 +150,7 @@ def judge_live(client, rubric, interview):
             "hiddenNeed": client["hiddenNeed"],
             "facts": client["facts"],
         },
+        "projectForm": client["project"],
         "rubric": rubric,
         "transcript": interview["transcript"],
         "problem": problem_fields(interview["problem"]),
@@ -243,6 +251,10 @@ def judge_rules(client, interview):
         + str(len(client["hiddenKeywords"]))
         + " hidden-need keywords recorded.",
     }
+
+
+def prompt_id(prompt):
+    return "discovery/" + prompt[0] + ".v" + str(prompt[1])
 
 
 def average_of(judge):
@@ -393,7 +405,12 @@ def run(live, only=None, skip_reports=False):
         "mode": "live" if live else "mock",
         "runAt": started,
         "model": str(core_bridge.setting("llm_model") or "") if live else "scripted",
-        "judge": "discovery/judge.v1" if live else "rule-based (no LLM)",
+        "judge": prompt_id(JUDGE_PROMPT) if live else "rule-based (no LLM)",
+        "prompts": {
+            "interview": prompt_id(interview_agent.INTERVIEW_PROMPT),
+            "client": prompt_id(CLIENT_PROMPT),
+            "judge": prompt_id(JUDGE_PROMPT),
+        },
         "clients": clients,
         "rubricAverage": round(sum(averages) / len(averages), 2) if averages else None,
         "reports": reports,
@@ -456,10 +473,21 @@ def build_doc(results, human):
     ]
     if live:
         cost = "unknown" if results["costUsd"] is None else "$" + number(results["costUsd"])
+        prompts = results.get("prompts") or DEFAULT_PROMPTS
         lines.append(
-            "> **Live run** on " + results["runAt"][:10] + " with `" + results["model"] + "`. Interviewer:"
-            " `discovery/interview.v1`; clients: `discovery/roleplay_client.v1`; judge: `discovery/judge.v1`."
-            " Cost of the run: " + cost + "."
+            "> **Live run** on "
+            + results["runAt"][:10]
+            + " with `"
+            + results["model"]
+            + "`. Interviewer: `"
+            + prompts["interview"]
+            + "`; clients: `"
+            + prompts["client"]
+            + "`; judge: `"
+            + prompts["judge"]
+            + "`. Cost of the run: "
+            + cost
+            + "."
         )
     else:
         lines.append(
@@ -538,6 +566,16 @@ def build_doc(results, human):
         "",
         human_lines(results, human)[0],
         "",
+    ]
+    noted = False
+    for client in results["clients"]:
+        entry = scores.get(client["id"]) or {}
+        if entry.get("note"):
+            lines.append("- " + client["id"] + ": " + cell(entry["note"], 200))
+            noted = True
+    if noted:
+        lines.append("")
+    lines += [
         "### Scores per dimension",
         "",
         "| Client | " + " | ".join(item["name"] for item in rubric) + " | Judge summary |",
