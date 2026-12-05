@@ -9,7 +9,7 @@
  * WBS Task ID: 1.1.4 Design tokens, i18n/RTL, ModuleShell, event stub (P0, 2.5 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Implemented — WBS 1.1.4 (Day 1, shared release 0.1)
+ * Status: Implemented — WBS 1.1.4 (Day 1, shared release 0.1); renders AppShell since 1.3.1 (release 0.2)
  *
  * Purpose: ModuleShell: Day-1 lightweight wrapper every module renders in before AppShell exists
  *   (shared release 0.1). Defines the props contract AppShell keeps.
@@ -74,88 +74,16 @@
  *   modules plug in through their own routers, features and public APIs.
  */
 
-import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { LanguageSwitch } from "./LanguageSwitch";
+import { AppShell, type AppShellProps } from "./AppShell";
 
-export interface Breadcrumb {
-  /** Already-translated label. */
-  label: string;
-  /** Omit for the current page. */
-  href?: string;
-}
+export type { Breadcrumb } from "./Breadcrumbs";
 
 /**
- * Props contract frozen with shared release 0.1. AppShell (1.3.1) keeps the same props, so
- * pages written against ModuleShell need zero changes when the full shell lands.
+ * Props contract frozen with shared release 0.1. Since 1.3.1 ModuleShell renders the full
+ * AppShell with the same props, so every page written against it moved over with zero changes.
  */
-export interface ModuleShellProps {
-  /** Page heading, already translated. */
-  title: string;
-  /** Optional one-line description under the heading. */
-  description?: string;
-  breadcrumbs?: Breadcrumb[];
-  /** Page-level actions (buttons, links) shown at the end of the header row. */
-  actions?: React.ReactNode;
-  children: React.ReactNode;
-  className?: string;
-}
+export type ModuleShellProps = AppShellProps;
 
-export function ModuleShell({ title, description, breadcrumbs, actions, children, className }: ModuleShellProps) {
-  const t = useTranslations("platform");
-
-  return (
-    <div className="min-h-dvh bg-background">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-6 py-3">
-          <Link href="/dashboard" className="font-display text-lg font-extrabold text-primary">
-            {t("app.name")}
-          </Link>
-          <LanguageSwitch />
-        </div>
-      </header>
-
-      <main id="content" className={cn("mx-auto max-w-content px-6 py-8", className)}>
-        {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav aria-label={t("shell.breadcrumbs")} className="mb-4">
-            <ol className="flex flex-wrap items-center gap-1 text-sm text-muted">
-              {breadcrumbs.map((crumb, i) => {
-                const last = i === breadcrumbs.length - 1;
-                return (
-                  <li key={`${crumb.label}-${i}`} className="flex items-center gap-1">
-                    {crumb.href && !last ? (
-                      <Link href={crumb.href} className="hover:text-text hover:underline">
-                        {crumb.label}
-                      </Link>
-                    ) : (
-                      <span aria-current={last ? "page" : undefined} className={last ? "text-text" : undefined}>
-                        {crumb.label}
-                      </span>
-                    )}
-                    {!last && <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />}
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
-        )}
-
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-display">{title}</h1>
-            {description && <p className="mt-1 text-muted">{description}</p>}
-          </div>
-          {actions && (
-            <div role="group" aria-label={t("shell.actions")} className="flex flex-wrap items-center gap-2">
-              {actions}
-            </div>
-          )}
-        </div>
-
-        {children}
-      </main>
-    </div>
-  );
+export function ModuleShell(props: ModuleShellProps) {
+  return <AppShell {...props} />;
 }

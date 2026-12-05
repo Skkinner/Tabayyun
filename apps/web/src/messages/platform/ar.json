@@ -7,9 +7,22 @@
     "label": "اللغة",
     "switchTo": "English"
   },
+  "theme": {
+    "label": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "حسب النظام"
+  },
   "shell": {
     "breadcrumbs": "مسار التنقل",
-    "actions": "إجراءات الصفحة"
+    "actions": "إجراءات الصفحة",
+    "skipToContent": "انتقل إلى المحتوى",
+    "primaryNav": "القائمة الرئيسية",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "collapseSidebar": "طي الشريط الجانبي",
+    "expandSidebar": "توسيع الشريط الجانبي",
+    "activity": "نشاط الوكلاء"
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -23,5 +36,116 @@
   },
   "placeholder": {
     "comingSoon": "تصل هذه الصفحة في إصدار مشترك لاحق."
+  },
+  "status": {
+    "approved": "معتمد",
+    "inProgress": "قيد التنفيذ",
+    "needsReview": "بحاجة إلى مراجعة",
+    "failed": "فشل",
+    "simulated": "محاكاة",
+    "done": "مكتمل",
+    "pending": "بانتظار"
+  },
+  "origin": {
+    "ai": "مُنشأ بالذكاء الاصطناعي",
+    "simulated": "محاكاة",
+    "aiHint": "أنتجه Claude. راجعه قبل الاعتماد عليه.",
+    "simulatedHint": "بيانات مثال من الوضع التجريبي، وليست نتيجة حقيقية."
+  },
+  "simulatedBanner": {
+    "title": "بيانات محاكاة",
+    "body": "تعمل هذه الصفحة في الوضع التجريبي. الأرقام والمخرجات أمثلة وليست نتائج حقيقية."
+  },
+  "states": {
+    "loading": "جارٍ التحميل…",
+    "retry": "حاول مرة أخرى",
+    "unavailable": "غير متاح",
+    "errorTitle": "حدث خطأ ما",
+    "requestId": "المرجع: {id}"
+  },
+  "errors": {
+    "VALIDATION": "بعض المعلومات ناقصة أو غير صحيحة. راجع الحقول المميزة.",
+    "UNSUPPORTED_FILE": "نوع هذا الملف غير مدعوم هنا.",
+    "FILE_TOO_LARGE": "حجم هذا الملف أكبر من المسموح.",
+    "UPLOAD_FAILED": "لم يكتمل الرفع. حاول مرة أخرى.",
+    "NOT_FOUND": "لم نعثر على ما تبحث عنه.",
+    "INSUFFICIENT_DATA": "لا توجد بيانات كافية للمتابعة.",
+    "MISSING_TARGET": "اختر أولًا العمود الذي تريد التنبؤ به.",
+    "SANDBOX_FAILED": "تعذّر تشغيل السكربت في البيئة المعزولة.",
+    "UNKNOWN": "حدث خطأ ما. حاول مرة أخرى."
+  },
+  "metric": {
+    "delta": "التغير: {value}"
+  },
+  "progress": {
+    "label": "التقدم",
+    "steps": "{current} من {total} مراحل · {percent}٪",
+    "percent": "{percent}٪"
+  },
+  "stepper": {
+    "label": "مراحل المشروع",
+    "done": "مكتملة",
+    "current": "الحالية",
+    "upcoming": "قادمة",
+    "needsReview": "بحاجة إلى مراجعة",
+    "skipped": "تم تخطيها",
+    "stages": {
+      "interview": "المقابلة",
+      "problem": "المشكلة",
+      "data": "البيانات",
+      "quality": "الجودة",
+      "cleaning": "التنظيف",
+      "integration": "الدمج",
+      "feasibility": "الجدوى",
+      "report": "التقرير"
+    }
+  },
+  "dropzone": {
+    "prompt": "أفلت الملفات هنا أو",
+    "browse": "تصفّح",
+    "limits": "{types} · حتى {size} لكل ملف",
+    "limitsCount": "{types} · حتى {size} لكل ملف · بحد أقصى {count} ملفات",
+    "remove": "إزالة {name}",
+    "rejected": "لم يُضف",
+    "limitReached": "تم بلوغ الحد الأقصى للملفات",
+    "results": "أُضيف {added}، ولم يُضف {rejected}",
+    "reasons": {
+      "type": "نوع هذا الملف غير مقبول هنا.",
+      "size": "أكبر من {size}.",
+      "count": "يُسمح بـ {count} ملفات فقط.",
+      "empty": "الملف فارغ.",
+      "duplicate": "مضاف مسبقًا."
+    }
+  },
+  "confirm": {
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "reset": "إعادة ضبط",
+    "approve": "اعتماد"
+  },
+  "approval": {
+    "title": "مطلوب قرارك",
+    "approve": "اعتماد",
+    "reject": "رفض",
+    "submit": "إرسال الإجابة",
+    "answerLabel": "إجابتك",
+    "decided": "تم تسجيل القرار",
+    "answered": "الإجابة: {answer}",
+    "approved": "تم الاعتماد",
+    "rejected": "تم الرفض",
+    "saveFailed": "لم يُحفظ قرارك. حاول مرة أخرى.",
+    "saving": "جارٍ الحفظ…"
+  },
+  "table": {
+    "sortAsc": "مرتب تصاعديًا",
+    "sortDesc": "مرتب تنازليًا",
+    "sortBy": "ترتيب حسب {column}",
+    "selectRow": "تحديد الصف",
+    "selectAll": "تحديد كل الصفوف",
+    "empty": "لا توجد صفوف لعرضها.",
+    "previous": "السابق",
+    "next": "التالي",
+    "page": "الصفحة {page} من {pages}",
+    "changed": "تغيّر"
   }
 }

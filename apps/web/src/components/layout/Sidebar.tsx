@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/layout/Sidebar.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.1 App shell: sidebar, header, breadcrumbs, language switch (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Thu 3 Dec 2026 (Day 3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.1 (Thu 3 Dec, shared release 0.2)
  *
  * Purpose: Sidebar: Primary navigation: Dashboard, Projects, Watch Me Work (/automations),
  *   Settings. No login/account entries.
@@ -76,3 +75,123 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { FolderKanban, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Settings, Workflow } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+/** Primary navigation. No login/account entries by design. */
+export const navItems = [
+  { key: "dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { key: "projects", href: "/projects", icon: FolderKanban },
+  { key: "automations", href: "/automations", icon: Workflow },
+  { key: "settings", href: "/settings", icon: Settings },
+] as const;
+
+/** A section is active on its own page and on every page below it (/projects/x/data → Projects). */
+export function isActivePath(pathname: string | null, href: string): boolean {
+  if (!pathname) return false;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * - `auto`: icon rail from 768 px, full width with labels from 1024 px (the default).
+ * - `collapsed`: icon rail at every width (the user collapsed it).
+ * - `sheet`: full width with labels, inside the mobile sheet.
+ */
+export type SidebarVariant = "auto" | "collapsed" | "sheet";
+
+export interface SidebarProps {
+  variant?: SidebarVariant;
+  /** Called after a link is followed (the mobile sheet closes itself with it). */
+  onNavigate?: () => void;
+  /** Shows the collapse/expand button (from 1024 px) when given. */
+  onToggleCollapse?: () => void;
+  className?: string;
+}
+
+export function Sidebar({ variant = "auto", onNavigate, onToggleCollapse, className }: SidebarProps) {
+  const t = useTranslations("platform");
+  const pathname = usePathname();
+
+  // Labels: visible in the sheet, hidden (but still the accessible name) in the rail.
+  const label = cn(
+    variant === "auto" && "sr-only laptop:not-sr-only",
+    variant === "collapsed" && "sr-only",
+  );
+  const rail = variant === "collapsed" || variant === "auto";
+  const ToggleIcon = variant === "collapsed" ? PanelLeftOpen : PanelLeftClose;
+  const focus = "focus-visible:outline-accent";
+
+  return (
+    <div className={cn("flex h-full flex-col bg-sidebar text-sidebar-foreground", className)}>
+      <div className="flex h-header shrink-0 items-center px-4">
+        <Link
+          href="/dashboard"
+          onClick={onNavigate}
+          className={cn("flex items-center gap-2 rounded-sm font-display text-lg font-extrabold", focus)}
+        >
+          <span
+            aria-hidden
+            className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-accent text-accent-foreground"
+          >
+            {t("app.name").charAt(0)}
+          </span>
+          <span className={label}>{t("app.name")}</span>
+        </Link>
+      </div>
+
+      <nav aria-label={t("shell.primaryNav")} className="flex-1 overflow-y-auto px-3 py-2">
+        <ul className="flex flex-col gap-1">
+          {navItems.map(({ key, href, icon: Icon }) => {
+            const active = isActivePath(pathname, href);
+            const name = t(`nav.${key}`);
+            return (
+              <li key={key}>
+                <Link
+                  href={href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  title={rail ? name : undefined}
+                  className={cn(
+                    "flex h-10 items-center gap-3 rounded-sm px-2.5 text-sm font-medium transition-colors",
+                    rail && variant === "collapsed" && "justify-center",
+                    variant === "auto" && "justify-center laptop:justify-start",
+                    active
+                      ? "bg-accent text-accent-foreground"
+                      : "text-sidebar-foreground/80 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground",
+                    focus,
+                  )}
+                >
+                  <Icon aria-hidden className="size-5 shrink-0" />
+                  <span className={label}>{name}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {onToggleCollapse && variant !== "sheet" && (
+        <div className="hidden shrink-0 border-t border-sidebar-foreground/10 p-3 laptop:block">
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label={t(variant === "collapsed" ? "shell.expandSidebar" : "shell.collapseSidebar")}
+            aria-expanded={variant !== "collapsed"}
+            className={cn(
+              "flex size-10 items-center justify-center rounded-sm text-sidebar-foreground/80 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground",
+              focus,
+            )}
+          >
+            <ToggleIcon aria-hidden className="size-5 rtl:-scale-x-100" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

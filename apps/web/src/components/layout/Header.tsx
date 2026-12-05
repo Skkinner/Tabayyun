@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/layout/Header.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.1 App shell: sidebar, header, breadcrumbs, language switch (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Thu 3 Dec 2026 (Day 3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.1 (Thu 3 Dec, shared release 0.2)
  *
  * Purpose: Header: Context bar with title/stepper slot, drawer button, language switch and theme.
  *
@@ -75,3 +74,71 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Activity, Menu } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { ThemeSwitch } from "./ThemeSwitch";
+
+export interface HeaderProps {
+  /** Shows the menu button below 768 px (opens the navigation sheet). */
+  onOpenMenu?: () => void;
+  menuOpen?: boolean;
+  /** Context slot, e.g. the project stepper. */
+  slot?: React.ReactNode;
+  /** Shows the agent activity button when given (the drawer itself is WBS 1.3.5). */
+  onOpenActivity?: () => void;
+  className?: string;
+}
+
+const iconButton =
+  "inline-flex size-9 shrink-0 items-center justify-center rounded-sm text-muted hover:bg-accent hover:text-text";
+
+/** 64 px context bar: menu (mobile), context slot, then activity, theme and language at the end. */
+export function Header({ onOpenMenu, menuOpen, slot, onOpenActivity, className }: HeaderProps) {
+  const t = useTranslations("platform");
+
+  return (
+    <header
+      className={cn(
+        "sticky top-0 z-30 flex h-header items-center gap-3 border-b border-border bg-surface px-4 tablet:px-6",
+        className,
+      )}
+    >
+      {onOpenMenu && (
+        <button
+          type="button"
+          onClick={onOpenMenu}
+          aria-label={t("shell.openMenu")}
+          aria-expanded={menuOpen ?? false}
+          aria-haspopup="dialog"
+          className={cn(iconButton, "tablet:hidden")}
+        >
+          <Menu aria-hidden className="size-5" />
+        </button>
+      )}
+      <Link
+        href="/dashboard"
+        className="rounded-sm font-display text-lg font-extrabold text-primary tablet:hidden"
+      >
+        {t("app.name")}
+      </Link>
+
+      <div className="min-w-0 flex-1">{slot}</div>
+
+      <div className="flex items-center gap-1">
+        {onOpenActivity && (
+          <button type="button" onClick={onOpenActivity} aria-label={t("shell.activity")} className={iconButton}>
+            <Activity aria-hidden className="size-5" />
+          </button>
+        )}
+        <ThemeSwitch />
+        <LanguageSwitch />
+      </div>
+    </header>
+  );
+}

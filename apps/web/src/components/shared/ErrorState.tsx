@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/ErrorState.tsx
  * Module: Platform & Core (shared)
@@ -12,7 +11,7 @@
  * Priority: P0
  * Scheduled Date: Thu 3 Dec – Fri 4 Dec 2026 (Days 3–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.2 (Thu 3 Dec, shared release 0.3)
  *
  * Purpose: ErrorState: Recoverable failure (inline or page) with message mapped from ErrorCode and
  *   a Retry that calls the service again.
@@ -84,3 +83,76 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import { CircleAlert, RotateCcw } from "lucide-react";
+import type { ErrorCode } from "@/contracts/common";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export const errorCodes: readonly ErrorCode[] = [
+  "VALIDATION",
+  "UNSUPPORTED_FILE",
+  "FILE_TOO_LARGE",
+  "UPLOAD_FAILED",
+  "NOT_FOUND",
+  "INSUFFICIENT_DATA",
+  "MISSING_TARGET",
+  "SANDBOX_FAILED",
+  "UNKNOWN",
+];
+
+export interface ErrorStateProps {
+  /** ApiError code; mapped to a translated message (unknown codes fall back to UNKNOWN). */
+  code?: ErrorCode;
+  /** Overrides the mapped message (already translated). */
+  message?: string;
+  /** Shows "Try again"; should call the same service again. */
+  onRetry?: () => void;
+  retrying?: boolean;
+  /** Shown small for support, e.g. ApiError.requestId. */
+  requestId?: string;
+  variant?: "inline" | "page";
+  className?: string;
+}
+
+/** Recoverable failure with a Retry. Never shows stack traces or raw server text by default. */
+export function ErrorState({
+  code = "UNKNOWN",
+  message,
+  onRetry,
+  retrying,
+  requestId,
+  variant = "inline",
+  className,
+}: ErrorStateProps) {
+  const t = useTranslations("platform");
+  const known = errorCodes.includes(code) ? code : "UNKNOWN";
+  const text = message ?? t(`errors.${known}`);
+
+  return (
+    <div
+      role="alert"
+      className={cn(
+        "flex gap-3 rounded-md border border-error/40 bg-error/5",
+        variant === "page" ? "flex-col items-center px-6 py-12 text-center" : "items-start px-4 py-3",
+        className,
+      )}
+    >
+      <CircleAlert aria-hidden className={cn("shrink-0 text-error", variant === "page" ? "size-8" : "mt-0.5 size-5")} />
+      <div className={cn("flex min-w-0 flex-1 flex-col gap-1", variant === "page" && "items-center")}>
+        {variant === "page" && <h2 className="text-lg font-semibold">{t("states.errorTitle")}</h2>}
+        <p className="text-sm">{text}</p>
+        {requestId && <p className="text-xs text-muted">{t("states.requestId", { id: requestId })}</p>}
+      </div>
+      {onRetry && (
+        <Button variant="secondary" size="sm" onClick={onRetry} loading={retrying}>
+          {!retrying && <RotateCcw aria-hidden />}
+          {t("states.retry")}
+        </Button>
+      )}
+    </div>
+  );
+}

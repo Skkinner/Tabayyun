@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/Stepper.tsx
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  * Priority: P0
  * Scheduled Date: Thu 3 Dec – Fri 4 Dec 2026 (Days 3–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.2 (Thu 3 Dec, shared release 0.3)
  *
  * Purpose: Stepper: The 8 discovery stages with done/current/upcoming/needs-review pills.
  *
@@ -78,3 +77,100 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Check, CircleAlert, Minus } from "lucide-react";
+import type { DiscoveryStage, StageState } from "@/contracts/project";
+import { cn } from "@/lib/utils";
+
+export const discoveryStages: readonly DiscoveryStage[] = [
+  "interview",
+  "problem",
+  "data",
+  "quality",
+  "cleaning",
+  "integration",
+  "feasibility",
+  "report",
+];
+
+type PillState = "done" | "current" | "upcoming" | "needsReview" | "skipped";
+
+function pillState(stage: DiscoveryStage, state: StageState, current: DiscoveryStage): PillState {
+  if (stage === current) return "current";
+  if (state === "done") return "done";
+  if (state === "needs_review") return "needsReview";
+  if (state === "skipped") return "skipped";
+  return "upcoming";
+}
+
+const pillClass: Record<PillState, string> = {
+  done: "border-primary/30 bg-accent text-accent-foreground hover:bg-accent/70",
+  current: "border-primary bg-primary text-primary-foreground",
+  upcoming: "border-border bg-surface text-muted",
+  needsReview: "border-warning/50 bg-warning/10 text-warning hover:bg-warning/15",
+  skipped: "border-dashed border-border bg-transparent text-muted",
+};
+
+export interface StepperProps {
+  /** Project.stages from the contract. */
+  stages: Record<DiscoveryStage, StageState>;
+  /** Project.currentStage. */
+  current: DiscoveryStage;
+  /** Link for a stage (e.g. stage => `/projects/${id}/${stage}`). Done and needs-review stages
+   * become links; upcoming stages are never clickable. */
+  hrefFor?: (stage: DiscoveryStage) => string;
+  /** Subset/order of stages to show (defaults to all 8). */
+  order?: readonly DiscoveryStage[];
+  className?: string;
+}
+
+/** The discovery stages as pills, in reading order (right-to-left in Arabic). */
+export function Stepper({ stages, current, hrefFor, order = discoveryStages, className }: StepperProps) {
+  const t = useTranslations("platform.stepper");
+
+  return (
+    <nav aria-label={t("label")} className={cn("min-w-0 overflow-x-auto", className)}>
+      <ol className="flex items-center gap-1.5">
+        {order.map((stage, i) => {
+          const state = pillState(stage, stages[stage] ?? "not_started", current);
+          const name = t(`stages.${stage}`);
+          const clickable = hrefFor && (state === "done" || state === "needsReview");
+          const content = (
+            <>
+              {state === "done" && <Check aria-hidden className="size-3.5" />}
+              {state === "needsReview" && <CircleAlert aria-hidden className="size-3.5" />}
+              {state === "skipped" && <Minus aria-hidden className="size-3.5" />}
+              <span className="text-muted/80 ltr-isolate" aria-hidden>
+                {i + 1}
+              </span>
+              <span>{name}</span>
+              {state !== "current" && <span className="sr-only">({t(state)})</span>}
+            </>
+          );
+          const pill = cn(
+            "inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium",
+            pillClass[state],
+            state === "current" && "[&>span:first-of-type]:text-primary-foreground/80",
+          );
+          return (
+            <li key={stage} className="shrink-0">
+              {clickable ? (
+                <Link href={hrefFor(stage)} className={pill}>
+                  {content}
+                </Link>
+              ) : (
+                <span className={pill} aria-current={state === "current" ? "step" : undefined} aria-disabled={state === "upcoming" || undefined}>
+                  {content}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}

@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/Skeleton.tsx
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  * Priority: P0
  * Scheduled Date: Thu 3 Dec – Fri 4 Dec 2026 (Days 3–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.2 (Thu 3 Dec, shared release 0.3)
  *
  * Purpose: Skeleton: Loading placeholders (text, card, table); static when prefers-reduced-motion.
  *
@@ -75,3 +74,74 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+
+export type SkeletonVariant = "block" | "text" | "card" | "table";
+
+export interface SkeletonProps {
+  variant?: SkeletonVariant;
+  /** Lines for "text", rows for "table". */
+  count?: number;
+  className?: string;
+}
+
+const bar = "animate-pulse rounded-sm bg-border/70";
+
+/**
+ * Loading placeholder. The pulse stops under prefers-reduced-motion (globals.css), leaving a
+ * static block. Screen readers hear one "Loading…" with aria-busy on the container.
+ */
+export function Skeleton({ variant = "block", count, className }: SkeletonProps) {
+  const t = useTranslations("platform.states");
+  const label = <span className="sr-only">{t("loading")}</span>;
+
+  if (variant === "block") {
+    return (
+      <div role="status" aria-busy="true" className={cn(bar, "h-4 w-full", className)}>
+        {label}
+      </div>
+    );
+  }
+
+  if (variant === "text") {
+    const lines = count ?? 3;
+    return (
+      <div role="status" aria-busy="true" className={cn("flex flex-col gap-2", className)}>
+        {Array.from({ length: lines }, (_, i) => (
+          <div key={i} className={cn(bar, "h-3.5", i === lines - 1 && lines > 1 ? "w-3/5" : "w-full")} />
+        ))}
+        {label}
+      </div>
+    );
+  }
+
+  if (variant === "card") {
+    return (
+      <div
+        role="status"
+        aria-busy="true"
+        className={cn("flex flex-col gap-3 rounded-md border border-border bg-surface p-4", className)}
+      >
+        <div className={cn(bar, "h-3.5 w-2/5")} />
+        <div className={cn(bar, "h-7 w-1/3")} />
+        <div className={cn(bar, "h-3 w-1/2")} />
+        {label}
+      </div>
+    );
+  }
+
+  const rows = count ?? 5;
+  return (
+    <div role="status" aria-busy="true" className={cn("flex flex-col gap-2", className)}>
+      <div className={cn(bar, "h-8 w-full")} />
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className={cn(bar, "h-6 w-full opacity-70")} />
+      ))}
+      {label}
+    </div>
+  );
+}
