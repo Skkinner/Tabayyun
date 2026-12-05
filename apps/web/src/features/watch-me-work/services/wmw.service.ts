@@ -5,8 +5,8 @@
  * based on the data-source switch. Both return the same ApiResponse<T> envelope, and mock
  * results carry origin "simulated".
  *
- * Until M1 ships lib/api.ts `dataSource("wmw")` (open question Q07), the switch is read from
- * NEXT_PUBLIC_WMW_DATA_SOURCE=mock|api (default mock).
+ * The switch is the shared `dataSource("wmw")` (lib/api.ts): NEXT_PUBLIC_DATA_SOURCE_WMW, else
+ * NEXT_PUBLIC_DATA_SOURCE, else mock.
  */
 import type { ApiResponse, ID } from '@/contracts/common';
 import type {
@@ -16,6 +16,7 @@ import type {
   Workflow,
   WorkflowInput,
 } from '@/contracts/watch-me-work';
+import { dataSource, type DataSource } from '@/lib/api';
 import type { InputDraft } from './inputDraft';
 
 export type WorkflowStatus = Workflow['status'];
@@ -79,7 +80,8 @@ export interface WmwService {
   /** Metadata only (JSON). Kept for fixtures and tests; the studio uses uploadInputs. */
   saveInputs(input: WorkflowInput): Promise<ApiResponse<WorkflowInput>>;
   /** Multipart upload of the studio draft: new files + meta (WBS 4.3.1 / 4.3.2). */
-  uploadInputs(workflowId: ID, draft: InputDraft): Promise<ApiResponse<WorkflowInput>>;
+  /** `onProgress` gets 0..1 while the files are sent (API mode). */
+  uploadInputs(workflowId: ID, draft: InputDraft, onProgress?: (fraction: number) => void): Promise<ApiResponse<WorkflowInput>>;
   /** Saved inputs; NOT_FOUND when nothing was saved yet. */
   getInputs(workflowId: ID): Promise<ApiResponse<WorkflowInput>>;
   analyze(id: ID): Promise<ApiResponse<AnalysisResult>>;
@@ -99,10 +101,10 @@ export interface WmwService {
   decideScript(scriptId: ID, decision: ApprovalRecord['decision'], note?: string): Promise<ApiResponse<ApprovalRecord>>;
 }
 
-export type DataSource = 'mock' | 'api';
+export type { DataSource };
 
 export function wmwDataSource(): DataSource {
-  return process.env.NEXT_PUBLIC_WMW_DATA_SOURCE === 'api' ? 'api' : 'mock';
+  return dataSource('wmw');
 }
 
 let cached: { source: DataSource; service: WmwService } | null = null;
