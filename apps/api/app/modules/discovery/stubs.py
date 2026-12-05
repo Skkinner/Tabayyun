@@ -56,7 +56,7 @@ def emit(event):
     return event
 
 
-def create_request(agent, scope, title, question, options, on_decide=None):
+def create_request(agent, scope, title, question, options, on_decide=None, context=None):
     request = {
         "id": "apr_" + uuid.uuid4().hex[:10],
         "agent": agent,
@@ -68,6 +68,7 @@ def create_request(agent, scope, title, question, options, on_decide=None):
         "answer": None,
         "decidedAt": None,
         "onDecide": on_decide,
+        "context": context or {},
     }
     APPROVALS[request["id"]] = request
     emit(
@@ -94,7 +95,7 @@ def decide(request_id, status, answer=None):
     request["decidedAt"] = now_iso()
     key = request.get("onDecide")
     if key in HANDLERS:
-        HANDLERS[key](request)
+        HANDLERS[key](request, request["context"])
     return request
 
 

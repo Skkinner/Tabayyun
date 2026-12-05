@@ -1,5 +1,7 @@
 from app.modules.discovery import public, stubs
 from app.modules.discovery.agents import scripted
+from app.modules.discovery.services import problem as problem_service
+from app.schemas.common import HumanApprovalRequest
 
 DEMO_A = {
     "id": "proj_demo_a",
@@ -158,3 +160,21 @@ def test_public_api_returns_only_the_approved_problem(client):
     assert public.get_problem("proj_demo_a")["status"] == "approved"
     client.put(BASE + "/problem", json={"version": 1, "decisionMaker": "Operations director"})
     assert public.get_problem("proj_demo_a")["version"] == 1
+
+
+def test_core_approval_callback_approves_the_problem(client):
+    finish_demo(client)
+    request = HumanApprovalRequest.model_validate(
+        {
+            "id": "apr_core",
+            "agent": "discovery",
+            "scope": {"projectId": "proj_demo_a"},
+            "title": "Approve problem statement (version 1)",
+            "question": "Is this the right problem to solve?",
+            "options": [],
+            "status": "approved",
+        }
+    )
+    problem_service.on_approval_decided(request, {"projectId": "proj_demo_a"})
+    latest = client.get(BASE + "/problem").json()["data"]
+    assert latest["status"] == "approved"

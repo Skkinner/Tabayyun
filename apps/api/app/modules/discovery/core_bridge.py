@@ -155,18 +155,23 @@ def emit_event(
 
 
 def request_approval(project_id, title, question, options, on_decide):
-    scope = {"projectId": project_id}
+    context = {"projectId": project_id}
     if core_create_request is not None:
-        request = core_create_request(
-            agent="discovery",
-            scope=scope,
-            title=title,
-            question=question,
-            options=options,
-            on_decide=on_decide,
-        )
-    else:
-        request = stubs.create_request("discovery", scope, title, question, options, on_decide)
+        try:
+            request = core_create_request(
+                agent="discovery",
+                title=title,
+                question=question,
+                options=options,
+                project_id=project_id,
+                on_decide=on_decide,
+                context=context,
+            )
+            return read(request, "id")
+        except Exception:
+            pass
+    scope = {"projectId": project_id}
+    request = stubs.create_request("discovery", scope, title, question, options, on_decide, context)
     return read(request, "id")
 
 
@@ -174,18 +179,17 @@ def decide_approval(request_id, status):
     if request_id is None:
         return None
     try:
-        if core_decide is not None:
-            return core_decide(request_id, status)
-        return stubs.decide(request_id, status)
+        if request_id in stubs.APPROVALS or core_decide is None:
+            return stubs.decide(request_id, status)
+        return core_decide(request_id, status)
     except Exception:
         return None
 
 
 def register_approval_handler(key, fn):
+    stubs.register_handler(key, fn)
     if core_register_handler is not None:
         core_register_handler(key, fn)
-    else:
-        stubs.register_handler(key, fn)
 
 
 def get_engine():

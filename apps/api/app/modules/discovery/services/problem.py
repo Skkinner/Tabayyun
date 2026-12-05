@@ -210,9 +210,11 @@ def mark_later_stages_for_review(project_id, version):
     )
 
 
-def on_approval_decided(request):
+def on_approval_decided(request, context):
     scope = core_bridge.read(request, "scope")
-    project_id = core_bridge.read(scope, "projectId") or core_bridge.read(scope, "project_id")
+    project_id = core_bridge.read(context, "projectId")
+    if project_id is None:
+        project_id = core_bridge.read(scope, "projectId") or core_bridge.read(scope, "project_id")
     if project_id is None or core_bridge.read(request, "status") != "approved":
         return
     try:

@@ -26,6 +26,9 @@ def fresh_state(tmp_path, monkeypatch):
     stubs.PROJECTS.clear()
     feasibility.MODEL_CACHE.clear()
     monkeypatch.setattr(core_bridge, "core_complete_structured", None)
+    monkeypatch.setattr(core_bridge, "core_create_request", None)
+    monkeypatch.setattr(core_bridge, "core_decide", None)
+    monkeypatch.setattr(core_bridge, "core_emit", None)
     monkeypatch.setattr(core_bridge, "core_get_settings", EnvSettings)
     yield
 
