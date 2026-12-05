@@ -26,12 +26,3 @@ def feasibility_for(project_id, scenario, demo, locale="en"):
     data = load(name)
     data["projectId"] = project_id
     return data
-
-
-def report_for(project_id, locale, demo):
-    if demo == "C":
-        data = load("report.demo_c.en.json")
-    else:
-        data = load("report." + locale + ".json")
-    data["projectId"] = project_id
-    return data

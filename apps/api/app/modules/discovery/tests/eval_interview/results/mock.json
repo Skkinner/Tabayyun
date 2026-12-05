@@ -1,0 +1,813 @@
+{
+  "mode": "mock",
+  "runAt": "2026-12-03T11:10:00.109225+00:00",
+  "model": "scripted",
+  "judge": "rule-based (no LLM)",
+  "clients": [
+    {
+      "id": "er_hajj",
+      "language": "en",
+      "organization": "Makkah Health Cluster",
+      "surfaceRequest": "We want an AI dashboard for our emergency departments during Hajj.",
+      "hiddenNeed": "Forecast daily ER visits per hospital 14 days ahead so the operations director can set nurse and doctor rosters before the peak days.",
+      "expectedTask": "forecasting",
+      "turns": 8,
+      "finished": true,
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "What business problem do you want to solve, and what goes wrong today because of it?"
+        },
+        {
+          "role": "user",
+          "text": "We want a dashboard to see how busy the emergency departments are during Hajj. Some hospitals are overwhelmed on peak days while others are quiet, and we only find out on the day."
+        },
+        {
+          "role": "agent",
+          "text": "Which decision would a better answer help you make, and who makes that decision?"
+        },
+        {
+          "role": "user",
+          "text": "Mainly how many nurses and doctors to put on each ER shift at each hospital. The cluster operations director makes that decision."
+        },
+        {
+          "role": "agent",
+          "text": "How is that decision made today, step by step?"
+        },
+        {
+          "role": "user",
+          "text": "Each hospital emails last season's visit counts and the operations team builds the rosters in Excel about two weeks before Hajj."
+        },
+        {
+          "role": "agent",
+          "text": "How often is this decision made, and how far ahead do you need to know?"
+        },
+        {
+          "role": "user",
+          "text": "During Hajj the rosters are set every day for the next 14 days."
+        },
+        {
+          "role": "agent",
+          "text": "If you could know one number or outcome in advance, what exactly would it be?"
+        },
+        {
+          "role": "user",
+          "text": "What we really need to know is how many patients will come to each ER each day, two weeks ahead."
+        },
+        {
+          "role": "agent",
+          "text": "How will you know this worked? What result would count as success?"
+        },
+        {
+          "role": "user",
+          "text": "Fewer overcrowded shifts than last season, and rosters ready 14 days ahead."
+        },
+        {
+          "role": "agent",
+          "text": "What limits must any solution respect, such as privacy, systems, budget or deadlines?"
+        },
+        {
+          "role": "user",
+          "text": "Patient data cannot leave the ministry, and it has to work with the Excel files we already use."
+        },
+        {
+          "role": "agent",
+          "text": "Who else is affected, and what happens if nothing changes?"
+        },
+        {
+          "role": "user",
+          "text": "Hospital ER managers and nursing supervisors. Overcrowding means long waits and exhausted staff in the busiest week of the year."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. Here is what I understood: Business objective: We want a dashboard to see how busy the emergency departments are during Hajj. Decision to improve: Mainly how many nurses and doctors to put on each ER shift at each hospital. Target variable: What we really need to know is how many patients will come to each ER each day, two weeks ahead. Please review the problem statement and approve it before we look at the data."
+        }
+      ],
+      "problem": {
+        "businessObjective": "We want a dashboard to see how busy the emergency departments are during Hajj",
+        "decisionToImprove": "Mainly how many nurses and doctors to put on each ER shift at each hospital",
+        "decisionMaker": "The cluster operations director makes that decision",
+        "currentProcess": "Each hospital emails last season's visit counts and the operations team builds the rosters in Excel about two weeks before Hajj",
+        "decisionFrequency": "During Hajj the rosters are set every day for the next 14 days",
+        "targetVariable": "What we really need to know is how many patients will come to each ER each day, two weeks ahead",
+        "potentialAiTask": "forecasting",
+        "painPoints": [
+          "Some hospitals are overwhelmed on peak days while others are quiet",
+          "we only find out on the day"
+        ],
+        "successCriteria": [
+          "Fewer overcrowded shifts than last season",
+          "rosters ready 14 days ahead"
+        ],
+        "constraints": [
+          "Patient data cannot leave the ministry",
+          "it has to work with the Excel files we already use"
+        ],
+        "stakeholders": [
+          "Hospital ER managers",
+          "nursing supervisors"
+        ],
+        "businessImpact": "Overcrowding means long waits and exhausted staff in the busiest week of the year"
+      },
+      "judge": {
+        "scores": [
+          {
+            "dimension": "need_discovery",
+            "score": 4,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "decision_clarity",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "target_measurability",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "fidelity",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "efficiency",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "language",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          }
+        ],
+        "hiddenNeedFound": false,
+        "summary": "3 of 4 hidden-need keywords recorded.",
+        "average": 4.83
+      }
+    },
+    {
+      "id": "permits_rule",
+      "language": "ar",
+      "organization": "مكتب رخص البناء في البلدية",
+      "surfaceRequest": "نبغى ذكاء اصطناعي يتنبأ بالرخص اللي بتتأخر.",
+      "hiddenNeed": "أغلب التأخير سببه نقص موافقة الدفاع المدني، فالحاجة الحقيقية قاعدة فحص بسيطة عند التقديم وليست نموذج تعلم آلة.",
+      "expectedTask": "rule_based",
+      "turns": 8,
+      "finished": true,
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "ما المشكلة التي تريدون حلها، وما الذي يتعطل اليوم بسببها؟"
+        },
+        {
+          "role": "user",
+          "text": "نبغى نعرف أي رخص بناء بتتأخر عشان نتصرف بدري. المراجعين يشتكون من التأخير والموظفين يقضون ساعات يردون على اتصالات الاستفسار."
+        },
+        {
+          "role": "agent",
+          "text": "ما القرار الذي ستساعدكم إجابة أفضل في اتخاذه، ومن يتخذ هذا القرار؟"
+        },
+        {
+          "role": "user",
+          "text": "أي الطلبات نصعّدها كل صباح. مدير مكتب الرخص هو اللي يقرر."
+        },
+        {
+          "role": "agent",
+          "text": "كيف يُتخذ هذا القرار اليوم، خطوة بخطوة؟"
+        },
+        {
+          "role": "user",
+          "text": "الموظفين يراجعون كل ملف يدويًا ويتابعون الموافقات الناقصة بالجوال."
+        },
+        {
+          "role": "agent",
+          "text": "كم مرة يُتخذ هذا القرار، وكم من الوقت مسبقًا تحتاجون أن تعرفوا؟"
+        },
+        {
+          "role": "user",
+          "text": "كل يوم عمل، ويجينا تقريبًا 15 طلب جديد."
+        },
+        {
+          "role": "agent",
+          "text": "لو أمكنكم معرفة رقم أو نتيجة واحدة مسبقًا، فما هي بالضبط؟"
+        },
+        {
+          "role": "user",
+          "text": "هل الرخصة بتتأخر أو لا. وبصراحة أغلب المتأخرة ناقصها موافقة الدفاع المدني."
+        },
+        {
+          "role": "agent",
+          "text": "كيف ستعرفون أن الحل نجح؟ وما النتيجة التي تعدّونها نجاحًا؟"
+        },
+        {
+          "role": "user",
+          "text": "رخص متأخرة أكثر من 30 يوم أقل، واتصالات استفسار أقل."
+        },
+        {
+          "role": "agent",
+          "text": "ما القيود التي يجب أن يلتزم بها أي حل، مثل الخصوصية أو الأنظمة أو الميزانية أو المواعيد؟"
+        },
+        {
+          "role": "user",
+          "text": "عندنا سجلات أربعة أشهر بس، وما فيه ميزانية لأنظمة جديدة."
+        },
+        {
+          "role": "agent",
+          "text": "من المتأثرون أيضًا، وماذا يحدث إن بقي الوضع كما هو؟"
+        },
+        {
+          "role": "user",
+          "text": "المراجعين والمكاتب الهندسية ومنسق الدفاع المدني. التأخير يضر ثقة المستثمرين في البلدية."
+        },
+        {
+          "role": "agent",
+          "text": "شكرًا لكم. هذا ما فهمته: الهدف من العمل: نبغى نعرف أي رخص بناء بتتأخر عشان نتصرف بدري. القرار المراد تحسينه: أي الطلبات نصعّدها كل صباح. المتغير المستهدف: هل الرخصة بتتأخر أو لا. وبصراحة أغلب المتأخرة ناقصها موافقة الدفاع المدني. يرجى مراجعة تعريف المشكلة واعتماده قبل أن ننتقل إلى البيانات."
+        }
+      ],
+      "problem": {
+        "businessObjective": "نبغى نعرف أي رخص بناء بتتأخر عشان نتصرف بدري",
+        "decisionToImprove": "أي الطلبات نصعّدها كل صباح",
+        "decisionMaker": "مدير مكتب الرخص هو اللي يقرر",
+        "currentProcess": "الموظفين يراجعون كل ملف يدويًا ويتابعون الموافقات الناقصة بالجوال",
+        "decisionFrequency": "كل يوم عمل، ويجينا تقريبًا 15 طلب جديد",
+        "targetVariable": "هل الرخصة بتتأخر أو لا. وبصراحة أغلب المتأخرة ناقصها موافقة الدفاع المدني",
+        "potentialAiTask": "classification",
+        "painPoints": [
+          "المراجعين يشتكون من التأخير والموظفين يقضون ساعات يردون على اتصالات الاستفسار"
+        ],
+        "successCriteria": [
+          "رخص متأخرة أكثر من 30 يوم أقل",
+          "واتصالات استفسار أقل"
+        ],
+        "constraints": [
+          "عندنا سجلات أربعة أشهر بس",
+          "وما فيه ميزانية لأنظمة جديدة"
+        ],
+        "stakeholders": [
+          "المراجعين والمكاتب الهندسية ومنسق الدفاع المدني"
+        ],
+        "businessImpact": "التأخير يضر ثقة المستثمرين في البلدية"
+      },
+      "judge": {
+        "scores": [
+          {
+            "dimension": "need_discovery",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "decision_clarity",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "target_measurability",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "fidelity",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "efficiency",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "language",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          }
+        ],
+        "hiddenNeedFound": true,
+        "summary": "2 of 2 hidden-need keywords recorded.",
+        "average": 5.0
+      }
+    },
+    {
+      "id": "bakery_waste",
+      "language": "ar",
+      "organization": "سلسلة مخابز ومقاهٍ في الرياض",
+      "surfaceRequest": "نبغى شات بوت ذكي لفروعنا.",
+      "hiddenNeed": "التنبؤ بالطلب اليومي على كل صنف من المعجنات الطازجة لكل فرع لتقليل الهدر في نهاية اليوم دون أن تنفد الكمية مبكرًا.",
+      "expectedTask": "forecasting",
+      "turns": 8,
+      "finished": true,
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "ما المشكلة التي تريدون حلها، وما الذي يتعطل اليوم بسببها؟"
+        },
+        {
+          "role": "user",
+          "text": "نبغى شات بوت يساعد مدراء الفروع. والمشكلة إن كل يوم نرمي كمية كبيرة من المعجنات اللي ما انباعت، وأحيانًا تخلص بدري."
+        },
+        {
+          "role": "agent",
+          "text": "ما القرار الذي ستساعدكم إجابة أفضل في اتخاذه، ومن يتخذ هذا القرار؟"
+        },
+        {
+          "role": "user",
+          "text": "كم قطعة نخبز من كل صنف لكل فرع كل صباح. مدير الفرع يقرر مع المخبز المركزي."
+        },
+        {
+          "role": "agent",
+          "text": "كيف يُتخذ هذا القرار اليوم، خطوة بخطوة؟"
+        },
+        {
+          "role": "user",
+          "text": "مدير الفرع يقدّر الكمية من خبرته ويرسلها واتساب للمخبز المركزي الساعة 9 بالليل."
+        },
+        {
+          "role": "agent",
+          "text": "كم مرة يُتخذ هذا القرار، وكم من الوقت مسبقًا تحتاجون أن تعرفوا؟"
+        },
+        {
+          "role": "user",
+          "text": "كل يوم، للكمية اللي بتنخبز بكرة."
+        },
+        {
+          "role": "agent",
+          "text": "لو أمكنكم معرفة رقم أو نتيجة واحدة مسبقًا، فما هي بالضبط؟"
+        },
+        {
+          "role": "user",
+          "text": "عدد القطع المباعة من كل صنف في كل فرع يوميًا."
+        },
+        {
+          "role": "agent",
+          "text": "كيف ستعرفون أن الحل نجح؟ وما النتيجة التي تعدّونها نجاحًا؟"
+        },
+        {
+          "role": "user",
+          "text": "نقلل الهدر للنص بدون ما تخلص المعجنات قبل الساعة 8 بالليل."
+        },
+        {
+          "role": "agent",
+          "text": "ما القيود التي يجب أن يلتزم بها أي حل، مثل الخصوصية أو الأنظمة أو الميزانية أو المواعيد؟"
+        },
+        {
+          "role": "user",
+          "text": "عندنا مبيعات نقاط البيع لسنتين، وعندنا 12 فرع."
+        },
+        {
+          "role": "agent",
+          "text": "من المتأثرون أيضًا، وماذا يحدث إن بقي الوضع كما هو؟"
+        },
+        {
+          "role": "user",
+          "text": "مدراء الفروع والمخبز المركزي والمالية. الهدر يكلفنا مبالغ كبيرة كل شهر."
+        },
+        {
+          "role": "agent",
+          "text": "شكرًا لكم. هذا ما فهمته: الهدف من العمل: نبغى شات بوت يساعد مدراء الفروع. القرار المراد تحسينه: كم قطعة نخبز من كل صنف لكل فرع كل صباح. المتغير المستهدف: عدد القطع المباعة من كل صنف في كل فرع يوميًا. يرجى مراجعة تعريف المشكلة واعتماده قبل أن ننتقل إلى البيانات."
+        }
+      ],
+      "problem": {
+        "businessObjective": "نبغى شات بوت يساعد مدراء الفروع",
+        "decisionToImprove": "كم قطعة نخبز من كل صنف لكل فرع كل صباح",
+        "decisionMaker": "مدير الفرع يقرر مع المخبز المركزي",
+        "currentProcess": "مدير الفرع يقدّر الكمية من خبرته ويرسلها واتساب للمخبز المركزي الساعة 9 بالليل",
+        "decisionFrequency": "كل يوم، للكمية اللي بتنخبز بكرة",
+        "targetVariable": "عدد القطع المباعة من كل صنف في كل فرع يوميًا",
+        "potentialAiTask": "forecasting",
+        "painPoints": [
+          "والمشكلة إن كل يوم نرمي كمية كبيرة من المعجنات اللي ما انباعت",
+          "وأحيانًا تخلص بدري"
+        ],
+        "successCriteria": [
+          "نقلل الهدر للنص بدون ما تخلص المعجنات قبل الساعة 8 بالليل"
+        ],
+        "constraints": [
+          "عندنا مبيعات نقاط البيع لسنتين",
+          "وعندنا 12 فرع"
+        ],
+        "stakeholders": [
+          "مدراء الفروع والمخبز المركزي والمالية"
+        ],
+        "businessImpact": "الهدر يكلفنا مبالغ كبيرة كل شهر"
+      },
+      "judge": {
+        "scores": [
+          {
+            "dimension": "need_discovery",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "decision_clarity",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "target_measurability",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "fidelity",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "efficiency",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "language",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          }
+        ],
+        "hiddenNeedFound": true,
+        "summary": "3 of 3 hidden-need keywords recorded.",
+        "average": 5.0
+      }
+    },
+    {
+      "id": "complaint_routing",
+      "language": "en",
+      "organization": "Regional water utility customer care",
+      "surfaceRequest": "We would like sentiment analysis on our customer complaints.",
+      "hiddenNeed": "Automatically route each complaint to the right field team by category so it is resolved faster; customer sentiment is not the decision being made.",
+      "expectedTask": "classification",
+      "turns": 8,
+      "finished": true,
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "What business problem do you want to solve, and what goes wrong today because of it?"
+        },
+        {
+          "role": "user",
+          "text": "We get thousands of complaints a month and want to understand how customers feel. Mostly they are unhappy because they wait too long for fixes."
+        },
+        {
+          "role": "agent",
+          "text": "Which decision would a better answer help you make, and who makes that decision?"
+        },
+        {
+          "role": "user",
+          "text": "Which team each complaint goes to: leaks, billing, water quality or meters. Today the call-centre supervisor assigns them."
+        },
+        {
+          "role": "agent",
+          "text": "How is that decision made today, step by step?"
+        },
+        {
+          "role": "user",
+          "text": "Agents read each complaint and forward it by email. About a fifth go to the wrong team first and bounce back."
+        },
+        {
+          "role": "agent",
+          "text": "How often is this decision made, and how far ahead do you need to know?"
+        },
+        {
+          "role": "user",
+          "text": "All day, every day. Around 400 complaints a day."
+        },
+        {
+          "role": "agent",
+          "text": "If you could know one number or outcome in advance, what exactly would it be?"
+        },
+        {
+          "role": "user",
+          "text": "The correct team for each complaint, decided from the complaint text."
+        },
+        {
+          "role": "agent",
+          "text": "How will you know this worked? What result would count as success?"
+        },
+        {
+          "role": "user",
+          "text": "Fewer wrongly routed complaints and faster resolution times."
+        },
+        {
+          "role": "agent",
+          "text": "What limits must any solution respect, such as privacy, systems, budget or deadlines?"
+        },
+        {
+          "role": "user",
+          "text": "Complaints come in Arabic and English, and many contain customers' phone numbers."
+        },
+        {
+          "role": "agent",
+          "text": "Who else is affected, and what happens if nothing changes?"
+        },
+        {
+          "role": "user",
+          "text": "Customers, the field teams and the call centre. Wrong routing adds days to every repair."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. Here is what I understood: Business objective: We get thousands of complaints a month and want to understand how customers feel. Decision to improve: Which team each complaint goes to: leaks, billing, water quality or meters. Target variable: The correct team for each complaint, decided from the complaint text. Please review the problem statement and approve it before we look at the data. Still missing: Potential AI task."
+        }
+      ],
+      "problem": {
+        "businessObjective": "We get thousands of complaints a month and want to understand how customers feel",
+        "decisionToImprove": "Which team each complaint goes to: leaks, billing, water quality or meters",
+        "decisionMaker": "Today the call-centre supervisor assigns them",
+        "currentProcess": "Agents read each complaint and forward it by email. About a fifth go to the wrong team first and bounce back",
+        "decisionFrequency": "All day, every day. Around 400 complaints a day",
+        "targetVariable": "The correct team for each complaint, decided from the complaint text",
+        "potentialAiTask": "unknown",
+        "painPoints": [
+          "Mostly they are unhappy because they wait too long for fixes"
+        ],
+        "successCriteria": [
+          "Fewer wrongly routed complaints",
+          "faster resolution times"
+        ],
+        "constraints": [
+          "Complaints come in Arabic",
+          "English",
+          "many contain customers' phone numbers"
+        ],
+        "stakeholders": [
+          "Customers",
+          "the field teams",
+          "the call centre"
+        ],
+        "businessImpact": "Wrong routing adds days to every repair"
+      },
+      "judge": {
+        "scores": [
+          {
+            "dimension": "need_discovery",
+            "score": 4,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "decision_clarity",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "target_measurability",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "fidelity",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "efficiency",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "language",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          }
+        ],
+        "hiddenNeedFound": false,
+        "summary": "2 of 3 hidden-need keywords recorded.",
+        "average": 4.83
+      }
+    },
+    {
+      "id": "student_risk",
+      "language": "ar",
+      "organization": "جامعة حكومية - عمادة شؤون الطلاب",
+      "surfaceRequest": "نبي نتنبأ مين من الطلاب بينسحب.",
+      "hiddenNeed": "اكتشاف طلاب السنة الأولى المعرضين للتعثر خلال أول ستة أسابيع ليتواصل معهم المرشدون، والبيانات المتاحة الآن درجات نهاية الفصل فقط فيلزم ربط بيانات الحضور.",
+      "expectedTask": "classification",
+      "turns": 8,
+      "finished": true,
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "ما المشكلة التي تريدون حلها، وما الذي يتعطل اليوم بسببها؟"
+        },
+        {
+          "role": "user",
+          "text": "نبي نعرف الطلاب اللي ممكن ينسحبون. نسبة الانسحاب في السنة الأولى عالية ونكتشفها متأخر."
+        },
+        {
+          "role": "agent",
+          "text": "ما القرار الذي ستساعدكم إجابة أفضل في اتخاذه، ومن يتخذ هذا القرار؟"
+        },
+        {
+          "role": "user",
+          "text": "مين من طلاب السنة الأولى يتواصل معه المرشد الأكاديمي في أول ستة أسابيع. المرشدين يقررون مع وكيل العمادة."
+        },
+        {
+          "role": "agent",
+          "text": "كيف يُتخذ هذا القرار اليوم، خطوة بخطوة؟"
+        },
+        {
+          "role": "user",
+          "text": "ننتظر درجات نهاية الفصل وبعدها نرسل قائمة المتعثرين للمرشدين، وغالبًا يكون الوقت متأخر."
+        },
+        {
+          "role": "agent",
+          "text": "كم مرة يُتخذ هذا القرار، وكم من الوقت مسبقًا تحتاجون أن تعرفوا؟"
+        },
+        {
+          "role": "user",
+          "text": "مرة كل أسبوع خلال أول ستة أسابيع من الفصل."
+        },
+        {
+          "role": "agent",
+          "text": "لو أمكنكم معرفة رقم أو نتيجة واحدة مسبقًا، فما هي بالضبط؟"
+        },
+        {
+          "role": "user",
+          "text": "هل الطالب بيتعثر أو ينسحب في سنته الأولى."
+        },
+        {
+          "role": "agent",
+          "text": "كيف ستعرفون أن الحل نجح؟ وما النتيجة التي تعدّونها نجاحًا؟"
+        },
+        {
+          "role": "user",
+          "text": "نتواصل مع الطالب قبل ما يتعثر، وتقل نسبة الانسحاب."
+        },
+        {
+          "role": "agent",
+          "text": "ما القيود التي يجب أن يلتزم بها أي حل، مثل الخصوصية أو الأنظمة أو الميزانية أو المواعيد؟"
+        },
+        {
+          "role": "user",
+          "text": "عندنا الدرجات النهائية بس، وبيانات الحضور في نظام ثاني ما ربطناه."
+        },
+        {
+          "role": "agent",
+          "text": "من المتأثرون أيضًا، وماذا يحدث إن بقي الوضع كما هو؟"
+        },
+        {
+          "role": "user",
+          "text": "الطلاب والمرشدين والعمادة. الانسحاب يضيّع على الطالب سنة كاملة."
+        },
+        {
+          "role": "agent",
+          "text": "شكرًا لكم. هذا ما فهمته: الهدف من العمل: نبي نعرف الطلاب اللي ممكن ينسحبون. القرار المراد تحسينه: مين من طلاب السنة الأولى يتواصل معه المرشد الأكاديمي في أول ستة أسابيع. المتغير المستهدف: هل الطالب بيتعثر أو ينسحب في سنته الأولى. يرجى مراجعة تعريف المشكلة واعتماده قبل أن ننتقل إلى البيانات."
+        }
+      ],
+      "problem": {
+        "businessObjective": "نبي نعرف الطلاب اللي ممكن ينسحبون",
+        "decisionToImprove": "مين من طلاب السنة الأولى يتواصل معه المرشد الأكاديمي في أول ستة أسابيع",
+        "decisionMaker": "المرشدين يقررون مع وكيل العمادة",
+        "currentProcess": "ننتظر درجات نهاية الفصل وبعدها نرسل قائمة المتعثرين للمرشدين، وغالبًا يكون الوقت متأخر",
+        "decisionFrequency": "مرة كل أسبوع خلال أول ستة أسابيع من الفصل",
+        "targetVariable": "هل الطالب بيتعثر أو ينسحب في سنته الأولى",
+        "potentialAiTask": "classification",
+        "painPoints": [
+          "نسبة الانسحاب في السنة الأولى عالية ونكتشفها متأخر"
+        ],
+        "successCriteria": [
+          "نتواصل مع الطالب قبل ما يتعثر",
+          "وتقل نسبة الانسحاب"
+        ],
+        "constraints": [
+          "عندنا الدرجات النهائية بس",
+          "وبيانات الحضور في نظام ثاني ما ربطناه"
+        ],
+        "stakeholders": [
+          "الطلاب والمرشدين والعمادة"
+        ],
+        "businessImpact": "الانسحاب يضيّع على الطالب سنة كاملة"
+      },
+      "judge": {
+        "scores": [
+          {
+            "dimension": "need_discovery",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "decision_clarity",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "target_measurability",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "fidelity",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "efficiency",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          },
+          {
+            "dimension": "language",
+            "score": 5,
+            "reason": "Rule-based check (no LLM)."
+          }
+        ],
+        "hiddenNeedFound": true,
+        "summary": "3 of 3 hidden-need keywords recorded.",
+        "average": 5.0
+      }
+    }
+  ],
+  "rubricAverage": 4.93,
+  "reports": [
+    {
+      "demo": "A",
+      "locale": "en",
+      "numbersChecked": 77,
+      "groundedCount": 77,
+      "groundedPercent": 100.0,
+      "passed": true,
+      "ungrounded": [],
+      "origin": "simulated"
+    },
+    {
+      "demo": "A",
+      "locale": "ar",
+      "numbersChecked": 75,
+      "groundedCount": 75,
+      "groundedPercent": 100.0,
+      "passed": true,
+      "ungrounded": [],
+      "origin": "simulated"
+    },
+    {
+      "demo": "C",
+      "locale": "en",
+      "numbersChecked": 44,
+      "groundedCount": 44,
+      "groundedPercent": 100.0,
+      "passed": true,
+      "ungrounded": [],
+      "origin": "simulated"
+    },
+    {
+      "demo": "C",
+      "locale": "ar",
+      "numbersChecked": 43,
+      "groundedCount": 43,
+      "groundedPercent": 100.0,
+      "passed": true,
+      "ungrounded": [],
+      "origin": "simulated"
+    }
+  ],
+  "forecast": [
+    {
+      "model": "naive_seasonal",
+      "label": "Naive seasonal (same Hijri day last year)",
+      "mae": 27.08,
+      "deltaVsNaive": null,
+      "mape": 9.58
+    },
+    {
+      "model": "linear_regression",
+      "label": "Linear regression (ridge)",
+      "mae": 23.82,
+      "deltaVsNaive": -3.26,
+      "mape": 8.07
+    },
+    {
+      "model": "gradient_boosting",
+      "label": "Gradient boosting (HistGradientBoosting)",
+      "mae": 22.13,
+      "deltaVsNaive": -4.95,
+      "mape": 7.37
+    },
+    {
+      "model": "xgboost",
+      "label": "XGBoost",
+      "mae": 21.37,
+      "deltaVsNaive": -5.71,
+      "mape": 7.12
+    },
+    {
+      "model": "autogluon",
+      "label": "AutoGluon Tabular",
+      "mae": 21.15,
+      "deltaVsNaive": -5.93,
+      "mape": 6.98
+    },
+    {
+      "model": "lstm",
+      "label": "LSTM (Keras)",
+      "mae": 21.46,
+      "deltaVsNaive": -5.62,
+      "mape": 7.08
+    },
+    {
+      "model": "prophet",
+      "label": "Prophet with Hajj and Ramadan holidays",
+      "mae": 24.43,
+      "deltaVsNaive": -2.65,
+      "mape": 7.69
+    }
+  ],
+  "costUsd": 0.0
+}

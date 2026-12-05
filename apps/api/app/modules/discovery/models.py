@@ -41,3 +41,15 @@ class DiscoveryFeasibilityRow(SQLModel, table=True):
     cache_key: str
     data: str
     created_at: str
+
+
+class DiscoveryReportRow(SQLModel, table=True):
+    __tablename__ = "discovery_report"
+    id: str = Field(primary_key=True)
+    project_id: str = Field(index=True)
+    locale: str
+    problem_version: int = 1
+    report: str
+    evidence: str
+    grounding: str
+    created_at: str

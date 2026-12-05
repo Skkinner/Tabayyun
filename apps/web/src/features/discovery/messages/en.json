@@ -14,7 +14,9 @@
     "editLabel": "Edit {field}",
     "conflictError": "Someone saved a newer version. The latest version is now shown; check it and edit again.",
     "missingMandatory": "Fill the mandatory fields before approving.",
-    "notFound": "This item was not found."
+    "notFound": "This item was not found.",
+    "timeoutError": "The server took too long to answer. Please try again.",
+    "aiError": "The AI service did not answer. Please try again."
   },
   "badges": {
     "ai": "AI-generated",
@@ -156,6 +158,7 @@
     "finishEditing": "Save or cancel the field you are editing before approving."
   },
   "feasibility": {
+    "eyebrow": "Step 4 · Diagnose",
     "title": "AI feasibility",
     "description": "Checks whether a model is worth building, measured against a simple baseline on real holdout data.",
     "loadingSlow": "Checking the data and training the models. The first run can take a few minutes.",
@@ -229,6 +232,43 @@
   },
   "report": {
     "title": "Diagnostic report",
-    "pending": "The grounded report writer arrives in task 2.6.1. This preview shows the fixture."
+    "eyebrow": "Step 5 · Treat",
+    "description": "Written only from the approved problem statement, the data profile and the feasibility results. Every number links to its source.",
+    "language": "Report language",
+    "languageEn": "English",
+    "languageAr": "العربية",
+    "print": "Print or save as PDF",
+    "write": "Write the report",
+    "rewrite": "Write again",
+    "writing": "Writing the report in English and Arabic. This can take a minute.",
+    "needsReportTitle": "No report yet",
+    "needsReportBody": "Tali'a writes the report in English and Arabic from the approved problem statement, the data profile and the feasibility results, then checks every number against those inputs.",
+    "needsApprovalTitle": "Approve the problem statement first",
+    "needsApprovalBody": "The report is written from the approved problem statement.",
+    "goToProblem": "Go to the problem statement",
+    "needsFeasibilityTitle": "Run the feasibility assessment first",
+    "needsFeasibilityBody": "The report needs the feasibility decision and the measured model results.",
+    "goToFeasibility": "Go to feasibility",
+    "contents": "Contents",
+    "evidenceShow": "Show sources ({count})",
+    "evidenceHide": "Hide sources",
+    "evidenceFor": "Sources for {title}",
+    "evidenceMissing": "Not in the evidence list",
+    "evidenceSource": "Source",
+    "groundingPassed": "All {count} numbers in this report match the inputs.",
+    "groundingFailed": "Approval is blocked: the report contains something that is not in the inputs.",
+    "ungrounded": "Numbers not found in the inputs: {numbers}",
+    "unknownRefs": "Evidence links that do not exist: {ids}",
+    "withoutEvidence": "Sections without evidence: {sections}",
+    "approve": "Approve report",
+    "approving": "Approving…",
+    "approvedOn": "Approved on {date}",
+    "approveHint": "Approval covers both languages. Writing the report again starts a new draft.",
+    "status": {
+      "draft": "Draft",
+      "approved": "Approved"
+    },
+    "writtenOn": "Written on {date}",
+    "sources": "Sources"
   }
 }

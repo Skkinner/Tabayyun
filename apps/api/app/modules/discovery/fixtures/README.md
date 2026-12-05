@@ -9,8 +9,9 @@ Single source for MOCK mode and tests. A copy lives in `apps/web/src/features/di
 | `interview.demo_a.ar.json`, `interview.demo_c.ar.json` | the same in Arabic | tests, web mocks |
 | `problem.demo_a.json`, `problem.demo_c.json` | ProblemStatement | tests, web mocks |
 | `feasibility.go.json`, `feasibility.no_go.json`, `feasibility.needs_more_data.json` (+ `.ar.json`) | FeasibilityResult recorded from the real assessment: Demo A, Demo C, Demo C without the approval column | `?scenario=` on the feasibility route, web mocks |
-| `report.en.json`, `report.ar.json` | DiagnosticReport (Demo A) | report route until 2.6.1 |
-| `report.demo_c.en.json` | DiagnosticReport (Demo C, No-Go) | report route until 2.6.1 |
+| `report.en.json`, `report.ar.json` | DiagnosticReport (Demo A, Go) written by the scripted writer from the recorded feasibility result; the Arabic one from the Arabic interview | web mocks, grounding tests |
+| `report.demo_c.en.json`, `report.demo_c.ar.json` | DiagnosticReport (Demo C, No-Go) | web mocks, grounding tests |
+| `report_evidence.demo_a.en.json` … `report_evidence.demo_c.ar.json` | ReportEvidence: the evidence bundle and grounding result for each report | web mocks, grounding tests |
 | `projects.json` | Demo A and Demo C projects | in-memory project repository |
 | `new_project_prefill.json` | Demo A/C form values EN/AR | /projects/new prefill buttons |
 | `summary.json` | ModuleSummary | dashboard mock |

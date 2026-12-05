@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { cardClass } from '../shared/styles';
+import { LtrRuns } from '../shared/LtrRuns';
 
 export interface NextStepsProps {
   limitations: string[];
@@ -13,7 +14,7 @@ function List({ items, empty, ordered }: { items: string[]; empty: string; order
   const className = `flex flex-col gap-1.5 ps-5 text-sm ${ordered ? 'list-decimal' : 'list-disc'}`;
   const children = items.map((item) => (
     <li key={item} className="[unicode-bidi:plaintext]">
-      {item}
+      <LtrRuns text={item} />
     </li>
   ));
   return ordered ? <ol className={className}>{children}</ol> : <ul className={className}>{children}</ul>;
@@ -22,7 +23,7 @@ function List({ items, empty, ordered }: { items: string[]; empty: string; order
 export function NextSteps({ limitations, nextSteps }: NextStepsProps) {
   const t = useTranslations('discovery.feasibility');
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 tablet:grid-cols-2">
       <section className={cardClass} aria-labelledby="feasibility-limitations">
         <h2 id="feasibility-limitations" className="mb-3 text-base font-semibold">
           {t('limitations')}

@@ -37,10 +37,10 @@ def test_feasibility_scenario_parameter(client):
     assert body["data"]["decision"] == "needs_more_data"
 
 
-def test_report_in_arabic(client):
-    body = client.post("/api/projects/p1/report?locale=ar").json()
-    assert body["data"]["locale"] == "ar"
-    assert body["data"]["sections"][0]["key"] == "executive_summary"
+def test_report_needs_an_approved_problem_first(client):
+    response = client.post("/api/projects/p1/report?locale=ar")
+    assert response.status_code == 422
+    assert response.json()["error"]["details"]["needsApproval"] is True
 
 
 def test_interview_state_for_new_project(client):

@@ -1,4 +1,4 @@
-export const cardClass = 'rounded-[10px] border border-border bg-surface p-4 sm:p-5';
+export const cardClass = 'rounded-[10px] border border-border bg-surface p-4 tablet:p-5';
 export const inputClass =
   'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-error';
 export const primaryButtonClass =

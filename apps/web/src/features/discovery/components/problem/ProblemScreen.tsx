@@ -123,11 +123,11 @@ export function ProblemScreen({ projectId }: { projectId: string }) {
           </div>
         </div>
       ) : null}
-      <div className="grid items-start gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="grid items-start gap-4 laptop:grid-cols-3">
+        <div className="laptop:col-span-2">
           <ProblemStatementEditor problem={problem} disabled={statement.busy !== null} onSaveField={requestSave} onEditingChange={setEditing} />
         </div>
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
+        <aside className="flex flex-col gap-4 laptop:sticky laptop:top-4">
           <ProblemApprovalGate
             problem={problem}
             missingMandatory={missingForApproval(problem)}
@@ -143,7 +143,7 @@ export function ProblemScreen({ projectId }: { projectId: string }) {
             <ol className="flex flex-col gap-2 text-sm">
               {[...versions].reverse().map((item) => (
                 <li key={item.version} className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs text-muted">v{item.version}</span>
+                  <span className="text-xs text-muted">{t('problem.version', { version: item.version })}</span>
                   <span className={`${chipClass} ${STATUS_STYLE[item.status]}`}>{t(`problem.status.${item.status}`)}</span>
                   <span className="text-xs text-muted">{formatDate(item.approvedAt ?? item.updatedAt, locale)}</span>
                 </li>

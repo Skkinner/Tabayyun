@@ -204,6 +204,78 @@ class ReportSection(CamelModel):
     evidence_refs: list[str]
 
 
+SectionKey = Literal[
+    "executive_summary",
+    "problem",
+    "context",
+    "quality",
+    "cleaning",
+    "integration",
+    "feasibility",
+    "evaluation",
+    "risks",
+    "next_steps",
+    "evidence",
+]
+
+
+class ReportDraftSection(CamelModel):
+    key: SectionKey
+    body: str = Field(description="Plain text. One fact per line; lines starting with '- ' are bullets.")
+    evidence_refs: list[str] = Field(description="Ids from the evidence list that support this section.")
+
+
+class ReportDraft(CamelModel):
+    sections: list[ReportDraftSection]
+
+
+class EvidenceItem(CamelModel):
+    id: str
+    kind: Literal[
+        "problem", "data", "feasibility", "model", "quality", "cleaning", "integration", "governance"
+    ]
+    label: str
+    value: str
+    source: str
+
+
+class GroundingResult(CamelModel):
+    passed: bool
+    numbers_checked: int
+    grounded_count: int
+    ungrounded: list[str]
+    unknown_refs: list[str]
+    sections_without_evidence: list[str]
+
+
+class ReportEvidence(CamelModel):
+    project_id: str
+    locale: Locale
+    items: list[EvidenceItem]
+    grounding: GroundingResult
+
+
+RubricKey = Literal[
+    "need_discovery", "decision_clarity", "target_measurability", "fidelity", "efficiency", "language"
+]
+
+
+class ClientReply(CamelModel):
+    reply: str
+
+
+class RubricScore(CamelModel):
+    dimension: RubricKey
+    score: int = Field(ge=1, le=5)
+    reason: str
+
+
+class JudgeScore(CamelModel):
+    scores: list[RubricScore]
+    hidden_need_found: bool
+    summary: str
+
+
 class DiagnosticReport(CamelModel):
     id: str
     project_id: str

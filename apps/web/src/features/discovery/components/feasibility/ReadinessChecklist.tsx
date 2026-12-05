@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import type { FeasibilityResult } from '@/contracts/feasibility';
 import { cardClass, chipClass } from '../shared/styles';
 import { CRITERION_MARK, CRITERION_STYLE } from './statusStyles';
+import { LtrRuns } from '../shared/LtrRuns';
 
 export interface ReadinessChecklistProps {
   criteria: FeasibilityResult['criteria'];
@@ -26,7 +27,7 @@ export function ReadinessChecklist({ criteria }: ReadinessChecklistProps) {
                 {t(`criterionStatus.${item.status}`)}
               </span>
             </div>
-            <p className="text-sm text-muted [unicode-bidi:plaintext]">{item.note}</p>
+            <p className="text-sm text-muted [unicode-bidi:plaintext]"><LtrRuns text={item.note} /></p>
           </li>
         ))}
       </ul>

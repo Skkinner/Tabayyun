@@ -2,7 +2,7 @@ import type { DiagnosticReport, FeasibilityResult } from '@/contracts/feasibilit
 import type { ModuleSummary } from '@/contracts/agents';
 import type { InterviewMessage, ProblemStatement } from '@/contracts/discovery';
 import type { Project } from '@/contracts/project';
-import type { FieldName, InterviewProgress } from '../types';
+import type { FieldName, InterviewProgress, ReportEvidence } from '../types';
 import feasibilityGoAr from './fixtures/feasibility.go.ar.json';
 import feasibilityGo from './fixtures/feasibility.go.json';
 import feasibilityNeedsMoreDataAr from './fixtures/feasibility.needs_more_data.ar.json';
@@ -20,7 +20,12 @@ import problemDemoC from './fixtures/problem.demo_c.json';
 import projects from './fixtures/projects.json';
 import reportDemoAAr from './fixtures/report.ar.json';
 import reportDemoAEn from './fixtures/report.en.json';
+import reportDemoCAr from './fixtures/report.demo_c.ar.json';
 import reportDemoCEn from './fixtures/report.demo_c.en.json';
+import evidenceDemoAAr from './fixtures/report_evidence.demo_a.ar.json';
+import evidenceDemoAEn from './fixtures/report_evidence.demo_a.en.json';
+import evidenceDemoCAr from './fixtures/report_evidence.demo_c.ar.json';
+import evidenceDemoCEn from './fixtures/report_evidence.demo_c.en.json';
 import moduleSummary from './fixtures/summary.json';
 
 type Bilingual<T> = { en: T; ar: T };
@@ -72,6 +77,10 @@ export const FEASIBILITY = {
 } as unknown as Bilingual<Record<FeasibilityResult['decision'], FeasibilityResult>>;
 export const REPORTS = {
   A: { en: reportDemoAEn, ar: reportDemoAAr },
-  C: { en: reportDemoCEn, ar: reportDemoCEn },
+  C: { en: reportDemoCEn, ar: reportDemoCAr },
 } as unknown as Record<'A' | 'C', Bilingual<DiagnosticReport>>;
+export const REPORT_EVIDENCE = {
+  A: { en: evidenceDemoAEn, ar: evidenceDemoAAr },
+  C: { en: evidenceDemoCEn, ar: evidenceDemoCAr },
+} as unknown as Record<'A' | 'C', Bilingual<ReportEvidence>>;
 export const MODULE_SUMMARY = moduleSummary as unknown as ModuleSummary;

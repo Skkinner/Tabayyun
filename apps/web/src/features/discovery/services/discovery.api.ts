@@ -8,6 +8,7 @@ import type {
   InterviewTurnResult,
   ProblemPatch,
   ProblemVersion,
+  ReportEvidence,
 } from '../types';
 import type { DiscoveryService } from './discovery.service';
 
@@ -19,21 +20,41 @@ function clientError<T>(message: string, details: Record<string, unknown>): ApiR
   return { ok: false, error: { code: 'UNKNOWN', message, details: { retry: true, ...details } }, requestId: 'client' };
 }
 
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<ApiResponse<T>> {
+export const TIMEOUT_MS = {
+  standard: 30_000,
+  interview: 120_000,
+  report: 300_000,
+  feasibility: 600_000,
+};
+
+export async function apiFetch<T>(path: string, init?: RequestInit, timeoutMs: number = TIMEOUT_MS.standard): Promise<ApiResponse<T>> {
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
   let response: Response;
-  try {
-    response = await fetch(apiBaseUrl() + path, {
-      ...init,
-      headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
-    });
-  } catch {
-    return clientError<T>('Network error', { network: true });
-  }
   let body: unknown = null;
   try {
-    body = await response.json();
-  } catch {
-    body = null;
+    try {
+      response = await fetch(apiBaseUrl() + path, {
+        ...init,
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+      });
+    } catch {
+      if (timedOut) return clientError<T>('Request timed out', { timeout: true });
+      return clientError<T>('Network error', { network: true });
+    }
+    try {
+      body = await response.json();
+    } catch {
+      if (timedOut) return clientError<T>('Request timed out', { timeout: true });
+      body = null;
+    }
+  } finally {
+    clearTimeout(timer);
   }
   if (!body || typeof body !== 'object' || !('ok' in body)) {
     return clientError<T>(`Unexpected response (${response.status})`, { status: response.status });
@@ -57,13 +78,23 @@ function path(projectId: string, rest: string): string {
 export const apiDiscoveryService: DiscoveryService = {
   getInterview: (projectId) => apiFetch<InterviewState>(path(projectId, '/interview')),
   sendInterview: (projectId, body: InterviewRequest) =>
-    apiFetch<InterviewTurnResult>(path(projectId, '/interview/messages'), { method: 'POST', body: JSON.stringify(body) }),
+    apiFetch<InterviewTurnResult>(
+      path(projectId, '/interview/messages'),
+      { method: 'POST', body: JSON.stringify(body) },
+      TIMEOUT_MS.interview,
+    ),
   getProblem: (projectId) => apiFetch<ProblemStatement>(path(projectId, '/problem')),
   updateProblem: (projectId, patch: ProblemPatch) =>
     apiFetch<ProblemStatement>(path(projectId, '/problem'), { method: 'PUT', body: JSON.stringify(patch) }),
   approveProblem: (projectId) => apiFetch<ProblemStatement>(path(projectId, '/problem/approve'), { method: 'POST' }),
   getProblemVersions: (projectId) => apiFetch<ProblemVersion[]>(path(projectId, '/problem/versions')),
   getFeasibility: (projectId, options: FeasibilityOptions = {}) =>
-    apiFetch<FeasibilityResult>(path(projectId, `/feasibility${feasibilityQuery(options)}`)),
+    apiFetch<FeasibilityResult>(path(projectId, `/feasibility${feasibilityQuery(options)}`), undefined, TIMEOUT_MS.feasibility),
   getReport: (projectId, locale: Locale) => apiFetch<DiagnosticReport>(path(projectId, `/report?locale=${locale}`)),
+  getReportEvidence: (projectId, locale: Locale) =>
+    apiFetch<ReportEvidence>(path(projectId, `/report/evidence?locale=${locale}`)),
+  generateReport: (projectId, locale: Locale) =>
+    apiFetch<DiagnosticReport>(path(projectId, `/report?locale=${locale}`), { method: 'POST' }, TIMEOUT_MS.report),
+  approveReport: (projectId, locale: Locale) =>
+    apiFetch<DiagnosticReport>(path(projectId, `/report/approve?locale=${locale}`), { method: 'POST' }),
 };

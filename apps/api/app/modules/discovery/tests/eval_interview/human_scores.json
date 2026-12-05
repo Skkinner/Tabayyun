@@ -1,0 +1,10 @@
+{
+  "scorer": "",
+  "scores": {
+    "er_hajj": {"score": null, "note": ""},
+    "permits_rule": {"score": null, "note": ""},
+    "bakery_waste": {"score": null, "note": ""},
+    "complaint_routing": {"score": null, "note": ""},
+    "student_risk": {"score": null, "note": ""}
+  }
+}

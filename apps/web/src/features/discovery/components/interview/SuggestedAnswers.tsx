@@ -13,7 +13,7 @@ export function SuggestedAnswers({ suggestions, onPick, disabled }: SuggestedAns
   const t = useTranslations('discovery.interview');
   if (suggestions.length === 0) return null;
   return (
-    <section className={`${cardClass} py-3 sm:py-3`} aria-labelledby="suggested-answers-title">
+    <section className={`${cardClass} py-3 tablet:py-3`} aria-labelledby="suggested-answers-title">
       <h2 id="suggested-answers-title" className="mb-2 text-xs font-semibold text-muted">
         {t('suggestions')}
       </h2>

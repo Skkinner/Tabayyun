@@ -58,24 +58,24 @@ export function InterviewScreen({ projectId }: { projectId: string }) {
       </div>
       {finished ? <p className="mb-4 rounded-md border-s-4 border-primary bg-accent px-3 py-2 text-sm">{t('interview.finishedNote')}</p> : null}
       {interview.status === 'loading' && !hasConversation ? (
-        <div className="grid gap-4 lg:grid-cols-5">
-          <div className="lg:col-span-3">
+        <div className="grid gap-4 laptop:grid-cols-5">
+          <div className="laptop:col-span-3">
             <LoadingBlock lines={5} />
           </div>
-          <div className="lg:col-span-2">
+          <div className="laptop:col-span-2">
             <LoadingBlock lines={8} />
           </div>
         </div>
       ) : interview.status === 'error' && !hasConversation ? (
         <ErrorBlock message={`${t('interview.startError')} ${t(errorKey(interview.error))}`} onRetry={interview.actions.retry} />
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-5">
-          <div className="flex flex-col gap-3 lg:col-span-3">
+        <div className="grid items-start gap-4 laptop:grid-cols-5">
+          <div className="flex flex-col gap-3 laptop:col-span-3">
             <ChatPanel messages={messages} thinking={sending} disabled={sending} draft={draft} onDraftChange={setDraft} onSubmit={submit} />
             <SuggestedAnswers suggestions={suggestions} onPick={pick} disabled={sending} />
             {interview.status === 'error' ? <ErrorBlock message={t(errorKey(interview.error))} onRetry={interview.actions.retry} /> : null}
           </div>
-          <div className="flex flex-col gap-3 lg:col-span-2">
+          <div className="flex flex-col gap-3 laptop:col-span-2">
             <LiveProblemPanel problem={problem} highlighted={highlighted} />
             <MissingInfoList items={problem?.missingInformation ?? []} />
           </div>

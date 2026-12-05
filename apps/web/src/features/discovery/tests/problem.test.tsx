@@ -87,7 +87,7 @@ describe('ProblemScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create new version' }));
     expect(await screen.findByText('Saved as version 2.')).toBeInTheDocument();
     expect(screen.getByTestId('problem-status')).toHaveTextContent('Needs review');
-    expect(screen.getByText('Version 2')).toBeInTheDocument();
+    expect(screen.getByTestId('problem-version')).toHaveTextContent('Version 2');
     expect(within(field('constraints')).getByText('Reports in Arabic and English')).toBeInTheDocument();
     await waitFor(async () => {
       const project = await memoryProjectRepository.get('proj_demo_a');
@@ -104,7 +104,7 @@ describe('ProblemScreen', () => {
     await editText('decisionMaker', 'Decision maker', 'Someone else');
     await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-    expect(screen.getByText('Version 1')).toBeInTheDocument();
+    expect(screen.getByTestId('problem-version')).toHaveTextContent('Version 1');
   });
 
   it('shows the newer version when someone else saved first', async () => {
@@ -117,7 +117,7 @@ describe('ProblemScreen', () => {
     await editText('currentProcess', 'Current process', 'New process text');
     await userEvent.click(screen.getByRole('button', { name: 'Create new version' }));
     expect(await screen.findByText(/Someone saved a newer version/)).toBeInTheDocument();
-    expect(screen.getByText('Version 2')).toBeInTheDocument();
+    expect(screen.getByTestId('problem-version')).toHaveTextContent('Version 2');
     expect(within(field('decisionMaker')).getByText('Changed in another tab')).toBeInTheDocument();
   });
 

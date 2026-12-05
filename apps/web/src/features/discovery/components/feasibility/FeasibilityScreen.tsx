@@ -33,7 +33,7 @@ export function FeasibilityScreen({ projectId }: { projectId: string }) {
         {feasibility.rerunning ? t('feasibility.rerunning') : t('feasibility.runAgain')}
       </button>
     );
-  const header = <PageHeader eyebrow="2.5" actions={actions} />;
+  const header = <PageHeader eyebrow={t('feasibility.eyebrow')} actions={actions} />;
 
   if (status === 'needsApproval') {
     return (
@@ -74,7 +74,7 @@ export function FeasibilityScreen({ projectId }: { projectId: string }) {
   return (
     <div className="flex flex-col gap-4" aria-busy={feasibility.rerunning}>
       {header}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid gap-4 laptop:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="flex flex-col gap-4">
           <DecisionCard decision={data.decision} suggestedTask={data.suggestedTask} recommendedBaseline={data.recommendedBaseline} origin={data.origin} />
           <RuleAlternativeCard ruleAlternative={data.ruleAlternative} status={rule?.status} />

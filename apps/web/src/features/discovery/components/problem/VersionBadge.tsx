@@ -19,7 +19,9 @@ export function VersionBadge({ version, status }: VersionBadgeProps) {
   const t = useTranslations('discovery.problem');
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <span className={`${chipClass} border-border bg-surface`}>{t('version', { version })}</span>
+      <span className={`${chipClass} border-border bg-surface`} data-testid="problem-version">
+        {t('version', { version })}
+      </span>
       <span className={`${chipClass} ${STATUS_STYLE[status]}`} data-testid="problem-status">
         {t(`status.${status}`)}
       </span>

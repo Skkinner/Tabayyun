@@ -9,6 +9,11 @@ try:
 except ImportError:
     data_get_clean_dataset = None
 
+try:
+    from app.modules.data.public import get_summary as data_get_summary
+except ImportError:
+    data_get_summary = None
+
 DEMO_FILES = {"A": demo_data.DEMO_A_FILE, "C": demo_data.DEMO_C_FILE}
 
 
@@ -50,3 +55,12 @@ def load_dataset(project_id, demo=None):
 
 def has_data_module():
     return data_get_clean_dataset is not None
+
+
+def get_data_summary(project_id):
+    if data_get_summary is None:
+        return None
+    try:
+        return data_get_summary(project_id)
+    except Exception:
+        return None

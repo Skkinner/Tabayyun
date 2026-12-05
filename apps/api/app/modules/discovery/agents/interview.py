@@ -514,7 +514,7 @@ def run_turn(project_id, user_text, locale="en", action="answer", project=None):
     except core_bridge.LlmError as error:
         core_bridge.emit_event(project_id, "Interview turn failed", "failed", str(error), simulated=not live)
         raise AppError(
-            "UNKNOWN", "The AI service did not answer. Please try again.", {"retry": True}
+            "UNKNOWN", "The AI service did not answer. Please try again.", {"retry": True, "ai": True}
         ) from error
 
     origin = core_bridge.live_origin() if live else "simulated"

@@ -45,7 +45,7 @@ export function ChatPanel({ messages, thinking, disabled, draft, onDraftChange, 
   }
 
   return (
-    <section className={`${cardClass} flex min-h-[24rem] flex-col p-0 sm:p-0`} aria-label={t('logLabel')}>
+    <section className={`${cardClass} flex min-h-[24rem] flex-col p-0 tablet:p-0`} aria-label={t('logLabel')}>
       <div ref={logRef} role="log" aria-live="polite" aria-label={t('logLabel')} className="flex max-h-[60vh] min-h-72 flex-1 flex-col gap-3 overflow-y-auto p-4">
         {messages.map((message) => (
           <article key={message.id} className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${bubbleClass(message)}`}>

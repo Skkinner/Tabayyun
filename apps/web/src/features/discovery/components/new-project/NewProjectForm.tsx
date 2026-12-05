@@ -140,7 +140,7 @@ export function NewProjectForm({ onSubmit, submitting, failed }: NewProjectFormP
         }
       />
       <form noValidate onSubmit={submit} className={`${cardClass} flex flex-col gap-5`}>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 tablet:grid-cols-2">
           {field('name', t('name'), (props) => (
             <input {...props} className={inputClass} dir="auto" maxLength={LIMITS.name + 20} onChange={(event) => change('name', event.target.value)} />
           ))}

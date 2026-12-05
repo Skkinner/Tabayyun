@@ -6,7 +6,6 @@ from app.modules.discovery import core_bridge, fixtures_store, public, responses
 from app.modules.discovery.agents import interview as interview_agent
 from app.modules.discovery.core_bridge import AppError
 from app.modules.discovery.schemas import (
-    DiagnosticReport,
     FeasibilityResult,
     InterviewRequest,
     InterviewState,
@@ -18,6 +17,7 @@ from app.modules.discovery.schemas import (
 )
 from app.modules.discovery.services import feasibility as feasibility_service
 from app.modules.discovery.services import problem as problem_service
+from app.modules.discovery.services import report as report_service
 
 router = APIRouter(prefix="/api", tags=["discovery"])
 
@@ -143,22 +143,44 @@ def get_feasibility(
     return run(request, work, lambda data: data["origin"])
 
 
-@router.get(
-    "/projects/{project_id}/report", response_model=None, summary="Diagnostic report (fixture until 2.6.1)"
-)
+@router.get("/projects/{project_id}/report", response_model=None, summary="Diagnostic report")
 def get_report(project_id: str, request: Request, locale: Literal["en", "ar"] = "en"):
     def work():
-        data = fixtures_store.report_for(project_id, locale, project_demo(project_id))
-        return DiagnosticReport.model_validate(data).model_dump(by_alias=True)
+        return report_service.get_report(project_id, locale)
 
-    return run(request, work, "simulated")
+    return run(request, work, origin_of)
+
+
+@router.post("/projects/{project_id}/report", response_model=None, summary="Write the report in EN and AR")
+def post_report(project_id: str, request: Request, locale: Literal["en", "ar"] = "en"):
+    def work():
+        return report_service.generate(project_id, locale)
+
+    return run(request, work, origin_of)
+
+
+@router.get(
+    "/projects/{project_id}/report/evidence",
+    response_model=None,
+    summary="Evidence behind every report number and the grounding check",
+)
+def get_report_evidence(project_id: str, request: Request, locale: Literal["en", "ar"] = "en"):
+    def work():
+        return report_service.get_evidence(project_id, locale)
+
+    return run(request, work, "computed")
 
 
 @router.post(
-    "/projects/{project_id}/report", response_model=None, summary="Generate the report (fixture until 2.6.1)"
+    "/projects/{project_id}/report/approve",
+    response_model=None,
+    summary="Approve the report (blocked if the grounding check failed)",
 )
-def post_report(project_id: str, request: Request, locale: Literal["en", "ar"] = "en"):
-    return get_report(project_id, request, locale)
+def approve_report(project_id: str, request: Request, locale: Literal["en", "ar"] = "en"):
+    def work():
+        return report_service.approve(project_id, locale)
+
+    return run(request, work, origin_of)
 
 
 @router.get("/discovery/summary", response_model=None, summary="Module summary for the dashboard")

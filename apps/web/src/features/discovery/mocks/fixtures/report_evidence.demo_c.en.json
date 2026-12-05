@@ -1,0 +1,287 @@
+{
+  "projectId": "proj_demo_c",
+  "locale": "en",
+  "items": [
+    {
+      "id": "project.organization",
+      "kind": "problem",
+      "label": "Organization",
+      "value": "Municipal permits office",
+      "source": "Project details"
+    },
+    {
+      "id": "project.name",
+      "kind": "problem",
+      "label": "Project",
+      "value": "Building permit delays",
+      "source": "Project details"
+    },
+    {
+      "id": "problem.version",
+      "kind": "problem",
+      "label": "Approved problem statement version",
+      "value": "1",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.approvedAt",
+      "kind": "problem",
+      "label": "Problem statement approved on",
+      "value": "2026-12-01",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.businessObjective",
+      "kind": "problem",
+      "label": "Business objective",
+      "value": "Use AI to predict which building permits will be delayed",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.decisionToImprove",
+      "kind": "problem",
+      "label": "Decision to improve",
+      "value": "Which permits to escalate early each morning",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.decisionMaker",
+      "kind": "problem",
+      "label": "Decision maker",
+      "value": "The permits office manager decides",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.currentProcess",
+      "kind": "problem",
+      "label": "Current process",
+      "value": "Staff check each file by hand and chase missing approvals by phone",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.decisionFrequency",
+      "kind": "problem",
+      "label": "Decision frequency",
+      "value": "Every working day, for about 15 new permit applications",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.targetVariable",
+      "kind": "problem",
+      "label": "Target variable",
+      "value": "Whether a permit will be delayed or not, yes or no",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.potentialAiTask",
+      "kind": "problem",
+      "label": "Potential AI task",
+      "value": "Classification",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.painPoints",
+      "kind": "problem",
+      "label": "Pain points",
+      "value": "Applicants complain about delays; staff spend hours answering status calls",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.successCriteria",
+      "kind": "problem",
+      "label": "Success criteria",
+      "value": "Fewer permits delayed past 30 days; fewer status calls from applicants",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.constraints",
+      "kind": "problem",
+      "label": "Constraints",
+      "value": "We only have 4 months of records; there is no budget for new systems",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.stakeholders",
+      "kind": "problem",
+      "label": "Stakeholders",
+      "value": "Applicants; engineering offices; the civil defense liaison",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.businessImpact",
+      "kind": "problem",
+      "label": "Business impact",
+      "value": "Delays hurt investor trust in the municipality",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "data.source",
+      "kind": "data",
+      "label": "Dataset used",
+      "value": "Synthetic stand-in dataset (until the Data module is connected)",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.rows",
+      "kind": "data",
+      "label": "Rows",
+      "value": "380",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.columns",
+      "kind": "data",
+      "label": "Columns",
+      "value": "8",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.missing",
+      "kind": "data",
+      "label": "Missing cells in the modelling columns",
+      "value": "0.0%",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.dateRange",
+      "kind": "data",
+      "label": "History covered",
+      "value": "2024-03-03 – 2024-06-30",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.span",
+      "kind": "data",
+      "label": "Days of history",
+      "value": "120",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.seasons",
+      "kind": "data",
+      "label": "Hajj seasons covered",
+      "value": "1445",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.horizon",
+      "kind": "data",
+      "label": "Forecast horizon in days",
+      "value": "14",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "feasibility.decision",
+      "kind": "feasibility",
+      "label": "Feasibility decision",
+      "value": "No-Go",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "feasibility.task",
+      "kind": "feasibility",
+      "label": "Suggested task",
+      "value": "Rule-based (no ML)",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "feasibility.recommended",
+      "kind": "feasibility",
+      "label": "Recommended approach",
+      "value": "No model: the rule alternative is enough.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "feasibility.ruleAlternative",
+      "kind": "feasibility",
+      "label": "Rule-based alternative",
+      "value": "Flag every record where civil_defense_approval is \"no\" as soon as it arrives and act on it straight away, for example by telling the applicant what is missing.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "criterion.data_available",
+      "kind": "feasibility",
+      "label": "Data available",
+      "value": "Warning. 380 rows and 8 columns: enough to start, but small.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "criterion.target_defined",
+      "kind": "feasibility",
+      "label": "Target defined",
+      "value": "Fail. No column in the data matches the target \"Whether a permit will be delayed or not, yes or no\". It has to be recorded before a model can learn it.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "criterion.history_sufficient",
+      "kind": "feasibility",
+      "label": "Enough history",
+      "value": "Fail. Only 120 days of history; at least 12 months are needed to judge a model fairly.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "criterion.features_relevant",
+      "kind": "feasibility",
+      "label": "Useful input columns",
+      "value": "Pass. 6 input columns (district, building_type, floors, engineering_office, civil_defense_approval, …) with 0.0% missing cells.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "criterion.business_fit",
+      "kind": "feasibility",
+      "label": "Business fit",
+      "value": "Pass. The decision to improve, who makes it and how often are all defined, so a model's output has a clear place to go.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "criterion.rule_alternative",
+      "kind": "feasibility",
+      "label": "Simple rule alternative",
+      "value": "Fail. When civil_defense_approval is \"no\", status is \"on_hold\" in 100% of 119 rows. A simple rule explains this without AI.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "limitation.1",
+      "kind": "feasibility",
+      "label": "Limitation",
+      "value": "These results come from a synthetic stand-in dataset until the Data module connects the client's cleaned data.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "nextStep.1",
+      "kind": "feasibility",
+      "label": "Next step",
+      "value": "Put the rule in place now and count how many cases it catches each week.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "nextStep.2",
+      "kind": "feasibility",
+      "label": "Next step",
+      "value": "Agree the target \"Whether a permit will be delayed or not, yes or no\" with the decision maker and start recording it in its own column.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "nextStep.3",
+      "kind": "feasibility",
+      "label": "Next step",
+      "value": "Collect at least 12 months of records (two Hajj seasons for seasonal forecasts), then run this assessment again.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "nextStep.4",
+      "kind": "feasibility",
+      "label": "Next step",
+      "value": "Run this assessment again on the client's cleaned data once the Data module is connected.",
+      "source": "Feasibility assessment"
+    }
+  ],
+  "grounding": {
+    "passed": true,
+    "numbersChecked": 44,
+    "groundedCount": 44,
+    "ungrounded": [],
+    "unknownRefs": [],
+    "sectionsWithoutEvidence": []
+  }
+}

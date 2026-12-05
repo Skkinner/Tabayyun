@@ -6,7 +6,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const t = await getTranslations('discovery');
   return (
-    <ModuleShell title={t('report.title')} description={t('report.pending')}>
+    <ModuleShell title={t('report.title')} description={t('report.description')}>
       <ReportPreview projectId={id} />
     </ModuleShell>
   );

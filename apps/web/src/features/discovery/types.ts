@@ -65,3 +65,30 @@ export interface ProblemVersion {
   updatedAt: string;
   origin: DiscoveryOrigin;
 }
+
+export type EvidenceKind = 'problem' | 'data' | 'feasibility' | 'model' | 'quality' | 'cleaning' | 'integration' | 'governance';
+
+export interface EvidenceItem {
+  id: string;
+  kind: EvidenceKind;
+  label: string;
+  value: string;
+  source: string;
+}
+
+export interface GroundingResult {
+  passed: boolean;
+  numbersChecked: number;
+  groundedCount: number;
+  ungrounded: string[];
+  unknownRefs: string[];
+  sectionsWithoutEvidence: string[];
+}
+
+export interface ReportEvidence {
+  projectId: ID;
+  locale: Locale;
+  items: EvidenceItem[];
+  grounding: GroundingResult;
+}
+

@@ -8,6 +8,7 @@ import type {
   InterviewTurnResult,
   ProblemPatch,
   ProblemVersion,
+  ReportEvidence,
 } from '../types';
 import { apiDiscoveryService } from './discovery.api';
 import { mockDiscoveryService } from './discovery.mock';
@@ -23,6 +24,9 @@ export interface DiscoveryService {
   getProblemVersions(projectId: string): Promise<ApiResponse<ProblemVersion[]>>;
   getFeasibility(projectId: string, options?: FeasibilityOptions): Promise<ApiResponse<FeasibilityResult>>;
   getReport(projectId: string, locale: Locale): Promise<ApiResponse<DiagnosticReport>>;
+  getReportEvidence(projectId: string, locale: Locale): Promise<ApiResponse<ReportEvidence>>;
+  generateReport(projectId: string, locale: Locale): Promise<ApiResponse<DiagnosticReport>>;
+  approveReport(projectId: string, locale: Locale): Promise<ApiResponse<DiagnosticReport>>;
 }
 
 export function discoveryDataSource(): DataSource {

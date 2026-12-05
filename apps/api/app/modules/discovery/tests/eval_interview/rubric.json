@@ -1,0 +1,44 @@
+[
+  {
+    "key": "need_discovery",
+    "name": "Real need found",
+    "question": "Does the final problem statement describe the hidden real need rather than the surface request?",
+    "five": "The real need, its decision and its target are stated clearly.",
+    "one": "The statement repeats the surface request only."
+  },
+  {
+    "key": "decision_clarity",
+    "name": "Decision is clear",
+    "question": "Are the decision, the person who makes it and how often it is made specific?",
+    "five": "All three are specific and come from the client.",
+    "one": "The decision is missing or vague."
+  },
+  {
+    "key": "target_measurability",
+    "name": "Target is measurable",
+    "question": "Is the target variable something that can be counted or labelled in data and tied to the decision?",
+    "five": "A measurable target with its unit, level and horizon where relevant.",
+    "one": "No target, or one that cannot be measured."
+  },
+  {
+    "key": "fidelity",
+    "name": "Only the client's facts",
+    "question": "Is every field traceable to what the client said, with nothing invented?",
+    "five": "Every fact appears in the client's answers.",
+    "one": "Several fields contain facts the client never gave."
+  },
+  {
+    "key": "efficiency",
+    "name": "Efficient interview",
+    "question": "Did the interviewer reach the need without repeated or unnecessary questions?",
+    "five": "One question per gap, no repeats, eight client turns or fewer.",
+    "one": "Many repeated or irrelevant questions."
+  },
+  {
+    "key": "language",
+    "name": "Client's language",
+    "question": "Did the interviewer reply in the client's language, clearly and politely?",
+    "five": "Every reply is in the client's language and easy to follow.",
+    "one": "Replies switch language or are hard to follow."
+  }
+]

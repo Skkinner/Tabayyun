@@ -8,6 +8,7 @@ from app.modules.discovery.models import (
     DiscoveryInterviewRow,
     DiscoveryMessageRow,
     DiscoveryProblemRow,
+    DiscoveryReportRow,
 )
 
 _ready = {"engine": None}
@@ -21,6 +22,7 @@ def get_session():
             DiscoveryProblemRow.__table__,
             DiscoveryInterviewRow.__table__,
             DiscoveryFeasibilityRow.__table__,
+            DiscoveryReportRow.__table__,
         ]
         SQLModel.metadata.create_all(engine, tables=tables)
         _ready["engine"] = engine
@@ -175,3 +177,51 @@ def save_feasibility(project_id, locale, cache_key, data, created_at):
         row.created_at = created_at
         session.add(row)
         session.commit()
+
+
+def get_report(project_id, locale):
+    with get_session() as session:
+        row = session.get(DiscoveryReportRow, project_id + "_" + locale)
+        if row is None:
+            return None
+        return {
+            "report": json.loads(row.report),
+            "evidence": json.loads(row.evidence),
+            "grounding": json.loads(row.grounding),
+            "problem_version": row.problem_version,
+            "created_at": row.created_at,
+        }
+
+
+def save_report(project_id, locale, report, evidence, grounding, problem_version, created_at):
+    with get_session() as session:
+        row = session.get(DiscoveryReportRow, project_id + "_" + locale)
+        if row is None:
+            row = DiscoveryReportRow(
+                id=project_id + "_" + locale,
+                project_id=project_id,
+                locale=locale,
+                report="{}",
+                evidence="[]",
+                grounding="{}",
+                created_at=created_at,
+            )
+        row.report = json.dumps(report, ensure_ascii=False)
+        row.evidence = json.dumps(evidence, ensure_ascii=False)
+        row.grounding = json.dumps(grounding, ensure_ascii=False)
+        row.problem_version = problem_version
+        row.created_at = created_at
+        session.add(row)
+        session.commit()
+    return report
+
+
+def list_reports():
+    with get_session() as session:
+        rows = session.exec(select(DiscoveryReportRow)).all()
+        result = []
+        for row in rows:
+            result.append(
+                {"project_id": row.project_id, "locale": row.locale, "report": json.loads(row.report)}
+            )
+        return result

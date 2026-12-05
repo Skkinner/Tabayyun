@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import type { FeasibilityResult } from '@/contracts/feasibility';
 import { cardClass, chipClass } from '../shared/styles';
 import { CRITERION_STYLE } from './statusStyles';
+import { LtrRuns } from '../shared/LtrRuns';
 
 export interface RuleAlternativeCardProps {
   ruleAlternative: string;
@@ -21,7 +22,7 @@ export function RuleAlternativeCard({ ruleAlternative, status }: RuleAlternative
         {status ? <span className={`${chipClass} ${CRITERION_STYLE[status]}`}>{t(`criterionStatus.${status}`)}</span> : null}
       </div>
       <p className="mb-2 text-xs text-muted">{t('ruleAlternativeHint')}</p>
-      <p className="text-sm [unicode-bidi:plaintext]">{ruleAlternative}</p>
+      <p className="text-sm [unicode-bidi:plaintext]"><LtrRuns text={ruleAlternative} /></p>
     </section>
   );
 }

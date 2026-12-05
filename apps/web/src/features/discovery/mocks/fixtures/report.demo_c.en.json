@@ -1,21 +1,169 @@
 {
-  "id": "rep_demo_c_en",
+  "id": "rep_proj_demo_c_en",
   "projectId": "proj_demo_c",
   "locale": "en",
   "status": "draft",
-  "generatedAt": "2026-12-01T07:40:00Z",
+  "generatedAt": "2026-12-01T09:00:00Z",
+  "approvedAt": null,
   "origin": "simulated",
   "sections": [
-    {"key": "executive_summary", "title": "Executive summary", "body": "The office asked for AI to predict delayed permits. Machine learning is not recommended now: a fixed rule explains almost all delays, and no delayed outcome is recorded.", "evidenceRefs": ["feasibility.decision"]},
-    {"key": "problem", "title": "Problem", "body": "The permits office manager decides each morning which permits to escalate. Staff check files by hand and chase approvals by phone.", "evidenceRefs": ["problem.v1"]},
-    {"key": "context", "title": "Context and governance", "body": "Applicant contact details are personal data and are masked before any AI step.", "evidenceRefs": ["problem.v1.constraints"]},
-    {"key": "quality", "title": "Data quality", "body": "About 380 permits over 4 months, with no column that records a delay.", "evidenceRefs": ["feasibility.criteria.data_available"]},
-    {"key": "cleaning", "title": "Cleaning", "body": "No cleaning is needed to reach this decision.", "evidenceRefs": []},
-    {"key": "integration", "title": "Integration", "body": "Integration was skipped.", "evidenceRefs": []},
-    {"key": "feasibility", "title": "Feasibility", "body": "Decision: No-Go for machine learning now. A missing civil defense approval causes a fixed 21-day hold.", "evidenceRefs": ["feasibility.criteria.rule_alternative"]},
-    {"key": "evaluation", "title": "Baseline evaluation", "body": "The civil defense rule reaches an F1 of 0.9 on the recorded cases (illustrative).", "evidenceRefs": ["feasibility.evaluations"]},
-    {"key": "risks", "title": "Risks", "body": "The rule may miss delays with other causes. Four months of data may hide seasonal effects.", "evidenceRefs": ["feasibility.limitations"]},
-    {"key": "next_steps", "title": "Next steps", "body": "Apply the rule at submission, email applicants automatically, and collect 12 months of data with a delayed field.", "evidenceRefs": ["feasibility.nextSteps"]},
-    {"key": "evidence", "title": "Evidence", "body": "Every statement links to the feasibility checks it came from.", "evidenceRefs": ["feasibility.criteria"]}
+    {
+      "key": "executive_summary",
+      "title": "Executive summary",
+      "body": "Municipal permits office asked for: Use AI to predict which building permits will be delayed.\nThe decision this work supports: Which permits to escalate early each morning.\nWhat a model would predict: Whether a permit will be delayed or not, yes or no.\nFeasibility decision: No-Go.\nNo model: the rule alternative is enough.\nRecommended path without AI: Flag every record where civil_defense_approval is \"no\" as soon as it arrives and act on it straight away, for example by telling the applicant what is missing.\nThe figures below come from a synthetic stand-in dataset until the Data module is connected.\nProblem statement version 1 was approved on 2026-12-01.",
+      "evidenceRefs": [
+        "problem.businessObjective",
+        "project.organization",
+        "problem.decisionToImprove",
+        "problem.targetVariable",
+        "feasibility.decision",
+        "feasibility.recommended",
+        "feasibility.ruleAlternative",
+        "data.source",
+        "problem.version",
+        "problem.approvedAt"
+      ]
+    },
+    {
+      "key": "problem",
+      "title": "Problem",
+      "body": "Decision maker: The permits office manager decides.\nCurrent process: Staff check each file by hand and chase missing approvals by phone.\nDecision frequency: Every working day, for about 15 new permit applications.\nTarget variable: Whether a permit will be delayed or not, yes or no.\nPotential AI task: Classification.\nPain points:\n- Applicants complain about delays\n- staff spend hours answering status calls\nSuccess criteria:\n- Fewer permits delayed past 30 days\n- fewer status calls from applicants\nConstraints:\n- We only have 4 months of records\n- there is no budget for new systems",
+      "evidenceRefs": [
+        "problem.decisionMaker",
+        "problem.currentProcess",
+        "problem.decisionFrequency",
+        "problem.targetVariable",
+        "problem.potentialAiTask",
+        "problem.painPoints",
+        "problem.successCriteria",
+        "problem.constraints"
+      ]
+    },
+    {
+      "key": "context",
+      "title": "Context and governance",
+      "body": "Stakeholders:\n- Applicants\n- engineering offices\n- the civil defense liaison\nBusiness impact: Delays hurt investor trust in the municipality.\nNo governance documents are indexed yet, so no policy passages are cited.",
+      "evidenceRefs": [
+        "problem.stakeholders",
+        "problem.businessImpact"
+      ]
+    },
+    {
+      "key": "quality",
+      "title": "Data quality",
+      "body": "The Data module's quality report is not connected yet, so no data-quality score is shown.\nDataset used: Synthetic stand-in dataset (until the Data module is connected). Measured by Discovery:\n- Rows: 380\n- Columns: 8\n- Missing cells in the modelling columns: 0.0%\n- History covered: 2024-03-03 – 2024-06-30\n- Days of history: 120",
+      "evidenceRefs": [
+        "data.source",
+        "data.rows",
+        "data.columns",
+        "data.missing",
+        "data.dateRange",
+        "data.span"
+      ]
+    },
+    {
+      "key": "cleaning",
+      "title": "Cleaning",
+      "body": "Cleaning results are not connected yet. Once the Data module is connected, this section lists the approved cleaning operations and the quality score before and after.",
+      "evidenceRefs": [
+        "data.source"
+      ]
+    },
+    {
+      "key": "integration",
+      "title": "Integration",
+      "body": "Integration results are not connected yet; the assessment used a single dataset.",
+      "evidenceRefs": [
+        "data.source"
+      ]
+    },
+    {
+      "key": "feasibility",
+      "title": "Feasibility",
+      "body": "Decision: No-Go. Suggested task: Rule-based (no ML).\n- Data available (Warning): 380 rows and 8 columns: enough to start, but small.\n- Target defined (Fail): No column in the data matches the target \"Whether a permit will be delayed or not, yes or no\". It has to be recorded before a model can learn it.\n- Enough history (Fail): Only 120 days of history; at least 12 months are needed to judge a model fairly.\n- Useful input columns (Pass): 6 input columns (district, building_type, floors, engineering_office, civil_defense_approval, …) with 0.0% missing cells.\n- Business fit (Pass): The decision to improve, who makes it and how often are all defined, so a model's output has a clear place to go.\n- Simple rule alternative (Fail): When civil_defense_approval is \"no\", status is \"on_hold\" in 100% of 119 rows. A simple rule explains this without AI.\nRule-based alternative: Flag every record where civil_defense_approval is \"no\" as soon as it arrives and act on it straight away, for example by telling the applicant what is missing.",
+      "evidenceRefs": [
+        "feasibility.decision",
+        "feasibility.task",
+        "criterion.data_available",
+        "criterion.target_defined",
+        "criterion.history_sufficient",
+        "criterion.features_relevant",
+        "criterion.business_fit",
+        "criterion.rule_alternative",
+        "feasibility.ruleAlternative"
+      ]
+    },
+    {
+      "key": "evaluation",
+      "title": "Model evaluation",
+      "body": "No models were trained because these checks failed:\n- Target defined (Fail): No column in the data matches the target \"Whether a permit will be delayed or not, yes or no\". It has to be recorded before a model can learn it.\n- Enough history (Fail): Only 120 days of history; at least 12 months are needed to judge a model fairly.\n- Simple rule alternative (Fail): When civil_defense_approval is \"no\", status is \"on_hold\" in 100% of 119 rows. A simple rule explains this without AI.",
+      "evidenceRefs": [
+        "criterion.target_defined",
+        "criterion.history_sufficient",
+        "criterion.rule_alternative"
+      ]
+    },
+    {
+      "key": "risks",
+      "title": "Risks and limitations",
+      "body": "- These results come from a synthetic stand-in dataset until the Data module connects the client's cleaned data.",
+      "evidenceRefs": [
+        "limitation.1"
+      ]
+    },
+    {
+      "key": "next_steps",
+      "title": "Next steps",
+      "body": "- Put the rule in place now and count how many cases it catches each week.\n- Agree the target \"Whether a permit will be delayed or not, yes or no\" with the decision maker and start recording it in its own column.\n- Collect at least 12 months of records (two Hajj seasons for seasonal forecasts), then run this assessment again.\n- Run this assessment again on the client's cleaned data once the Data module is connected.",
+      "evidenceRefs": [
+        "nextStep.1",
+        "nextStep.2",
+        "nextStep.3",
+        "nextStep.4"
+      ]
+    },
+    {
+      "key": "evidence",
+      "title": "Evidence",
+      "body": "Every number in this report comes from one of these sources:\n- project.organization: Organization (Project details)\n- problem.version: Approved problem statement version (Problem statement v1)\n- problem.approvedAt: Problem statement approved on (Problem statement v1)\n- problem.businessObjective: Business objective (Problem statement v1)\n- problem.decisionToImprove: Decision to improve (Problem statement v1)\n- problem.decisionMaker: Decision maker (Problem statement v1)\n- problem.currentProcess: Current process (Problem statement v1)\n- problem.decisionFrequency: Decision frequency (Problem statement v1)\n- problem.targetVariable: Target variable (Problem statement v1)\n- problem.potentialAiTask: Potential AI task (Problem statement v1)\n- problem.painPoints: Pain points (Problem statement v1)\n- problem.successCriteria: Success criteria (Problem statement v1)\n- problem.constraints: Constraints (Problem statement v1)\n- problem.stakeholders: Stakeholders (Problem statement v1)\n- problem.businessImpact: Business impact (Problem statement v1)\n- data.source: Dataset used (Data profile measured by Discovery)\n- data.rows: Rows (Data profile measured by Discovery)\n- data.columns: Columns (Data profile measured by Discovery)\n- data.missing: Missing cells in the modelling columns (Data profile measured by Discovery)\n- data.dateRange: History covered (Data profile measured by Discovery)\n- data.span: Days of history (Data profile measured by Discovery)\n- feasibility.decision: Feasibility decision (Feasibility assessment)\n- feasibility.task: Suggested task (Feasibility assessment)\n- feasibility.recommended: Recommended approach (Feasibility assessment)\n- feasibility.ruleAlternative: Rule-based alternative (Feasibility assessment)\n- criterion.data_available: Data available (Feasibility assessment)\n- criterion.target_defined: Target defined (Feasibility assessment)\n- criterion.history_sufficient: Enough history (Feasibility assessment)\n- criterion.features_relevant: Useful input columns (Feasibility assessment)\n- criterion.business_fit: Business fit (Feasibility assessment)\n- criterion.rule_alternative: Simple rule alternative (Feasibility assessment)\n- limitation.1: Limitation (Feasibility assessment)\n- nextStep.1: Next step (Feasibility assessment)\n- nextStep.2: Next step (Feasibility assessment)\n- nextStep.3: Next step (Feasibility assessment)\n- nextStep.4: Next step (Feasibility assessment)",
+      "evidenceRefs": [
+        "project.organization",
+        "problem.version",
+        "problem.approvedAt",
+        "problem.businessObjective",
+        "problem.decisionToImprove",
+        "problem.decisionMaker",
+        "problem.currentProcess",
+        "problem.decisionFrequency",
+        "problem.targetVariable",
+        "problem.potentialAiTask",
+        "problem.painPoints",
+        "problem.successCriteria",
+        "problem.constraints",
+        "problem.stakeholders",
+        "problem.businessImpact",
+        "data.source",
+        "data.rows",
+        "data.columns",
+        "data.missing",
+        "data.dateRange",
+        "data.span",
+        "feasibility.decision",
+        "feasibility.task",
+        "feasibility.recommended",
+        "feasibility.ruleAlternative",
+        "criterion.data_available",
+        "criterion.target_defined",
+        "criterion.history_sufficient",
+        "criterion.features_relevant",
+        "criterion.business_fit",
+        "criterion.rule_alternative",
+        "limitation.1",
+        "nextStep.1",
+        "nextStep.2",
+        "nextStep.3",
+        "nextStep.4"
+      ]
+    }
   ]
 }

@@ -10,8 +10,9 @@ from sqlmodel import create_engine
 
 from app.modules.discovery import core_bridge, data_bridge, demo_data, repository, stubs
 from app.modules.discovery.agents import interview as interview_agent
+from app.modules.discovery.agents import report as report_agent
 from app.modules.discovery.agents import scripted
-from app.modules.discovery.services import feasibility
+from app.modules.discovery.services import feasibility, grounding, report_evidence
 
 MODULE_DIR = Path(__file__).resolve().parent
 FIXTURES_DIR = MODULE_DIR / "fixtures"
@@ -133,6 +134,66 @@ def build_feasibility_fixtures():
     shutil.rmtree(folder)
 
 
+def demo_problem(demo, locale):
+    if locale == "en":
+        path = FIXTURES_DIR / ("problem.demo_" + demo.lower() + ".json")
+        with open(path, encoding="utf-8") as file:
+            return json.load(file)
+    with open(FIXTURES_DIR / ("interview.demo_" + demo.lower() + ".ar.json"), encoding="utf-8") as file:
+        return json.load(file)["problem"]
+
+
+def fixture_feasibility(demo):
+    def load(project_id, locale):
+        name = "feasibility.go" if demo == "A" else "feasibility.no_go"
+        suffix = ".json" if locale == "en" else ".ar.json"
+        with open(FIXTURES_DIR / (name + suffix), encoding="utf-8") as file:
+            data = json.load(file)
+        data["projectId"] = project_id
+        return data
+
+    return load
+
+
+def build_report_fixtures():
+    os.environ["LLM_MODE"] = "mock"
+    folder = tempfile.mkdtemp()
+    real_feasibility = report_evidence.feasibility_for
+    results = []
+    try:
+        for demo in ["A", "C"]:
+            report_evidence.feasibility_for = fixture_feasibility(demo)
+            for locale in ["en", "ar"]:
+                core_bridge.use_engine(
+                    create_engine("sqlite:///" + folder + "/report" + demo + locale + ".db")
+                )
+                problem = demo_problem(demo, locale)
+                problem["status"] = "approved"
+                problem["approvedAt"] = "2026-12-01T08:00:00Z"
+                stubs.save_project(demo_project(demo))
+                repository.save_problem_row(problem, "2026-12-01T08:00:00Z")
+                bundle = report_evidence.build(problem["projectId"], locale)
+                report = report_agent.generate_report(bundle, False)
+                report["generatedAt"] = "2026-12-01T09:00:00Z"
+                check = grounding.check_grounding(report["sections"], bundle.items)
+                name = "report." + locale + ".json" if demo == "A" else "report.demo_c." + locale + ".json"
+                write_json(FIXTURES_DIR / name, report)
+                evidence = {
+                    "projectId": problem["projectId"],
+                    "locale": locale,
+                    "items": bundle.items,
+                    "grounding": check,
+                }
+                write_json(
+                    FIXTURES_DIR / ("report_evidence.demo_" + demo.lower() + "." + locale + ".json"), evidence
+                )
+                results.append(demo + " " + locale + ": grounded " + str(check["passed"]))
+    finally:
+        report_evidence.feasibility_for = real_feasibility
+    print("recorded reports", results)
+    shutil.rmtree(folder)
+
+
 def copy_to_web():
     if not WEB_FIXTURES_DIR.parent.exists():
         print("web feature folder not found, skipped copy:", WEB_FIXTURES_DIR)
@@ -144,9 +205,12 @@ def copy_to_web():
 
 
 if __name__ == "__main__":
-    if "--copy-only" not in sys.argv and "--feasibility-only" not in sys.argv:
+    only = "--copy-only" in sys.argv or "--feasibility-only" in sys.argv or "--report-only" in sys.argv
+    if not only:
         demo_data.write_all()
         build_interview_fixtures()
-    if "--copy-only" not in sys.argv:
+    if not only or "--feasibility-only" in sys.argv:
         build_feasibility_fixtures()
+    if "--copy-only" not in sys.argv and "--feasibility-only" not in sys.argv:
+        build_report_fixtures()
     copy_to_web()

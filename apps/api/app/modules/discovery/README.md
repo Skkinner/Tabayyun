@@ -15,10 +15,13 @@ All responses use the `ApiResponse` envelope `{ ok, data, origin, requestId }`, 
 | POST | `/api/projects/{id}/problem/approve` | | approved `ProblemStatement`, or `VALIDATION` with `details.missing` |
 | GET | `/api/projects/{id}/problem/versions` | | `ProblemVersion[]` |
 | GET | `/api/projects/{id}/feasibility` | `?locale=en\|ar&refresh=true` | `FeasibilityResult` measured on the project's data; `VALIDATION` with `details.needsApproval` before the problem is approved. `?scenario=go\|no_go\|needs_more_data` returns the recorded fixture instead |
-| GET / POST | `/api/projects/{id}/report` | `?locale=en\|ar` | fixture until 2.6.1 |
+| GET | `/api/projects/{id}/report` | `?locale=en\|ar` | stored `DiagnosticReport`; `VALIDATION` with `details.needsReport` before it is written |
+| POST | `/api/projects/{id}/report` | `?locale=en\|ar` | writes the report in English and Arabic, returns the requested one; `VALIDATION` with `details.needsApproval` or `details.needsFeasibility` |
+| GET | `/api/projects/{id}/report/evidence` | `?locale=en\|ar` | `ReportEvidence`: evidence items (id, kind, label, value, source) and the grounding result |
+| POST | `/api/projects/{id}/report/approve` | `?locale=en\|ar` | approves both languages with one timestamp; `VALIDATION` with `details.groundingFailed` if any number is not in the inputs |
 | GET | `/api/discovery/summary` | | `ModuleSummary` for the dashboard (path to confirm with M1, Q08) |
 
-HTTP status by error code: `VALIDATION` 422, `NOT_FOUND` 404, `UNKNOWN` 503 (with `details.retry = true`). A failed model call saves nothing, so the client can resend the same answer.
+HTTP status by error code: `VALIDATION` 422, `NOT_FOUND` 404, `UNKNOWN` 503 (with `details.retry = true`, and `details.ai = true` when the model did not answer). A failed model call saves nothing, so the client can resend the same answer.
 
 ## Discovery Agent (2.3.1)
 
@@ -51,7 +54,7 @@ Live mode needs `LLM_MODE=live` and the gateway settings in live mode too. Witho
 
 ## Prompts
 
-`prompts/interview.v1.md` and `prompts/interview_summary.v1.md`. They follow `core/prompts/README.md`: role, inputs, output schema, guardrails, language rule, few-shot examples. The prompt version (or the script version in mock mode) is stored with every agent message.
+`prompts/interview.v1.md`, `prompts/interview_summary.v1.md`, `prompts/feasibility.v1.md`, `prompts/report.v1.md`, and for the evaluation `prompts/roleplay_client.v1.md` and `prompts/judge.v1.md`. They follow `core/prompts/README.md`: role, inputs, output schema, guardrails, language rule, few-shot examples. The prompt version (or the script version in mock mode) is stored with every agent message.
 
 ## Problem statement (2.4.1)
 
@@ -97,6 +100,10 @@ Stand-in Demo A result (synthetic data, 1,066 holdout rows): naive 27.08 MAE, li
 
 See `rag/README.md`. `retrieve(query, k=3)` returns snippets with source and page from the governance PDFs in `apps/api/data/docs`.
 
+## Report (2.6.1)
+
+`services/report_evidence.py` builds the evidence bundle: every fact gets a stable id (`problem.decisionMaker`, `data.rows`, `criterion.history_sufficient`, `model.xgboost.mae`, `model.improvement`, `governance.1`, and once Member 3 connects `data.public.get_summary`, `quality.score`, `cleaning.after`, `integration.matched`). `agents/report.py` writes the 11 sections from the bundle only: Claude with `report.v1` at effort `high` in live mode, a scripted writer in mock mode. Both languages are written together. `services/grounding.py` then extracts every number from the text (Western and Arabic-Indic digits, thousands separators, decimals), ignores evidence ids, and compares it with the numbers in the bundle; unknown evidence ids and sections without evidence also fail the check. In live mode a failed check gets one corrected retry; a draft that still fails is stored with its problems listed, and approval stays blocked. Governance snippets come from the RAG index only when PDFs are present in `apps/api/data/docs`.
+
 ## Connection to Member 1's code
 
 `core_bridge.py` is the only file that imports M1's code. Since release 0.2 it calls these directly:
@@ -124,7 +131,7 @@ See `fixtures/README.md`. To re-record the transcripts and copy every fixture to
 uv run python -m app.modules.discovery.sync_fixtures
 ```
 
-`--feasibility-only` re-records only the six feasibility fixtures (English and Arabic) by running the real assessment with all seven models (about one minute).
+`--feasibility-only` re-records only the six feasibility fixtures (English and Arabic) by running the real assessment with all seven models (about one minute). `--report-only` re-writes the four report fixtures and their evidence (Demo A and C, English and Arabic) from the recorded feasibility results.
 
 ## Run and test
 
@@ -142,6 +149,7 @@ uv run uvicorn app.modules.discovery.dev_app:app --port 8000
 
 - Demo A reaches the real need within 8 answers in English and Arabic (scripted mode).
 - The recorded Claude session drops an invented field (quote check) and reaches the summary in 5 answers.
-- The live role-play evaluation (5 clients, task 5.2.2) needs M1's gateway and an API key.
+- Role-play evaluation (5.2.2): harness, 5 clients, rubric, judge and doc in `tests/eval_interview/`; mock run recorded in `docs/eval-discovery.md`, live run pending (`--live`, about $2-3).
+- Report grounding: all four demo reports (A and C, EN and AR) are 100% grounded with the scripted writer.
 - Feasibility: Demo A → go, Demo C → no_go (rule), Demo C without the approval column → needs_more_data, missing target → needs_more_data. The 10-case Go/No-Go evaluation is task 5.2.5.
 - RAG top-3 relevance on the 10 questions: pending until the governance PDFs are added (see `rag/README.md`).

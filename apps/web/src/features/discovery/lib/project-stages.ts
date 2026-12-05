@@ -51,6 +51,19 @@ export function afterFeasibilityAssessed(project: Pick<Project, 'status' | 'curr
   };
 }
 
+export function afterReportWritten(project: Pick<Project, 'status' | 'currentStage' | 'stages'>): Partial<Project> {
+  const laterStatus = STATUS_ORDER.indexOf(project.status) > STATUS_ORDER.indexOf('reporting');
+  return {
+    status: laterStatus ? project.status : 'reporting',
+    currentStage: 'report',
+    stages: { ...project.stages, report: 'in_progress' },
+  };
+}
+
+export function afterReportApproved(project: Pick<Project, 'stages'>): Partial<Project> {
+  return { status: 'completed', currentStage: 'report', stages: { ...project.stages, report: 'done' } };
+}
+
 export function afterProblemEditedPostApproval(project: Pick<Project, 'stages'>): Partial<Project> {
   const stages = { ...project.stages, problem: 'needs_review' as StageState };
   for (const stage of STAGE_ORDER.slice(STAGE_ORDER.indexOf('problem') + 1)) {

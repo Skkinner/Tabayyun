@@ -6,6 +6,7 @@ import type { DiscoveryOrigin } from '../../types';
 import { AiBadge } from '../shared/AiBadge';
 import { cardClass } from '../shared/styles';
 import { DECISION_STYLE } from './statusStyles';
+import { LtrRuns } from '../shared/LtrRuns';
 
 export interface DecisionCardProps {
   decision: FeasibilityResult['decision'];
@@ -35,7 +36,7 @@ export function DecisionCard({ decision, suggestedTask, recommendedBaseline, ori
         </div>
         <div>
           <dt className="font-semibold">{t('feasibility.recommendedBaseline')}</dt>
-          <dd className="text-muted [unicode-bidi:plaintext]">{recommendedBaseline}</dd>
+          <dd className="text-muted [unicode-bidi:plaintext]"><LtrRuns text={recommendedBaseline} /></dd>
         </div>
       </dl>
     </section>
