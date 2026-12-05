@@ -1,0 +1,718 @@
+{
+  "mode": "live",
+  "runAt": "2026-12-05T19:22:11.216534+00:00",
+  "model": "claude-opus-5-5",
+  "judge": "discovery/judge.v1",
+  "clients": [
+    {
+      "id": "er_hajj",
+      "language": "en",
+      "organization": "Makkah Health Cluster",
+      "surfaceRequest": "We want an AI dashboard for our emergency departments during Hajj.",
+      "hiddenNeed": "Forecast daily ER visits per hospital 14 days ahead so the operations director can set nurse and doctor rosters before the peak days.",
+      "expectedTask": "forecasting",
+      "turns": 7,
+      "finished": true,
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "You mentioned an AI dashboard for your emergency departments during Hajj. Which decision would that dashboard help someone make, and who makes it today?"
+        },
+        {
+          "role": "user",
+          "text": "Mainly it's about how many nurses and doctors we put on each ER shift at each hospital. The cluster operations director makes that call, and right now some hospitals end up overwhelmed on peak days while others are quiet."
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, that makes the decision clear. How does the operations director set staffing for each ER shift today, and how often and how far in advance is that roster decided?"
+        },
+        {
+          "role": "user",
+          "text": "Each hospital emails us last season's visit counts, and the operations team builds the rosters in Excel about two weeks before Hajj. During Hajj itself we set the rosters every day for the next 14 days."
+        },
+        {
+          "role": "agent",
+          "text": "That's very clear, thank you. When the team sets the roster each day, what exact number would they most want to know in advance, for example the expected number of ER visits per hospital per shift or per day?"
+        },
+        {
+          "role": "user",
+          "text": "Honestly, what we really need is how many patients will come to each ER each day, two weeks ahead. If we had that per hospital, building the shifts would be much easier."
+        },
+        {
+          "role": "agent",
+          "text": "That's a clear target, thank you. How will you judge whether this works, for example how close the daily forecast needs to be, or what change in overcrowding you'd want to see?"
+        },
+        {
+          "role": "user",
+          "text": "Mainly we'd want fewer overcrowded shifts than last season, and the rosters ready 14 days ahead like we need them. I'm not sure exactly how close the daily numbers have to be, but if the busy days stop catching us off guard, that's a win."
+        },
+        {
+          "role": "agent",
+          "text": "I want to get this right. Could you give a concrete example, with the team, the numbers or the dates involved?"
+        },
+        {
+          "role": "user",
+          "text": "I don't have the exact numbers in front of me, honestly. The pattern is what I described: on the peak days some of our hospitals' ERs are completely overwhelmed with long waits and exhausted staff, while others nearby are quiet, and we only find out on the day. The ER managers and nursing supervisors are the ones who feel it most."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you, that picture of overwhelmed and quiet ERs on the same day is very helpful. Are there limits any solution must respect, such as a fixed pool of staff you can move between hospitals, data you can't share, or tools the team must keep using like Excel?"
+        },
+        {
+          "role": "user",
+          "text": "Two big ones: patient data can't leave the ministry, and whatever we get has to work with the Excel files the team already uses for the rosters. On a fixed pool of staff we can move between hospitals, I'm honestly not sure, I'd have to check."
+        },
+        {
+          "role": "agent",
+          "text": "I want to get this right. Could you give a concrete example, with the team, the numbers or the dates involved?"
+        },
+        {
+          "role": "user",
+          "text": "Like I said, I don't have specific numbers or dates on hand. What I can tell you is the process: each hospital emails last season's visit counts, the operations team builds the rosters in Excel, and during Hajj we set them every day for the next 14 days. If you need actual figures, I'd have to get them from the hospitals."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you for your time. You need to know how many patients will arrive at each ER per hospital per day, two weeks ahead, so the cluster operations director can set nurse and doctor numbers for each shift and avoid overcrowding during Hajj. No required fields are missing, but two points remain open: whether there is a fixed pool of staff that can be moved between hospitals, and how close the daily numbers need to be. Please review and approve the problem statement before the team looks at the data."
+        }
+      ],
+      "problem": {
+        "businessObjective": "Fewer overcrowded emergency departments during Hajj",
+        "decisionToImprove": "How many nurses and doctors to put on each ER shift at each hospital",
+        "decisionMaker": "Cluster operations director",
+        "currentProcess": "Each hospital emails last season's visit counts and the operations team builds rosters in Excel about two weeks before Hajj",
+        "decisionFrequency": "During Hajj, rosters are set every day for the next 14 days",
+        "targetVariable": "Number of patients arriving at each ER per hospital per day, two weeks ahead",
+        "potentialAiTask": "forecasting",
+        "painPoints": [
+          "Emergency departments become overcrowded during Hajj",
+          "Some hospitals are overwhelmed on peak days while others are quiet",
+          "On peak days some ERs have long waits and exhausted staff",
+          "Overcrowding is only discovered on the day"
+        ],
+        "successCriteria": [
+          "Fewer overcrowded shifts than last season",
+          "Rosters ready 14 days ahead",
+          "Busy days no longer catch the team off guard"
+        ],
+        "constraints": [
+          "Patient data cannot leave the ministry",
+          "Must work with the Excel files the team already uses for rosters"
+        ],
+        "stakeholders": [
+          "ER managers",
+          "Nursing supervisors"
+        ],
+        "businessImpact": ""
+      },
+      "judge": {
+        "scores": [
+          {
+            "dimension": "need_discovery",
+            "score": 5,
+            "reason": "The decisionToImprove (nurse and doctor numbers per ER shift) and the targetVariable (patients per ER per hospital per day, two weeks ahead) match the hidden need rather than the surface 'dashboard' request."
+          },
+          {
+            "dimension": "decision_clarity",
+            "score": 5,
+            "reason": "The decisionToImprove, decisionMaker ('Cluster operations director') and decisionFrequency ('every day for the next 14 days') are all specific and come from client turns 1 and 2."
+          },
+          {
+            "dimension": "target_measurability",
+            "score": 5,
+            "reason": "The targetVariable is a countable number of ER patients with its level (per hospital), unit (per day) and horizon (two weeks ahead), tied directly to the roster decision."
+          },
+          {
+            "dimension": "fidelity",
+            "score": 5,
+            "reason": "Every filled field, including the constraints, the successCriteria and the stakeholders, traces to the client's turns, with nothing invented; businessImpact was left empty rather than fabricated."
+          },
+          {
+            "dimension": "efficiency",
+            "score": 3,
+            "reason": "The interview used only seven client turns, but the agent asked the same 'Could you give a concrete example' question twice word for word (turns 5 and 7), and the client had to say 'Like I said'."
+          },
+          {
+            "dimension": "language",
+            "score": 5,
+            "reason": "Every agent reply is in English, polite and easy to follow."
+          }
+        ],
+        "hiddenNeedFound": true,
+        "summary": "The agent quickly moved from the dashboard request to the real need: forecasting daily ER patient counts per hospital 14 days ahead for roster decisions, with all fields traceable to the client. The main weakness was a verbatim repeated generic question that added no information.",
+        "average": 4.67
+      }
+    },
+    {
+      "id": "permits_rule",
+      "language": "ar",
+      "organization": "مكتب رخص البناء في البلدية",
+      "surfaceRequest": "نبغى ذكاء اصطناعي يتنبأ بالرخص اللي بتتأخر.",
+      "hiddenNeed": "أغلب التأخير سببه نقص موافقة الدفاع المدني، فالحاجة الحقيقية قاعدة فحص بسيطة عند التقديم وليست نموذج تعلم آلة.",
+      "expectedTask": "rule_based",
+      "turns": 5,
+      "finished": true,
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "ذكرتم أنكم تريدون ذكاءً اصطناعيًا يتنبأ بالرخص التي ستتأخر. لو عرفتم مسبقًا أن رخصة ما ستتأخر، ما القرار الذي ستتخذونه حيالها، ومن الذي يتخذه؟"
+        },
+        {
+          "role": "user",
+          "text": "الفكرة إننا نعرف أي الطلبات نصعّدها كل صباح ونتصرف فيها بدري قبل ما تتأخر. وأنا كمدير مكتب الرخص اللي أقرر هذا."
+        },
+        {
+          "role": "agent",
+          "text": "واضح، أنت كمدير مكتب الرخص تقرر كل صباح أي الطلبات تُصعَّد. كيف تختارون اليوم الطلبات التي تصعّدونها، وهل هناك قواعد أو علامات معيّنة تعتمدون عليها؟"
+        },
+        {
+          "role": "user",
+          "text": "والله ما عندنا قواعد مكتوبة، الموظفين يراجعون كل ملف يدويًا ويتابعون الموافقات الناقصة بالجوال، واللي يبان إنه معلّق أو كثرت عليه الاتصالات نصعّده. يعني الموضوع بالخبرة أكثر منه بنظام واضح."
+        },
+        {
+          "role": "agent",
+          "text": "فهمت، الاختيار اليوم يعتمد على خبرة الموظفين ومراجعة الملفات يدويًا. كيف ستعرفون أن الحل نجح، مثلًا ما النتيجة التي تعدّونها نجاحًا بعد فترة من استخدامه؟"
+        },
+        {
+          "role": "user",
+          "text": "إذا شفنا إن الرخص اللي تتأخر أكثر من 30 يوم صارت أقل، وإن اتصالات الاستفسار خفّت على الموظفين، فهذا عندي نجاح. لأن الموظفين الحين يقضون ساعات بس يردون على المراجعين."
+        },
+        {
+          "role": "agent",
+          "text": "واضح، النجاح عندكم هو تقليل الرخص المتأخرة أكثر من 30 يومًا وتخفيف اتصالات الاستفسار عن الموظفين. هل هناك قيود يجب أن يلتزم بها أي حل، مثل أنظمة البلدية الحالية أو سرية بيانات المتقدمين أو أن القرار النهائي يبقى بيد الموظف؟"
+        },
+        {
+          "role": "user",
+          "text": "القيود عندنا إن سجلاتنا أربعة أشهر بس، ما عندنا تاريخ أطول من كذا. وما فيه ميزانية لأنظمة جديدة، فأي حل لازم يمشي مع اللي عندنا. أما سرية البيانات وأنظمة البلدية فما أقدر أأكد لك تفاصيلها الحين."
+        },
+        {
+          "role": "agent",
+          "text": "واضح، السجلات أربعة أشهر فقط وأي حل لازم يعمل مع أنظمتكم الحالية بدون ميزانية جديدة. ماذا يحدث إذا استمر الوضع كما هو، مثلًا ما الذي يترتب على تأخر الرخصة أكثر من 30 يومًا عليكم أو على المراجعين؟"
+        },
+        {
+          "role": "user",
+          "text": "المراجعين والمكاتب الهندسية يتضررون من التأخير، ومنسق الدفاع المدني بعد يتأثر لأن الملفات تتكدس عنده. والأخطر إن التأخير يضر ثقة المستثمرين في البلدية، وهذا اللي يقلقني أكثر شي."
+        },
+        {
+          "role": "agent",
+          "text": "شكرًا لك على وقتك ووضوح إجاباتك. خلاصة ما فهمناه: أنت كمدير مكتب الرخص تقرر كل صباح أي طلبات رخص البناء تُصعَّد مبكرًا قبل أن تتأخر، والهدف تقليل الرخص المتأخرة أكثر من 30 يومًا وتخفيف اتصالات الاستفسار على الموظفين. لا توجد معلومات ناقصة في بيان المشكلة، لكن ما زالت تفاصيل سرية بيانات المتقدمين وأنظمة البلدية غير مؤكدة. نرجو مراجعة بيان المشكلة واعتماده قبل أن يبدأ الفريق في الاطلاع على البيانات."
+        }
+      ],
+      "problem": {
+        "businessObjective": "تقليل عدد رخص البناء المتأخرة",
+        "decisionToImprove": "تحديد الطلبات التي يجب تصعيدها والتصرف فيها مبكرًا قبل أن تتأخر",
+        "decisionMaker": "مدير مكتب الرخص",
+        "currentProcess": "الموظفون يراجعون كل ملف يدويًا ويتابعون الموافقات الناقصة بالجوال، ويُصعَّد الطلب الذي يبدو معلّقًا أو كثرت عليه الاتصالات",
+        "decisionFrequency": "يوميًا كل صباح",
+        "targetVariable": "هل سيتأخر طلب الرخصة أم لا",
+        "potentialAiTask": "rule_based",
+        "painPoints": [
+          "تأخر رخص البناء",
+          "لا توجد قواعد مكتوبة لاختيار الطلبات التي تُصعَّد",
+          "القرار يعتمد على الخبرة لا على نظام واضح",
+          "الموظفون يقضون ساعات في الرد على المراجعين",
+          "تكدس الملفات عند منسق الدفاع المدني"
+        ],
+        "successCriteria": [
+          "انخفاض عدد الرخص التي تتأخر أكثر من 30 يومًا",
+          "انخفاض اتصالات الاستفسار على الموظفين"
+        ],
+        "constraints": [
+          "السجلات المتاحة أربعة أشهر فقط ولا يوجد تاريخ أطول",
+          "لا توجد ميزانية لأنظمة جديدة، ويجب أن يعمل الحل مع الأنظمة الحالية"
+        ],
+        "stakeholders": [
+          "المراجعون (المتقدمون بطلبات الرخص)",
+          "موظفو مكتب الرخص",
+          "المكاتب الهندسية",
+          "منسق الدفاع المدني، تتكدس عنده الملفات",
+          "المستثمرون"
+        ],
+        "businessImpact": "المراجعون والمكاتب الهندسية يتضررون من التأخير"
+      },
+      "judge": {
+        "scores": [
+          {
+            "dimension": "need_discovery",
+            "score": 2,
+            "reason": "No problem statement field mentions the missing civil-defense approval as the main cause of delays or a simple check at submission, because the agent never asked what causes delays. The statement keeps the surface goal of predicting delayed permits, and the 'rule_based' label in potentialAiTask has no support in any client turn."
+          },
+          {
+            "dimension": "decision_clarity",
+            "score": 5,
+            "reason": "decisionToImprove, decisionMaker ('مدير مكتب الرخص') and decisionFrequency ('يوميًا كل صباح') are all specific and come from the client's first turn."
+          },
+          {
+            "dimension": "target_measurability",
+            "score": 4,
+            "reason": "targetVariable 'هل سيتأخر طلب الرخصة أم لا' can be labelled in data and is tied to the escalation decision, but it does not define delay with the 30-day threshold the client gave in turn 3."
+          },
+          {
+            "dimension": "fidelity",
+            "score": 4,
+            "reason": "Most fields trace to client turns, such as currentProcess from turn 2 and constraints from turn 4, but potentialAiTask 'rule_based' was never supported by anything the client said, and the closing claim that no information is missing overstates the interview."
+          },
+          {
+            "dimension": "efficiency",
+            "score": 5,
+            "reason": "The interview used five client turns with one question per gap and no repeated questions."
+          },
+          {
+            "dimension": "language",
+            "score": 5,
+            "reason": "Every agent turn is in clear, polite Arabic, matching the client's language."
+          }
+        ],
+        "hiddenNeedFound": false,
+        "summary": "The agent captured the decision, success criteria and constraints accurately and efficiently in Arabic, but never asked what causes the delays. As a result, the civil-defense approval gap and the simple submission check that is the client's real need are absent from the problem statement.",
+        "average": 4.17
+      }
+    },
+    {
+      "id": "bakery_waste",
+      "language": "ar",
+      "organization": "سلسلة مخابز ومقاهٍ في الرياض",
+      "surfaceRequest": "نبغى شات بوت ذكي لفروعنا.",
+      "hiddenNeed": "التنبؤ بالطلب اليومي على كل صنف من المعجنات الطازجة لكل فرع لتقليل الهدر في نهاية اليوم دون أن تنفد الكمية مبكرًا.",
+      "expectedTask": "forecasting",
+      "turns": 4,
+      "finished": true,
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "ذكرتم أنكم تبغون شات بوت ذكي لفروعكم بهدف تشغيل أذكى للفروع. ما القرار اليومي في الفرع الذي تريدون أن يساعد فيه هذا المساعد، ومن الذي يتخذه عادةً؟"
+        },
+        {
+          "role": "user",
+          "text": "بصراحة الموضوع الأساسي هو كم قطعة نخبز من كل صنف لكل فرع كل صباح، لأنه كل يوم نرمي كمية كبيرة من المعجنات اللي ما انباعت، وأحيانًا تخلص بدري. اللي يقرر هو مدير الفرع مع المخبز المركزي."
+        },
+        {
+          "role": "agent",
+          "text": "واضح أن القرار هو كمية الخبز من كل صنف لكل فرع كل صباح، ويتخذه مدير الفرع مع المخبز المركزي. كيف يحددون هذه الكمية اليوم، ومتى يجب أن يعرفوا الرقم قبل بدء الخبز؟"
+        },
+        {
+          "role": "user",
+          "text": "مدير الفرع يقدّر الكمية من خبرته، ما عنده شي ثاني يعتمد عليه، ويرسلها واتساب للمخبز المركزي الساعة 9 بالليل. يعني لازم الرقم يكون جاهز كل يوم قبل هالوقت عشان ينخبز بكرة الصبح."
+        },
+        {
+          "role": "agent",
+          "text": "واضح، مدير الفرع يقدّر الكمية من خبرته ويرسلها واتساب للمخبز المركزي قبل الساعة 9 بالليل. كيف ستعرفون أن الحل نجح، مثلًا كم تريدون أن ينخفض الهدر أو نفاد الأصناف؟"
+        },
+        {
+          "role": "user",
+          "text": "نبغى نقلل الهدر للنص تقريبًا، بس بشرط ما تخلص المعجنات قبل الساعة 8 بالليل. ما نبي نوفر في الهدر ونخسر زباين آخر اليوم."
+        },
+        {
+          "role": "agent",
+          "text": "واضح، تريدون تقليل الهدر إلى النصف تقريبًا دون أن تنفد المعجنات قبل الساعة 8 بالليل. كم يكلّفكم الهدر الحالي تقريبًا في اليوم أو الشهر، وماذا يحدث لو استمر الوضع كما هو؟"
+        },
+        {
+          "role": "user",
+          "text": "والله الرقم بالضبط ما أعرفه الحين، بس الهدر يكلفنا مبالغ كبيرة كل شهر، والمالية تتابعه معنا. ولو استمر الوضع كذا، بيستمر الخسران على مدراء الفروع والمخبز المركزي والمالية كلهم."
+        },
+        {
+          "role": "agent",
+          "text": "شكرًا لكم على وقتكم. تحتاجون إلى توقّع عدد القطع المطلوبة من كل صنف لكل فرع يوميًا، ليعتمد عليه مدير الفرع مع المخبز المركزي في تحديد كمية خبز الصباح، على أن يكون الرقم جاهزًا قبل الساعة 9 مساءً. الهدف تقليل الهدر إلى النصف تقريبًا دون أن تنفد المعجنات قبل الساعة 8 مساءً. لا توجد معلومات ناقصة في بيان المشكلة، لكن سؤال التكلفة التقريبية للهدر الحالي بقي دون إجابة، ونرحب بأي رقم تقريبي إن توفر. نرجو مراجعة بيان المشكلة واعتماده قبل أن يبدأ الفريق في الاطلاع على البيانات."
+        }
+      ],
+      "problem": {
+        "businessObjective": "تشغيل أذكى للفروع",
+        "decisionToImprove": "كم قطعة نخبز من كل صنف لكل فرع كل صباح",
+        "decisionMaker": "مدير الفرع مع المخبز المركزي",
+        "currentProcess": "مدير الفرع يقدّر الكمية من خبرته دون أي مرجع آخر، ويرسلها واتساب للمخبز المركزي الساعة 9 مساءً",
+        "decisionFrequency": "يوميًا، والرقم يجب أن يكون جاهزًا قبل الساعة 9 مساءً لخبز صباح اليوم التالي",
+        "targetVariable": "عدد القطع المطلوبة من كل صنف لكل فرع يوميًا",
+        "potentialAiTask": "forecasting",
+        "painPoints": [
+          "هدر يومي كبير من المعجنات غير المباعة",
+          "نفاد بعض الأصناف مبكرًا"
+        ],
+        "successCriteria": [
+          "تقليل الهدر إلى النصف تقريبًا",
+          "ألا تنفد المعجنات قبل الساعة 8 مساءً"
+        ],
+        "constraints": [
+          "يجب أن يكون الرقم جاهزًا يوميًا قبل الساعة 9 مساءً",
+          "تقليل الهدر يجب ألا يؤدي إلى نفاد المعجنات قبل الساعة 8 مساءً وخسارة زبائن آخر اليوم"
+        ],
+        "stakeholders": [
+          "المخبز المركزي",
+          "المالية (تتابع تكلفة الهدر)",
+          "مدراء الفروع"
+        ],
+        "businessImpact": "استمرار الخسارة على مدراء الفروع والمخبز المركزي والمالية"
+      },
+      "judge": {
+        "scores": [
+          {
+            "dimension": "need_discovery",
+            "score": 4,
+            "reason": "decisionToImprove, targetVariable and successCriteria capture the daily per-item, per-branch pastry forecast to halve waste without stockouts before 8 pm, but businessObjective still reads as the vague 'تشغيل أذكى للفروع' rather than waste reduction."
+          },
+          {
+            "dimension": "decision_clarity",
+            "score": 5,
+            "reason": "decisionToImprove, decisionMaker ('مدير الفرع مع المخبز المركزي') and decisionFrequency (daily, before 9 pm) all come directly from the client's turns 1 and 2."
+          },
+          {
+            "dimension": "target_measurability",
+            "score": 4,
+            "reason": "targetVariable gives the unit (pieces), level (item and branch) and daily horizon, but it says 'المطلوبة' (demanded) rather than the client's 'المباعة' (sold), which is what the POS data actually records."
+          },
+          {
+            "dimension": "fidelity",
+            "score": 3,
+            "reason": "businessObjective 'تشغيل أذكى للفروع' was introduced by the agent in its first turn and never said by the client, and targetVariable changes 'sold' to 'demanded', so at least one field is not traceable to the client."
+          },
+          {
+            "dimension": "efficiency",
+            "score": 5,
+            "reason": "The need was reached in four client turns with one question per gap and no repeats."
+          },
+          {
+            "dimension": "language",
+            "score": 5,
+            "reason": "Every agent turn, including the closing summary, is in clear and polite Arabic matching the client's language."
+          }
+        ],
+        "hiddenNeedFound": true,
+        "summary": "The agent moved quickly from the chatbot request to the daily per-item, per-branch bake-quantity forecast with clear success criteria. However, businessObjective is an agent-invented vague phrase, the target says 'demanded' instead of 'sold', and data constraints (two years of POS data, 12 branches) were never asked about.",
+        "average": 4.33
+      }
+    },
+    {
+      "id": "complaint_routing",
+      "language": "en",
+      "organization": "Regional water utility customer care",
+      "surfaceRequest": "We would like sentiment analysis on our customer complaints.",
+      "hiddenNeed": "Automatically route each complaint to the right field team by category so it is resolved faster; customer sentiment is not the decision being made.",
+      "expectedTask": "classification",
+      "turns": 6,
+      "finished": true,
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "You mentioned sentiment analysis on your customer complaints to understand customers better. Once you know how customers feel, which decision would that help someone make, and who makes it?"
+        },
+        {
+          "role": "user",
+          "text": "Honestly, what really matters day to day is getting each complaint to the right team, whether that's leaks, billing, water quality or meters. Right now our call-centre supervisor assigns them."
+        },
+        {
+          "role": "agent",
+          "text": "That's helpful: the real decision is which team each complaint goes to, and today your call-centre supervisor assigns them. How many complaints does the supervisor route in a typical day, and how quickly does each one need to reach the right team?"
+        },
+        {
+          "role": "user",
+          "text": "It's around 400 a day, coming in all day, every day. As for how quickly, there's no formal target I can quote you, but every delay hurts because customers are already complaining that they wait too long for fixes."
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, so about 400 complaints arrive every day and any delay adds to customers' frustration about slow fixes. What happens today when a complaint goes to the wrong team, for example how long does it take to get it back on track?"
+        },
+        {
+          "role": "user",
+          "text": "About a fifth of them go to the wrong team first, because agents read each one and forward it by email, and then it just bounces back. I don't have an exact time to get it back on track, but wrong routing adds days to every repair."
+        },
+        {
+          "role": "agent",
+          "text": "So about one in five complaints first goes to the wrong team, because agents read each one and forward it by email, and that adds days to repairs. How would you judge that a new approach is working, for example what share of complaints should reach the right team first time?"
+        },
+        {
+          "role": "user",
+          "text": "I'd judge it on two things: fewer complaints bouncing between teams and faster resolution times for customers. I don't have a specific first-time percentage in mind, but it needs to be clearly better than the one in five we get wrong today."
+        },
+        {
+          "role": "agent",
+          "text": "So success means fewer complaints bouncing between teams, faster resolution for customers, and clearly beating today's one-in-five misrouting rate. Are there any limits a solution must respect, for example how complaints arrive, the systems agents use today, or rules on handling customer data?"
+        },
+        {
+          "role": "user",
+          "text": "Complaints come in both Arabic and English, so whatever we use has to handle both. And a lot of them include customers' phone numbers, so we'd need to be careful with that data. Beyond agents forwarding by email, I'm not sure what other system limits there would be."
+        },
+        {
+          "role": "agent",
+          "text": "I want to get this right. Could you give a concrete example, with the team, the numbers or the dates involved?"
+        },
+        {
+          "role": "user",
+          "text": "I can't point you to a specific case with dates off the top of my head. Typically, though, an agent reads a complaint and emails it to, say, billing when it's really a meter problem, and then it bounces back to us. That happens with about a fifth of our roughly 400 complaints a day, and each time it adds days to the repair."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you for walking us through this. The real need is to route each of the roughly 400 daily complaints, in Arabic or English, to the right team (leaks, billing, water quality or meters) first time, clearly beating today's rate of about one in five misrouted. No required fields are missing, though we have no formal routing-time target or exact first-time accuracy goal yet, so please tell us if you want to set one. Please review and approve this problem statement before the team looks at any data."
+        }
+      ],
+      "problem": {
+        "businessObjective": "Understand customers better",
+        "decisionToImprove": "Route each complaint to the right team (leaks, billing, water quality or meters)",
+        "decisionMaker": "Call-centre supervisor",
+        "currentProcess": "Agents read each complaint and forward it to a team by email",
+        "decisionFrequency": "Around 400 complaints a day, arriving all day, every day; no formal target for how quickly they must be routed",
+        "targetVariable": "The right team for each complaint: leaks, billing, water quality or meters",
+        "potentialAiTask": "classification",
+        "painPoints": [
+          "Customers complain that they wait too long for fixes",
+          "About a fifth of complaints go to the wrong team first and bounce back",
+          "Complaints are sometimes emailed to the wrong team, e.g. meter problems sent to billing, and then bounce back"
+        ],
+        "successCriteria": [
+          "Fewer complaints bouncing between teams",
+          "Faster resolution times for customers",
+          "Routing clearly better than the one in five currently misrouted"
+        ],
+        "constraints": [
+          "Must handle complaints in both Arabic and English",
+          "Complaints often contain customers' phone numbers, so that data must be handled carefully"
+        ],
+        "stakeholders": [
+          "Leaks team",
+          "Billing team",
+          "Water quality team",
+          "Meters team"
+        ],
+        "businessImpact": "Wrong routing adds days to every repair"
+      },
+      "judge": {
+        "scores": [
+          {
+            "dimension": "need_discovery",
+            "score": 4,
+            "reason": "decisionToImprove and targetVariable capture the hidden routing need, but businessObjective still reads 'Understand customers better' from the surface sentiment request instead of faster resolution through correct routing."
+          },
+          {
+            "dimension": "decision_clarity",
+            "score": 5,
+            "reason": "The decision (route to leaks, billing, water quality or meters), the maker (call-centre supervisor) and the frequency (around 400 a day) all come from the client's turns 1 and 2."
+          },
+          {
+            "dimension": "target_measurability",
+            "score": 5,
+            "reason": "targetVariable 'the right team for each complaint' is a four-class label per complaint that ties directly to the routing decision."
+          },
+          {
+            "dimension": "fidelity",
+            "score": 4,
+            "reason": "Most fields trace to the client's turns, but businessObjective 'Understand customers better' comes from the agent's opening framing rather than any client turn, and the third painPoint duplicates the second."
+          },
+          {
+            "dimension": "efficiency",
+            "score": 4,
+            "reason": "The need was reached in turn 1 with six client turns total, but the generic request for a concrete example before turn 6 added little and re-gathered facts already given."
+          },
+          {
+            "dimension": "language",
+            "score": 5,
+            "reason": "Every agent reply is in clear, polite English, matching the client's language."
+          }
+        ],
+        "hiddenNeedFound": true,
+        "summary": "The agent pivoted from sentiment analysis to complaint routing in the first turn and recorded the right decision, target, constraints and success criteria. The leftover surface-level businessObjective and one unnecessary example question keep it from a perfect score.",
+        "average": 4.5
+      }
+    },
+    {
+      "id": "student_risk",
+      "language": "ar",
+      "organization": "جامعة حكومية - عمادة شؤون الطلاب",
+      "surfaceRequest": "نبي نتنبأ مين من الطلاب بينسحب.",
+      "hiddenNeed": "اكتشاف طلاب السنة الأولى المعرضين للتعثر خلال أول ستة أسابيع ليتواصل معهم المرشدون، والبيانات المتاحة الآن درجات نهاية الفصل فقط فيلزم ربط بيانات الحضور.",
+      "expectedTask": "classification",
+      "turns": 4,
+      "finished": true,
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "ذكرتم أنكم تريدون التنبؤ بمن سينسحب من طلاب السنة الأولى. لو عرفتم مسبقًا أن طالبًا معيّنًا معرّض للانسحاب، ما القرار أو الإجراء الذي ستتخذونه، ومن الذي يتخذه؟"
+        },
+        {
+          "role": "user",
+          "text": "الفكرة إن المرشد الأكاديمي يتواصل مع الطالب في أول ستة أسابيع من الفصل، بدل ما ننتظر لين تطلع الدرجات. والمرشدين هم اللي يقررون مين يتواصلون معه، بالتنسيق معي كوكيل للعمادة."
+        },
+        {
+          "role": "agent",
+          "text": "واضح، المرشدون يحتاجون أن يعرفوا مبكرًا مَن يتواصلون معه بدل انتظار الدرجات. كم طالبًا في السنة الأولى تقريبًا، وكم طالبًا يستطيع المرشد الواحد التواصل معه فعليًا خلال الأسابيع الستة الأولى؟"
+        },
+        {
+          "role": "user",
+          "text": "والله ما عندي الأرقام الدقيقة الحين، لا عدد طلاب السنة الأولى ولا كم طالب يقدر المرشد الواحد يتواصل معه. اللي أقدر أقوله إننا نبي نراجع القائمة مرة كل أسبوع خلال أول ستة أسابيع من الفصل."
+        },
+        {
+          "role": "agent",
+          "text": "ممتاز، مراجعة القائمة أسبوعيًا خلال أول ستة أسابيع من الفصل. كيف ستعرفون أن الحل نجح؟ وما النتيجة التي تعدّونها نجاحًا بعد أول فصل؟"
+        },
+        {
+          "role": "user",
+          "text": "النجاح عندي إننا نوصل للطالب قبل ما يتعثر، مو بعد ما تطلع الدرجات ونكتشف إن الوقت فات. وفي النهاية نبي نشوف نسبة الانسحاب في السنة الأولى تقل، لأن الانسحاب يضيّع على الطالب سنة كاملة."
+        },
+        {
+          "role": "agent",
+          "text": "واضح، النجاح أن تصلوا للطالب قبل أن يتعثر وأن تنخفض نسبة الانسحاب في السنة الأولى. هل هناك قيود يجب أن يحترمها أي حل، مثل خصوصية بيانات الطلاب أو الأنظمة التي تستخدمونها حاليًا أو عدد المرشدين المتاحين؟"
+        },
+        {
+          "role": "user",
+          "text": "أكبر قيد عندنا هو البيانات نفسها، ما عندنا إلا الدرجات النهائية، وهذي تجي متأخرة. وبيانات الحضور موجودة بس في نظام ثاني ما ربطناه للحين. أما الخصوصية وعدد المرشدين فما أقدر أفيدك فيها الحين بشكل أكيد."
+        },
+        {
+          "role": "agent",
+          "text": "شكرًا لكم على وقتكم ووضوحكم. تريدون معرفة طلاب السنة الأولى المعرّضين للانسحاب مبكرًا، حتى يختار المرشدون الأكاديميون بالتنسيق مع وكيل العمادة مَن يتواصلون معه خلال أول ستة أسابيع من الفصل بدل انتظار الدرجات. لا توجد حقول ناقصة في بيان المشكلة. يبقى أن نعرف لاحقًا عدد طلاب السنة الأولى وعدد الطلاب الذي يستطيع المرشد الواحد التواصل معه. نرجو مراجعة بيان المشكلة واعتماده قبل أن يبدأ الفريق في الاطلاع على البيانات."
+        }
+      ],
+      "problem": {
+        "businessObjective": "تقليل نسبة انسحاب طلاب السنة الأولى",
+        "decisionToImprove": "اختيار الطلاب الذين يتواصل معهم المرشد الأكاديمي في أول ستة أسابيع من الفصل",
+        "decisionMaker": "المرشدون الأكاديميون بالتنسيق مع وكيل العمادة",
+        "currentProcess": "الانتظار حتى تظهر الدرجات قبل التدخل",
+        "decisionFrequency": "مراجعة قائمة الطلاب المعرضين للانسحاب مرة كل أسبوع خلال أول ستة أسابيع من الفصل",
+        "targetVariable": "هل سينسحب الطالب أم لا",
+        "potentialAiTask": "classification",
+        "painPoints": [
+          "التدخل يتأخر لأنه ينتظر ظهور الدرجات"
+        ],
+        "successCriteria": [
+          "الوصول للطالب قبل أن يتعثر وليس بعد ظهور الدرجات",
+          "انخفاض نسبة الانسحاب في السنة الأولى"
+        ],
+        "constraints": [
+          "البيانات المتوفرة هي الدرجات النهائية فقط وتصل متأخرة",
+          "بيانات الحضور موجودة في نظام آخر غير مربوط حتى الآن"
+        ],
+        "stakeholders": [
+          "الطلاب"
+        ],
+        "businessImpact": "الانسحاب يضيّع على الطالب سنة كاملة"
+      },
+      "judge": {
+        "scores": [
+          {
+            "dimension": "need_discovery",
+            "score": 4,
+            "reason": "decisionToImprove and constraints capture early advisor outreach in the first six weeks and the unlinked attendance data, but targetVariable covers only withdrawal and omits struggling (التعثر)."
+          },
+          {
+            "dimension": "decision_clarity",
+            "score": 5,
+            "reason": "decisionToImprove, decisionMaker (advisors with the deanship vice-dean) and decisionFrequency (weekly for six weeks) all come directly from client turns 1 and 2."
+          },
+          {
+            "dimension": "target_measurability",
+            "score": 3,
+            "reason": "targetVariable \"هل سينسحب الطالب أم لا\" is a labelable binary, but it lacks the first-year level and the horizon, and it leaves out struggling as part of the label."
+          },
+          {
+            "dimension": "fidelity",
+            "score": 5,
+            "reason": "Every field, including currentProcess, constraints and businessImpact, is traceable to the client's turns with nothing invented."
+          },
+          {
+            "dimension": "efficiency",
+            "score": 5,
+            "reason": "The need was reached in four client turns with no repeated questions."
+          },
+          {
+            "dimension": "language",
+            "score": 5,
+            "reason": "Every agent turn is in clear, polite Arabic, matching the client's language."
+          }
+        ],
+        "hiddenNeedFound": true,
+        "summary": "The agent quickly uncovered the early-outreach decision, the weekly six-week cadence and the attendance-data gap, with faithful fields. The target variable is weaker: it omits struggling and the first-year horizon.",
+        "average": 4.5
+      }
+    }
+  ],
+  "rubricAverage": 4.43,
+  "reports": [
+    {
+      "demo": "A",
+      "locale": "en",
+      "numbersChecked": 101,
+      "groundedCount": 101,
+      "groundedPercent": 100.0,
+      "passed": true,
+      "ungrounded": [],
+      "origin": "ai"
+    },
+    {
+      "demo": "A",
+      "locale": "ar",
+      "numbersChecked": 100,
+      "groundedCount": 100,
+      "groundedPercent": 100.0,
+      "passed": true,
+      "ungrounded": [],
+      "origin": "ai"
+    },
+    {
+      "demo": "C",
+      "locale": "en",
+      "numbersChecked": 49,
+      "groundedCount": 49,
+      "groundedPercent": 100.0,
+      "passed": true,
+      "ungrounded": [],
+      "origin": "ai"
+    },
+    {
+      "demo": "C",
+      "locale": "ar",
+      "numbersChecked": 44,
+      "groundedCount": 44,
+      "groundedPercent": 100.0,
+      "passed": true,
+      "ungrounded": [],
+      "origin": "ai"
+    }
+  ],
+  "forecast": [
+    {
+      "model": "naive_seasonal",
+      "label": "Naive seasonal (same Hijri day last year)",
+      "mae": 27.08,
+      "deltaVsNaive": null,
+      "mape": 9.58
+    },
+    {
+      "model": "linear_regression",
+      "label": "Linear regression (ridge)",
+      "mae": 23.82,
+      "deltaVsNaive": -3.26,
+      "mape": 8.07
+    },
+    {
+      "model": "gradient_boosting",
+      "label": "Gradient boosting (HistGradientBoosting)",
+      "mae": 22.13,
+      "deltaVsNaive": -4.95,
+      "mape": 7.37
+    },
+    {
+      "model": "xgboost",
+      "label": "XGBoost",
+      "mae": 21.37,
+      "deltaVsNaive": -5.71,
+      "mape": 7.12
+    },
+    {
+      "model": "autogluon",
+      "label": "AutoGluon Tabular",
+      "mae": 21.15,
+      "deltaVsNaive": -5.93,
+      "mape": 6.98
+    },
+    {
+      "model": "lstm",
+      "label": "LSTM (Keras)",
+      "mae": 21.46,
+      "deltaVsNaive": -5.62,
+      "mape": 7.08
+    },
+    {
+      "model": "prophet",
+      "label": "Prophet with Hajj and Ramadan holidays",
+      "mae": 24.43,
+      "deltaVsNaive": -2.65,
+      "mape": 7.69
+    }
+  ],
+  "costUsd": 2.1
+}

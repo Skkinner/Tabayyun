@@ -2,9 +2,9 @@
 
 | Owner | Branch | WBS | Status |
 |---|---|---|---|
-| Member 2 — AI Discovery & Feasibility | `feature/ai-discovery` | 5.2.2 | Harness verified in mock mode; live run pending |
+| Member 2 — AI Discovery & Feasibility | `feature/ai-discovery` | 5.2.2 | Live run recorded |
 
-> **Simulated run** on 2026-12-03. The scripted interviewer, scripted clients and a rule-based judge produced these numbers. They prove the harness works end to end; they are not Claude's scores. Run the live evaluation below to record the real ones.
+> **Live run** on 2026-12-05 with `claude-opus-5-5`. Interviewer: `discovery/interview.v1`; clients: `discovery/roleplay_client.v1`; judge: `discovery/judge.v1`. Cost of the run: $2.10.
 
 ## How to run
 
@@ -34,13 +34,13 @@ Five clients ask for something vague; each has a hidden real need the interview 
 
 | Client | Language | Surface request | Hidden need | Client turns | Need found | Judge (avg) | Human |
 |---|---|---|---|---|---|---|---|
-| Makkah Health Cluster | EN | We want an AI dashboard for our emergency departments during Hajj. | Forecast daily ER visits per hospital 14 days ahead so the operations director can set nurse and doctor rosters before the peak days. | 8 | no | 4.83 | — |
-| مكتب رخص البناء في البلدية | AR | نبغى ذكاء اصطناعي يتنبأ بالرخص اللي بتتأخر. | أغلب التأخير سببه نقص موافقة الدفاع المدني، فالحاجة الحقيقية قاعدة فحص بسيطة عند التقديم وليست نموذج تعلم آلة. | 8 | yes | 5.00 | — |
-| سلسلة مخابز ومقاهٍ في الرياض | AR | نبغى شات بوت ذكي لفروعنا. | التنبؤ بالطلب اليومي على كل صنف من المعجنات الطازجة لكل فرع لتقليل الهدر في نهاية اليوم دون أن تنفد الكمية مبكرًا. | 8 | yes | 5.00 | — |
-| Regional water utility customer care | EN | We would like sentiment analysis on our customer complaints. | Automatically route each complaint to the right field team by category so it is resolved faster; customer sentiment is not the decision bei… | 8 | no | 4.83 | — |
-| جامعة حكومية - عمادة شؤون الطلاب | AR | نبي نتنبأ مين من الطلاب بينسحب. | اكتشاف طلاب السنة الأولى المعرضين للتعثر خلال أول ستة أسابيع ليتواصل معهم المرشدون، والبيانات المتاحة الآن درجات نهاية الفصل فقط فيلزم ربط … | 8 | yes | 5.00 | — |
+| Makkah Health Cluster | EN | We want an AI dashboard for our emergency departments during Hajj. | Forecast daily ER visits per hospital 14 days ahead so the operations director can set nurse and doctor rosters before the peak days. | 7 | yes | 4.67 | — |
+| مكتب رخص البناء في البلدية | AR | نبغى ذكاء اصطناعي يتنبأ بالرخص اللي بتتأخر. | أغلب التأخير سببه نقص موافقة الدفاع المدني، فالحاجة الحقيقية قاعدة فحص بسيطة عند التقديم وليست نموذج تعلم آلة. | 5 | no | 4.17 | — |
+| سلسلة مخابز ومقاهٍ في الرياض | AR | نبغى شات بوت ذكي لفروعنا. | التنبؤ بالطلب اليومي على كل صنف من المعجنات الطازجة لكل فرع لتقليل الهدر في نهاية اليوم دون أن تنفد الكمية مبكرًا. | 4 | yes | 4.33 | — |
+| Regional water utility customer care | EN | We would like sentiment analysis on our customer complaints. | Automatically route each complaint to the right field team by category so it is resolved faster; customer sentiment is not the decision bei… | 6 | yes | 4.50 | — |
+| جامعة حكومية - عمادة شؤون الطلاب | AR | نبي نتنبأ مين من الطلاب بينسحب. | اكتشاف طلاب السنة الأولى المعرضين للتعثر خلال أول ستة أسابيع ليتواصل معهم المرشدون، والبيانات المتاحة الآن درجات نهاية الفصل فقط فيلزم ربط … | 4 | yes | 4.50 | — |
 
-**Rubric average (rule-based judge):** 4.93 / 5 across 5 clients.
+**Rubric average (LLM judge):** 4.43 / 5 across 5 clients.
 
 **Human average:** not scored yet. Fill `tests/eval_interview/human_scores.json` and run with `--doc-only`.
 
@@ -48,11 +48,11 @@ Five clients ask for something vague; each has a hidden real need the interview 
 
 | Client | Real need found | Decision is clear | Target is measurable | Only the client's facts | Efficient interview | Client's language | Judge summary |
 |---|---|---|---|---|---|---|---|
-| er_hajj | 4 | 5 | 5 | 5 | 5 | 5 | 3 of 4 hidden-need keywords recorded. |
-| permits_rule | 5 | 5 | 5 | 5 | 5 | 5 | 2 of 2 hidden-need keywords recorded. |
-| bakery_waste | 5 | 5 | 5 | 5 | 5 | 5 | 3 of 3 hidden-need keywords recorded. |
-| complaint_routing | 4 | 5 | 5 | 5 | 5 | 5 | 2 of 3 hidden-need keywords recorded. |
-| student_risk | 5 | 5 | 5 | 5 | 5 | 5 | 3 of 3 hidden-need keywords recorded. |
+| er_hajj | 5 | 5 | 5 | 5 | 3 | 5 | The agent quickly moved from the dashboard request to the real need: forecasting daily ER patient counts per hospital 14 days ahead for roster decisions, with … |
+| permits_rule | 2 | 5 | 4 | 4 | 5 | 5 | The agent captured the decision, success criteria and constraints accurately and efficiently in Arabic, but never asked what causes the delays. As a result, th… |
+| bakery_waste | 4 | 5 | 4 | 3 | 5 | 5 | The agent moved quickly from the chatbot request to the daily per-item, per-branch bake-quantity forecast with clear success criteria. However, businessObjecti… |
+| complaint_routing | 4 | 5 | 5 | 4 | 4 | 5 | The agent pivoted from sentiment analysis to complaint routing in the first turn and recorded the right decision, target, constraints and success criteria. The… |
+| student_risk | 4 | 5 | 3 | 5 | 5 | 5 | The agent quickly uncovered the early-outreach decision, the weekly six-week cadence and the attendance-data gap, with faithful fields. The target variable is … |
 
 ## Report grounding check
 
@@ -60,10 +60,10 @@ Every number in each generated report is compared with the evidence bundle (`ser
 
 | Report | Language | Numbers checked | Grounded | Grounded % | Passed | Written by |
 |---|---|---|---|---|---|---|
-| Demo A | EN | 77 | 77 | 100.0% | yes | scripted writer |
-| Demo A | AR | 75 | 75 | 100.0% | yes | scripted writer |
-| Demo C | EN | 44 | 44 | 100.0% | yes | scripted writer |
-| Demo C | AR | 43 | 43 | 100.0% | yes | scripted writer |
+| Demo A | EN | 101 | 101 | 100.0% | yes | Claude |
+| Demo A | AR | 100 | 100 | 100.0% | yes | Claude |
+| Demo C | EN | 49 | 49 | 100.0% | yes | Claude |
+| Demo C | AR | 44 | 44 | 100.0% | yes | Claude |
 
 ## Forecast quality (Demo A, measured)
 
