@@ -99,7 +99,8 @@ class Settings(BaseSettings):
 
     # Files (1.2.3): private volume, never served statically.
     storage_dir: str = "./storage"
-    max_upload_mb: int = Field(default=50, gt=0)
+    # Global ceiling; per-module limits are in core/storage.py (largest: 200 MB recordings).
+    max_upload_mb: int = Field(default=200, gt=0)
 
     # Watch Me Work sandbox (4.6.1): no network, 512 MB, 1 CPU, 30 s.
     sandbox_provider: Literal["docker", "e2b"] = "docker"

@@ -77,6 +77,7 @@ from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import field_validator
 from sqlmodel import Session, col, select
 
+from app.core import storage
 from app.core.db import ProjectRow, get_session, to_iso, utcnow
 from app.core.errors import AppError, NotFoundError, get_request_id
 from app.schemas.common import (
@@ -321,9 +322,11 @@ def restore_project(request: Request, project_id: str, session: SessionDep) -> A
 )
 def delete_project(request: Request, project_id: str, session: SessionDep) -> ApiSuccess[Project]:
     """Delete for good and return the removed project. Tables that reference projects (files,
-    events, approvals, module data) declare ON DELETE CASCADE foreign keys."""
+    events, approvals, module data) declare ON DELETE CASCADE foreign keys; the project's folder on
+    the storage volume is removed after the commit."""
     row = _load(session, project_id)
     snapshot = to_contract(row)
     session.delete(row)
     session.commit()
+    storage.delete_for_project(session, project_id)
     return _ok(request, snapshot)

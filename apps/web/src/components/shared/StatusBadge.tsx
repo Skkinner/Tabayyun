@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/StatusBadge.tsx
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  * Priority: P0
  * Scheduled Date: Thu 3 Dec – Fri 4 Dec 2026 (Days 3–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.2 (Thu 3 Dec, shared release 0.3)
  *
  * Purpose: StatusBadge: Dot + text chip for the state of any item (Approved, In progress, Needs
  *   review, Failed, Simulated, P0, P1).
@@ -78,3 +77,35 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type * as React from "react";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+
+export type StatusVariant = "success" | "info" | "warning" | "error" | "neutral" | "simulated";
+
+const dotClass: Record<StatusVariant, string> = {
+  success: "bg-success",
+  info: "bg-info",
+  warning: "bg-warning",
+  error: "bg-error",
+  neutral: "bg-muted",
+  simulated: "border border-muted bg-transparent",
+};
+
+export interface StatusBadgeProps {
+  variant?: StatusVariant;
+  /** Visible, already-translated text. Colour is never the only signal. */
+  children: React.ReactNode;
+  className?: string;
+}
+
+/** Dot + text chip for the state of an item. The dot sits at the inline start (right in Arabic). */
+export function StatusBadge({ variant = "neutral", children, className }: StatusBadgeProps) {
+  return (
+    <Badge variant={variant} className={className}>
+      <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", dotClass[variant])} />
+      {children}
+    </Badge>
+  );
+}

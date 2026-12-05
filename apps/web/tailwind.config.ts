@@ -89,10 +89,14 @@ const config: Config = {
         warning: token("warning"),
         error: token("error"),
         success: token("success"),
+        info: token("info"),
+        sidebar: { DEFAULT: token("sidebar"), foreground: token("on-sidebar") },
         ring: token("primary"),
       },
       spacing: {
         "sidebar": "var(--layout-sidebar)",
+        "rail": "4rem",
+        "header": "4rem",
       },
       maxWidth: {
         content: "var(--layout-content-max)",
