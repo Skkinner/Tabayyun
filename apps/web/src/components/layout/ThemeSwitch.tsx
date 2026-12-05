@@ -80,15 +80,16 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { type ThemePreference, resolveTheme, setThemePreference, themeCookie, themes } from "@/lib/theme";
+import {
+  type ThemePreference,
+  readThemePreference,
+  setThemePreference,
+  themeChangeEvent,
+  themes,
+} from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 const icons = { light: Sun, dark: Moon, system: Monitor } as const;
-
-function readThemeCookie(): ThemePreference {
-  const match = document.cookie.split("; ").find((c) => c.startsWith(`${themeCookie}=`));
-  return resolveTheme(match?.split("=")[1]);
-}
 
 export interface ThemeSwitchProps {
   className?: string;
@@ -99,7 +100,12 @@ export function ThemeSwitch({ className }: ThemeSwitchProps) {
   const t = useTranslations("platform.theme");
   // The server already applied the cookie to <html>; read it after mount to avoid a mismatch.
   const [theme, setTheme] = useState<ThemePreference>("system");
-  useEffect(() => setTheme(readThemeCookie()), []);
+  useEffect(() => {
+    setTheme(readThemePreference());
+    const sync = (e: Event) => setTheme((e as CustomEvent<ThemePreference>).detail);
+    window.addEventListener(themeChangeEvent, sync);
+    return () => window.removeEventListener(themeChangeEvent, sync);
+  }, []);
 
   const next = themes[(themes.indexOf(theme) + 1) % themes.length];
   const Icon = icons[theme];

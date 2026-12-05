@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/services/summaries.service.ts
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  *   wiring and end-to-end QA (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec – Sun 6 Dec 2026 (Days 5–6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec): mock seed or GET /api/<module>/summary per module switch; Day-6 wiring (5.1.2) only flips config
  *
  * Purpose: summaries.service: Module summaries service: mock dashboard fixture until Day 6, then
  *   GET /api/<module>/summary.
@@ -67,3 +66,56 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type { ModuleSummary, HumanApprovalRequest } from "@/contracts/agents";
+import type { ApiResponse } from "@/contracts/common";
+import seed from "@/features/platform/mocks/dashboard.seed.json";
+import { apiFetch, dataSource } from "@/lib/api";
+
+export type SummaryModule = ModuleSummary["module"];
+export const SUMMARY_MODULES: readonly SummaryModule[] = ["discovery", "data", "wmw"];
+
+const seededSummaries = seed.summaries as ModuleSummary[];
+const seededApprovals = seed.approvals as HumanApprovalRequest[];
+
+function simulated<T>(data: T, label: string): ApiResponse<T> {
+  return { ok: true, data: JSON.parse(JSON.stringify(data)) as T, origin: "simulated", requestId: `mock-${label}` };
+}
+
+function missing(what: string): ApiResponse<never> {
+  return {
+    ok: false,
+    error: { code: "NOT_FOUND", message: `No fixture for ${what}.`, details: { retryable: false } },
+    requestId: `mock-${what}`,
+  };
+}
+
+/**
+ * One module's dashboard summary. Each module has its own switch (NEXT_PUBLIC_DATA_SOURCE_<MODULE>),
+ * so a module whose /summary endpoint is not live yet keeps its seed while the others are real.
+ */
+export async function getModuleSummary(module: SummaryModule): Promise<ApiResponse<ModuleSummary>> {
+  if (dataSource(module) === "api") return apiFetch<ModuleSummary>(`/api/${module}/summary`);
+  const found = seededSummaries.find((s) => s.module === module);
+  return found ? simulated(found, `summary-${module}`) : missing(`summary-${module}`);
+}
+
+/** Pending human reviews across modules (GET /api/approvals?status=pending). */
+export async function getPendingApprovals(): Promise<ApiResponse<HumanApprovalRequest[]>> {
+  if (dataSource("platform") === "api") {
+    return apiFetch<HumanApprovalRequest[]>("/api/approvals", { query: { status: "pending" } });
+  }
+  return simulated(seededApprovals.filter((a) => a.status === "pending"), "approvals");
+}
+
+/**
+ * Estimated hours saved per month by Watch Me Work. There is no live source until the wmw module
+ * exposes one, so API mode returns null (shown as "—"): no invented numbers.
+ */
+export async function getHoursSaved(): Promise<ApiResponse<number | null>> {
+  if (dataSource("wmw") === "api") return { ok: true, data: null, origin: "computed", requestId: "" };
+  return simulated(seed.hoursSavedPerMonth, "hours-saved");
+}
+
+/** Seeded agent events for MOCK mode (12 across the agents), newest first. */
+export const seededEvents = seed.events;

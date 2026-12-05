@@ -5,7 +5,11 @@
   },
   "language": {
     "label": "Language",
-    "switchTo": "العربية"
+    "switchTo": "العربية",
+    "names": {
+      "en": "English",
+      "ar": "العربية"
+    }
   },
   "theme": {
     "label": "Theme",
@@ -147,5 +151,198 @@
     "next": "Next",
     "page": "Page {page} of {pages}",
     "changed": "Changed"
+  },
+  "projectStatus": {
+    "draft": "Draft",
+    "interviewing": "Interviewing",
+    "problem_approved": "Problem approved",
+    "data_preparation": "Preparing data",
+    "feasibility": "Feasibility",
+    "reporting": "Reporting",
+    "completed": "Completed",
+    "archived": "Archived"
+  },
+  "agents": {
+    "discovery": "Discovery agent",
+    "profiling": "Profiling agent",
+    "cleaning": "Cleaning agent",
+    "matching": "Matching agent",
+    "feasibility": "Feasibility agent",
+    "reporting": "Reporting agent",
+    "workflow_analysis": "Workflow analysis agent",
+    "automation": "Automation agent"
+  },
+  "eventStatus": {
+    "queued": "Queued",
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "warning": "Warning",
+    "failed": "Failed",
+    "awaiting_approval": "Waiting for you"
+  },
+  "dashboard": {
+    "description": "Everything in progress. Start something new or pick up where you left off.",
+    "newProject": "New AI project",
+    "watchMeWork": "Watch Me Work",
+    "metrics": {
+      "label": "Overview",
+      "activeProjects": "Active projects",
+      "pendingReviews": "Pending reviews",
+      "workflows": "Workflows",
+      "hoursSaved": "Hours saved / month (est.)"
+    },
+    "start": {
+      "label": "Start",
+      "projectTitle": "New AI project",
+      "projectBody": "Describe a business problem. The discovery agent interviews you and checks your data.",
+      "wmwTitle": "Watch Me Work",
+      "wmwBody": "Show how a task is done today and get an automation plan with estimated savings."
+    },
+    "projects": {
+      "title": "Projects",
+      "active": "Active",
+      "completed": "Completed",
+      "viewAll": "All projects",
+      "continue": "Continue",
+      "continueProject": "Continue {name}",
+      "openReport": "Open report",
+      "stage": "Stage: {stage}",
+      "emptyActive": "No active projects.",
+      "emptyCompleted": "No completed projects yet."
+    },
+    "reviews": {
+      "title": "Pending human reviews",
+      "empty": "Nothing is waiting for your decision.",
+      "open": "Review",
+      "openNamed": "Review: {title}"
+    },
+    "workflows": {
+      "title": "Watch Me Work workflows",
+      "active": "{count, plural, =0 {No active workflows} one {# active workflow} other {# active workflows}}",
+      "pending": "{count, plural, =0 {no reviews pending} one {# review pending} other {# reviews pending}}",
+      "lastActivity": "Last activity {time}",
+      "open": "Open Watch Me Work",
+      "unavailable": "Workflow summary is not available right now."
+    },
+    "activity": {
+      "title": "Recent activity",
+      "empty": "Agent activity will show here once a project or workflow starts.",
+      "live": "Live",
+      "reconnecting": "Reconnecting…",
+      "open": "Open"
+    },
+    "empty": {
+      "title": "Welcome to Tali'a",
+      "description": "Start your first AI project, or show Tali'a a task you want to automate."
+    }
+  },
+  "projects": {
+    "description": "Find, resume and manage your AI projects.",
+    "newProject": "New project",
+    "toolbar": {
+      "label": "Filter projects",
+      "search": "Search projects",
+      "searchPlaceholder": "Search by name, organization or industry",
+      "status": "Status",
+      "stage": "Stage",
+      "any": "All",
+      "showArchived": "Show archived",
+      "view": "View",
+      "table": "Table",
+      "cards": "Cards",
+      "results": "{count, plural, =0 {No projects} one {# project} other {# projects}}",
+      "clear": "Clear filters"
+    },
+    "columns": {
+      "name": "Name",
+      "organization": "Organization",
+      "status": "Status",
+      "stage": "Stage",
+      "created": "Created",
+      "updated": "Updated",
+      "actions": "Actions"
+    },
+    "caption": "Projects",
+    "actions": {
+      "continue": "Continue",
+      "continueNamed": "Continue {name}",
+      "rename": "Rename",
+      "renameNamed": "Rename {name}",
+      "archive": "Archive",
+      "archiveNamed": "Archive {name}",
+      "restore": "Restore",
+      "restoreNamed": "Restore {name}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {name}"
+    },
+    "rename": {
+      "title": "Rename project",
+      "label": "Project name",
+      "save": "Save",
+      "cancel": "Cancel",
+      "required": "Enter a name."
+    },
+    "delete": {
+      "title": "Delete “{name}”?",
+      "description": "The project, its files, agent activity and approvals are deleted for good. This cannot be undone."
+    },
+    "feedback": {
+      "renamed": "Project renamed.",
+      "archived": "Project archived.",
+      "restored": "Project restored.",
+      "deleted": "Project deleted."
+    },
+    "stageLabel": "Stage {current} of {total}",
+    "created": "Created {date}",
+    "updated": "Updated {date}",
+    "empty": {
+      "title": "No projects yet",
+      "description": "Create your first AI project to start the discovery interview."
+    },
+    "filteredEmpty": {
+      "title": "No projects match",
+      "description": "Try another search or clear the filters."
+    },
+    "demo": "Demo {demo}"
+  },
+  "activity": {
+    "title": "Agent activity",
+    "close": "Close agent activity",
+    "live": "Live",
+    "reconnecting": "Reconnecting…",
+    "scope": {
+      "all": "What the agents did across all projects and workflows.",
+      "project": "What the agents did in this project.",
+      "workflow": "What the agents did in this workflow."
+    },
+    "filter": "Agent",
+    "allAgents": "All agents",
+    "empty": "No agent activity yet.",
+    "emptyFiltered": "This agent has no activity here yet.",
+    "openApproval": "Open the approval"
+  },
+  "settings": {
+    "description": "Language, theme and the data kept in this browser.",
+    "language": {
+      "title": "Language",
+      "description": "Pages, agent messages and reports use this language."
+    },
+    "theme": {
+      "title": "Theme",
+      "description": "System follows your device setting."
+    },
+    "localData": {
+      "title": "Local data",
+      "description": "Clears your language, theme and view choices and the demo data kept in this browser. Projects saved on the server are not affected.",
+      "button": "Reset local data",
+      "confirmTitle": "Reset local data?",
+      "confirmDescription": "Language, theme and view choices go back to their defaults and the demo data in this browser is restored. Projects saved on the server are kept.",
+      "done": "Local data reset."
+    },
+    "projectData": {
+      "title": "Project data",
+      "description": "To delete a project with its files, agent activity and approvals, use Delete on the Projects page.",
+      "link": "Go to Projects"
+    }
   }
 }

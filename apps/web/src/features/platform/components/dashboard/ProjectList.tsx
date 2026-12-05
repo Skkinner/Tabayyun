@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/dashboard/ProjectList.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec)
  *
  * Purpose: ProjectList — Active/completed projects with progress and Continue (opens
  *   project.currentStage route). Used on /dashboard (Main dashboard).
@@ -75,3 +74,112 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { ArrowRight } from "lucide-react";
+import type { ApiError, DataOrigin } from "@/contracts/common";
+import type { Project } from "@/contracts/project";
+import { AiBadge } from "@/components/shared/AiBadge";
+import { ErrorState } from "@/components/shared/ErrorState";
+import { ProgressBar } from "@/components/shared/ProgressBar";
+import { Skeleton } from "@/components/shared/Skeleton";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { errorStateProps } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import { continueRoute, isActiveProject, stageProgress } from "../../navigation";
+import { projectStatusVariant } from "../status";
+
+export interface ProjectListProps {
+  projects: Project[] | undefined;
+  loading?: boolean;
+  error?: ApiError;
+  onRetry?: () => void;
+  origin?: DataOrigin;
+  /** Most projects per tab. Default 5. */
+  limit?: number;
+}
+
+type Tab = "active" | "completed";
+
+/** Active / completed projects with stage progress and Continue (opens project.currentStage). */
+export function ProjectList({ projects, loading, error, onRetry, origin, limit = 5 }: ProjectListProps) {
+  const t = useTranslations("platform");
+  const [tab, setTab] = useState<Tab>("active");
+  const list = (projects ?? []).filter((p) => (tab === "active" ? isActiveProject(p) : p.status === "completed"));
+
+  let body: React.ReactNode;
+  if (loading) body = <Skeleton variant="table" count={3} />;
+  else if (error && !projects) body = <ErrorState {...errorStateProps(error, onRetry)} />;
+  else if (list.length === 0) {
+    body = <p className="py-6 text-center text-sm text-muted">{t(tab === "active" ? "dashboard.projects.emptyActive" : "dashboard.projects.emptyCompleted")}</p>;
+  } else {
+    body = (
+      <ul className="flex flex-col divide-y divide-border">
+        {list.slice(0, limit).map((p) => {
+          const progress = stageProgress(p);
+          return (
+            <li key={p.id} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 tablet:flex-row tablet:items-center">
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="truncate font-medium" dir="auto">{p.name}</span>
+                  <StatusBadge variant={projectStatusVariant[p.status]}>{t(`projectStatus.${p.status}`)}</StatusBadge>
+                </div>
+                <span className="truncate text-sm text-muted" dir="auto">{p.organization}</span>
+                <ProgressBar
+                  steps={progress}
+                  label={t("dashboard.projects.stage", { stage: t(`stepper.stages.${p.currentStage}`) })}
+                  showValue
+                  className="max-w-md"
+                />
+              </div>
+              <Button asChild variant={tab === "active" ? "primary" : "secondary"} size="sm">
+                <Link href={continueRoute(p)} aria-label={t("dashboard.projects.continueProject", { name: p.name })}>
+                  {t(tab === "active" ? "dashboard.projects.continue" : "dashboard.projects.openReport")}
+                  <ArrowRight aria-hidden className="rtl:-scale-x-100" />
+                </Link>
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+
+  return (
+    <section aria-labelledby="dash-projects" className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h2 id="dash-projects" className="text-lg font-semibold">{t("dashboard.projects.title")}</h2>
+          {origin && <AiBadge origin={origin} />}
+        </div>
+        <div className="flex items-center gap-2">
+          <div role="group" aria-label={t("dashboard.projects.title")} className="inline-flex rounded-sm border border-border p-0.5">
+            {(["active", "completed"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={tab === key}
+                onClick={() => setTab(key)}
+                className={cn(
+                  "rounded-sm px-3 py-1 text-sm",
+                  tab === key ? "bg-accent font-medium text-accent-foreground" : "text-muted hover:text-text",
+                )}
+              >
+                {t(`dashboard.projects.${key}`)}
+              </button>
+            ))}
+          </div>
+          <Button asChild variant="link" size="sm">
+            <Link href="/projects">{t("dashboard.projects.viewAll")}</Link>
+          </Button>
+        </div>
+      </div>
+      {body}
+    </section>
+  );
+}

@@ -1,0 +1,45 @@
+{
+  "summaries": [
+    { "module": "discovery", "active": 3, "pendingReviews": 1, "lastActivityAt": "2026-12-05T09:10:00Z" },
+    { "module": "data", "active": 1, "pendingReviews": 1, "lastActivityAt": "2026-12-05T09:05:00Z" },
+    { "module": "wmw", "active": 2, "pendingReviews": 0, "lastActivityAt": "2026-12-04T17:20:00Z" }
+  ],
+  "hoursSavedPerMonth": 46,
+  "approvals": [
+    {
+      "id": "apr_seed_01",
+      "agent": "matching",
+      "scope": { "projectId": "prj_demo_a" },
+      "title": "Confirm hospital match",
+      "question": "Is “مستشفى الملك فيصل - مكة” the same hospital as “King Faisal Hospital, Makkah”?",
+      "options": [
+        { "value": "yes", "label": "Same hospital" },
+        { "value": "no", "label": "Different hospitals" }
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "apr_seed_02",
+      "agent": "reporting",
+      "scope": { "projectId": "prj_demo_c" },
+      "title": "Approve the feasibility report",
+      "question": "The report recommends not using AI yet. Approve it for export?",
+      "options": [],
+      "status": "pending"
+    }
+  ],
+  "events": [
+    { "id": "evt_seed_12", "agent": "cleaning", "scope": { "projectId": "prj_demo_a" }, "action": "Normalised Hijri dates in visit_date", "status": "running", "progress": 60, "at": "2026-12-05T09:05:00Z", "simulated": true },
+    { "id": "evt_seed_11", "agent": "matching", "scope": { "projectId": "prj_demo_a" }, "action": "Hospital match needs your decision", "status": "awaiting_approval", "approvalRequestId": "apr_seed_01", "at": "2026-12-05T08:58:00Z", "simulated": true },
+    { "id": "evt_seed_10", "agent": "profiling", "scope": { "projectId": "prj_demo_a" }, "action": "Quality report ready (score 71)", "status": "succeeded", "at": "2026-12-05T08:40:00Z", "simulated": true },
+    { "id": "evt_seed_09", "agent": "profiling", "scope": { "projectId": "prj_demo_a" }, "action": "Found 214 duplicate visits", "status": "warning", "at": "2026-12-05T08:39:00Z", "simulated": true },
+    { "id": "evt_seed_08", "agent": "reporting", "scope": { "projectId": "prj_demo_c" }, "action": "Drafted the feasibility report", "status": "succeeded", "at": "2026-12-04T15:45:00Z", "simulated": true },
+    { "id": "evt_seed_07", "agent": "feasibility", "scope": { "projectId": "prj_demo_c" }, "action": "Recommended No-Go: too few labelled complaints", "status": "succeeded", "at": "2026-12-04T15:20:00Z", "simulated": true },
+    { "id": "evt_seed_06", "agent": "automation", "scope": { "workflowId": "wf_demo_b" }, "action": "Sandbox run finished", "status": "succeeded", "at": "2026-12-04T17:20:00Z", "simulated": true },
+    { "id": "evt_seed_05", "agent": "workflow_analysis", "scope": { "workflowId": "wf_demo_b" }, "action": "Extracted 9 invoice steps from the recording", "status": "succeeded", "at": "2026-12-04T16:50:00Z", "simulated": true },
+    { "id": "evt_seed_04", "agent": "feasibility", "scope": { "projectId": "prj_seed_04" }, "action": "Training baseline models", "status": "running", "progress": 35, "at": "2026-12-04T12:30:00Z", "simulated": true },
+    { "id": "evt_seed_03", "agent": "discovery", "scope": { "projectId": "prj_seed_03" }, "action": "Asked about spare-part order history", "status": "succeeded", "at": "2026-12-03T07:45:00Z", "simulated": true },
+    { "id": "evt_seed_02", "agent": "cleaning", "scope": { "projectId": "prj_seed_05" }, "action": "Cleaning script failed on one sheet", "status": "failed", "at": "2026-11-27T10:00:00Z", "simulated": true },
+    { "id": "evt_seed_01", "agent": "discovery", "scope": { "projectId": "prj_demo_a" }, "action": "Problem statement approved", "status": "succeeded", "at": "2026-12-01T09:30:00Z", "simulated": true }
+  ]
+}

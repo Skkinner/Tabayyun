@@ -75,7 +75,9 @@
 
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AgentActivityDrawer } from "@/components/shared/AgentActivityDrawer";
+import { type ActivityScope, activityScopeFromPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { type Breadcrumb, Breadcrumbs } from "./Breadcrumbs";
 import { Header } from "./Header";
@@ -98,6 +100,8 @@ export interface AppShellProps {
   className?: string;
   /** Optional context in the header bar (e.g. the project stepper). */
   headerSlot?: React.ReactNode;
+  /** Scope of the agent activity drawer; defaults to the project or workflow in the URL. */
+  activityScope?: ActivityScope;
 }
 
 export const sidebarCollapsedKey = "talia-sidebar-collapsed";
@@ -139,6 +143,7 @@ export function AppShell({
   children,
   className,
   headerSlot,
+  activityScope,
 }: AppShellProps) {
   const t = useTranslations("platform.shell");
   const pathname = usePathname();
@@ -146,8 +151,14 @@ export function AppShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const openMenu = useCallback(() => setMenuOpen(true), []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const [activityOpen, setActivityOpen] = useState(false);
+  const openActivity = useCallback(() => setActivityOpen(true), []);
+  const pathScope = useMemo(() => activityScopeFromPath(pathname), [pathname]);
 
-  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => {
+    setMenuOpen(false);
+    setActivityOpen(false);
+  }, [pathname]);
 
   return (
     <div className="min-h-dvh bg-background">
@@ -169,7 +180,7 @@ export function AppShell({
       <MobileNav open={menuOpen} onClose={closeMenu} />
 
       <div className={cn("flex min-h-dvh flex-col", collapsed ? "tablet:ms-rail" : "tablet:ms-rail laptop:ms-sidebar")}>
-        <Header onOpenMenu={openMenu} menuOpen={menuOpen} slot={headerSlot} />
+        <Header onOpenMenu={openMenu} menuOpen={menuOpen} slot={headerSlot} onOpenActivity={openActivity} />
 
         <main
           id="content"
@@ -193,6 +204,8 @@ export function AppShell({
           {children}
         </main>
       </div>
+
+      <AgentActivityDrawer open={activityOpen} onOpenChange={setActivityOpen} scope={activityScope ?? pathScope} />
     </div>
   );
 }
