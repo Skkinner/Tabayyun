@@ -31,6 +31,7 @@ from app.core.prompts.registry import get_prompt
 from .. import stubs
 from ..schemas import (
     AnalysisResult,
+    Annotation,
     DraftStep,
     InputConflictModel,
     RepetitionSummary,
@@ -201,7 +202,7 @@ def build_graph(
                 [
                     f"Image ref: {shot.id}",
                     f"Employee's note for this image: {shot.description or '—'}",
-                    f"User annotations: {'; '.join(a.note for a in shot.annotations or []) or '—'}",
+                    f"User annotations: {annotation_text(shot.annotations)}",
                     f"Detector boxes (OmniParser): {boxes}",
                 ]
             )
@@ -360,6 +361,20 @@ def build_graph(
 
 
 # ------------------------------------------------------------------ UI detector
+
+
+def annotation_text(annotations: list[Annotation] | None) -> str:
+    """Boxes drawn by the user (WBS 4.8.1) as hints: where on the image and what the note says."""
+    if not annotations:
+        return "—"
+    parts = []
+    for i, a in enumerate(annotations, 1):
+        where = (
+            f"box from {a.x:.0%} to {min(a.x + a.w, 1):.0%} across and "
+            f"{a.y:.0%} to {min(a.y + a.h, 1):.0%} down the image"
+        )
+        parts.append(f'[{i}] {where}: "{a.note.strip()}"')
+    return "; ".join(parts)
 
 
 def _marked(images: list[bytes], detect: Detector | None) -> tuple[list[bytes], str]:

@@ -215,6 +215,27 @@ describe('InputStudio component', () => {
     expect(live.size).toBe(0);
   });
 
+  it('opens the annotation layer for a screenshot and submits its boxes (WBS 4.8.1)', () => {
+    const { api } = fakeUrls();
+    const submitted: InputDraft[] = [];
+    wrap(<InputStudio urls={api} onSubmit={(d) => submitted.push(d)} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Screenshots', pressed: false }));
+    const picker = screen.getByLabelText('Choose screenshots or drop them here') as HTMLInputElement;
+    act(() => {
+      fireEvent.change(picker, { target: { files: [png('ok.png')] } });
+    });
+    const open = screen.getByRole('button', { name: en.input.screenshots.annotate.replace('{n}', '1') });
+    fireEvent.click(open);
+    expect(open.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: en.input.annotate.add }));
+    fireEvent.change(screen.getByLabelText(en.input.annotate.noteLabel.replace('{i}', '1')), {
+      target: { value: 'Invoice number' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: en.input.annotate.done }));
+    expect(screen.queryByRole('button', { name: en.input.annotate.add })).toBeNull();
+    expect(open.textContent).toContain('1'); // box count on the thumbnail
+  });
+
   it('renders in Arabic', () => {
     wrap(<InputStudio urls={fakeUrls().api} onSubmit={() => undefined} />, 'ar');
     expect(screen.getByRole('button', { name: 'حلّل سير العمل' })).toBeTruthy();

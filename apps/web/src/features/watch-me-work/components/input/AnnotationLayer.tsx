@@ -1,74 +1,173 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * AnnotationLayer — draw boxes on a screenshot and add a note to each (WBS 4.8.1, P1). The
+ * boxes are stored as fractions of the image and sent with the screenshot; the analysis puts
+ * them in the vision prompt as hints ("box from 10% to 40% across …: the invoice number").
+ * Used in the input studio (P14). Owner: Member 4.
  *
- * File: apps/web/src/features/watch-me-work/components/input/AnnotationLayer.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.8.1 Screenshot annotations (P1, 1.5 h)
- * Priority: P1
- * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: AnnotationLayer — P1: rectangles with notes on a screenshot, sent to the vision prompt
- *   as hints. Used on /automations/[id]/input (Watch Me Work input studio).
- *
- * Responsibilities:
- *   - P1: rectangles with notes on a screenshot, sent to the vision prompt as hints.
- *   - Page context (P14): Collect any combination of text, screenshots and video for one task.
- *
- * Implementation Steps:
- *   1. Define AnnotationLayerProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: P1: rectangles with notes on a screenshot, sent to the vision prompt as hints.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function AnnotationLayer(props: AnnotationLayerProps)
- *
- * Dependencies:
- *   - [WBS 4.8.1 depends on] 4.3.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.8.1] Annotations reach the analysis prompt.
- *   - [Page spec P14] Any combination allowed; Analyze rules; validation; summary accurate;
- *     privacy acknowledged.
- *
- * Testing Instructions:
- *   - [WBS 4.8.1] Manual check.
- *   - Component test for AnnotationLayer: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * Drag on the image to draw (mouse, pen or touch). Keyboard users add a box with the button
+ * and write its note; the box then marks the middle of the image. Boxes use physical
+ * left/top on purpose: the screenshot itself is never mirrored in Arabic.
  */
+import { Plus, Trash2, X } from 'lucide-react';
+import { useId, useRef, useState, type PointerEvent } from 'react';
+import { useTranslations } from 'next-intl';
+import { boxFromPoints, MAX_ANNOTATIONS, MAX_NOTE_CHARS, type Annotation } from '../../services/inputDraft';
+import { fieldCls } from './TextDescriptionInput';
+
+export interface AnnotationLayerProps {
+  /** Screenshot number shown to the user (1-based). */
+  n: number;
+  imageUrl: string;
+  annotations: Annotation[];
+  onChange(next: Annotation[]): void;
+  onClose(): void;
+}
+
+type Point = { x: number; y: number };
+
+/** Smallest box kept from a drag (fraction of the image), so a click does not add a box. */
+const MIN_SIZE = 0.01;
+const DEFAULT_BOX: Omit<Annotation, 'note'> = { x: 0.3, y: 0.4, w: 0.4, h: 0.2 };
+
+const btn =
+  'flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-sm hover:border-primary disabled:cursor-not-allowed disabled:opacity-50';
+
+export function AnnotationLayer({ n, imageUrl, annotations, onChange, onClose }: AnnotationLayerProps) {
+  const t = useTranslations('wmw.input.annotate');
+  const id = useId();
+  const area = useRef<HTMLDivElement>(null);
+  const noteRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
+  const [start, setStart] = useState<Point | null>(null);
+  const [current, setCurrent] = useState<Point | null>(null);
+  const full = annotations.length >= MAX_ANNOTATIONS;
+
+  const pointAt = (e: PointerEvent<HTMLDivElement>): Point | null => {
+    const r = area.current?.getBoundingClientRect();
+    if (!r || r.width <= 0 || r.height <= 0) return null;
+    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+  };
+
+  const add = (box: Omit<Annotation, 'note'>) => {
+    const next = [...annotations, { ...box, note: '' }];
+    onChange(next);
+    // Let the note field render, then put the cursor in it.
+    setTimeout(() => noteRefs.current[next.length - 1]?.focus(), 0);
+  };
+
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (full || e.button !== 0) return;
+    const p = pointAt(e);
+    if (!p) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    setStart(p);
+    setCurrent(p);
+  };
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (start) setCurrent(pointAt(e) ?? current);
+  };
+  const onUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (!start) return;
+    const end = pointAt(e) ?? current ?? start;
+    const box = boxFromPoints(start, end);
+    setStart(null);
+    setCurrent(null);
+    if (box.w >= MIN_SIZE && box.h >= MIN_SIZE) add(box);
+  };
+
+  const drawing = start && current ? boxFromPoints(start, current) : null;
+  const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
+
+  return (
+    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3 rounded-xl border border-primary p-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 id={`${id}-title`} className="font-semibold">
+          {t('title', { n })}
+        </h3>
+        <button type="button" className={btn} onClick={onClose}>
+          <X aria-hidden className="size-4" /> {t('done')}
+        </button>
+      </div>
+      <p className="text-sm text-muted">{t('hint')}</p>
+
+      <div
+        ref={area}
+        data-testid="annotation-area"
+        className={`relative touch-none select-none overflow-hidden rounded-lg border border-border ${full ? '' : 'cursor-crosshair'}`}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={() => {
+          setStart(null);
+          setCurrent(null);
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
+        <img src={imageUrl} alt={t('imageAlt', { n })} draggable={false} className="block h-auto w-full" />
+        {annotations.map((a, i) => (
+          <div
+            key={i}
+            aria-hidden
+            className="absolute border-2 border-primary bg-primary/10"
+            style={{ left: pct(a.x), top: pct(a.y), width: pct(a.w), height: pct(a.h) }}
+          >
+            <span className="absolute -top-px start-0 bg-primary px-1 text-xs font-bold text-primary-foreground">{i + 1}</span>
+          </div>
+        ))}
+        {drawing && (
+          <div
+            aria-hidden
+            className="absolute border-2 border-dashed border-primary"
+            style={{ left: pct(drawing.x), top: pct(drawing.y), width: pct(drawing.w), height: pct(drawing.h) }}
+          />
+        )}
+      </div>
+
+      {annotations.length > 0 && (
+        <ol className="flex flex-col gap-2" aria-label={t('listLabel', { n })}>
+          {annotations.map((a, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <span className="mt-2 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                {i + 1}
+              </span>
+              <label htmlFor={`${id}-note-${i}`} className="sr-only">
+                {t('noteLabel', { i: i + 1 })}
+              </label>
+              <textarea
+                id={`${id}-note-${i}`}
+                ref={(el) => {
+                  noteRefs.current[i] = el;
+                }}
+                rows={1}
+                dir="auto"
+                maxLength={MAX_NOTE_CHARS}
+                className={fieldCls}
+                placeholder={t('notePlaceholder')}
+                value={a.note}
+                onChange={(e) => onChange(annotations.map((x, j) => (j === i ? { ...x, note: e.target.value } : x)))}
+              />
+              <button
+                type="button"
+                className="mt-1 rounded-md border border-border p-1.5 hover:border-error"
+                aria-label={t('remove', { i: i + 1 })}
+                onClick={() => onChange(annotations.filter((_, j) => j !== i))}
+              >
+                <Trash2 aria-hidden className="size-4" />
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className={btn} disabled={full} onClick={() => add(DEFAULT_BOX)}>
+          <Plus aria-hidden className="size-4" /> {t('add')}
+        </button>
+        <p className="text-xs text-muted" role="status">
+          {full ? t('limit', { max: MAX_ANNOTATIONS }) : t('count', { count: annotations.length })}
+        </p>
+      </div>
+      {annotations.some((a) => !a.note.trim()) && <p className="text-xs text-muted">{t('emptyNote')}</p>}
+    </section>
+  );
+}

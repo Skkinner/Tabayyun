@@ -30,6 +30,7 @@ import {
 import { InputSummary } from './InputSummary';
 import { ModeSelector } from './ModeSelector';
 import { PrivacyNotice } from './PrivacyNotice';
+import { AnnotationLayer } from './AnnotationLayer';
 import { ScreenshotGallery } from './ScreenshotGallery';
 import { ScreenshotUploader } from './ScreenshotUploader';
 import { SupportingFiles } from './SupportingFiles';
@@ -69,6 +70,8 @@ export function InputStudio({ initial, submitting = false, submitError, onSubmit
   const [shotRejected, setShotRejected] = useState<Rejected[]>([]);
   const [videoRejected, setVideoRejected] = useState<Rejected[]>([]);
   const [supportRejected, setSupportRejected] = useState<Rejected[]>([]);
+  const [annotating, setAnnotating] = useState<string | null>(null);
+  const annotatedShot = draft.screenshots.find((s) => s.key === annotating) ?? null;
 
   // Revoke every preview URL still alive when the studio unmounts.
   const latest = useRef(draft);
@@ -129,7 +132,20 @@ export function InputStudio({ initial, submitting = false, submitError, onSubmit
                 onDescribe={(key, description) =>
                   patch({ screenshots: draft.screenshots.map((s) => (s.key === key ? { ...s, description } : s)) })
                 }
+                annotating={annotating}
+                onAnnotate={(key) => setAnnotating((k) => (k === key ? null : key))}
               />
+              {annotatedShot?.previewUrl && (
+                <AnnotationLayer
+                  n={draft.screenshots.indexOf(annotatedShot) + 1}
+                  imageUrl={annotatedShot.previewUrl}
+                  annotations={annotatedShot.annotations ?? []}
+                  onChange={(annotations) =>
+                    patch({ screenshots: draft.screenshots.map((s) => (s.key === annotatedShot.key ? { ...s, annotations } : s)) })
+                  }
+                  onClose={() => setAnnotating(null)}
+                />
+              )}
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={`${id}-overall`} className="text-sm font-semibold">
                   {t('screenshots.overall')}

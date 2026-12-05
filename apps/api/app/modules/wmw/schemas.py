@@ -58,12 +58,18 @@ Feasibility = Literal["high", "medium", "low", "not_feasible"]
 # ---------------------------------------------------------------- contract mirror
 
 
+MAX_ANNOTATIONS = 10
+
+
 class Annotation(CamelModel):
-    x: float
-    y: float
-    w: float
-    h: float
-    note: str
+    """A box the user drew on a screenshot (WBS 4.8.1): fractions of the image (0–1), so it
+    does not depend on the display size; the note is a hint for the vision prompt."""
+
+    x: float = Field(ge=0, le=1)
+    y: float = Field(ge=0, le=1)
+    w: float = Field(gt=0, le=1)
+    h: float = Field(gt=0, le=1)
+    note: str = Field(min_length=1, max_length=300)
 
 
 class Screenshot(CamelModel):
@@ -74,7 +80,7 @@ class Screenshot(CamelModel):
     order: int = Field(ge=0)
     object_url: str | None = None
     description: str | None = None
-    annotations: list[Annotation] | None = None
+    annotations: list[Annotation] | None = Field(default=None, max_length=MAX_ANNOTATIONS)
 
 
 class TextInput(CamelModel):

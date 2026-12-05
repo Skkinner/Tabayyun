@@ -143,7 +143,9 @@
       "replace": "Replace screenshot {n}",
       "remove": "Remove screenshot {n}",
       "overall": "What do these screenshots show together?",
-      "overallPlaceholder": "Optional, but it helps when there are only a few screenshots."
+      "overallPlaceholder": "Optional, but it helps when there are only a few screenshots.",
+      "annotate": "Mark areas on screenshot {n}",
+      "annotateNeedsImage": "Add the image again to draw on it"
     },
     "video": {
       "title": "Screen recording",
@@ -214,6 +216,20 @@
       "notSupporting": "use PDF, Excel, CSV, Word or text",
       "tooLarge": "file is too large",
       "tooMany": "limit reached"
+    },
+    "annotate": {
+      "title": "Mark areas on screenshot {n}",
+      "hint": "Drag on the image to draw a box around what matters, then write a short note, for example \"the invoice number is copied from here\". The notes help the analysis; they are not instructions.",
+      "imageAlt": "Screenshot {n} for marking",
+      "listLabel": "Boxes on screenshot {n}",
+      "noteLabel": "Note for box {i}",
+      "notePlaceholder": "What is in this box and why it matters",
+      "remove": "Remove box {i}",
+      "add": "Add a box",
+      "done": "Done",
+      "count": "{count, plural, =0 {No boxes yet} one {# box} other {# boxes}}",
+      "limit": "Up to {max} boxes per screenshot.",
+      "emptyNote": "Boxes without a note are not sent."
     }
   },
   "analysis": {

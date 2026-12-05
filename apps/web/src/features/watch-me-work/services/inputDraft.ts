@@ -20,6 +20,10 @@ export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 export const VIDEO_TYPES = ['video/mp4', 'video/webm'] as const;
 export const SUPPORTING_KINDS = ['pdf', 'xlsx', 'xls', 'csv', 'docx', 'txt'] as const;
 export const MODES: InputMode[] = ['text', 'screenshots', 'video'];
+/** Screenshot annotations (WBS 4.8.1): boxes with a note, as fractions of the image. */
+export const MAX_ANNOTATIONS = 10;
+export const MAX_NOTE_CHARS = 300;
+export type Annotation = NonNullable<Screenshot['annotations']>[number];
 
 export type ImageType = (typeof IMAGE_TYPES)[number];
 export type VideoType = (typeof VIDEO_TYPES)[number];
@@ -51,6 +55,8 @@ export interface ShotDraft {
   /** Object URL for a new file; server-side screenshots have no preview yet. */
   previewUrl?: string;
   description: string;
+  /** Boxes drawn on the image; a box without a note is not sent. */
+  annotations?: Annotation[];
 }
 
 export interface VideoDraft {
@@ -183,7 +189,8 @@ export function replaceScreenshot(
     screenshots: current.map((s) => {
       if (s.key !== key) return s;
       if (s.previewUrl) urls.revoke(s.previewUrl);
-      // A replaced screenshot is a new upload: drop the server id, keep the description.
+      // A replaced screenshot is a new upload: drop the server id, keep the description. Boxes
+      // were drawn on the old image, so they are dropped too.
       return {
         key: s.key,
         file,
@@ -301,6 +308,28 @@ export function combinationOf(modes: InputMode[]): Combination | null {
   return null;
 }
 
+// ------------------------------------------------------------------ annotations
+
+const r4 = (n: number) => Math.round(n * 10_000) / 10_000;
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+
+/** Box from two corner points (fractions), in any drag direction, kept inside the image. */
+export function boxFromPoints(a: { x: number; y: number }, b: { x: number; y: number }): Omit<Annotation, 'note'> {
+  const x1 = clamp01(Math.min(a.x, b.x));
+  const y1 = clamp01(Math.min(a.y, b.y));
+  const x2 = clamp01(Math.max(a.x, b.x));
+  const y2 = clamp01(Math.max(a.y, b.y));
+  return { x: r4(x1), y: r4(y1), w: r4(x2 - x1), h: r4(y2 - y1) };
+}
+
+/** What is sent: boxes with a note and a real size, at most MAX_ANNOTATIONS. */
+export function cleanAnnotations(list: Annotation[] | undefined): Annotation[] {
+  return (list ?? [])
+    .filter((a) => a.note.trim() && a.w > 0 && a.h > 0)
+    .slice(0, MAX_ANNOTATIONS)
+    .map((a) => ({ x: r4(a.x), y: r4(a.y), w: r4(a.w), h: r4(a.h), note: a.note.trim().slice(0, MAX_NOTE_CHARS) }));
+}
+
 // ------------------------------------------------------------------ conversion
 
 /** The `meta` form field (UploadMeta in apps/api/app/modules/wmw/services/inputs.py). */
@@ -309,7 +338,7 @@ export interface UploadMeta {
   privacyAcknowledged: boolean;
   text?: { description: string; tools: string[]; inputs?: string; expectedOutput?: string };
   overallDescription?: string;
-  screenshots: { id?: ID; description?: string }[];
+  screenshots: { id?: ID; description?: string; annotations?: Annotation[] }[];
   video?: { durationSec: number };
   keepSupportingFiles: string[];
   frequencyPerDay?: number;
@@ -337,7 +366,12 @@ export function toUploadMeta(d: InputDraft): UploadMeta {
         }
       : {}),
     overallDescription: on('screenshots') ? opt(d.overallDescription) : undefined,
-    screenshots: on('screenshots') ? d.screenshots.map((s) => ({ id: s.id, description: opt(s.description) })) : [],
+    screenshots: on('screenshots')
+      ? d.screenshots.map((s) => {
+          const notes = cleanAnnotations(s.annotations);
+          return { id: s.id, description: opt(s.description), ...(notes.length ? { annotations: notes } : {}) };
+        })
+      : [],
     ...(on('video') && d.video ? { video: { durationSec: Math.round((d.video.durationSec ?? 0) * 10) / 10 } } : {}),
     keepSupportingFiles: d.supporting.filter((f) => !f.file).map((f) => f.name),
     ...(freq !== null ? { frequencyPerDay: freq } : {}),
@@ -367,6 +401,7 @@ export function toWorkflowInput(workflowId: ID, d: InputDraft): WorkflowInput {
         order: i + 1,
         ...(s.previewUrl ? { objectUrl: s.previewUrl } : {}),
         ...(opt(s.description) ? { description: s.description.trim() } : {}),
+        ...(cleanAnnotations(s.annotations).length ? { annotations: cleanAnnotations(s.annotations) } : {}),
       }))
     : [];
   const v = d.modes.includes('video') ? d.video : null;
@@ -406,6 +441,7 @@ export function fromWorkflowInput(inp: WorkflowInput, defaults?: { perDay?: numb
         mimeType: s.mimeType,
         sizeBytes: s.sizeBytes,
         description: s.description ?? '',
+        annotations: s.annotations ?? [],
       })),
     overallDescription: inp.overallDescription ?? '',
     video: inp.video

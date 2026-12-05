@@ -24,6 +24,7 @@ from sqlmodel import Field, Session, SQLModel
 
 from .. import stubs
 from ..schemas import (
+    MAX_ANNOTATIONS,
     Annotation,
     CamelModel,
     InputMode,
@@ -138,7 +139,7 @@ class Upload:
 class ScreenshotMeta(CamelModel):
     id: str | None = None  # set → keep this already-uploaded screenshot
     description: str | None = PydField(default=None, max_length=1000)
-    annotations: list[Annotation] | None = None
+    annotations: list[Annotation] | None = PydField(default=None, max_length=MAX_ANNOTATIONS)
 
 
 class VideoMeta(CamelModel):
