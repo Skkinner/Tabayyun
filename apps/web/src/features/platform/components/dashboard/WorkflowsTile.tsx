@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/dashboard/WorkflowsTile.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec)
  *
  * Purpose: WorkflowsTile — Existing Watch Me Work workflows from the wmw ModuleSummary. Used on
  *   /dashboard (Main dashboard).
@@ -74,3 +73,55 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Workflow } from "lucide-react";
+import type { ModuleSummary } from "@/contracts/agents";
+import type { DataOrigin } from "@/contracts/common";
+import { AiBadge } from "@/components/shared/AiBadge";
+import { Skeleton } from "@/components/shared/Skeleton";
+import { Button } from "@/components/ui/button";
+import { useFormat } from "@/lib/format";
+
+export interface WorkflowsTileProps {
+  summary: ModuleSummary | undefined;
+  loading?: boolean;
+  /** The wmw summary failed: say so, keep the link. */
+  unavailable?: boolean;
+  origin?: DataOrigin;
+}
+
+/** Existing Watch Me Work workflows, from the wmw ModuleSummary. */
+export function WorkflowsTile({ summary, loading, unavailable, origin }: WorkflowsTileProps) {
+  const t = useTranslations("platform.dashboard.workflows");
+  const format = useFormat();
+
+  return (
+    <section aria-labelledby="dash-workflows" className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4">
+      <div className="flex items-center gap-2">
+        <Workflow aria-hidden className="size-5 text-primary" />
+        <h2 id="dash-workflows" className="text-lg font-semibold">{t("title")}</h2>
+        {origin && !unavailable && <AiBadge origin={origin} />}
+      </div>
+      {loading ? (
+        <Skeleton variant="text" count={2} />
+      ) : unavailable || !summary ? (
+        <p className="text-sm text-muted">{t("unavailable")}</p>
+      ) : (
+        <div className="flex flex-col gap-1 text-sm">
+          <p className="font-medium">{t("active", { count: summary.active })}</p>
+          <p className="text-muted">{t("pending", { count: summary.pendingReviews })}</p>
+          {summary.lastActivityAt && (
+            <p className="text-muted">{t("lastActivity", { time: format.relative(summary.lastActivityAt) })}</p>
+          )}
+        </div>
+      )}
+      <Button asChild variant="secondary" size="sm" className="self-start">
+        <Link href="/automations">{t("open")}</Link>
+      </Button>
+    </section>
+  );
+}

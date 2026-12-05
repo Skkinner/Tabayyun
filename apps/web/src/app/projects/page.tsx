@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/app/projects/page.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec)
  *
  * Purpose: Find, resume and manage AI projects. This is the Next.js App Router page for /projects
  *   ("Project management").
@@ -114,3 +113,152 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Plus } from "lucide-react";
+import { toast } from "sonner";
+import type { ApiError, ApiResponse } from "@/contracts/common";
+import type { Project } from "@/contracts/project";
+import { ModuleShell } from "@/components/layout/ModuleShell";
+import { AiBadge } from "@/components/shared/AiBadge";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { ErrorState } from "@/components/shared/ErrorState";
+import { Skeleton } from "@/components/shared/Skeleton";
+import { Button } from "@/components/ui/button";
+import { errorStateProps } from "@/lib/api";
+import {
+  type ProjectActionKind,
+  type ProjectFilters,
+  ProjectCard,
+  ProjectsTable,
+  ProjectsToolbar,
+  type ProjectsView,
+  defaultProjectFilters,
+  filterProjects,
+  useProjects,
+  usePreferencesStore,
+} from "@/features/platform";
+
+const feedbackKey: Record<ProjectActionKind, string> = {
+  rename: "renamed",
+  archive: "archived",
+  restore: "restored",
+  delete: "deleted",
+};
+
+export default function ProjectsPage() {
+  const t = useTranslations("platform");
+  // Archived projects are loaded too so the "Show archived" toggle is instant; hidden by default.
+  const projects = useProjects({ includeArchived: true });
+  const [filters, setFilters] = useState<ProjectFilters>(defaultProjectFilters);
+  // The last view chosen is remembered (preferences store, localStorage).
+  const savedView = usePreferencesStore((s) => s.projectsView);
+  const setProjectsView = usePreferencesStore((s) => s.setProjectsView);
+  const [view, setViewState] = useState<ProjectsView>("table");
+  const setView = useCallback(
+    (next: ProjectsView) => {
+      setViewState(next);
+      setProjectsView(next);
+    },
+    [setProjectsView],
+  );
+  const [actionError, setActionError] = useState<ApiError>();
+
+  // Until a view is chosen, phones start on cards (the table would need sideways scrolling).
+  useEffect(() => {
+    if (savedView) setViewState(savedView);
+    else if (window.matchMedia?.("(max-width: 767px)").matches) setViewState("cards");
+  }, [savedView]);
+
+  const all = useMemo(() => projects.data ?? [], [projects.data]);
+  const visible = useMemo(() => filterProjects(all, filters), [all, filters]);
+  const { rename, archive, restore, remove } = projects;
+  const actions = useMemo(() => ({ rename, archive, restore, remove }), [rename, archive, restore, remove]);
+
+  const onResult = useCallback(
+    (kind: ProjectActionKind, res: ApiResponse<Project>) => {
+      if (res.ok) {
+        setActionError(undefined);
+        toast.success(t(`projects.feedback.${feedbackKey[kind]}`));
+      } else if (kind !== "rename") {
+        setActionError(res); // rename shows its error inside the dialog
+      }
+    },
+    [t],
+  );
+
+  const newProject = (
+    <Button asChild>
+      <Link href="/projects/new">
+        <Plus aria-hidden />
+        {t("projects.newProject")}
+      </Link>
+    </Button>
+  );
+
+  let content: React.ReactNode;
+  if (projects.status === "loading") {
+    content = <Skeleton variant="table" count={6} />;
+  } else if (projects.status === "error" && projects.error) {
+    content = (
+      <ErrorState variant="page" {...errorStateProps(projects.error, projects.reload)} retrying={projects.refreshing} />
+    );
+  } else if (all.length === 0) {
+    content = <EmptyState title={t("projects.empty.title")} description={t("projects.empty.description")} action={newProject} />;
+  } else {
+    content = (
+      <div className="flex flex-col gap-4">
+        <ProjectsToolbar
+          filters={filters}
+          onFiltersChange={setFilters}
+          view={view}
+          onViewChange={setView}
+          resultCount={visible.length}
+        />
+        {projects.error && <ErrorState {...errorStateProps(projects.error, projects.reload)} />}
+        {actionError && <ErrorState {...errorStateProps(actionError)} />}
+        {visible.length === 0 ? (
+          <EmptyState
+            variant="filtered"
+            title={t("projects.filteredEmpty.title")}
+            description={t("projects.filteredEmpty.description")}
+            action={
+              <Button variant="secondary" onClick={() => setFilters(defaultProjectFilters)}>
+                {t("projects.toolbar.clear")}
+              </Button>
+            }
+          />
+        ) : view === "table" ? (
+          <ProjectsTable projects={visible} actions={actions} onResult={onResult} />
+        ) : (
+          <ul className="grid grid-cols-1 gap-4 tablet:grid-cols-2 laptop:grid-cols-3">
+            {visible.map((p) => (
+              <li key={p.id} className="flex">
+                <ProjectCard project={p} actions={actions} onResult={onResult} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <ModuleShell
+      title={t("nav.projects")}
+      description={t("projects.description")}
+      actions={
+        <>
+          {projects.origin && <AiBadge origin={projects.origin} />}
+          {newProject}
+        </>
+      }
+    >
+      {content}
+    </ModuleShell>
+  );
+}

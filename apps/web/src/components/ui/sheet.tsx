@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/ui/sheet.tsx
  * Module: Platform & Core (shared)
@@ -12,7 +11,7 @@
  * Priority: P0
  * Scheduled Date: Tue 1 Dec – Fri 4 Dec 2026 (Days 1–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.2 (Thu 3 Dec, shared release 0.3); shadcn new-york source on Radix, restyled with tokens
  *
  * Purpose: Sheet: shadcn/ui primitive "Sheet" restyled with Tali'a tokens.
  *
@@ -75,3 +74,50 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { DialogOverlay } from "./dialog";
+
+export const Sheet = DialogPrimitive.Root;
+export const SheetTrigger = DialogPrimitive.Trigger;
+export const SheetClose = DialogPrimitive.Close;
+export const SheetTitle = DialogPrimitive.Title;
+export const SheetDescription = DialogPrimitive.Description;
+
+/** Logical sides: "start" is left in English and right in Arabic, "end" the opposite. */
+export type SheetSide = "start" | "end";
+
+const sideClasses: Record<SheetSide, string> = {
+  start:
+    "start-0 border-e data-[state=open]:ltr:slide-in-from-left data-[state=open]:rtl:slide-in-from-right",
+  end: "end-0 border-s data-[state=open]:ltr:slide-in-from-right data-[state=open]:rtl:slide-in-from-left",
+};
+
+export interface SheetContentProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
+  side?: SheetSide;
+}
+
+/** Edge panel (e.g. the 420 px agent drawer). Radix traps focus, closes on Escape, restores focus. */
+export const SheetContent = React.forwardRef<React.ComponentRef<typeof DialogPrimitive.Content>, SheetContentProps>(
+  ({ side = "end", className, children, ...props }, ref) => (
+    <DialogPrimitive.Portal>
+      <DialogOverlay />
+      <DialogPrimitive.Content
+        ref={ref}
+        className={cn(
+          "fixed inset-y-0 z-50 flex w-full max-w-[420px] flex-col border-border bg-surface text-text shadow-overlay data-[state=open]:animate-in",
+          sideClasses[side],
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  ),
+);
+SheetContent.displayName = "SheetContent";

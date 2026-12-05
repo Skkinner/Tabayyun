@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/projects/ProjectCard.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec)
  *
  * Purpose: ProjectCard — Card view of a project with stage and Continue. Used on /projects
  *   (Project management).
@@ -74,3 +73,55 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import type { ApiResponse } from "@/contracts/common";
+import type { Project } from "@/contracts/project";
+import { ProgressBar } from "@/components/shared/ProgressBar";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import { useFormat } from "@/lib/format";
+import { stageProgress } from "../../navigation";
+import { projectStatusVariant } from "../status";
+import { type ProjectActionHandlers, type ProjectActionKind, RowActions } from "./RowActions";
+
+export interface ProjectCardProps {
+  project: Project;
+  actions: ProjectActionHandlers;
+  onResult?: (kind: ProjectActionKind, result: ApiResponse<Project>, project: Project) => void;
+}
+
+/** Card view of a project: status, current stage with progress, dates and the row actions. */
+export function ProjectCard({ project, actions, onResult }: ProjectCardProps) {
+  const t = useTranslations("platform");
+  const format = useFormat();
+  const progress = stageProgress(project);
+
+  return (
+    <article
+      aria-labelledby={`project-${project.id}`}
+      className="flex w-full flex-col gap-3 rounded-md border border-border bg-surface p-4"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <StatusBadge variant={projectStatusVariant[project.status]}>{t(`projectStatus.${project.status}`)}</StatusBadge>
+        {project.demo && <Badge>{t("projects.demo", { demo: project.demo })}</Badge>}
+      </div>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h3 id={`project-${project.id}`} className="truncate text-base font-semibold" dir="auto">
+          {project.name}
+        </h3>
+        <p className="truncate text-sm text-muted" dir="auto">
+          {project.organization}
+        </p>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-sm">{t(`stepper.stages.${project.currentStage}`)}</span>
+        <ProgressBar steps={progress} showValue label={t("projects.columns.stage")} />
+      </div>
+      <p className="text-xs text-muted">{t("projects.updated", { date: format.date(project.updatedAt) })}</p>
+      <RowActions project={project} actions={actions} onResult={onResult} className="mt-auto" />
+    </article>
+  );
+}

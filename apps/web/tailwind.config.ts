@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/tailwind.config.ts
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  *   tokens, i18n/RTL, ModuleShell, event stub (P0, 2.5 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.1.2 / 1.1.4 (Day 1)
  *
  * Purpose: Tailwind theme mapped to the CSS variables in src/styles/tokens.css (colors, radius
  *   6/10/12, spacing scale, fonts, breakpoints 375/768/1024/1280).
@@ -61,3 +60,65 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type { Config } from "tailwindcss";
+import animate from "tailwindcss-animate";
+
+/** Every colour resolves to a CSS variable from src/styles/tokens.css (stored as "R G B"). */
+const token = (name: string) => `rgb(var(--color-${name}) / <alpha-value>)`;
+
+const config: Config = {
+  darkMode: ["selector", '[data-theme="dark"]'],
+  content: ["./src/**/*.{ts,tsx}"],
+  theme: {
+    screens: {
+      mobile: "375px",
+      tablet: "768px",
+      laptop: "1024px",
+      desktop: "1280px",
+    },
+    extend: {
+      colors: {
+        primary: { DEFAULT: token("primary"), dark: token("primary-dark"), foreground: token("on-primary") },
+        text: token("text"),
+        background: token("background"),
+        surface: token("surface"),
+        accent: { DEFAULT: token("accent"), foreground: token("on-accent") },
+        muted: token("muted"),
+        border: token("border"),
+        warning: token("warning"),
+        error: token("error"),
+        success: token("success"),
+        info: token("info"),
+        sidebar: { DEFAULT: token("sidebar"), foreground: token("on-sidebar") },
+        ring: token("primary"),
+      },
+      spacing: {
+        "sidebar": "var(--layout-sidebar)",
+        "rail": "4rem",
+        "header": "4rem",
+      },
+      maxWidth: {
+        content: "var(--layout-content-max)",
+      },
+      borderRadius: {
+        sm: "var(--radius-sm)",
+        DEFAULT: "var(--radius-md)",
+        md: "var(--radius-md)",
+        lg: "var(--radius-lg)",
+      },
+      boxShadow: {
+        overlay: "var(--shadow-overlay)",
+      },
+      fontFamily: {
+        display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        arabic: ["var(--font-arabic)", "var(--font-sans)", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+      },
+    },
+  },
+  plugins: [animate],
+};
+
+export default config;

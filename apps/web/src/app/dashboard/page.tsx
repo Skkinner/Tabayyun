@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/app/dashboard/page.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec)
  *
  * Purpose: Show everything in progress and let the user start or resume work. This is the Next.js
  *   App Router page for /dashboard ("Main dashboard").
@@ -120,3 +119,131 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { FolderPlus, Workflow } from "lucide-react";
+import { ModuleShell } from "@/components/layout/ModuleShell";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { ErrorState } from "@/components/shared/ErrorState";
+import { Button } from "@/components/ui/button";
+import { errorStateProps } from "@/lib/api";
+import {
+  DashboardMetrics,
+  PendingReviews,
+  ProjectList,
+  RecentActivity,
+  WorkflowsTile,
+  isActiveProject,
+  useModuleSummaries,
+  usePendingApprovals,
+  useProjects,
+  useRecentActivity,
+} from "@/features/platform";
+
+export default function DashboardPage() {
+  const t = useTranslations("platform");
+  const projects = useProjects();
+  const approvals = usePendingApprovals();
+  const summaries = useModuleSummaries();
+  const activity = useRecentActivity();
+
+  const wmw = summaries.modules.wmw;
+  const firstTime =
+    projects.status === "success" &&
+    (projects.data ?? []).length === 0 &&
+    wmw.status !== "loading" &&
+    (wmw.data?.active ?? 0) === 0;
+
+  const actions = (
+    <>
+      <Button asChild>
+        <Link href="/projects/new">
+          <FolderPlus aria-hidden />
+          {t("dashboard.newProject")}
+        </Link>
+      </Button>
+      <Button asChild variant="secondary">
+        <Link href="/automations/new">
+          <Workflow aria-hidden />
+          {t("dashboard.watchMeWork")}
+        </Link>
+      </Button>
+    </>
+  );
+
+  return (
+    <ModuleShell title={t("nav.dashboard")} description={t("dashboard.description")} actions={actions}>
+      {firstTime ? (
+        <EmptyState
+          title={t("dashboard.empty.title")}
+          description={t("dashboard.empty.description")}
+          action={<div className="flex flex-wrap justify-center gap-2">{actions}</div>}
+        />
+      ) : (
+        <div className="flex flex-col gap-6">
+          {projects.error && projects.data && (
+            <ErrorState {...errorStateProps(projects.error, projects.reload)} retrying={projects.refreshing} />
+          )}
+
+          <DashboardMetrics
+            activeProjects={{
+              loading: projects.status === "loading",
+              unavailable: projects.status === "error",
+              value: projects.data?.filter(isActiveProject).length,
+              origin: projects.origin,
+            }}
+            pendingReviews={{
+              loading: approvals.status === "loading",
+              unavailable: approvals.status === "error",
+              value: approvals.data?.length,
+              origin: approvals.origin,
+            }}
+            workflows={{
+              loading: wmw.status === "loading",
+              unavailable: wmw.status === "error",
+              value: wmw.data?.active,
+              origin: wmw.origin,
+            }}
+            hoursSaved={{
+              loading: summaries.hoursSaved.status === "loading",
+              unavailable: summaries.hoursSaved.status === "error",
+              value: summaries.hoursSaved.data,
+              origin: summaries.hoursSaved.origin,
+            }}
+          />
+
+          <div className="grid grid-cols-1 gap-6 laptop:grid-cols-3">
+            <div className="flex flex-col gap-6 laptop:col-span-2">
+              <ProjectList
+                projects={projects.data}
+                loading={projects.status === "loading"}
+                error={projects.error}
+                onRetry={projects.reload}
+                origin={projects.origin}
+              />
+              <RecentActivity events={activity.events} status={activity.status} />
+            </div>
+            <div className="flex flex-col gap-6">
+              <PendingReviews
+                approvals={approvals.data}
+                loading={approvals.status === "loading"}
+                error={approvals.error}
+                onRetry={approvals.reload}
+                origin={approvals.origin}
+              />
+              <WorkflowsTile
+                summary={wmw.data}
+                loading={wmw.status === "loading"}
+                unavailable={wmw.status === "error"}
+                origin={wmw.origin}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </ModuleShell>
+  );
+}

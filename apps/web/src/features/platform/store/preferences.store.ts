@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/store/preferences.store.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.6 Settings page (P0, 0.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.6 (Sat 5 Dec)
  *
  * Purpose: preferences.store: Zustand store for UI preferences (theme, drawer open, project list
  *   view mode).
@@ -57,3 +56,36 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+
+export type ProjectsViewPreference = "table" | "cards";
+
+export interface PreferencesState {
+  /** Last view chosen on /projects; null = not chosen yet (phones start on cards). */
+  projectsView: ProjectsViewPreference | null;
+  setProjectsView: (view: ProjectsViewPreference) => void;
+  reset: () => void;
+}
+
+export const preferencesStorageKey = "talia-preferences";
+
+/** UI preferences kept in this browser (localStorage). Server data stays in hooks/services. */
+export const usePreferencesStore = create<PreferencesState>()(
+  persist(
+    (set) => ({
+      projectsView: null,
+      setProjectsView: (projectsView) => set({ projectsView }),
+      reset: () => set({ projectsView: null }),
+    }),
+    {
+      name: preferencesStorageKey,
+      version: 1,
+      storage: createJSONStorage(() => localStorage),
+      partialize: ({ projectsView }) => ({ projectsView }),
+    },
+  ),
+);

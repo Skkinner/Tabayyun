@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/projects/ProjectsTable.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec)
  *
  * Purpose: ProjectsTable — DataTable: name · org · status · stage · created · updated · actions.
  *   Used on /projects (Project management).
@@ -74,3 +73,95 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
+import type { ApiResponse } from "@/contracts/common";
+import type { Project, ProjectStatus } from "@/contracts/project";
+import { DataTable, type DataTableColumn, dataTableColumns } from "@/components/shared/DataTable";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { useFormat } from "@/lib/format";
+import { projectStatusVariant } from "../status";
+import { type ProjectActionHandlers, type ProjectActionKind, RowActions } from "./RowActions";
+
+export interface ProjectsTableProps {
+  projects: Project[];
+  actions: ProjectActionHandlers;
+  onResult?: (kind: ProjectActionKind, result: ApiResponse<Project>, project: Project) => void;
+  loading?: boolean;
+}
+
+const col = dataTableColumns<Project>();
+
+/** name · org · status · stage · created · updated · actions (sortable). */
+export function ProjectsTable({ projects, actions, onResult, loading }: ProjectsTableProps) {
+  const t = useTranslations("platform");
+  const format = useFormat();
+
+  const columns = useMemo<DataTableColumn<Project>[]>(
+    () => [
+      col.accessor("name", {
+        header: () => t("projects.columns.name"),
+        cell: (info) => (
+          <span className="font-medium" dir="auto">
+            {info.getValue()}
+          </span>
+        ),
+        sortFn: "text",
+      }),
+      col.accessor("organization", {
+        header: () => t("projects.columns.organization"),
+        cell: (info) => <span dir="auto">{info.getValue()}</span>,
+        sortFn: "text",
+      }),
+      col.accessor("status", {
+        header: () => t("projects.columns.status"),
+        cell: (info) => {
+          const status = info.getValue() as ProjectStatus;
+          return <StatusBadge variant={projectStatusVariant[status]}>{t(`projectStatus.${status}`)}</StatusBadge>;
+        },
+      }),
+      col.accessor("currentStage", {
+        header: () => t("projects.columns.stage"),
+        cell: (info) => t(`stepper.stages.${info.getValue()}`),
+      }),
+      col.accessor("createdAt", {
+        header: () => t("projects.columns.created"),
+        cell: (info) => (
+          <time dateTime={info.getValue()} className="whitespace-nowrap">
+            {format.date(info.getValue())}
+          </time>
+        ),
+        sortFn: "datetime",
+      }),
+      col.accessor("updatedAt", {
+        header: () => t("projects.columns.updated"),
+        cell: (info) => (
+          <time dateTime={info.getValue()} className="whitespace-nowrap">
+            {format.date(info.getValue())}
+          </time>
+        ),
+        sortFn: "datetime",
+      }),
+      col.display({
+        id: "actions",
+        header: () => <span className="sr-only">{t("projects.columns.actions")}</span>,
+        cell: (info) => <RowActions project={info.row.original} actions={actions} onResult={onResult} />,
+      }),
+    ],
+    [t, format, actions, onResult],
+  );
+
+  return (
+    <DataTable
+      columns={columns}
+      data={projects}
+      caption={t("projects.caption")}
+      getRowId={(p) => p.id}
+      sortable
+      loading={loading}
+    />
+  );
+}

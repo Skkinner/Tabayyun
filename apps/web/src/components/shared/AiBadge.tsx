@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/AiBadge.tsx
  * Module: Platform & Core (shared)
@@ -11,7 +10,7 @@
  * Priority: P0
  * Scheduled Date: Thu 3 Dec – Fri 4 Dec 2026 (Days 3–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.2 (Thu 3 Dec, shared release 0.3)
  *
  * Purpose: AiBadge: Honesty badge shown on every AI or mock output: "AI-generated" when origin is
  *   "ai", "Simulated" when origin is "simulated"; nothing for "computed"/"user".
@@ -76,3 +75,41 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import { FlaskConical, Sparkles } from "lucide-react";
+import type { DataOrigin } from "@/contracts/common";
+import { Badge } from "@/components/ui/badge";
+
+export interface AiBadgeProps {
+  origin: DataOrigin;
+  className?: string;
+}
+
+/** Honesty badge: "AI-generated" for origin "ai", "Simulated" for "simulated", nothing otherwise. */
+export function AiBadge({ origin, className }: AiBadgeProps) {
+  const t = useTranslations("platform.origin");
+
+  if (origin === "ai") {
+    return (
+      <Badge variant="ai" title={t("aiHint")} className={className}>
+        <Sparkles aria-hidden />
+        {t("ai")}
+      </Badge>
+    );
+  }
+  if (origin === "simulated") {
+    return (
+      <Badge variant="simulated" title={t("simulatedHint")} className={className}>
+        <FlaskConical aria-hidden />
+        {t("simulated")}
+      </Badge>
+    );
+  }
+  if (origin !== "computed" && origin !== "user" && process.env.NODE_ENV !== "production") {
+    console.warn(`AiBadge: unknown origin "${String(origin)}"`);
+  }
+  return null;
+}

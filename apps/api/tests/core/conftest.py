@@ -1,6 +1,5 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+# TALI'A (طليعة) — implementation brief (kept for reference).
+# Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
 #
 # File: apps/api/tests/core/conftest.py
 # Module: Platform & Core (shared)
@@ -9,7 +8,7 @@
 # WBS Task ID: 1.2.1 API core: config, PostgreSQL, projects API (P0, 3.5 h)
 # Priority: P0
 # Scheduled Date: Wed 2 Dec 2026 (Day 2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+# Status: Implemented — SQLite in-memory session added with 1.2.1
 #
 # Purpose: Core backend test placeholder: Shared pytest fixtures: SQLite in-memory session,
 #   TestClient, LLM_MODE=mock, temp storage dir.
@@ -55,3 +54,49 @@
 #   "integration-request", or "contracts" for contract changes) as described in
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
+
+"""Shared pytest fixtures for core tests: mock LLM mode, temp storage, a fresh in-memory SQLite
+database per test, a TestClient that runs the app lifespan, and the Contracts v1 fixture."""
+
+import json
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+CONTRACTS_FIXTURE = (
+    Path(__file__).resolve().parents[3] / "web" / "src" / "contracts" / "fixtures" / "contracts-v1.json"
+)
+
+
+@pytest.fixture(autouse=True)
+def _test_env(monkeypatch, tmp_path):
+    monkeypatch.setenv("ENVIRONMENT", "test")
+    monkeypatch.setenv("LLM_MODE", "mock")
+    monkeypatch.setenv("STORAGE_DIR", str(tmp_path / "storage"))
+    monkeypatch.setenv("DATABASE_URL", "sqlite://")  # in-memory, one per test
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+
+    from app.core.config import get_settings
+    from app.core.db import get_engine
+
+    get_settings.cache_clear()
+    get_engine.cache_clear()
+    yield
+    get_engine().dispose()
+    get_settings.cache_clear()
+    get_engine.cache_clear()
+
+
+@pytest.fixture
+def client() -> Iterator[TestClient]:
+    from app.main import create_app
+
+    with TestClient(create_app()) as test_client:  # `with` runs the lifespan (create_all)
+        yield test_client
+
+
+@pytest.fixture(scope="session")
+def contracts_fixture() -> dict:
+    return json.loads(CONTRACTS_FIXTURE.read_text(encoding="utf-8"))

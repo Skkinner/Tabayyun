@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/lib/agent-events.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.1.4 Design tokens, i18n/RTL, ModuleShell, event stub (P0, 2.5 h)
  * Priority: P0
  * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.1.4 (Day 1, shared release 0.1)
  *
  * Purpose: Frontend emitAgentEvent stub (Day 1) so module UIs can record observable agent actions
  *   before the backend event bus exists.
@@ -58,3 +57,47 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type { AgentEvent } from "@/contracts";
+
+// Day-1 stub (shared release 0.1): events live in memory in the browser so module UIs can record
+// agent actions before the backend bus exists. From shared release 0.3 the drawer reads the SSE
+// stream (lib/sse.ts) in API mode and this stays the mock-mode source. The signature is frozen.
+
+type Listener = (events: readonly AgentEvent[]) => void;
+
+const MAX_EVENTS = 200;
+let events: AgentEvent[] = [];
+const listeners = new Set<Listener>();
+let counter = 0;
+
+function nextId(): string {
+  counter += 1;
+  return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `evt_${Date.now()}_${counter}`;
+}
+
+export function emitAgentEvent(e: Omit<AgentEvent, "id" | "at">): void {
+  if (typeof window === "undefined") return; // called during SSR → ignore
+  const event: AgentEvent = { ...e, id: nextId(), at: new Date().toISOString() };
+  events = [event, ...events].slice(0, MAX_EVENTS);
+  listeners.forEach((listener) => listener(events));
+}
+
+/** Newest first. */
+export function getAgentEvents(): readonly AgentEvent[] {
+  return events;
+}
+
+/** Returns an unsubscribe function; works with React's useSyncExternalStore. */
+export function subscribeAgentEvents(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Test helper. */
+export function clearAgentEvents(): void {
+  events = [];
+  listeners.forEach((listener) => listener(events));
+}

@@ -1,6 +1,5 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+# TALI'A (طليعة) — implementation brief (kept for reference).
+# Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
 #
 # File: .gitignore
 # Module: Platform & Core (shared)
@@ -9,7 +8,7 @@
 # WBS Task ID: 1.1.2 Monorepo scaffold: web, api, Docker Compose, CI (P0, 3.5 h)
 # Priority: P0
 # Scheduled Date: Tue 1 Dec 2026 (Day 1)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+# Status: Implemented — WBS 1.1.2 (Day 1)
 #
 # Purpose: Git ignore rules for the monorepo.
 #
@@ -55,3 +54,42 @@
 #   "integration-request", or "contracts" for contract changes) as described in
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
+
+# Node / Next.js
+node_modules/
+.next/
+.pnpm-store/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.db
+
+# Env files (keep .env.example)
+.env
+.env.local
+.env.*.local
+apps/api/.env
+!.env.example
+
+# Runtime data
+storage/
+apps/api/storage/
+*.faiss
+**/faiss_index/
+**/profiling_reports/*.html
+sandbox/runs/
+apps/api/bench/datasets/*
+!apps/api/bench/datasets/README.md
+
+# OS / editor
+.DS_Store
+Thumbs.db

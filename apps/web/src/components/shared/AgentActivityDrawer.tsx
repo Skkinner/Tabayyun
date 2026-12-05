@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/AgentActivityDrawer.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.5 Agent activity drawer (live SSE) (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.5 (Sat 5 Dec)
  *
  * Purpose: AgentActivityDrawer: Global drawer (page G1) reading the SSE stream: filter by agent;
  *   status, time, progress, artifact link, warnings, approval requests. Shows actions only, never
@@ -83,3 +82,124 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useId, useMemo, useState } from "react";
+import { X } from "lucide-react";
+import type { AgentEvent, AgentName } from "@/contracts/agents";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { errorStateProps } from "@/lib/api";
+import type { ActivityScope } from "@/lib/routes";
+import { type UseAgentEventsOptions, useAgentEvents } from "@/lib/sse";
+import { AgentEventItem } from "./AgentEventItem";
+import { ErrorState } from "./ErrorState";
+import { Skeleton } from "./Skeleton";
+import { StatusBadge } from "./StatusBadge";
+
+export const AGENTS: readonly AgentName[] = [
+  "discovery",
+  "profiling",
+  "cleaning",
+  "matching",
+  "feasibility",
+  "reporting",
+  "workflow_analysis",
+  "automation",
+];
+
+export interface AgentActivityDrawerProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** A project, a workflow, or nothing for all activity. */
+  scope?: ActivityScope;
+  /** Passed to useAgentEvents (tests override the data source). */
+  streamOptions?: Omit<UseAgentEventsOptions, "enabled">;
+}
+
+/**
+ * Global agent activity drawer (page G1): live AgentEvents from the SSE stream for the current
+ * project or workflow, filterable by agent. The stream is open only while the drawer is.
+ * 420 px sheet at the inline end (right in English, left in Arabic).
+ */
+export function AgentActivityDrawer({ open, onOpenChange, scope = {}, streamOptions }: AgentActivityDrawerProps) {
+  const t = useTranslations("platform");
+  const id = useId();
+  const [agent, setAgent] = useState<AgentName | "all">("all");
+  const { events, status, error } = useAgentEvents(scope, { ...streamOptions, enabled: open });
+
+  const visible = useMemo(
+    () => (agent === "all" ? events : events.filter((e: AgentEvent) => e.agent === agent)),
+    [events, agent],
+  );
+  const scopeKey = scope.projectId ? "project" : scope.workflowId ? "workflow" : "all";
+  const loading = status === "connecting" && events.length === 0 && !error;
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="end" aria-describedby={`${id}-desc`}>
+        <div className="flex items-start gap-3 border-b border-border px-5 py-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <SheetTitle className="text-lg font-semibold">{t("activity.title")}</SheetTitle>
+              {status === "open" ? (
+                <StatusBadge variant="success">{t("activity.live")}</StatusBadge>
+              ) : status === "connecting" && !loading ? (
+                <StatusBadge variant="neutral">{t("activity.reconnecting")}</StatusBadge>
+              ) : null}
+            </div>
+            <SheetDescription id={`${id}-desc`} className="text-sm text-muted">
+              {t(`activity.scope.${scopeKey}`)}
+            </SheetDescription>
+          </div>
+          <SheetClose
+            aria-label={t("activity.close")}
+            className="flex size-9 shrink-0 items-center justify-center rounded-sm text-muted hover:bg-accent hover:text-text"
+          >
+            <X aria-hidden className="size-5" />
+          </SheetClose>
+        </div>
+
+        <div className="flex items-center gap-2 border-b border-border px-5 py-3">
+          <label htmlFor={`${id}-agent`} className="text-sm text-muted">
+            {t("activity.filter")}
+          </label>
+          <select
+            id={`${id}-agent`}
+            value={agent}
+            onChange={(e) => setAgent(e.target.value as AgentName | "all")}
+            className="h-9 min-w-0 flex-1 rounded-sm border border-border bg-surface px-2 text-sm text-text"
+          >
+            <option value="all">{t("activity.allAgents")}</option>
+            {AGENTS.map((a) => (
+              <option key={a} value={a}>
+                {t(`agents.${a}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-4">
+          {error && <ErrorState {...errorStateProps(error)} className="mb-4" />}
+          {loading ? (
+            <Skeleton variant="text" count={6} />
+          ) : visible.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted">
+              {t(agent === "all" ? "activity.empty" : "activity.emptyFiltered")}
+            </p>
+          ) : null}
+          {/* Always mounted so screen readers announce events that arrive while the drawer is open. */}
+          <ol aria-live="polite" aria-label={t("activity.title")} className="flex flex-col gap-4">
+            {!loading &&
+              visible.map((e) => (
+                <li key={e.id}>
+                  <AgentEventItem event={e} hideAgent={agent !== "all"} onNavigate={() => onOpenChange(false)} />
+                </li>
+              ))}
+          </ol>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

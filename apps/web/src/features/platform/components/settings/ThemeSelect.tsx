@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/settings/ThemeSelect.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.6 Settings page (P0, 0.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.6 (Sat 5 Dec)
  *
  * Purpose: ThemeSelect — Theme control: light | dark | system. Used on /settings (Settings).
  *
@@ -71,3 +70,41 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { type ThemePreference, readThemePreference, setThemePreference, themeChangeEvent, themes } from "@/lib/theme";
+import { SegmentedControl } from "./SegmentedControl";
+
+const icons = { light: Sun, dark: Moon, system: Monitor } as const;
+
+export interface ThemeSelectProps {
+  /** Id of the visible heading that names the group. */
+  labelledBy: string;
+}
+
+/** Light | dark | system. Applies at once and is saved in a cookie (no flash on reload). */
+export function ThemeSelect({ labelledBy }: ThemeSelectProps) {
+  const t = useTranslations("platform.theme");
+  const [theme, setTheme] = useState<ThemePreference>("system");
+
+  useEffect(() => {
+    setTheme(readThemePreference());
+    const sync = (e: Event) => setTheme((e as CustomEvent<ThemePreference>).detail);
+    window.addEventListener(themeChangeEvent, sync);
+    return () => window.removeEventListener(themeChangeEvent, sync);
+  }, []);
+
+  return (
+    <SegmentedControl
+      name="theme"
+      labelledBy={labelledBy}
+      value={theme}
+      onChange={(value) => setThemePreference(value as ThemePreference)}
+      options={themes.map((value) => ({ value, label: t(value), icon: icons[value] }))}
+    />
+  );
+}
