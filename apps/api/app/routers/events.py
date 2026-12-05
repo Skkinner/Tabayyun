@@ -142,10 +142,15 @@ async def stream_events(
     project_id: ProjectQ = None,
     workflow_id: WorkflowQ = None,
     last_event_id: Annotated[str | None, Header(alias="Last-Event-ID", max_length=40)] = None,
+    last_event_q: Annotated[str | None, Query(alias="lastEventId", max_length=40)] = None,
 ) -> StreamingResponse:
-    """Live AgentEvents for a project or workflow (no filter = every event, for the dashboard)."""
+    """Live AgentEvents for a project or workflow (no filter = every event, for the dashboard).
+
+    ``lastEventId`` (query) does the same as the ``Last-Event-ID`` header for clients that open a
+    new EventSource themselves (EventSource cannot set headers); the header wins when both are sent.
+    """
     return StreamingResponse(
-        _stream(request, project_id, workflow_id, last_event_id),
+        _stream(request, project_id, workflow_id, last_event_id or last_event_q),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

@@ -96,6 +96,7 @@ import { CircleCheck, CircleX, MessageSquareText } from "lucide-react";
 import type { HumanApprovalRequest } from "@/contracts/agents";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { apiFetch, unwrap } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 export type ApprovalDecision =
@@ -109,15 +110,10 @@ export type ApprovalMode = "binary" | "options" | "text";
  * Pages in MOCK mode pass their own `onDecide` instead.
  */
 export async function postApprovalDecision(id: string, decision: ApprovalDecision): Promise<HumanApprovalRequest> {
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
-  const response = await fetch(`${base}/api/approvals/${encodeURIComponent(id)}/decide`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(decision),
-  });
-  const body = (await response.json().catch(() => null)) as { ok?: boolean; data?: HumanApprovalRequest } | null;
-  if (!response.ok || !body?.ok || !body.data) throw new Error(`decide failed (${response.status})`);
-  return body.data;
+  // Throws ApiRequestError on failure, which the panel shows as its error state.
+  return unwrap(
+    await apiFetch<HumanApprovalRequest>(`/api/approvals/${encodeURIComponent(id)}/decide`, { method: "POST", json: decision }),
+  );
 }
 
 export interface HumanApprovalPanelProps {
