@@ -68,3 +68,13 @@ export function previewColumns(rows: IntegrationResult["mergedPreview"]): string
 export function percent(confidence: number): string {
   return `${Math.round(confidence * 100)}%`;
 }
+
+/** Columns a person may pick as a join key: personal-data columns never are (column mapping). */
+export function mappableColumns(dataset: Dataset | undefined): Dataset["schema"]["columns"] {
+  return dataset ? dataset.schema.columns.filter((c) => !c.pii) : [];
+}
+
+/** Values that found no reference record at all (UnmatchedList), closest first. Rejected ones are decisions. */
+export function unmatchedOf(matches: DatasetMatch[]): DatasetMatch[] {
+  return matches.filter((m) => m.status === "unmatched").sort((a, b) => b.confidence - a.confidence);
+}

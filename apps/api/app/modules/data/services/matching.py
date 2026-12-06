@@ -227,15 +227,36 @@ def to_result(session: Session, skipped: bool = False) -> IntegrationResult:
         origin="computed")
 
 
-def session_for(project_id: str, left_dataset_id: str, right_dataset_id: str) -> Session:
-    """Session for two datasets with files; built on first use. KeyError when one is unknown."""
+def check_columns(left: pd.DataFrame, right: pd.DataFrame, left_column: str, right_column: str) -> None:
+    """Column mapping (3.5.2): both columns must exist, and personal data is never a join key."""
+    if left_column not in left.columns:
+        raise ValueError(f"unknown left column {left_column!r}")
+    if right_column not in right.columns:
+        raise ValueError(f"unknown reference column {right_column!r}")
+    if left_column in pii.pii_columns(left[[left_column]]):
+        raise ValueError(f"{left_column!r} holds personal data and cannot be a join key")
+
+
+def session_for(project_id: str, left_dataset_id: str, right_dataset_id: str,
+                left_column: str | None = None, right_column: str | None = None) -> Session:
+    """Session for two datasets with files; built on first use. KeyError when one is unknown.
+
+    left_column / right_column (column mapping): None keeps the current pair, or the suggested one
+    for a new session. A different pair runs the matching again and drops the earlier decisions.
+    ValueError on a column that does not exist or holds personal data.
+    """
     key = (project_id, left_dataset_id, right_dataset_id)
-    if key not in _SESSIONS:
-        left = profiling.read_table(profiling.DATASET_FILES[left_dataset_id])
-        right = hospitals.load_directory(REFERENCE_FILES[right_dataset_id])
-        column, rid, rname = REFERENCE_KEY[right_dataset_id]
-        _SESSIONS[key] = integrate_frames(project_id, left, right, column, rid, rname,
-                                          left_dataset_id, right_dataset_id)
+    current = _SESSIONS.get(key)
+    column, rid, rname = REFERENCE_KEY[right_dataset_id]
+    want_left = left_column or (current.left_column if current else column)
+    want_right = right_column or (current.right_name if current else rname)
+    if current and (current.left_column, current.right_name) == (want_left, want_right):
+        return current
+    left = current.left if current else profiling.read_table(profiling.DATASET_FILES[left_dataset_id])
+    right = current.right if current else hospitals.load_directory(REFERENCE_FILES[right_dataset_id])
+    check_columns(left, right, want_left, want_right)
+    _SESSIONS[key] = integrate_frames(project_id, left, right, want_left, rid, want_right,
+                                      left_dataset_id, right_dataset_id)
     return _SESSIONS[key]
 
 

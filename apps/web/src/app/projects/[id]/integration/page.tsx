@@ -9,6 +9,7 @@ import { use, useEffect, useMemo, useState } from "react";
 
 import type { Dataset } from "@/contracts/data";
 import {
+  ColumnMapping,
   DataPageShell,
   MatchReview,
   MergedPreview,
@@ -38,7 +39,7 @@ export default function IntegrationPage({
   const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [left, setLeft] = useState(dataset || DEFAULT_LEFT);
   const [right, setRight] = useState(DEFAULT_RIGHT);
-  const { state, decide, skip, retry } = useIntegration(id, left, right);
+  const { state, decide, mapColumns, skip, retry } = useIntegration(id, left, right);
 
   useEffect(() => {
     let alive = true;
@@ -106,11 +107,21 @@ export default function IntegrationPage({
           </section>
         )}
 
+        {leftDs && rightDs && ready && !ready.result.skipped && (
+          <ColumnMapping
+            left={leftDs}
+            right={rightDs}
+            current={ready.result.joinKeys[0]}
+            onApply={mapColumns}
+            disabled={ready.saving}
+          />
+        )}
+
         {state.status === "idle" && <p className="text-sm text-muted-foreground">{t("pickTwo")}</p>}
         {state.status === "loading" && <p className="text-sm text-muted-foreground" aria-busy="true">{t("loading")}</p>}
         {state.status === "error" && (
           <div role="alert" className="space-y-2 text-sm text-destructive">
-            <p>{t(state.code === "NOT_FOUND" ? "notFound" : "error")}</p>
+            <p>{t(state.code === "NOT_FOUND" ? "notFound" : state.code === "VALIDATION" ? "mappingInvalid" : "error")}</p>
             {state.code === "NOT_FOUND" ? (
               <button type="button" onClick={skip} className="underline">{t("skip")}</button>
             ) : (

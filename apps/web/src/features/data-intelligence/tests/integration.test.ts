@@ -4,7 +4,16 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import type { Dataset, IntegrationResult } from "@/contracts/data";
 
-import { canContinue, counts, groupMatches, percent, previewColumns, suggestKeys } from "../components/integration/integration-utils";
+import {
+  canContinue,
+  counts,
+  groupMatches,
+  mappableColumns,
+  percent,
+  previewColumns,
+  suggestKeys,
+  unmatchedOf,
+} from "../components/integration/integration-utils";
 import datasets from "../mocks/datasets.demo_a.json";
 import { dataMock, resetMockIntegration } from "../services/data.mock";
 
@@ -95,5 +104,45 @@ describe("keys and preview", () => {
 
   it("formats confidence as a percent", () => {
     expect(percent(0.85)).toBe("85%");
+  });
+});
+
+describe("column mapping (3.5.2)", () => {
+  it("never offers personal-data columns as keys", () => {
+    const names = mappableColumns(er).map((c) => c.name);
+    expect(names).toContain("hospital");
+    expect(names.some((n) => n.startsWith("supervisor"))).toBe(false);
+    expect(mappableColumns(undefined)).toEqual([]);
+  });
+
+  it("the same file column keeps the matches and shows the chosen reference column", async () => {
+    const res = await dataMock.integrate(P, er.id, hospitals.id, false, { left: "hospital", right: "name_ar" });
+    if (!res.ok) throw new Error(res.error.code);
+    expect(res.data.joinKeys).toEqual([{ left: "hospital", right: "name_ar" }]);
+    expect(counts(res.data.matches).review).toBe(16);
+  });
+
+  it("another file column links nothing, and every value is listed as not linked", async () => {
+    const res = await dataMock.integrate(P, er.id, hospitals.id, false, { left: "region", right: "name_en" });
+    if (!res.ok) throw new Error(res.error.code);
+    expect(res.data.joinKeys[0]?.left).toBe("region");
+    expect(res.data.matchedCount).toBe(0);
+    expect(unmatchedOf(res.data.matches).length).toBe(res.data.matches.length);
+    expect(canContinue(res.data)).toBe(true);
+  });
+
+  it("refuses a personal-data or unknown column", async () => {
+    for (const left of ["supervisor_mobile", "nope"]) {
+      const res = await dataMock.integrate(P, er.id, hospitals.id, false, { left, right: "name_en" });
+      expect(res.ok).toBe(false);
+      if (!res.ok) expect(res.error.code).toBe("VALIDATION");
+    }
+  });
+
+  it("lists unmatched values closest first, without the rejected ones", async () => {
+    const r = await run();
+    const list = unmatchedOf(r.matches);
+    expect(list.every((m) => m.status === "unmatched")).toBe(true);
+    expect(list.map((m) => m.confidence)).toEqual([...list.map((m) => m.confidence)].sort((a, b) => b - a));
   });
 });

@@ -1,10 +1,11 @@
 "use client";
-// useIntegration — runs the matching for two datasets, sends match decisions, skips (WBS 3.5.2 · Member 3).
+// useIntegration — runs the matching for two datasets, sends match decisions, skips, and re-runs it
+// with another column pair (column mapping) (WBS 3.5.2 · Member 3).
 import { useCallback, useEffect, useState } from "react";
 
 import type { IntegrationResult } from "@/contracts/data";
 
-import { type MatchDecisionInput, getDataService } from "../services/data.service";
+import { type ColumnPair, type MatchDecisionInput, getDataService } from "../services/data.service";
 
 export type IntegrationState =
   | { status: "idle" }
@@ -16,13 +17,13 @@ export function useIntegration(projectId: string, left: string, right: string) {
   const [state, setState] = useState<IntegrationState>({ status: "idle" });
 
   const run = useCallback(
-    async (skip = false) => {
+    async (skip = false, columns?: ColumnPair) => {
       if (!left || !right || left === right) {
         setState({ status: "idle" });
         return;
       }
       setState({ status: "loading" });
-      const res = await getDataService().integrate(projectId, left, right, skip);
+      const res = await getDataService().integrate(projectId, left, right, skip, columns);
       setState(res.ok ? { status: "ready", result: res.data, saving: false } : { status: "error", code: res.error.code });
     },
     [projectId, left, right],
@@ -45,5 +46,8 @@ export function useIntegration(projectId: string, left: string, right: string) {
     [projectId, left, right],
   );
 
-  return { state, decide, skip: () => run(true), retry: () => run(false) };
+  /** Column mapping: match again on another column pair (earlier decisions are dropped). */
+  const mapColumns = useCallback((columns: ColumnPair) => run(false, columns), [run]);
+
+  return { state, decide, mapColumns, skip: () => run(true), retry: () => run(false) };
 }
