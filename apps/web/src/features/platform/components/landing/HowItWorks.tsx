@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/landing/HowItWorks.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.7 Landing page (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.7 (Sun 6 Dec)
  *
  * Purpose: HowItWorks — Five-step explanation: ask → test → connect → diagnose → report. Used on /
  *   (Landing page).
@@ -74,3 +73,53 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import { useTranslations } from "next-intl";
+import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { landingHeading, landingSection, landingSectionIds } from "./sections";
+
+export interface HowItWorksProps {
+  className?: string;
+}
+
+export const howItWorksSteps = ["ask", "test", "connect", "diagnose", "report"] as const;
+
+/** Five steps: ask → test → connect → diagnose → report. Arrows mirror in RTL. */
+export function HowItWorks({ className }: HowItWorksProps) {
+  const t = useTranslations("platform.landing.howItWorks");
+
+  return (
+    <section
+      id={landingSectionIds.howItWorks}
+      aria-labelledby="landing-how"
+      className={cn("scroll-mt-20 border-y border-border bg-surface py-16", className)}
+    >
+      <div className={landingSection}>
+        <h2 id="landing-how" className={cn(landingHeading, "text-3xl")}>
+          {t("title")}
+        </h2>
+        <p className="mt-2 text-muted">{t("lead")}</p>
+        <ol className="mt-10 grid gap-6 tablet:grid-cols-2 laptop:grid-cols-5">
+          {howItWorksSteps.map((step, index) => (
+            <li key={step} className="flex flex-col gap-3">
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground"
+                >
+                  {index + 1}
+                </span>
+                {index < howItWorksSteps.length - 1 && (
+                  <ArrowRight aria-hidden className="hidden size-5 text-muted laptop:block rtl:-scale-x-100" />
+                )}
+              </div>
+              <h3 className="text-lg font-semibold">{t(`steps.${step}.title`)}</h3>
+              <p className="text-sm text-muted">{t(`steps.${step}.body`)}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}

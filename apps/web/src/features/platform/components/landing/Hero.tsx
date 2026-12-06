@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/landing/Hero.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.7 Landing page (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.7 (Sun 6 Dec)
  *
  * Purpose: Hero — Hero: "The first week of every AI project, done by an agent." with the Enter
  *   Workspace CTA visible above the fold at 1280×800. Used on / (Landing page).
@@ -76,3 +75,62 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { ArrowRight, CircleCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { landingHeading, landingSection, landingSectionIds } from "./sections";
+
+export interface HeroProps {
+  className?: string;
+}
+
+const weekOne = ["interview", "data", "cleaning", "feasibility", "report"] as const;
+
+/** Hero: headline, lead and the Enter workspace CTA, visible above the fold at 1280×800. */
+export function Hero({ className }: HeroProps) {
+  const t = useTranslations("platform.landing");
+
+  return (
+    <section aria-labelledby="hero-title" className={cn("bg-gradient-to-b from-accent/70 to-background", className)}>
+      <div className={cn(landingSection, "grid items-center gap-12 py-16 laptop:grid-cols-[3fr_2fr] laptop:py-24")}>
+        <div className="flex flex-col items-start gap-6">
+          <p className="text-sm font-semibold text-primary">{t("hero.eyebrow")}</p>
+          <h1
+            id="hero-title"
+            className={cn(landingHeading, "max-w-3xl text-4xl leading-tight tablet:text-5xl tablet:leading-tight")}
+          >
+            {t("headline")}
+          </h1>
+          <p className="max-w-2xl text-lg text-muted">{t("hero.lead")}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button asChild size="lg">
+              <Link href="/dashboard">
+                {t("enterWorkspace")}
+                <ArrowRight aria-hidden className="rtl:-scale-x-100" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <a href={`#${landingSectionIds.howItWorks}`}>{t("hero.secondary")}</a>
+            </Button>
+          </div>
+          <p className="text-sm text-muted">{t("hero.noAccount")}</p>
+        </div>
+
+        <div className="rounded-lg border border-border bg-surface p-6">
+          <p className="font-semibold">{t("hero.previewTitle")}</p>
+          <ol className="mt-4 flex flex-col gap-3">
+            {weekOne.map((key) => (
+              <li key={key} className="flex items-start gap-3 rounded-md border border-border bg-background px-4 py-3">
+                <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-success" />
+                <span className="text-sm font-medium">{t(`hero.previewItems.${key}`)}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
