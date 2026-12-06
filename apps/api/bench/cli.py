@@ -54,6 +54,13 @@ def main(argv: list[str] | None = None) -> dict:
     f = results["falseRepairs"]
     print(f"false repairs: ours {f['ours']['mean']:.0f} · no rules {f['noRules']['mean']:.0f} "
           f"(of {f['cellsChecked']} untouched cells)")
+    if "ydata_alerts" in results["baselines"]:
+        print("\nydata-profiling alerts (recall of 'any alert' on the column):")
+        for r in results["rows"]:
+            y = r.get("ydataRecall")
+            print(f"  {r['errorType']:<24} ours {pct(r['recall']):>7} · ydata {pct(y) if y else '-':>7}")
+    for n in results["notRun"]:
+        print(f"not run: {n['name']}: {n['reason']}")
     print(f"\nwritten to {args.out}")
     return results
 

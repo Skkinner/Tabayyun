@@ -92,6 +92,6 @@ Same seeds → same numbers. Seed 1445 is exactly the committed Demo A set.
 
 | Baseline | Why |
 |---|---|
-| ydata-profiling alerts | Not installed on the benchmark machine (`uv sync --extra ml`). The code is in `bench/run.py::run_ydata` and runs automatically when the library is present. |
+| ydata-profiling alerts | Tried on 6 Dec on a Windows laptop with `uv run --with ydata-profiling --with hijridate --with rapidfuzz --with "setuptools<81" python -m bench.cli`. It installed, but Windows Smart App Control blocked Pillow's `_imaging` DLL, so the profile could not run for every seed. The code is in `bench/run.py::run_ydata`; it runs automatically where the library loads (Linux, Docker, CI) and a failure no longer stops the benchmark. |
 | Raha hospital / flights datasets | Downloaded from the Raha GitHub repository; the benchmark machine has no network access. To add: download `hospital/` and `flights/` (`clean.csv`, `dirty.csv`), score detection cell by cell as above. |
 | Raha / Baran (WBS 3.6.2, P1) | Same reason; see the 3.6.2 note when it is attempted. |

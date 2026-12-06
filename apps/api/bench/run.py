@@ -295,10 +295,17 @@ def run_ydata(demo: DemoSet) -> dict | None:  # pragma: no cover - needs the ml 
     """Columns with a ydata-profiling alert, scored as recall of 'any alert' per type. None when missing."""
     if importlib.util.find_spec("ydata_profiling") is None:
         return None
-    from ydata_profiling import ProfileReport
+    import sys
 
-    report = ProfileReport(demo.raw, minimal=True, progress_bar=False)
-    alerted = {a.column_name for a in report.get_description().alerts if getattr(a, "column_name", None)}
+    try:
+        from ydata_profiling import ProfileReport
+
+        report = ProfileReport(demo.raw, minimal=True, progress_bar=False)
+        alerts = report.get_description().alerts
+    except Exception as exc:  # a broken install must not stop the benchmark
+        print(f"ydata-profiling failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return None
+    alerted = {a.column_name for a in alerts if getattr(a, "column_name", None)}
     by_type: dict[str, list[bool]] = defaultdict(list)
     for r in demo.errors.itertuples():
         by_type[r.error_type].append(r.column in alerted)
