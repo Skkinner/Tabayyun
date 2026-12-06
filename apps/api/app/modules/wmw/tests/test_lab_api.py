@@ -73,3 +73,9 @@ def test_delete_workflow_removes_scripts(client):
     sid = client.post(f"/api/workflows/{wid}/script").json()["data"]["id"]
     client.delete(f"/api/workflows/{wid}")
     assert client.get(f"/api/scripts/{sid}").json()["error"]["code"] == "NOT_FOUND"
+
+
+def test_lab_says_simulated_when_the_sandbox_is_off(client):
+    # conftest sets WMW_SANDBOX=off: the page must not show the "locked container" banner.
+    wid = new_workflow(client)
+    assert client.get(f"/api/workflows/{wid}/lab").json()["origin"] == "simulated"

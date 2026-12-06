@@ -44,6 +44,9 @@ def test_new_inputs_make_the_script_stale_until_reanalysed_and_rewritten(client)
         assert err["details"] == {"stale": "inputs_changed"}
         assert "Analyze the workflow again" in err["message"]
     assert _status(client, wid) == "input_ready"
+    # No new script from the old analysis either.
+    r = client.post(f"/api/workflows/{wid}/script")
+    assert r.status_code == 400 and r.json()["error"]["details"] == {"stale": "inputs_changed"}
 
     # Analysed again: the old script is still out of date.
     client.post(f"/api/workflows/{wid}/analyze")

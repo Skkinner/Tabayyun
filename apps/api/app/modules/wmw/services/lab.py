@@ -26,7 +26,7 @@ Decision = Literal["approved", "rejected"]
 Stale = Literal["inputs_changed", "reanalyzed"]
 
 # Stages before a (new) analysis: the inputs were saved after the script was written.
-_BEFORE_ANALYSIS = {"draft", "input_ready", "analyzing", "needs_info"}
+BEFORE_ANALYSIS = {"draft", "input_ready", "analyzing", "needs_info"}
 
 STALE_MESSAGES: dict[str, str] = {
     "inputs_changed": (
@@ -114,7 +114,7 @@ def _when(iso: str) -> datetime:
 
 def stale_reason(session: Session, row: scripts_service.ScriptRow) -> Stale | None:
     """Whether the script was written from inputs or an analysis that has since been replaced."""
-    if wf.get(session, row.workflow_id).status in _BEFORE_ANALYSIS:
+    if wf.get(session, row.workflow_id).status in BEFORE_ANALYSIS:
         return "inputs_changed"
     analysis = session.get(analyses_service.AnalysisRow, row.workflow_id)
     if analysis and _when(analysis.created_at) > _when(row.created_at):

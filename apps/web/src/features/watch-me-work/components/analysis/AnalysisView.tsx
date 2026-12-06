@@ -71,8 +71,11 @@ export function AnalysisView({ workflowId }: { workflowId: string }) {
     const [w, inp, a] = await Promise.all([svc.getWorkflow(workflowId), svc.getInputs(workflowId), svc.getAnalysis(workflowId)]);
     if (!w.ok) return setLoad({ state: 'error', code: w.error.code });
     const input = inp.ok ? inp.data : null;
-    if (a.ok) return ready(w.data, input, a.data, a.origin);
-    if (a.error.code !== 'NOT_FOUND') return setLoad({ state: 'error', code: a.error.code });
+    // input_ready = the inputs were saved after the stored analysis (or there is none yet): run
+    // it again rather than show steps from the old inputs.
+    const outdated = w.data.status === 'input_ready' && !!input;
+    if (a.ok && !outdated) return ready(w.data, input, a.data, a.origin);
+    if (!a.ok && a.error.code !== 'NOT_FOUND') return setLoad({ state: 'error', code: a.error.code });
     if (!input) return setLoad({ state: 'empty', workflow: w.data });
     setLoad({ state: 'analyzing' });
     const run = await svc.analyze(workflowId);

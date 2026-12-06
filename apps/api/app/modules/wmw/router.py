@@ -344,6 +344,12 @@ def opportunities(workflow_id: str, reduction_pct: float | None = None, session:
 def generate_script(workflow_id: str, session: Session = SessionDep):
     """Automation Agent writes script v1 from the confirmed steps (WBS 4.6.1)."""
     w = wf.get(session, workflow_id)
+    if w.status in lab_service.BEFORE_ANALYSIS:
+        raise AppError(
+            "VALIDATION",
+            "The inputs changed after the last analysis. Analyze the workflow again first.",
+            {"stale": "inputs_changed"},
+        )
     inp = inputs_service.get(session, workflow_id)
     script = scriptgen_agent.generate_script(
         w,
@@ -391,8 +397,13 @@ def test_script(script_id: str, session: Session = SessionDep):
 
 @router.get("/workflows/{workflow_id}/lab")
 def lab_state(workflow_id: str, session: Session = SessionDep):
-    """Latest script, its last run, the sample files and the decision history (WBS 4.6.2)."""
-    return _envelope_ok(lab_service.state(session, workflow_id).dump(), "computed")
+    """Latest script, its last run, the sample files and the decision history (WBS 4.6.2).
+
+    origin "simulated" when the sandbox is off, so the page doesn't promise a locked container
+    before the first run.
+    """
+    origin = "computed" if scripts_service.sandbox_enabled() else "simulated"
+    return _envelope_ok(lab_service.state(session, workflow_id).dump(), origin)
 
 
 @router.get("/scripts/{script_id}")

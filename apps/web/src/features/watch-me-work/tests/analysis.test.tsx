@@ -204,3 +204,27 @@ describe('AnalysisView — flows', () => {
     expect(screen.getByRole('button', { name: ar.analysis.continue })).toBeTruthy();
   });
 });
+
+describe('AnalysisView after the inputs change', () => {
+  it('runs the analysis again instead of showing the one from the old inputs', async () => {
+    await svc.saveInputs(inputFor('wf_weekly_report', ['text']));
+    await svc.analyze('wf_weekly_report');
+    await svc.saveInputs(inputFor('wf_weekly_report', ['text', 'screenshots'])); // back to input_ready
+    const spy = vi.spyOn(svc, 'analyze');
+    wrap(<AnalysisView workflowId="wf_weekly_report" />);
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1), WAIT);
+    await waitFor(async () => {
+      const w = await svc.getWorkflow('wf_weekly_report');
+      expect(w.ok && w.data.status).toBe('analyzed');
+    }, WAIT);
+    spy.mockRestore();
+  });
+
+  it('shows the stored analysis when the inputs have not changed since', async () => {
+    const spy = vi.spyOn(svc, 'analyze');
+    wrap(<AnalysisView workflowId="wf_demo_b" />);
+    expect(await screen.findByRole('button', { name: en.analysis.continue }, WAIT)).toBeTruthy();
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+});
