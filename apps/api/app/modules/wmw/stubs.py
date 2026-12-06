@@ -147,11 +147,28 @@ EVENTS: list[dict] = []
 
 
 def emit(event: dict) -> dict:
-    """Accepts an AgentEvent-shaped dict (camelCase); fills id/at."""
+    """Accepts an AgentEvent-shaped dict (camelCase); fills id/at.
+
+    Also published on the platform event bus (app.core.events: persisted and streamed over
+    SSE), so the analysis page and the activity drawer see progress while an agent runs.
+    ``EVENTS`` keeps a local copy for tests.
+    """
     e = {"id": new_id("evt"), "at": now_iso(), "simulated": llm_mode() == "mock", **event}
     EVENTS.append(e)
     log.info("agent event %s %s %s", e.get("agent"), e.get("action"), e.get("status"))
+    _publish(e)
     return e
+
+
+def _publish(e: dict) -> None:
+    """Forward to core.events.emit; never fails the agent (core logs its own write errors)."""
+    try:
+        from app.core import events as core_events
+        from app.schemas.common import AgentEvent
+
+        core_events.emit(AgentEvent.model_validate(e))
+    except Exception:  # noqa: BLE001 — events are best-effort for the module
+        log.warning("Could not publish agent event %s", e.get("action"), exc_info=True)
 
 
 # ------------------------------------------------------------------ approvals

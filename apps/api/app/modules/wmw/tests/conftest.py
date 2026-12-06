@@ -22,6 +22,18 @@ from app.modules.wmw.services import scripts as _scripts  # noqa: F401
 from app.modules.wmw.services import workflows as _workflows  # noqa: F401
 
 
+@pytest.fixture(autouse=True)
+def _events_not_persisted(monkeypatch):
+    """Module events still reach live subscribers, but tests don't write to the platform DB."""
+    from app.core import events as core_events
+
+    def publish_only(event, session=None):
+        core_events.publish(event)
+        return event
+
+    monkeypatch.setattr(core_events, "emit", publish_only)
+
+
 @pytest.fixture
 def engine():
     eng = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)

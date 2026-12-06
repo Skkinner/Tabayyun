@@ -7,6 +7,7 @@
  * insufficient for one screenshot alone). Test runs: run 1 fails, run 2 passes.
  */
 import type { ApiResponse, ID } from '@/contracts/common';
+import { emitAgentEvent } from '@/lib/agent-events';
 import type {
   AutomationOpportunity,
   AutomationScript,
@@ -93,6 +94,22 @@ function usableModes(inp: WorkflowInput): string[] {
   return m.sort();
 }
 
+/** Simulated analysis progress on the platform event bus (the page's progress bar reads it). */
+const MODE_STEP: Record<string, string> = {
+  text: 'Read the description',
+  screenshots: 'Read the screenshots',
+  video: 'Read the recording',
+};
+
+function emitAnalysisProgress(workflowId: ID, modes: string[]) {
+  const base = { agent: 'workflow_analysis' as const, scope: { workflowId }, simulated: true };
+  emitAgentEvent({ ...base, action: 'Started analysis', status: 'running', progress: 0.05 });
+  modes.forEach((m, i) =>
+    emitAgentEvent({ ...base, action: MODE_STEP[m] ?? m, status: 'succeeded', progress: 0.1 + (0.7 * (i + 1)) / modes.length }),
+  );
+  emitAgentEvent({ ...base, action: 'Analysis finished', status: 'succeeded', progress: 1 });
+}
+
 export const wmwMockService: WmwService = {
   async listWorkflows(status?: WorkflowStatus) {
     const list = workflows
@@ -173,6 +190,7 @@ export const wmwMockService: WmwService = {
       !inp.screenshots?.some((s) => s.description?.trim());
     const result = clone((thin ? analysisInsufficient : ANALYSIS[modes.join('+')]) as AnalysisResult);
     result.workflowId = id;
+    emitAnalysisProgress(id, modes);
     if (result.status === 'analyzed') w.steps = clone(result.steps);
     analyses.set(id, clone(result));
     w.status = result.status;

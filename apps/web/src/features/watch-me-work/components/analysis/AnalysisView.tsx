@@ -16,6 +16,7 @@ import type { Workflow, WorkflowInput, WorkflowStep } from '@/contracts/watch-me
 import { incomplete, sameSteps, totalSeconds, unconfirmed } from '../../services/stepsEdit';
 import { getWmwService, type AnalysisResult, type WmwService } from '../../services/wmw.service';
 import { EmptyState, ErrorState, OriginBadge, Skeleton, useErrorText } from '../states';
+import { AnalysisProgress } from './AnalysisProgress';
 import { ClarificationQuestions } from './ClarificationQuestions';
 import { ConflictWarning } from './ConflictWarning';
 import { EvidencePanel } from './EvidencePanel';
@@ -24,7 +25,7 @@ import { WorkflowEditor } from './WorkflowEditor';
 
 type Load =
   | { state: 'loading' }
-  | { state: 'analyzing' }
+  | { state: 'analyzing'; since: number }
   | { state: 'error'; code: ErrorCode }
   | { state: 'empty'; workflow: Workflow }
   | { state: 'ready'; workflow: Workflow; input: WorkflowInput | null; analysis: AnalysisResult; origin: string };
@@ -77,7 +78,7 @@ export function AnalysisView({ workflowId }: { workflowId: string }) {
     if (a.ok && !outdated) return ready(w.data, input, a.data, a.origin);
     if (!a.ok && a.error.code !== 'NOT_FOUND') return setLoad({ state: 'error', code: a.error.code });
     if (!input) return setLoad({ state: 'empty', workflow: w.data });
-    setLoad({ state: 'analyzing' });
+    setLoad({ state: 'analyzing', since: Date.now() });
     const run = await svc.analyze(workflowId);
     if (!run.ok) {
       return run.error.code === 'INSUFFICIENT_DATA'
@@ -208,6 +209,7 @@ export function AnalysisView({ workflowId }: { workflowId: string }) {
       {load.state === 'analyzing' && (
         <div role="status" className="flex flex-col gap-3">
           <p className="text-sm font-semibold">{ta('analyzing')}</p>
+          <AnalysisProgress workflowId={workflowId} since={load.since} />
           <Skeleton rows={6} />
         </div>
       )}

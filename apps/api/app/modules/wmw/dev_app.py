@@ -14,6 +14,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session
 
+from app.core import db as core_db
+from app.routers import events as core_events_router
+
 from . import stubs
 from .router import router
 from .services import workflows
@@ -22,6 +25,7 @@ from .services import workflows
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     stubs.create_all()
+    core_db.create_all()  # agent_events, for the platform event stream below
     with Session(stubs.engine) as s:
         workflows.seed_demo(s)
     yield
@@ -32,6 +36,8 @@ app.add_middleware(
     CORSMiddleware, allow_origins=["http://localhost:3000"], allow_methods=["*"], allow_headers=["*"]
 )
 app.include_router(router)
+# The platform's event stream (GET /api/events/stream), so the analysis page can show progress.
+app.include_router(core_events_router.router)
 
 
 @app.get("/health")

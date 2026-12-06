@@ -330,6 +330,11 @@
       "submit": "Send answers and analyse again",
       "submitting": "Analysing…",
       "editInputs": "Edit inputs"
+    },
+    "progress": {
+      "label": "Analysis progress",
+      "waiting": "Starting…",
+      "done": "{count, plural, one {# stage done} other {# stages done}} · {percent}%"
     }
   },
   "opportunities": {

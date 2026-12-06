@@ -330,6 +330,11 @@
       "submit": "أرسل الإجابات وحلّل من جديد",
       "submitting": "جارٍ التحليل…",
       "editInputs": "تعديل المدخلات"
+    },
+    "progress": {
+      "label": "تقدّم التحليل",
+      "waiting": "جارٍ البدء…",
+      "done": "{count, plural, zero {لا مراحل مكتملة} one {اكتملت مرحلة واحدة} two {اكتملت مرحلتان} few {اكتملت # مراحل} many {اكتملت # مرحلة} other {اكتملت # مرحلة}} · {percent}%"
     }
   },
   "opportunities": {
