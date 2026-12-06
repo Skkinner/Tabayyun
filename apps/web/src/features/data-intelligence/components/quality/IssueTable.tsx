@@ -1,78 +1,81 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/data-intelligence/components/quality/IssueTable.tsx
- * Module: Data Intelligence
- * Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
- * Branch: feature/data-intelligence
- * WBS Task ID: 3.3.2 Quality UI (P0, 3.5 h)
- * Priority: P0
- * Scheduled Date: Thu 3 Dec – Fri 4 Dec 2026 (Days 3–4) · includes Friday 4 Dec half day (~4 h at
- *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: IssueTable — Issues: type · column · severity · rows · example · recommended fix; jump
- *   to cleaning. Used on /projects/[id]/quality (Data quality assessment).
- *
- * Responsibilities:
- *   - Issues: type · column · severity · rows · example · recommended fix; jump to cleaning.
- *   - Page context (P08): Show how fit the data is and what is wrong, with Saudi-specific detail.
- *
- * Implementation Steps:
- *   1. Define IssueTableProps using types from contracts/data.ts; do not redefine contract types
- *      locally.
- *   2. Render: Issues: type · column · severity · rows · example · recommended fix; jump to
- *      cleaning.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "data" next-intl namespace
- *      (features/data-intelligence/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/data-intelligence/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function IssueTable(props: IssueTableProps)
- *
- * Dependencies:
- *   - [WBS 3.3.2 depends on] 3.2.2 (fixture until then)
- *   - features/data-intelligence/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: The rules library and profiling are pure Python and testable
- *   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
- *   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
- *   of the approved ProblemStatement from Discovery. The frontend reads
- *   features/data-intelligence/mocks until the API is live (per-module data-source switch in
- *   lib/api.ts).
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 3.3.2] All numbers come from the API in live mode; RTL charts mirrored.
- *   - [Page spec P08] Transparent formula shown; disclaimer on NDMO; charts + stats; issue table
- *     with severity and fixes.
- *
- * Testing Instructions:
- *   - [WBS 3.3.2] Component tests.
- *   - Component test for IssueTable: renders with fixture data in EN and AR; key interactions fire
- *     callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
- *   import internals of modules/discovery or modules/wmw; other modules consume data results only
- *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
- *   (contracts, core, components, dependencies) go to M1 as integration requests.
- */
+"use client";
+// IssueTable — issues with a severity filter and the recommended fix (WBS 3.3.2 · Member 3).
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+
+import type { DataQualityIssue } from "@/contracts/data";
+
+import { SEVERITIES, type SeverityFilter, countBySeverity, filterIssues, formatNumber } from "./quality-utils";
+
+/** Example the API sends for row-level issues (duplicates, totals without a label). */
+const WHOLE_ROW = "(whole row)";
+
+const TONE: Record<DataQualityIssue["severity"], string> = {
+  critical: "bg-red-100 text-red-900",
+  high: "bg-amber-100 text-amber-900",
+  medium: "bg-sky-100 text-sky-900",
+  low: "bg-muted text-muted-foreground",
+};
+
+export function IssueTable({ issues }: { issues: DataQualityIssue[] }) {
+  const t = useTranslations("data.quality");
+  const locale = useLocale();
+  const [severity, setSeverity] = useState<SeverityFilter>("all");
+  const counts = countBySeverity(issues);
+  const shown = filterIssues(issues, severity);
+  const options: SeverityFilter[] = ["all", ...SEVERITIES];
+
+  return (
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">{t("issuesTitle", { count: issues.length })}</h2>
+        <div role="group" aria-label={t("severityFilter")} className="flex flex-wrap gap-1">
+          {options.map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={severity === s}
+              onClick={() => setSeverity(s)}
+              className={`rounded-md border px-2.5 py-1 text-xs ${severity === s ? "bg-primary text-primary-foreground" : ""}`}
+            >
+              {t(`severity.${s}`)}
+              {s !== "all" && ` (${counts[s]})`}
+            </button>
+          ))}
+        </div>
+      </div>
+      {shown.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("noIssues")}</p>
+      ) : (
+        <div className="overflow-x-auto rounded-lg border">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50">
+              <tr>
+                <th scope="col" className="p-2 text-start">{t("issue")}</th>
+                <th scope="col" className="p-2 text-start">{t("severityLabel")}</th>
+                <th scope="col" className="p-2 text-start">{t("column")}</th>
+                <th scope="col" className="p-2 text-end">{t("affectedRows")}</th>
+                <th scope="col" className="p-2 text-start">{t("examples")}</th>
+                <th scope="col" className="p-2 text-start">{t("fix")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((i) => (
+                <tr key={i.id} className="border-t align-top">
+                  <td className="p-2">{t(`types.${i.type}`)}</td>
+                  <td className="p-2">
+                    <span className={`rounded px-2 py-0.5 text-xs ${TONE[i.severity]}`}>{t(`severity.${i.severity}`)}</span>
+                  </td>
+                  <td className="p-2 font-mono" dir="ltr">{i.column ?? "—"}</td>
+                  <td className="p-2 text-end tabular-nums">{formatNumber(i.affectedRows, locale)}</td>
+                  <td className="p-2" dir="auto">{i.type === "pii" ? "•••" : i.examples.map((e) => (e === WHOLE_ROW ? t("wholeRow") : e)).join(" · ")}</td>
+                  <td className="p-2">{t(`fixes.${i.type}`)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}

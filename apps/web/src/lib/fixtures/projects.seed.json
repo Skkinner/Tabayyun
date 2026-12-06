@@ -1,0 +1,136 @@
+[
+  {
+    "id": "prj_demo_a",
+    "name": "Hajj emergency department planning",
+    "organization": "Makkah Health Cluster",
+    "industry": "Healthcare",
+    "initialProblem": "Emergency departments around the holy sites are overwhelmed during Hajj and staffing is planned by hand.",
+    "desiredOutcome": "Forecast daily ER visits per hospital so staff rosters can be planned two weeks ahead.",
+    "status": "data_preparation",
+    "currentStage": "cleaning",
+    "stages": {
+      "interview": "done",
+      "problem": "done",
+      "data": "done",
+      "quality": "done",
+      "cleaning": "in_progress",
+      "integration": "not_started",
+      "feasibility": "not_started",
+      "report": "not_started"
+    },
+    "createdAt": "2026-12-01T08:30:00Z",
+    "updatedAt": "2026-12-05T09:10:00Z",
+    "demo": "A"
+  },
+  {
+    "id": "prj_demo_c",
+    "name": "Customer complaint auto-routing",
+    "organization": "Riyadh Municipal Services",
+    "industry": "Government",
+    "initialProblem": "Complaints arrive by phone and paper forms and are routed manually.",
+    "desiredOutcome": "Decide whether AI routing is worth building with the data we have.",
+    "status": "reporting",
+    "currentStage": "report",
+    "stages": {
+      "interview": "done",
+      "problem": "done",
+      "data": "done",
+      "quality": "done",
+      "cleaning": "done",
+      "integration": "skipped",
+      "feasibility": "done",
+      "report": "needs_review"
+    },
+    "createdAt": "2026-12-01T10:00:00Z",
+    "updatedAt": "2026-12-04T15:45:00Z",
+    "demo": "C"
+  },
+  {
+    "id": "prj_seed_03",
+    "name": "توقع الطلب على قطع الغيار",
+    "organization": "شركة النقل الوطنية",
+    "industry": "Logistics",
+    "initialProblem": "نفاد قطع الغيار المتكرر يؤخر صيانة الحافلات.",
+    "desiredOutcome": "توقع الطلب الشهري لكل قطعة.",
+    "status": "interviewing",
+    "currentStage": "interview",
+    "stages": {
+      "interview": "in_progress",
+      "problem": "not_started",
+      "data": "not_started",
+      "quality": "not_started",
+      "cleaning": "not_started",
+      "integration": "not_started",
+      "feasibility": "not_started",
+      "report": "not_started"
+    },
+    "createdAt": "2026-12-03T07:20:00Z",
+    "updatedAt": "2026-12-03T07:45:00Z"
+  },
+  {
+    "id": "prj_seed_04",
+    "name": "Student dropout early warning",
+    "organization": "Eastern Province Education Office",
+    "industry": "Education",
+    "initialProblem": "Dropouts are noticed only after a student stops attending.",
+    "desiredOutcome": "Flag at-risk students each term.",
+    "status": "feasibility",
+    "currentStage": "feasibility",
+    "stages": {
+      "interview": "done",
+      "problem": "done",
+      "data": "done",
+      "quality": "done",
+      "cleaning": "done",
+      "integration": "done",
+      "feasibility": "in_progress",
+      "report": "not_started"
+    },
+    "createdAt": "2026-12-02T11:00:00Z",
+    "updatedAt": "2026-12-04T12:30:00Z"
+  },
+  {
+    "id": "prj_seed_05",
+    "name": "Retail shrinkage analysis",
+    "organization": "Al Noor Markets",
+    "industry": "Retail",
+    "initialProblem": "Inventory losses are higher than the sector average.",
+    "desiredOutcome": "Find which stores and categories drive the losses.",
+    "status": "completed",
+    "currentStage": "report",
+    "stages": {
+      "interview": "done",
+      "problem": "done",
+      "data": "done",
+      "quality": "done",
+      "cleaning": "done",
+      "integration": "done",
+      "feasibility": "done",
+      "report": "done"
+    },
+    "createdAt": "2026-11-20T09:00:00Z",
+    "updatedAt": "2026-11-28T16:00:00Z"
+  },
+  {
+    "id": "prj_seed_06",
+    "name": "Water meter anomaly detection",
+    "organization": "National Water Utility",
+    "industry": "Utilities",
+    "initialProblem": "Leaks are found weeks late from billing disputes.",
+    "desiredOutcome": "Detect abnormal consumption within a day.",
+    "status": "archived",
+    "currentStage": "problem",
+    "stages": {
+      "interview": "done",
+      "problem": "in_progress",
+      "data": "not_started",
+      "quality": "not_started",
+      "cleaning": "not_started",
+      "integration": "not_started",
+      "feasibility": "not_started",
+      "report": "not_started"
+    },
+    "createdAt": "2026-11-18T13:00:00Z",
+    "updatedAt": "2026-11-22T08:00:00Z"
+  }
+]

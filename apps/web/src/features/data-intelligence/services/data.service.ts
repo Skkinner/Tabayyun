@@ -1,63 +1,65 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/data-intelligence/services/data.service.ts
- * Module: Data Intelligence
- * Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
- * Branch: feature/data-intelligence
- * WBS Task ID: 3.1.1 Data fixtures (Demo A) (P0, 2 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: data.service: Interface + factory choosing data.mock or data.api via
- *   dataSource("data").
- *
- * Responsibilities:
- *   - Interface + factory choosing data.mock or data.api via dataSource("data").
- *   - Return ApiResponse<T> envelopes in both mock and API mode so callers handle one shape.
- *   - Mock results carry origin "simulated".
- *
- * Implementation Steps:
- *   1. Define the service interface (one method per endpoint the feature uses).
- *   2. Implement it for this mode.
- *   3. Load fixtures from ../mocks (mock) or call lib/api.ts (API).
- *   4. Test that mock and API shapes are identical.
- *
- * Required Technologies:
- *   - TypeScript
- *   - lib/api.ts
- *
- * Expected Interfaces:
- *   - Named exports for the service interface/implementation (see Responsibilities).
- *
- * Dependencies:
- *   - [WBS 3.1.1 depends on] Contracts draft
- *   - lib/api.ts (M1)
- *   - contracts/data.ts
- *
- * Independent Development Strategy: The rules library and profiling are pure Python and testable
- *   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
- *   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
- *   of the approved ProblemStatement from Discovery. The frontend reads
- *   features/data-intelligence/mocks until the API is live (per-module data-source switch in
- *   lib/api.ts).
- *
- * Edge Cases:
- *   - Fixture missing for a scenario → return ApiError NOT_FOUND, never throw.
- *
- * Acceptance Criteria:
- *   - [WBS 3.1.1] Raw and clean versions align row by row.
- *
- * Testing Instructions:
- *   - [WBS 3.1.1] Fixture checks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
- *   import internals of modules/discovery or modules/wmw; other modules consume data results only
- *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
- *   (contracts, core, components, dependencies) go to M1 as integration requests.
- */
+// data.service — interface + factory choosing data.mock or data.api (WBS 3.1.1 · Member 3).
+// Both implementations return ApiResponse<T> envelopes so callers handle one shape.
+import type { ApiResponse } from "@/contracts/common";
+import type { CleaningResult, Dataset, IntegrationResult, QualityReport } from "@/contracts/data";
+import { dataSource } from "@/lib/api";
+
+import type { EdaStats } from "../components/quality/quality-utils";
+import { dataApi } from "./data.api";
+import { dataMock } from "./data.mock";
+
+export type MatchDecisionInput = { matchId: string; decision: "accepted" | "rejected" };
+/** Column mapping (3.5.2): the file column to match and the reference column to show and join. */
+export type ColumnPair = { left: string; right: string };
+
+/** "pending" undoes an earlier decision (history records "undone"). */
+export type CleaningDecisionInput = { operationId: string; decision: "approved" | "rejected" | "pending" };
+type BenchStat = { mean: number; min: number; max: number };
+/** GET /bench/results (3.6.1). Module-local: not in Contracts v1. */
+export type BenchResults = {
+  status: string;
+  seed?: number;
+  seeds?: number[];
+  rows: unknown[];
+  unseen?: unknown[];
+  matching?: { precision: BenchStat; recall: BenchStat; f1: BenchStat; reviewCorrect: BenchStat };
+  falseRepairs?: { ours: BenchStat; noRules: BenchStat; cellsChecked: number };
+  baselines?: string[];
+  notRun?: { name: string; reason: string }[];
+  note?: string;
+};
+
+export interface DataService {
+  listDatasets(projectId: string): Promise<ApiResponse<Dataset[]>>;
+  /** onProgress: 0–100 while the file is sent (API mode reports real progress). */
+  uploadDataset(projectId: string, file: File, onProgress?: (percent: number) => void): Promise<ApiResponse<Dataset>>;
+  /** projectId: the project whose activity drawer shows the Profiling Agent events. */
+  getQuality(datasetId: string, projectId?: string): Promise<ApiResponse<QualityReport>>;
+  getEda(datasetId: string): Promise<ApiResponse<EdaStats>>;
+  /** Downloadable HTML report (3.2.2). */
+  reportUrl(datasetId: string): string;
+  /** Cleaning sessions are per project: pass projectId so two projects never share decisions. */
+  getCleaning(datasetId: string, projectId?: string): Promise<ApiResponse<CleaningResult>>;
+  decide(datasetId: string, decisions: CleaningDecisionInput[], projectId?: string): Promise<ApiResponse<CleaningResult>>;
+  /**
+   * columns: column mapping; omitted → the pair the matcher suggests. A Skip is kept (a reload still
+   * answers skipped) until resume is true or columns are picked.
+   */
+  integrate(
+    projectId: string,
+    leftDatasetId: string,
+    rightDatasetId: string,
+    skip?: boolean,
+    columns?: ColumnPair,
+    resume?: boolean,
+  ): Promise<ApiResponse<IntegrationResult>>;
+  /** accepted / rejected for matches that need review (module endpoint, 3.5.2). */
+  decideMatches(projectId: string, leftDatasetId: string, rightDatasetId: string, decisions: MatchDecisionInput[]): Promise<ApiResponse<IntegrationResult>>;
+  getBenchResults(): Promise<ApiResponse<BenchResults>>;
+  exportUrl(datasetId: string, projectId?: string): string;
+}
+
+/** Mock or API from Member 1's switch: NEXT_PUBLIC_DATA_SOURCE_DATA, else NEXT_PUBLIC_DATA_SOURCE, else mock. */
+export function getDataService(): DataService {
+  return dataSource("data") === "api" ? dataApi : dataMock;
+}

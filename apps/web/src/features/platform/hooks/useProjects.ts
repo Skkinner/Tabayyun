@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/hooks/useProjects.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec)
  *
  * Purpose: useProjects — React hook: List/create/rename/archive/delete projects through the
  *   ProjectRepository.
@@ -62,3 +61,69 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useCallback, useMemo } from "react";
+import type { ApiResponse } from "@/contracts/common";
+import type { Project } from "@/contracts/project";
+import type { ListOptions } from "@/lib/project-repository";
+import { type ProjectsService, getProjectsService } from "../services/projects.service";
+import { type Resource, useResource } from "./useResource";
+
+export interface UseProjectsOptions extends ListOptions {
+  /** Injected in tests; defaults to the service for the platform data source. */
+  service?: ProjectsService;
+}
+
+export interface ProjectActions {
+  rename(id: string, name: string): Promise<ApiResponse<Project>>;
+  archive(id: string): Promise<ApiResponse<Project>>;
+  restore(id: string): Promise<ApiResponse<Project>>;
+  remove(id: string): Promise<ApiResponse<Project>>;
+}
+
+export type UseProjectsResult = Resource<Project[]> & ProjectActions;
+
+const byUpdatedDesc = (a: Project, b: Project) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
+
+/**
+ * Projects list plus rename / archive / restore / delete. Each action calls the service (the API
+ * persists it in the database) and, on success, updates the list in place from the server's answer.
+ * Actions return the envelope so the caller can show the error.
+ */
+export function useProjects(options: UseProjectsOptions = {}): UseProjectsResult {
+  const { includeArchived = false } = options;
+  const service = useMemo(() => options.service ?? getProjectsService(), [options.service]);
+  const resource = useResource(useCallback(() => service.list({ includeArchived }), [service, includeArchived]));
+  const { setData } = resource;
+
+  const replace = useCallback(
+    (updated: Project) =>
+      setData((list) => {
+        const rest = (list ?? []).filter((p) => p.id !== updated.id);
+        if (updated.status === "archived" && !includeArchived) return rest;
+        return [updated, ...rest].sort(byUpdatedDesc);
+      }),
+    [setData, includeArchived],
+  );
+
+  const act = useCallback(
+    async (call: Promise<ApiResponse<Project>>, onOk: (p: Project) => void) => {
+      const res = await call;
+      if (res.ok) onOk(res.data);
+      return res;
+    },
+    [],
+  );
+
+  const rename = useCallback((id: string, name: string) => act(service.rename(id, name), replace), [act, service, replace]);
+  const archive = useCallback((id: string) => act(service.archive(id), replace), [act, service, replace]);
+  const restore = useCallback((id: string) => act(service.restore(id), replace), [act, service, replace]);
+  const remove = useCallback(
+    (id: string) => act(service.remove(id), () => setData((list) => (list ?? []).filter((p) => p.id !== id))),
+    [act, service, setData],
+  );
+
+  return { ...resource, rename, archive, restore, remove };
+}

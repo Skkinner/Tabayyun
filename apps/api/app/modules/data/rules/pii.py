@@ -1,69 +1,122 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/rules/pii.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.2.1 Saudi data rules library (Python) (P0, 7 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Wed 2 Dec 2026 (Days 1–2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: PII detection and masking with Presidio plus custom Saudi recognizers (national ID /
-#   Iqama, +9665 mobiles, emails, names) — masking happens before any LLM call (PDPL, risk R06).
-#   Part of the Saudi data rules library: pure functions that return changes (row, column, before,
-#   after, rule id) and never mutate their input.
-#
-# Responsibilities:
-#   - Run Presidio analyzer with custom recognizers from saudi_recognizers.py.
-#   - Mask with Presidio anonymizer.
-#   - Set Dataset.piiStatus.
-#
-# Implementation Steps:
-#   1. Define the detection function (returns matches with row/column).
-#   2. Define the conversion/normalization function returning Change records.
-#   3. Register the rule id in registry.py.
-#   4. Write unit tests including Arabic text (counts toward the ≥ 40 test target).
-#
-# Required Technologies:
-#   - presidio-analyzer
-#   - presidio-anonymizer
-#
-# Expected Interfaces:
-#   - detect_pii(df) -> findings
-#   - mask_pii(df, columns) -> list[Change]
-#
-# Dependencies:
-#   - None beyond the shared contracts.
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Arabic names detection quality is limited — document recall.
-#   - IDs inside free text.
-#
-# AI / ML Design Notes:
-#   - Agent / model purpose: Deterministic Python — no LLM is used in profiling, cleaning or
-#     matching (section 13.3), which keeps results testable.
-#   - Privacy and security: Runs locally; no data leaves the server.
-#
-# Acceptance Criteria:
-#   - [WBS 3.2.1] ≥ 40 unit tests; each rule returns changes with row, column, before, after, rule
-#     id; never mutates input.
-#
-# Testing Instructions:
-#   - [WBS 3.2.1] pytest (≥ 40 cases incl. Arabic).
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""Rule mask_pii (WBS 3.2.1 · Member 3).
+
+Personal data is found and masked BEFORE any LLM call (PDPL, risk R06).
+
+A column is personal when:
+  - its header names a person: name / اسم / supervisor / patient / مريض ... ("hospital_name" is not), or
+  - most of its values are a Saudi ID, a Saudi mobile or an email (saudi_recognizers.py).
+Inside other text columns, IDs, mobiles and emails are found one by one and masked in place:
+  "اتصل على 0501234567" → "اتصل على [MASKED]"
+
+Masking styles:  "token" (default)  "+966574223512" → "[MASKED]"      (what Demo A expects)
+                 "partial"           "1012345678"    → "10******78"    (keeps a hint for checking)
+Recall note: person names are found by column header only; a name inside free text is not
+detected without Presidio's NER model. That limit is documented, not hidden.
+"""
+from __future__ import annotations
+
+import re
+
+import pandas as pd
+
+from .arabic_normalization import normalize_arabic
+from .saudi_recognizers import _EMAIL, _ID, _MOBILE, find_emails, find_saudi_ids, find_saudi_mobiles, luhn_ok
+from .digits import to_western_digits
+from .types import Change, Finding, is_blank
+
+RULE_ID = "mask_pii"
+MASK = "[MASKED]"
+
+_NAME_HINTS = ("name", "اسم", "supervisor", "مشرف", "patient", "مريض", "employee", "موظف", "doctor", "طبيب")
+_NOT_PERSON = ("hospital", "مستشفى", "مستشفي", "facility", "region", "منطقه", "city", "مدينه", "company", "شركه",
+               "file", "dataset", "column", "branch", "فرع", "name_en", "name_ar")
+
+
+def _person_header(column: str) -> bool:
+    h = normalize_arabic(str(column))
+    return any(k in h for k in _NAME_HINTS) and not any(normalize_arabic(k) in h for k in _NOT_PERSON)
+
+
+def _kind_of_value(value: str) -> str | None:
+    t = to_western_digits(value).strip()
+    if find_saudi_ids(t) and len(t) <= 12:
+        return "national_id"
+    if find_saudi_mobiles(t) and len(re.sub(r"[\s-]", "", t)) <= 14:
+        return "phone"
+    if find_emails(t) and " " not in t:
+        return "email"
+    return None
+
+
+def pii_columns(df: pd.DataFrame, share: float = 0.5) -> dict[str, str]:
+    """{column: kind} for columns that hold personal data. kind = name | national_id | phone | email (PiiKind in contracts)."""
+    out: dict[str, str] = {}
+    for col in df.columns:
+        values = [str(v) for v in df[col] if not is_blank(v)]
+        kinds = [_kind_of_value(v) for v in values]
+        for kind in ("national_id", "phone", "email"):
+            if values and kinds.count(kind) / len(values) >= share:
+                out[col] = kind
+                break
+        else:
+            if _person_header(col):
+                out[col] = "name"
+    return out
+
+
+def _mask_digits(match: str, style: str) -> str:
+    if style != "partial":
+        return MASK
+    digits = re.sub(r"\D", "", to_western_digits(match))
+    return digits[:2] + "*" * (len(digits) - 4) + digits[-2:] if len(digits) > 4 else MASK
+
+
+def _mask_inline(text: str, style: str) -> str:
+    t = to_western_digits(text)
+    t = _EMAIL.sub(MASK, t)
+    t = _MOBILE.sub(lambda m: _mask_digits(m.group(0), style), t)
+    t = _ID.sub(lambda m: _mask_digits(m.group(0), style) if luhn_ok(m.group(0)) else m.group(0), t)
+    return t if t != to_western_digits(text) else text
+
+
+def detect_pii(df: pd.DataFrame) -> list[Finding]:
+    """Cells with personal data. reason = the PiiKind (name, national_id, phone, email)."""
+    cols = pii_columns(df)
+    findings: list[Finding] = []
+    for col in df.columns:
+        for i, v in df[col].items():
+            if is_blank(v):
+                continue
+            text = str(v)
+            if col in cols:
+                findings.append(Finding(int(i), col, text, cols[col]))
+            elif isinstance(v, str) and _mask_inline(text, "token") != text:
+                findings.append(Finding(int(i), col, text, _kind_of_value(text) or "inline_pii"))
+    return findings
+
+
+def mask_pii(df: pd.DataFrame, columns: list[str] | None = None, style: str = "token") -> list[Change]:
+    """Changes that mask personal data. `columns` limits the columns checked. `df` is not modified."""
+    cols = pii_columns(df)
+    targets = columns if columns is not None else list(df.columns)
+    changes: list[Change] = []
+    for col in targets:
+        for i, v in df[col].items():
+            if is_blank(v):
+                continue
+            text = str(v)
+            if col in cols:
+                kind = cols[col]
+                after = MASK if kind in ("name", "email") else _mask_digits(text, style)
+            elif isinstance(v, str):
+                after = _mask_inline(text, style)
+            else:
+                continue
+            if after != text:
+                changes.append(Change(int(i), col, text, after, RULE_ID))
+    return changes
+
+
+def pii_status(df: pd.DataFrame) -> str:
+    """Dataset.piiStatus before masking: "found" or "none_found"."""
+    return "found" if detect_pii(df) else "none_found"

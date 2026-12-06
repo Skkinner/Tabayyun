@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/navigation.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 5.1.2 Cross-module wiring and end-to-end QA (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec): stageRoute, approvalRoute, stage progress
  *
  * Purpose: Central navigation map: sidebar items, DiscoveryStage → route mapping used by Continue,
  *   and approval → page routing used by the drawer and dashboard.
@@ -60,3 +59,25 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type { DiscoveryStage, Project } from "@/contracts/project";
+import { STAGES } from "@/lib/project-repository";
+import { approvalRoute, stageRoute } from "@/lib/routes";
+
+export { approvalRoute, stageRoute };
+
+/** Where "Continue" goes: the project's currentStage. */
+export function continueRoute(project: Pick<Project, "id" | "currentStage">): string {
+  return stageRoute(project.id, project.currentStage as DiscoveryStage);
+}
+
+/** Stages finished (done or skipped) out of all eight. */
+export function stageProgress(project: Pick<Project, "stages">): { current: number; total: number } {
+  const finished = STAGES.filter((s) => project.stages?.[s] === "done" || project.stages?.[s] === "skipped").length;
+  return { current: finished, total: STAGES.length };
+}
+
+/** Projects still being worked on (not completed, not archived). */
+export function isActiveProject(project: Pick<Project, "status">): boolean {
+  return project.status !== "completed" && project.status !== "archived";
+}

@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/dashboard/PendingReviews.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec)
  *
  * Purpose: PendingReviews — Pending HumanApprovalRequests linking to the page that owns each
  *   approval. Used on /dashboard (Main dashboard).
@@ -74,3 +73,68 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { ArrowRight } from "lucide-react";
+import type { HumanApprovalRequest } from "@/contracts/agents";
+import type { ApiError, DataOrigin } from "@/contracts/common";
+import { AiBadge } from "@/components/shared/AiBadge";
+import { ErrorState } from "@/components/shared/ErrorState";
+import { Skeleton } from "@/components/shared/Skeleton";
+import { Button } from "@/components/ui/button";
+import { errorStateProps } from "@/lib/api";
+import { approvalRoute } from "../../navigation";
+
+export interface PendingReviewsProps {
+  approvals: HumanApprovalRequest[] | undefined;
+  loading?: boolean;
+  error?: ApiError;
+  onRetry?: () => void;
+  origin?: DataOrigin;
+  limit?: number;
+}
+
+/** Pending HumanApprovalRequests, each linking to the page that owns the approval. */
+export function PendingReviews({ approvals, loading, error, onRetry, origin, limit = 5 }: PendingReviewsProps) {
+  const t = useTranslations("platform");
+  const list = approvals ?? [];
+
+  let body: React.ReactNode;
+  if (loading) body = <Skeleton variant="text" count={3} />;
+  else if (error && !approvals) body = <ErrorState {...errorStateProps(error, onRetry)} />;
+  else if (list.length === 0) body = <p className="py-4 text-sm text-muted">{t("dashboard.reviews.empty")}</p>;
+  else {
+    body = (
+      <ul className="flex flex-col divide-y divide-border">
+        {list.slice(0, limit).map((a) => (
+          <li key={a.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="font-medium" dir="auto">{a.title}</span>
+              <span className="line-clamp-2 text-sm text-muted" dir="auto">{a.question}</span>
+              <span className="text-xs text-muted">{t(`agents.${a.agent}`)}</span>
+            </div>
+            <Button asChild variant="secondary" size="sm">
+              <Link href={approvalRoute(a)} aria-label={t("dashboard.reviews.openNamed", { title: a.title })}>
+                {t("dashboard.reviews.open")}
+                <ArrowRight aria-hidden className="rtl:-scale-x-100" />
+              </Link>
+            </Button>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  return (
+    <section aria-labelledby="dash-reviews" className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4">
+      <div className="flex items-center gap-2">
+        <h2 id="dash-reviews" className="text-lg font-semibold">{t("dashboard.reviews.title")}</h2>
+        {origin && <AiBadge origin={origin} />}
+      </div>
+      {body}
+    </section>
+  );
+}

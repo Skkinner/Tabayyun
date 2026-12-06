@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/landing/Footer.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.7 Landing page (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.7 (Sun 6 Dec)
  *
  * Purpose: Footer — Footer with language switch and project credits. Used on / (Landing page).
  *
@@ -73,3 +72,44 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import { useTranslations } from "next-intl";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
+import { cn } from "@/lib/utils";
+import { landingSectionIds, landingSectionOrder } from "./sections";
+
+export interface FooterProps {
+  className?: string;
+}
+
+/** Footer: tagline, credits, prototype disclaimer, section links and the language switch. */
+export function Footer({ className }: FooterProps) {
+  const t = useTranslations("platform");
+
+  return (
+    <footer className={cn("border-t border-border bg-surface", className)}>
+      <div className="mx-auto grid max-w-content gap-8 px-4 py-10 tablet:grid-cols-[2fr_1fr_auto] tablet:px-6">
+        <div className="flex flex-col gap-2">
+          <p className="font-display text-lg font-extrabold text-primary [&:lang(ar)]:font-arabic">{t("app.name")}</p>
+          <p className="text-sm">{t("landing.footer.tagline")}</p>
+          <p className="text-sm text-muted">{t("landing.footer.credits")}</p>
+          <p className="text-xs text-muted">{t("landing.footer.prototype")}</p>
+        </div>
+        <nav aria-label={t("landing.footer.sections")}>
+          <ul className="flex flex-col gap-2 text-sm">
+            {landingSectionOrder.map((key) => (
+              <li key={key}>
+                <a href={`#${landingSectionIds[key]}`} className="rounded-sm text-muted hover:text-text">
+                  {t(`landing.nav.${key}`)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <LanguageSwitch />
+        </div>
+      </div>
+    </footer>
+  );
+}

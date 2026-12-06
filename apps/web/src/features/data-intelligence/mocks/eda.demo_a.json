@@ -1,0 +1,77 @@
+{
+  "missingByColumn": {
+    "visit_date": 10,
+    "region": 0,
+    "hospital": 10,
+    "shift": 10,
+    "er_visits": 0,
+    "admitted": 144,
+    "staff_on_shift": 134,
+    "supervisor_name": 10,
+    "supervisor_mobile": 10
+  },
+  "numbers": {
+    "er_visits": {
+      "count": 3412.0,
+      "mean": 1044.24,
+      "std": 13527.8,
+      "min": 7.0,
+      "25%": 90.0,
+      "50%": 255.0,
+      "75%": 758.0,
+      "max": 500297.0
+    },
+    "admitted": {
+      "count": 3268.0,
+      "mean": 126.86,
+      "std": 1654.9,
+      "min": 0.0,
+      "25%": 10.0,
+      "50%": 30.0,
+      "75%": 89.0,
+      "max": 60223.0
+    },
+    "staff_on_shift": {
+      "count": 3278.0,
+      "mean": 48.2,
+      "std": 596.93,
+      "min": 0.0,
+      "25%": 7.0,
+      "50%": 13.0,
+      "75%": 32.0,
+      "max": 21241.0
+    }
+  },
+  "categories": {
+    "region": {
+      "Makkah": 1590,
+      "Madinah": 553,
+      "مكه المكرمه": 214,
+      "Mecca": 205,
+      "مكة المكرمة": 185,
+      "Makka": 180,
+      "مكة": 175,
+      "المدينه المنوره": 79,
+      "Medina": 79,
+      "المدينة المنورة": 77
+    },
+    "hospital": {
+      "Hera General Hospital": 125,
+      "Miqat Hospital": 124,
+      "Al Ansar Hospital": 123,
+      "Mina Al Shamali Hospital": 122,
+      "Ajyad Emergency Hospital": 120,
+      "King Abdulaziz Hospital": 120,
+      "East Arafat Hospital": 119,
+      "Mina Emergency Hospital Al Jisr": 113,
+      "Ohud Hospital": 113,
+      "Al Noor Specialist Hospital": 112
+    },
+    "shift": {
+      "night": 1136,
+      "morning": 1135,
+      "evening": 1131,
+      "": 10
+    }
+  }
+}

@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/settings/ResetLocalData.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.6 Settings page (P0, 0.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.6 (Sat 5 Dec)
  *
  * Purpose: ResetLocalData — Reset local preferences / demo data with ConfirmDialog. Used on
  *   /settings (Settings).
@@ -72,3 +71,71 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { RotateCcw } from "lucide-react";
+import { toast } from "sonner";
+import { sidebarCollapsedKey } from "@/components/layout/AppShell";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { Button } from "@/components/ui/button";
+import { localeCookie } from "@/i18n/config";
+import { clearAgentEvents } from "@/lib/agent-events";
+import { resetMockProjectRepository } from "@/lib/project-repository";
+import { setThemePreference } from "@/lib/theme";
+import { usePreferencesStore } from "../../store/preferences.store";
+
+/**
+ * Clears everything this browser keeps: language and theme cookies, sidebar and view choices, and
+ * the MOCK-mode demo data (seeded projects, simulated agent events). Server data is never touched;
+ * projects are deleted from /projects.
+ */
+export function resetLocalData(): void {
+  document.cookie = `${localeCookie}=; path=/; max-age=0; samesite=lax`;
+  setThemePreference("system");
+  try {
+    window.localStorage.removeItem(sidebarCollapsedKey);
+  } catch {
+    // Storage blocked: nothing was saved there.
+  }
+  usePreferencesStore.getState().reset();
+  usePreferencesStore.persist.clearStorage();
+  resetMockProjectRepository();
+  clearAgentEvents();
+}
+
+export interface ResetLocalDataProps {
+  /** Injected in tests. */
+  onReset?: () => void;
+}
+
+/** "Reset local data" with a confirmation that says server data is kept. */
+export function ResetLocalData({ onReset = resetLocalData }: ResetLocalDataProps) {
+  const t = useTranslations("platform.settings.localData");
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        <RotateCcw aria-hidden />
+        {t("button")}
+      </Button>
+      <ConfirmDialog
+        variant="reset"
+        open={open}
+        onOpenChange={setOpen}
+        title={t("confirmTitle")}
+        description={t("confirmDescription")}
+        onConfirm={() => {
+          onReset();
+          toast.success(t("done"));
+          router.refresh(); // re-render in the default language
+        }}
+      />
+    </>
+  );
+}

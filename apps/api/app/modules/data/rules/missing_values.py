@@ -1,65 +1,54 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/rules/missing_values.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.2.1 Saudi data rules library (Python) (P0, 7 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Wed 2 Dec 2026 (Days 1–2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Text-as-missing detection ("-", "N/A", "لا يوجد", empty strings) and the ambiguous-zero
-#   question (does 0 mean zero or missing?). Part of the Saudi data rules library: pure functions
-#   that return changes (row, column, before, after, rule id) and never mutate their input.
-#
-# Responsibilities:
-#   - Convert known missing tokens to null.
-#   - Flag zeros in count columns as ambiguous → approval request.
-#
-# Implementation Steps:
-#   1. Define the detection function (returns matches with row/column).
-#   2. Define the conversion/normalization function returning Change records.
-#   3. Register the rule id in registry.py.
-#   4. Write unit tests including Arabic text (counts toward the ≥ 40 test target).
-#
-# Required Technologies:
-#   - pandas
-#
-# Expected Interfaces:
-#   - text_to_null(df, column) -> list[Change]
-#   - ambiguous_zeros(df, column) -> list[int]
-#
-# Dependencies:
-#   - None beyond the shared contracts.
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - A real zero (no visits) vs missing — never decided automatically.
-#
-# AI / ML Design Notes:
-#   - Agent / model purpose: Deterministic Python — no LLM is used in profiling, cleaning or
-#     matching (section 13.3), which keeps results testable.
-#   - Privacy and security: Runs locally; no data leaves the server.
-#
-# Acceptance Criteria:
-#   - [WBS 3.2.1] ≥ 40 unit tests; each rule returns changes with row, column, before, after, rule
-#     id; never mutates input.
-#
-# Testing Instructions:
-#   - [WBS 3.2.1] pytest (≥ 40 cases incl. Arabic).
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""Rule text_to_null (WBS 3.2.1 · Member 3).
+
+Text that means "no value" → empty (null):
+  "-", "--", "—", "N/A", "NA", "null", "None", "لا يوجد", "غير متوفر", "غير متاح", "لا ينطبق", "؟"
+The ambiguous zero is NEVER decided here. In a count column, 0 can be a real zero (no visits) or
+a missing value written as 0 (the 1441H season in the real MOH files is all zeros: COVID year, or
+not recorded?). `ambiguous_zeros` only lists the rows, and the cleaning step asks the user.
+"""
+from __future__ import annotations
+
+import pandas as pd
+
+from .arabic_normalization import normalize_arabic
+from .digits import parse_number
+from .types import Change, Finding, RuleResult, is_blank
+
+RULE_ID = "text_to_null"
+
+MISSING_TOKENS = {
+    "-", "--", "---", "—", "–", "_", ".", "?", "؟", "n/a", "na", "n.a", "n.a.", "null", "none", "nil", "nan",
+    "لا يوجد", "لايوجد", "غير متوفر", "غير متاح", "لا ينطبق", "غير معروف", "بدون", "لا شيء",
+}
+_KEYS = {normalize_arabic(t) for t in MISSING_TOKENS}
+
+
+def is_missing_token(value: object) -> bool:
+    """True for text that stands for a missing value. Real blanks are already missing: False."""
+    if not isinstance(value, str) or value.strip() == "":
+        return False
+    return normalize_arabic(value) in _KEYS
+
+
+def text_to_null(df: pd.DataFrame, column: str) -> list[Change]:
+    """Changes (token → None) for every missing-value token. `df` is not modified."""
+    return [Change(int(i), column, str(v), None, RULE_ID) for i, v in df[column].items() if is_missing_token(v)]
+
+
+def ambiguous_zeros(df: pd.DataFrame, column: str) -> list[int]:
+    """Rows where the value is 0 ("0", "٠", 0, 0.0). The user decides: zero or missing."""
+    rows = []
+    for i, v in df[column].items():
+        if is_blank(v):
+            continue
+        n = parse_number(v)
+        if n is not None and n == 0:
+            rows.append(int(i))
+    return rows
+
+
+def check_missing(df: pd.DataFrame, column: str) -> RuleResult:
+    result = RuleResult(changes=text_to_null(df, column))
+    for i in ambiguous_zeros(df, column):
+        result.findings.append(Finding(i, column, str(df.at[i, column]), "ambiguous_zero"))
+    return result
