@@ -42,8 +42,12 @@ export function resetMockCleaning(): void {
 const INTEGRATION = integration as unknown as IntegrationResult;
 let matchState: DatasetMatch[] = INTEGRATION.matches;
 
+/** Pairs the user skipped ("left|right"): kept until undone, like the API session (3.5.2). */
+const skippedPairs = new Set<string>();
+
 export function resetMockIntegration(): void {
   matchState = INTEGRATION.matches;
+  skippedPairs.clear();
 }
 
 function integrationView(): IntegrationResult {
@@ -122,12 +126,15 @@ export const dataMock: DataService = {
     return ok(cleaningView(datasetId));
   },
 
-  integrate(_projectId, leftDatasetId, rightDatasetId, skip = false, columns?: ColumnPair) {
+  integrate(_projectId, leftDatasetId, rightDatasetId, skip = false, columns?: ColumnPair, resume = false) {
     const base = integrationView();
     if (!skip && (leftDatasetId !== base.leftDatasetId || rightDatasetId !== base.rightDatasetId)) {
       return notFound(`integration of ${leftDatasetId} with ${rightDatasetId}`);
     }
-    if (skip) {
+    const pair = `${leftDatasetId}|${rightDatasetId}`;
+    if (skip) skippedPairs.add(pair);
+    else if (resume || columns) skippedPairs.delete(pair);
+    if (skippedPairs.has(pair)) {
       return ok({ ...base, leftDatasetId, rightDatasetId, matches: [], matchedCount: 0, unmatchedCount: 0, skipped: true, mergedPreview: [] });
     }
     if (!columns || columns.left === INTEGRATION.joinKeys[0]?.left) {

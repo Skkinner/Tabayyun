@@ -33,20 +33,25 @@ export interface DataService {
   listDatasets(projectId: string): Promise<ApiResponse<Dataset[]>>;
   /** onProgress: 0–100 while the file is sent (API mode reports real progress). */
   uploadDataset(projectId: string, file: File, onProgress?: (percent: number) => void): Promise<ApiResponse<Dataset>>;
-  getQuality(datasetId: string): Promise<ApiResponse<QualityReport>>;
+  /** projectId: the project whose activity drawer shows the Profiling Agent events. */
+  getQuality(datasetId: string, projectId?: string): Promise<ApiResponse<QualityReport>>;
   getEda(datasetId: string): Promise<ApiResponse<EdaStats>>;
   /** Downloadable HTML report (3.2.2). */
   reportUrl(datasetId: string): string;
   /** Cleaning sessions are per project: pass projectId so two projects never share decisions. */
   getCleaning(datasetId: string, projectId?: string): Promise<ApiResponse<CleaningResult>>;
   decide(datasetId: string, decisions: CleaningDecisionInput[], projectId?: string): Promise<ApiResponse<CleaningResult>>;
-  /** columns: column mapping; omitted → the pair the matcher suggests. */
+  /**
+   * columns: column mapping; omitted → the pair the matcher suggests. A Skip is kept (a reload still
+   * answers skipped) until resume is true or columns are picked.
+   */
   integrate(
     projectId: string,
     leftDatasetId: string,
     rightDatasetId: string,
     skip?: boolean,
     columns?: ColumnPair,
+    resume?: boolean,
   ): Promise<ApiResponse<IntegrationResult>>;
   /** accepted / rejected for matches that need review (module endpoint, 3.5.2). */
   decideMatches(projectId: string, leftDatasetId: string, rightDatasetId: string, decisions: MatchDecisionInput[]): Promise<ApiResponse<IntegrationResult>>;

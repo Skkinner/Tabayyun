@@ -34,7 +34,7 @@ export default function QualityPage({
   const { dataset } = use(searchParams);
   const datasetId = dataset || DEFAULT_DATASET;
   const t = useTranslations("data.quality");
-  const state = useQuality(datasetId);
+  const state = useQuality(datasetId, id);
   const [column, setColumn] = useState<string | null>(null);
 
   const actions = (

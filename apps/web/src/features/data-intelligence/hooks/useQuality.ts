@@ -12,7 +12,7 @@ export type QualityState =
   | { status: "error"; code: string }
   | { status: "ready"; report: QualityReport; eda: EdaStats | null; bench: BenchResults | null };
 
-export function useQuality(datasetId: string): QualityState & { reload: () => void } {
+export function useQuality(datasetId: string, projectId?: string): QualityState & { reload: () => void } {
   const [state, setState] = useState<QualityState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
@@ -20,7 +20,7 @@ export function useQuality(datasetId: string): QualityState & { reload: () => vo
     let alive = true;
     setState({ status: "loading" });
     const service = getDataService();
-    Promise.all([service.getQuality(datasetId), service.getEda(datasetId), service.getBenchResults()]).then(([q, e, b]) => {
+    Promise.all([service.getQuality(datasetId, projectId), service.getEda(datasetId), service.getBenchResults()]).then(([q, e, b]) => {
       if (!alive) return;
       if (!q.ok) setState({ status: "error", code: q.error.code });
       else setState({ status: "ready", report: q.data, eda: e.ok ? e.data : null, bench: b.ok ? b.data : null });
@@ -28,6 +28,6 @@ export function useQuality(datasetId: string): QualityState & { reload: () => vo
     return () => {
       alive = false;
     };
-  }, [datasetId, attempt]);
+  }, [datasetId, projectId, attempt]);
   return { ...state, reload };
 }

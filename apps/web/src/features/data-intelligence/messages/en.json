@@ -283,7 +283,8 @@
     "mappingWarning": "Matching again with other columns clears the decisions you made.",
     "unmatchedNote": "These values found no record in the reference list. If most values land here, try another column mapping.",
     "bestScore": "best score",
-    "mappingInvalid": "These columns cannot be linked (a column is missing or holds personal data). Try again to go back to the suggested columns."
+    "mappingInvalid": "These columns cannot be linked (a column is missing or holds personal data). Try again to go back to the suggested columns.",
+    "undoSkip": "Link the files after all"
   },
   "bench": {
     "title": "Benchmark: how well the pipeline finds and fixes Saudi errors",

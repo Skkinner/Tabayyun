@@ -80,6 +80,25 @@ describe("skip", () => {
     expect(r.matches).toEqual([]);
     expect(canContinue(r)).toBe(true);
   });
+
+  it("stays skipped after a reload, and undoing it brings the matches and decisions back", async () => {
+    const before = await run();
+    const review = groupMatches(before.matches).review[0];
+    if (!review) throw new Error("expected a match to decide");
+    await dataMock.decideMatches(P, er.id, hospitals.id, [{ matchId: review.id, decision: "accepted" }]);
+    await run(true);
+    expect((await run()).skipped).toBe(true); // a reload keeps the skip
+    const back = await dataMock.integrate(P, er.id, hospitals.id, false, undefined, true);
+    if (!back.ok) throw new Error(back.error.code);
+    expect(back.data.skipped).toBe(false);
+    expect(back.data.matches.find((m) => m.id === review.id)?.status).toBe("accepted");
+  });
+
+  it("picking columns is also a way back", async () => {
+    await run(true);
+    const res = await dataMock.integrate(P, er.id, hospitals.id, false, { left: "hospital", right: "name_ar" });
+    expect(res.ok && res.data.skipped).toBe(false);
+  });
 });
 
 describe("keys and preview", () => {

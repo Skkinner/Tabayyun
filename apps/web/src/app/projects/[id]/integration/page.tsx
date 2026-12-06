@@ -39,7 +39,7 @@ export default function IntegrationPage({
   const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [left, setLeft] = useState(dataset || DEFAULT_LEFT);
   const [right, setRight] = useState(DEFAULT_RIGHT);
-  const { state, decide, mapColumns, skip, retry } = useIntegration(id, left, right);
+  const { state, decide, mapColumns, undoSkip, skip, retry } = useIntegration(id, left, right);
 
   useEffect(() => {
     let alive = true;
@@ -130,7 +130,14 @@ export default function IntegrationPage({
           </div>
         )}
 
-        {ready && ready.result.skipped && <p className="rounded-lg border p-4 text-sm">{t("skipped")}</p>}
+        {ready && ready.result.skipped && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 text-sm">
+            <p>{t("skipped")}</p>
+            <button type="button" onClick={undoSkip} className="rounded-md border px-3 py-1.5 font-medium">
+              {t("undoSkip")}
+            </button>
+          </div>
+        )}
 
         {ready && !ready.result.skipped && (() => {
           const c = counts(ready.result.matches);

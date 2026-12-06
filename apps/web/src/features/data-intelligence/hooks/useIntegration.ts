@@ -19,14 +19,14 @@ export function useIntegration(projectId: string, left: string, right: string) {
   const latest = useRef(0);
 
   const run = useCallback(
-    async (skip = false, columns?: ColumnPair) => {
+    async (skip = false, columns?: ColumnPair, resume = false) => {
       const request = ++latest.current;
       if (!left || !right || left === right) {
         setState({ status: "idle" });
         return;
       }
       setState({ status: "loading" });
-      const res = await getDataService().integrate(projectId, left, right, skip, columns);
+      const res = await getDataService().integrate(projectId, left, right, skip, columns, resume);
       if (request !== latest.current) return;
       setState(res.ok ? { status: "ready", result: res.data, saving: false } : { status: "error", code: res.error.code });
     },
@@ -55,5 +55,8 @@ export function useIntegration(projectId: string, left: string, right: string) {
   /** Column mapping: match again on another column pair (earlier decisions are dropped). */
   const mapColumns = useCallback((columns: ColumnPair) => run(false, columns), [run]);
 
-  return { state, decide, mapColumns, skip: () => run(true), retry: () => run(false) };
+  /** The way back from Skip: match again with the same columns; earlier decisions are kept. */
+  const undoSkip = useCallback(() => run(false, undefined, true), [run]);
+
+  return { state, decide, mapColumns, undoSkip, skip: () => run(true), retry: () => run(false) };
 }

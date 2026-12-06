@@ -27,7 +27,8 @@ export const dataApi: DataService = {
     });
   },
 
-  getQuality: (datasetId) => apiFetch<QualityReport>(`${API}/datasets/${datasetId}/quality`),
+  getQuality: (datasetId, projectId) =>
+    apiFetch<QualityReport>(withProject(`${API}/datasets/${datasetId}/quality`, projectId)),
   getEda: (datasetId) => apiFetch<EdaStats>(`${API}/datasets/${datasetId}/quality/eda`),
   reportUrl: (datasetId) => apiUrl(`${API}/datasets/${datasetId}/quality/report`),
   getCleaning: (datasetId, projectId) =>
@@ -37,10 +38,16 @@ export const dataApi: DataService = {
       method: "POST",
       json: decisions,
     }),
-  integrate: (projectId, leftDatasetId, rightDatasetId, skip = false, columns) =>
+  integrate: (projectId, leftDatasetId, rightDatasetId, skip = false, columns, resume = false) =>
     apiFetch<IntegrationResult>(`${API}/projects/${projectId}/integration`, {
       method: "POST",
-      json: { leftDatasetId, rightDatasetId, skip, ...(columns ? { leftColumn: columns.left, rightColumn: columns.right } : {}) },
+      json: {
+        leftDatasetId,
+        rightDatasetId,
+        skip,
+        ...(columns ? { leftColumn: columns.left, rightColumn: columns.right } : {}),
+        ...(resume ? { resume: true } : {}),
+      },
     }),
   decideMatches: (projectId, leftDatasetId, rightDatasetId, decisions) =>
     apiFetch<IntegrationResult>(`${API}/projects/${projectId}/integration/decisions`, {
