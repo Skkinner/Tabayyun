@@ -12,9 +12,19 @@ export function resolveTheme(value: unknown): ThemePreference {
     : "system";
 }
 
+/** Fired on window when the theme changes, so every theme control shows the same choice. */
+export const themeChangeEvent = "talia-theme-change";
+
 /** Browser only: persist the choice and apply it without a reload. */
 export function setThemePreference(theme: ThemePreference): void {
   document.cookie = `${themeCookie}=${theme}; path=/; max-age=31536000; samesite=lax`;
   if (theme === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = theme;
+  window.dispatchEvent(new CustomEvent<ThemePreference>(themeChangeEvent, { detail: theme }));
+}
+
+/** Browser only: the saved choice ("system" when none). */
+export function readThemePreference(): ThemePreference {
+  const match = document.cookie.split("; ").find((c) => c.startsWith(`${themeCookie}=`));
+  return resolveTheme(match?.split("=")[1]);
 }

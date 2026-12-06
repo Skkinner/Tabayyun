@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/landing/SaudiDataSection.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.7 Landing page (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.7 (Sun 6 Dec)
  *
  * Purpose: SaudiDataSection — Table of Saudi data rules (Hijri/Gregorian, Arabic-Indic digits,
  *   region spellings, total rows, Arabic letter variants, PII masking). Used on / (Landing page).
@@ -76,3 +75,115 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+import { landingHeading, landingSection, landingSectionIds } from "./sections";
+
+export interface SaudiDataSectionProps {
+  className?: string;
+}
+
+/** A quoted source value; Arabic ones carry lang="ar" so they get the Arabic font and are read correctly. */
+interface SampleValue {
+  value: string;
+  lang?: "ar";
+}
+
+/** Example values quote source data, so they keep their original script and digits. */
+interface SaudiRule {
+  key: "hijri" | "digits" | "regions" | "totals" | "letters" | "pii";
+  before: SampleValue[];
+  after: SampleValue[];
+  /** Translated outcome shown under (or instead of) the example values. */
+  note?: boolean;
+}
+
+const arabic = (value: string): SampleValue => ({ value, lang: "ar" });
+const plain = (value: string): SampleValue => ({ value });
+
+export const saudiRules: SaudiRule[] = [
+  { key: "hijri", before: [plain("1445/12/09")], after: [plain("2024-06-15")] },
+  { key: "digits", before: [arabic("١٣٠٢")], after: [plain("1302")] },
+  { key: "regions", before: [arabic("مكه"), plain("Mecca"), plain("Makka")], after: [arabic("مكة المكرمة")] },
+  { key: "totals", before: [arabic("المجموع")], after: [], note: true },
+  { key: "letters", before: [arabic("مستشفي الولاده")], after: [arabic("مستشفى الولادة")] },
+  {
+    key: "pii",
+    before: [plain("1023456789"), plain("+966 55 123 4567")],
+    after: [plain("10••••••89"), plain("+966 55 ••• ••67")],
+    note: true,
+  },
+];
+
+function Samples({ values }: { values: SampleValue[] }) {
+  if (values.length === 0) return null;
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      {values.map(({ value, lang }) => (
+        <span
+          key={value}
+          dir={lang === "ar" ? "rtl" : "ltr"}
+          lang={lang}
+          className="inline-block rounded-sm bg-accent px-2 py-0.5 text-sm font-medium text-accent-foreground [&:lang(ar)]:font-arabic"
+        >
+          {value}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Table of Saudi data rules: Hijri dates, digits, regions, total rows, letter variants, PII. */
+export function SaudiDataSection({ className }: SaudiDataSectionProps) {
+  const t = useTranslations("platform.landing.saudiData");
+
+  return (
+    <section
+      id={landingSectionIds.saudiData}
+      aria-labelledby="landing-saudi"
+      className={cn(landingSection, "py-16", className)}
+    >
+      <h2 id="landing-saudi" className={cn(landingHeading, "text-3xl")}>
+        {t("title")}
+      </h2>
+      <p className="mt-2 max-w-3xl text-muted">{t("lead")}</p>
+      <p className="mt-2 text-xs text-muted tablet:hidden">{t("scrollHint")}</p>
+      <div
+        role="region"
+        aria-labelledby="saudi-rules-caption"
+        tabIndex={0}
+        className="mt-6 overflow-x-auto rounded-md border border-border bg-surface"
+      >
+        <table className="w-full min-w-[560px] border-collapse text-start text-sm">
+          <caption id="saudi-rules-caption" className="sr-only">
+            {t("tableCaption")}
+          </caption>
+          <thead className="bg-background text-muted">
+            <tr>
+              <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.rule")}</th>
+              <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.before")}</th>
+              <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.after")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {saudiRules.map((rule) => (
+              <tr key={rule.key} className="border-t border-border align-top">
+                <th scope="row" className="px-4 py-3 text-start font-medium">{t(`rules.${rule.key}`)}</th>
+                <td className="px-4 py-3">
+                  <Samples values={rule.before} />
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex flex-col items-start gap-1">
+                    <Samples values={rule.after} />
+                    {rule.note && <span className="text-muted">{t(`after.${rule.key as "totals" | "pii"}`)}</span>}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

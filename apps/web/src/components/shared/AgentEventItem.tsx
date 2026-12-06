@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/shared/AgentEventItem.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.5 Agent activity drawer (live SSE) (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.5 (Sat 5 Dec)
  *
  * Purpose: AgentEventItem: One AgentEvent row in the drawer: agent UI name (Discovery, Profiling,
  *   Cleaning, Matching, Feasibility, Reporting, Workflow Analysis, Automation Agent), action,
@@ -74,3 +73,108 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import type { AgentEvent } from "@/contracts/agents";
+import { useFormat } from "@/lib/format";
+import { approvalRoute } from "@/lib/routes";
+import { cn } from "@/lib/utils";
+import { AiBadge } from "./AiBadge";
+import { ProgressBar } from "./ProgressBar";
+import { StatusBadge, type StatusVariant } from "./StatusBadge";
+
+const statusVariant: Record<AgentEvent["status"], StatusVariant> = {
+  queued: "neutral",
+  running: "info",
+  succeeded: "success",
+  warning: "warning",
+  failed: "error",
+  awaiting_approval: "warning",
+};
+
+export interface AgentEventItemProps {
+  event: AgentEvent;
+  /** Hide the agent name (e.g. when the list is already filtered to one agent). */
+  hideAgent?: boolean;
+  /** Called when a link inside the item is followed (the drawer closes itself). */
+  onNavigate?: () => void;
+  className?: string;
+}
+
+/**
+ * One observable agent action: agent, action, status, time, progress, artifact link, approval link
+ * and the Simulated label. Only the event's action and message are shown — never model reasoning.
+ */
+export function AgentEventItem({ event, hideAgent, onNavigate, className }: AgentEventItemProps) {
+  const t = useTranslations("platform");
+  const format = useFormat();
+  const failed = event.status === "failed";
+  const warning = event.status === "warning";
+  const showProgress = (event.status === "running" || event.status === "queued") && typeof event.progress === "number";
+
+  return (
+    <article
+      aria-label={`${t(`agents.${event.agent}`)}: ${event.action}`}
+      className={cn(
+        "flex flex-col gap-1.5 border-s-2 ps-3",
+        failed ? "border-error" : warning || event.status === "awaiting_approval" ? "border-warning" : "border-transparent",
+        className,
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span className="min-w-0 text-sm font-medium" dir="auto">
+          {event.action}
+        </span>
+        <StatusBadge variant={statusVariant[event.status]} className="shrink-0">
+          {t(`eventStatus.${event.status}`)}
+        </StatusBadge>
+      </div>
+
+      {event.message && (
+        <p className={cn("text-sm", failed ? "text-error" : warning ? "text-warning" : "text-muted")} dir="auto">
+          {event.message}
+        </p>
+      )}
+
+      {showProgress && <ProgressBar value={event.progress} showValue label={event.action} />}
+
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+        {!hideAgent && <span>{t(`agents.${event.agent}`)}</span>}
+        {!hideAgent && <span aria-hidden>·</span>}
+        <time dateTime={event.at} title={format.date(event.at, { dateStyle: "medium", timeStyle: "short" })}>
+          {format.relative(event.at)}
+        </time>
+        {event.simulated && <AiBadge origin="simulated" />}
+      </div>
+
+      {(event.artifact || event.status === "awaiting_approval") && (
+        <div className="flex flex-wrap gap-3 text-sm">
+          {event.artifact && (
+            <Link
+              href={event.artifact.href}
+              onClick={onNavigate}
+              className="inline-flex items-center gap-1 rounded-sm text-primary underline-offset-4 hover:underline"
+            >
+              <ExternalLink aria-hidden className="size-3.5" />
+              <span dir="auto">{event.artifact.label}</span>
+            </Link>
+          )}
+          {event.status === "awaiting_approval" && (
+            <Link
+              href={approvalRoute(event)}
+              onClick={onNavigate}
+              className="inline-flex items-center gap-1 rounded-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {t("activity.openApproval")}
+              <ArrowRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
+            </Link>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}

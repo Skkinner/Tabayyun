@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/landing/FeatureBlocks.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.7 Landing page (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.7 (Sun 6 Dec)
  *
  * Purpose: FeatureBlocks — Cards for the two capabilities (AI Project Discovery, Watch Me Work)
  *   and Saudi data rules. Used on / (Landing page).
@@ -75,3 +74,67 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import { useTranslations } from "next-intl";
+import { Check, Compass, MonitorPlay, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { landingHeading, landingSection, landingSectionIds } from "./sections";
+
+export interface FeatureBlocksProps {
+  className?: string;
+}
+
+interface Capability {
+  key: "discovery" | "watchMeWork";
+  icon: LucideIcon;
+  points: string[];
+}
+
+const capabilities: Capability[] = [
+  { key: "discovery", icon: Compass, points: ["interview", "data", "feasibility", "report"] },
+  { key: "watchMeWork", icon: MonitorPlay, points: ["record", "analyze", "script", "approve"] },
+];
+
+/** Cards for the two capabilities: AI Project Discovery and Watch Me Work. */
+export function FeatureBlocks({ className }: FeatureBlocksProps) {
+  const t = useTranslations("platform.landing.capabilities");
+
+  return (
+    <section
+      id={landingSectionIds.capabilities}
+      aria-labelledby="landing-capabilities"
+      className={cn(landingSection, "py-16", className)}
+    >
+      <h2 id="landing-capabilities" className={cn(landingHeading, "text-3xl")}>
+        {t("title")}
+      </h2>
+      <div className="mt-8 grid gap-6 laptop:grid-cols-2">
+        {capabilities.map(({ key, icon: Icon, points }) => (
+          <article
+            key={key}
+            aria-labelledby={`capability-${key}`}
+            className="flex flex-col gap-4 rounded-md border border-border bg-surface p-6"
+          >
+            <span className="flex size-11 items-center justify-center rounded-md bg-accent text-accent-foreground">
+              <Icon aria-hidden className="size-6" />
+            </span>
+            <div>
+              <h3 id={`capability-${key}`} className="text-xl font-semibold">
+                {t(`${key}.title`)}
+              </h3>
+              <p className="mt-1 text-muted">{t(`${key}.body`)}</p>
+            </div>
+            <ul className="flex flex-col gap-3">
+              {points.map((point) => (
+                <li key={point} className="flex items-start gap-3 text-sm">
+                  <Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" />
+                  <span>{t(`${key}.points.${point}`)}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}

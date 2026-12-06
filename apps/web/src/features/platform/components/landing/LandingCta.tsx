@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/landing/LandingCta.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.7 Landing page (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.7 (Sun 6 Dec)
  *
  * Purpose: LandingCta — Closing call to action: Enter Workspace → /dashboard. Used on / (Landing
  *   page).
@@ -74,3 +73,38 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { landingHeading, landingSection } from "./sections";
+
+export interface LandingCtaProps {
+  className?: string;
+}
+
+/** Closing call to action: Enter workspace → /dashboard. */
+export function LandingCta({ className }: LandingCtaProps) {
+  const t = useTranslations("platform.landing");
+
+  return (
+    <section aria-labelledby="landing-cta" className={cn(landingSection, "pb-16", className)}>
+      <div className="flex flex-col items-start gap-6 rounded-lg bg-accent p-8 text-accent-foreground tablet:flex-row tablet:items-center tablet:justify-between tablet:p-10">
+        <div className="max-w-2xl">
+          <h2 id="landing-cta" className={cn(landingHeading, "text-3xl")}>
+            {t("cta.title")}
+          </h2>
+          <p className="mt-2">{t("cta.body")}</p>
+        </div>
+        <Button asChild size="lg">
+          <Link href="/dashboard">
+            {t("enterWorkspace")}
+            <ArrowRight aria-hidden className="rtl:-scale-x-100" />
+          </Link>
+        </Button>
+      </div>
+    </section>
+  );
+}
