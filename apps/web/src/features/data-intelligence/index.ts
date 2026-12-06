@@ -22,6 +22,7 @@ export { RelationshipDiagram } from "./components/integration/RelationshipDiagra
 export { SourcePicker } from "./components/integration/SourcePicker";
 export { canContinue, counts, groupMatches, suggestKeys } from "./components/integration/integration-utils";
 export { BarList } from "./components/quality/BarList";
+export { BenchTable } from "./components/quality/BenchTable";
 export { DimensionBars } from "./components/quality/DimensionBars";
 export { IssueTable } from "./components/quality/IssueTable";
 export { KpiGrid } from "./components/quality/KpiGrid";

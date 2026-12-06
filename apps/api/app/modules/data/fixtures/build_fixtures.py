@@ -90,6 +90,19 @@ def integration_fixture(raw: pd.DataFrame, directory: pd.DataFrame) -> dict:
     return data
 
 
+BENCH_RESULTS = Path(__file__).resolve().parents[4] / "bench" / "results.json"
+
+
+def bench_fixture() -> dict:
+    """bench/results.json without the per-seed detail, or "not_run" before `python -m bench.cli`."""
+    if not BENCH_RESULTS.exists():
+        return {"status": "not_run", "seed": 1445, "note": "Run: python -m bench.cli", "rows": [],
+                "baselines": ["no_rules", "ydata_alerts"], "origin": SIM}
+    data = json.loads(BENCH_RESULTS.read_text(encoding="utf-8"))
+    data.pop("perSeed", None)
+    return data
+
+
 def build() -> dict[str, object]:
     raw, errors = read("er_visits_raw.csv"), read("er_visits_errors.csv")
     directory, hajj, staff = read("hospital_directory.csv"), read("hajj_stats.csv"), read("staff_shifts.csv")
@@ -129,8 +142,7 @@ def build() -> dict[str, object]:
     # ---------------- integration: the real matching service (3.5.1), review matches undecided
     integration = integration_fixture(raw_numbered, directory)
 
-    bench = {"status": "not_run", "seed": 1445, "note": "Filled by bench/cli.py in WBS 3.6.1.",
-             "rows": [], "baselines": ["no_rules", "ydata_alerts"], "origin": SIM}
+    bench = bench_fixture()
     summary = {"projectId": PROJECT, "qualityScore": score, "rows": rows,
                "issues": [{"type": i["type"], "affectedRows": i["affectedRows"]} for i in issues],
                "operationsPending": len(cleaning["operations"]), "matchedCount": integration["matchedCount"], "origin": SIM}

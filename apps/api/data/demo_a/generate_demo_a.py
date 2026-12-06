@@ -130,8 +130,10 @@ def arabic_variant(s: str, rng: random.Random) -> str:
     return out if out != s else s.replace("ة", "ه") if "ة" in s else s + " "
 
 
-def main() -> None:
-    rng = random.Random(SEED)
+def main(seed: int = SEED, out: Path = OUT) -> None:
+    """Write the Demo A files to `out`. The benchmark (3.6.1) calls this with other seeds."""
+    rng = random.Random(seed)
+    out.mkdir(parents=True, exist_ok=True)
     directory = build_directory(rng)
     er_hospitals = directory[:12] + directory[16:20]  # 12 Makkah + 4 Madinah hospitals report ER visits
 
@@ -165,7 +167,7 @@ def main() -> None:
                     })
 
     # ---------- staff_shifts.csv (clean, from base) ----------
-    with open(OUT / "staff_shifts.csv", "w", newline="", encoding="utf-8") as f:
+    with open(out / "staff_shifts.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["hospital_id", "date", "shift", "staff_count"])
         for r in base:
@@ -302,14 +304,14 @@ def main() -> None:
         raw_out.append(raw)
         clean_out.append(clean)
 
-    write_csv("er_visits_raw.csv", raw_cols, raw_out)
-    write_csv("er_visits_clean.csv", clean_cols, clean_out)
-    write_csv("er_visits_errors.csv", ["row_id", "column", "error_type", "raw_value", "clean_value"], errors)
-    write_csv("er_visits_model_ready.csv", clean_cols[2:], [r[2:] for r in clean_out if r[1] == "keep"])
+    write_csv(out, "er_visits_raw.csv", raw_cols, raw_out)
+    write_csv(out, "er_visits_clean.csv", clean_cols, clean_out)
+    write_csv(out, "er_visits_errors.csv", ["row_id", "column", "error_type", "raw_value", "clean_value"], errors)
+    write_csv(out, "er_visits_model_ready.csv", clean_cols[2:], [r[2:] for r in clean_out if r[1] == "keep"])
 
-    write_csv("hospital_directory.csv", ["hospital_id", "name_en", "name_ar", "region_code", "beds"],
+    write_csv(out, "hospital_directory.csv", ["hospital_id", "name_en", "name_ar", "region_code", "beds"],
               [[h.hid, h.en, h.ar, h.region, h.beds] for h in directory])
-    write_csv("hajj_stats.csv", ["hijri_year", "gregorian_start", "domestic_pilgrims", "foreign_pilgrims", "total_pilgrims"],
+    write_csv(out, "hajj_stats.csv", ["hijri_year", "gregorian_start", "domestic_pilgrims", "foreign_pilgrims", "total_pilgrims"],
               [[y, DHUL_HIJJAH_1[y].isoformat(), d, f, d + f] for y, (d, f) in HAJJ_STATS.items()])
 
     print(f"raw rows={len(raw_out)} (base={len(base)}, aggregate={n_agg}, duplicates={n_dup}), errors logged={len(errors)}")
@@ -319,9 +321,10 @@ def id_of(r: dict) -> tuple:
     return (r["hijri_year"], r["hijri_day"], r["hospital"].hid, r["shift"])
 
 
-def write_csv(name: str, header: list[str], rows: list[list]) -> None:
+def write_csv(out: Path, name: str, header: list[str], rows: list[list]) -> None:
     # utf-8-sig so Excel opens Arabic text correctly
-    with open(OUT / name, "w", newline="", encoding="utf-8-sig") as f:
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / name, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(header)
         w.writerows(rows)

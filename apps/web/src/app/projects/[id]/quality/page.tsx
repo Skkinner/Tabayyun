@@ -8,6 +8,7 @@ import { use, useState } from "react";
 
 import {
   BarList,
+  BenchTable,
   DataPageShell,
   DimensionBars,
   IssueTable,
@@ -95,6 +96,7 @@ export default function QualityPage({
 
           {state.eda && <StatsTable eda={state.eda} />}
           <IssueTable issues={state.report.issues} />
+          {state.bench && <BenchTable results={state.bench} />}
         </div>
       )}
     </DataPageShell>

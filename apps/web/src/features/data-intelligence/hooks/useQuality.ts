@@ -5,12 +5,12 @@ import { useEffect, useState } from "react";
 import type { QualityReport } from "@/contracts/data";
 
 import type { EdaStats } from "../components/quality/quality-utils";
-import { getDataService } from "../services/data.service";
+import { type BenchResults, getDataService } from "../services/data.service";
 
 export type QualityState =
   | { status: "loading" }
   | { status: "error"; code: string }
-  | { status: "ready"; report: QualityReport; eda: EdaStats | null };
+  | { status: "ready"; report: QualityReport; eda: EdaStats | null; bench: BenchResults | null };
 
 export function useQuality(datasetId: string): QualityState {
   const [state, setState] = useState<QualityState>({ status: "loading" });
@@ -18,10 +18,10 @@ export function useQuality(datasetId: string): QualityState {
     let alive = true;
     setState({ status: "loading" });
     const service = getDataService();
-    Promise.all([service.getQuality(datasetId), service.getEda(datasetId)]).then(([q, e]) => {
+    Promise.all([service.getQuality(datasetId), service.getEda(datasetId), service.getBenchResults()]).then(([q, e, b]) => {
       if (!alive) return;
       if (!q.ok) setState({ status: "error", code: q.error.code });
-      else setState({ status: "ready", report: q.data, eda: e.ok ? e.data : null });
+      else setState({ status: "ready", report: q.data, eda: e.ok ? e.data : null, bench: b.ok ? b.data : null });
     });
     return () => {
       alive = false;

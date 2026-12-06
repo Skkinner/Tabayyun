@@ -274,5 +274,24 @@
     "previewTitle": "Merged preview",
     "previewNote": "First rows after linking. Columns from the reference list start with ref_. Personal data is masked.",
     "noPreview": "Nothing linked yet."
+  },
+  "bench": {
+    "title": "Benchmark: how well the pipeline finds and fixes Saudi errors",
+    "subtitle": "Errors injected into clean data with known answers, seeds {seeds}. No rules = the same steps with generic pandas only.",
+    "notRun": "The benchmark has not been run yet (python -m bench.cli).",
+    "cols": {
+      "type": "Error type",
+      "injected": "Injected",
+      "precision": "Precision",
+      "recall": "Recall",
+      "repair": "Repaired",
+      "noRulesRecall": "No rules · found",
+      "noRulesRepair": "No rules · repaired"
+    },
+    "matching": "Hospital matching: precision {precision}, recall {recall}, F1 {f1} for automatic links; {review} of the matches sent for review were right.",
+    "falseRepairs": "Cells changed by mistake: ours {ours}, no rules {noRules} (of {cells} cells without an error).",
+    "unseenTitle": "Variants the rules were never written for",
+    "unseenNote": "Typos, other Hijri formats, Persian digits, other missing words. Rows in red show where the library still fails.",
+    "notRunItem": "Not run · {name}: {reason}"
   }
 }

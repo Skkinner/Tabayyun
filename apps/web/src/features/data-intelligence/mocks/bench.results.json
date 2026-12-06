@@ -1,11 +1,440 @@
 {
-  "status": "not_run",
+  "status": "ok",
   "seed": 1445,
-  "note": "Filled by bench/cli.py in WBS 3.6.1.",
-  "rows": [],
-  "baselines": [
-    "no_rules",
-    "ydata_alerts"
+  "seeds": [
+    1445,
+    2024,
+    7
   ],
-  "origin": "simulated"
+  "rows": [
+    {
+      "errorType": "mixed_calendar",
+      "injected": 1076,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "arabic_indic_digits",
+      "injected": 465,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "region_name_variant",
+      "injected": 1244,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 0.4838,
+        "min": 0.47,
+        "max": 0.5069
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "hospital_name_variant",
+      "injected": 1177,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 0.4799,
+        "min": 0.4677,
+        "max": 0.4929
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "arabic_normalization",
+      "injected": 341,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 0.4865,
+        "min": 0.4767,
+        "max": 0.506
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "aggregate_row",
+      "injected": 10,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "missing_as_text",
+      "injected": 308,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 0.9371,
+        "min": 0.9333,
+        "max": 0.9412
+      },
+      "noRulesRepair": {
+        "mean": 0.8818,
+        "min": 0.8729,
+        "max": 0.8916
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "pii",
+      "injected": 6720,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 0.4833,
+        "min": 0.4729,
+        "max": 0.4949
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "duplicate",
+      "injected": 42,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "noRulesRepair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "type_mismatch",
+      "injected": 89,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    }
+  ],
+  "matching": {
+    "precision": {
+      "mean": 1.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "recall": {
+      "mean": 0.814,
+      "min": 0.814,
+      "max": 0.814
+    },
+    "f1": {
+      "mean": 0.8974,
+      "min": 0.8974,
+      "max": 0.8974
+    },
+    "reviewCorrect": {
+      "mean": 1,
+      "min": 1,
+      "max": 1
+    },
+    "spellings": 86,
+    "needsReview": 16
+  },
+  "falseRepairs": {
+    "ours": {
+      "mean": 0,
+      "min": 0,
+      "max": 0
+    },
+    "noRules": {
+      "mean": 705,
+      "min": 0,
+      "max": 2115
+    },
+    "cellsChecked": 18820
+  },
+  "unseen": [
+    {
+      "errorType": "mixed_calendar",
+      "injected": 281,
+      "recall": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "repair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "errorType": "arabic_indic_digits",
+      "injected": 267,
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "errorType": "region_name_variant",
+      "injected": 276,
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "errorType": "hospital_name_variant",
+      "injected": 270,
+      "recall": {
+        "mean": 0.5627,
+        "min": 0.5487,
+        "max": 0.5848
+      },
+      "repair": {
+        "mean": 0.9123,
+        "min": 0.9102,
+        "max": 0.9134
+      }
+    },
+    {
+      "errorType": "missing_as_text",
+      "injected": 6,
+      "recall": {
+        "mean": 0.627,
+        "min": 0.5,
+        "max": 0.7143
+      },
+      "repair": {
+        "mean": 0.627,
+        "min": 0.5,
+        "max": 0.7143
+      }
+    }
+  ],
+  "unseenFalseRepairs": {
+    "mean": 0,
+    "min": 0,
+    "max": 0
+  },
+  "baselines": [
+    "no_rules"
+  ],
+  "notRun": [
+    {
+      "name": "ydata_alerts",
+      "reason": "ydata-profiling is not installed (uv sync --extra ml)"
+    },
+    {
+      "name": "raha_hospital_flights",
+      "reason": "the Raha datasets are downloaded from GitHub; this machine has no network access. Steps are in docs/benchmark.md."
+    }
+  ],
+  "generatedAt": "2026-12-06T08:07:27Z",
+  "origin": "computed"
 }

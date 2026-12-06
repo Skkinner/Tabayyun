@@ -49,6 +49,7 @@ router = APIRouter(tags=["data"])
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 DEMO_A = Path(__file__).resolve().parents[3] / "data" / "demo_a"
+BENCH_RESULTS = Path(__file__).resolve().parents[3] / "bench" / "results.json"
 MAX_BYTES = 25 * 1024 * 1024
 ALLOWED = {"csv", "xlsx", "pdf"}
 
@@ -216,6 +217,11 @@ def post_integration_decisions(project_id: str, req: IntegrationDecisions):
 # ------------------------------------------------------------------ benchmark and summary
 @router.get("/bench/results")
 async def get_bench_results():
+    """bench/results.json from `python -m bench.cli` (3.6.1); the fixture before the first run."""
+    if BENCH_RESULTS.exists():
+        data = json.loads(BENCH_RESULTS.read_text(encoding="utf-8"))
+        data.pop("perSeed", None)
+        return ok(data, origin="computed")
     return ok(fixture("bench.results"))
 
 

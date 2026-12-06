@@ -12,7 +12,20 @@ export type MatchDecisionInput = { matchId: string; decision: "accepted" | "reje
 
 /** "pending" undoes an earlier decision (history records "undone"). */
 export type CleaningDecisionInput = { operationId: string; decision: "approved" | "rejected" | "pending" };
-export type BenchResults = { status: string; seed?: number; rows: unknown[]; baselines?: string[]; note?: string };
+type BenchStat = { mean: number; min: number; max: number };
+/** GET /bench/results (3.6.1). Module-local: not in Contracts v1. */
+export type BenchResults = {
+  status: string;
+  seed?: number;
+  seeds?: number[];
+  rows: unknown[];
+  unseen?: unknown[];
+  matching?: { precision: BenchStat; recall: BenchStat; f1: BenchStat; reviewCorrect: BenchStat };
+  falseRepairs?: { ours: BenchStat; noRules: BenchStat; cellsChecked: number };
+  baselines?: string[];
+  notRun?: { name: string; reason: string }[];
+  note?: string;
+};
 
 export interface DataService {
   listDatasets(projectId: string): Promise<ApiResponse<Dataset[]>>;

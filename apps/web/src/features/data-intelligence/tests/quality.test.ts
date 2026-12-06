@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DataQualityIssue, QualityReport } from "@/contracts/data";
 
+import { type UnseenRow, pct, weakest } from "../components/quality/BenchTable";
 import {
   type EdaStats,
   barPercent,
@@ -99,5 +100,24 @@ describe("dataMock EDA and report", () => {
 
   it("points the report download at the API", () => {
     expect(dataMock.reportUrl("ds_er_visits")).toBe("/api/datasets/ds_er_visits/quality/report");
+  });
+});
+
+describe("benchmark table (3.6.1)", () => {
+  it("the mock is the real benchmark output", async () => {
+    const res = await dataMock.getBenchResults();
+    if (!res.ok) throw new Error();
+    expect(res.data.status).toBe("ok");
+    expect(res.data.rows).toHaveLength(10);
+    expect((res.data.unseen ?? []).length).toBe(5);
+  });
+
+  it("puts the weakest held-out types first and formats percents", async () => {
+    const res = await dataMock.getBenchResults();
+    if (!res.ok) throw new Error();
+    const rows = weakest(res.data.unseen as UnseenRow[]);
+    expect(rows[0].repair.mean).toBeLessThanOrEqual(rows[rows.length - 1].repair.mean);
+    expect(pct({ mean: 0.9123, min: 0.9, max: 0.93 })).toBe("91.2%");
+    expect(pct(undefined)).toBe("—");
   });
 });

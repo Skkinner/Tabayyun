@@ -1,62 +1,58 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/bench/cli.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.6.1 Benchmark: error injection and scoring (P0, 4.5 h)
-# Priority: P0
-# Scheduled Date: Sun 6 Dec 2026 (Day 6)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Benchmark CLI entry point: run the full benchmark and write results JSON (served by GET
-#   /api/bench/results).
-#
-# Responsibilities:
-#   - Subcommands: run, report.
-#   - Seed and dataset selection.
-#
-# Implementation Steps:
-#   1. Implement with a fixed seed.
-#   2. Unit-test on a tiny frame.
-#   3. Document in docs/benchmark.md.
-#
-# Required Technologies:
-#   - pandas
-#
-# Expected Interfaces:
-#   - python -m bench.cli run --seed 42 --datasets demo_a,raha_hospital,raha_flights
-#
-# Dependencies:
-#   - [WBS 3.6.1 depends on] 3.2.2, 3.4.1, 3.5.1
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Ground truth must be produced before injection and never touched by the pipeline.
-#
-# AI / ML Design Notes:
-#   - Agent / model purpose: Evaluation harness (no model training).
-#   - Evaluation metrics: Precision / recall per error type, % cells repaired correctly, match F1,
-#     Δ vs baselines.
-#
-# Acceptance Criteria:
-#   - [WBS 3.6.1] Reproducible with one command and a fixed seed; results table committed; honest
-#     about failures.
-#
-# Testing Instructions:
-#   - [WBS 3.6.1] The benchmark is the test.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""Run the benchmark (WBS 3.6.1). One command, fixed seeds, same numbers every time:
+
+    cd apps/api
+    python -m bench.cli                      # seeds 1445 2024 7 → bench/results.json
+    python -m bench.cli --seeds 1445         # one seed (≈ 20 s)
+
+Writes bench/results.json, then rebuilds the fixtures so GET /api/bench/results and the web mock
+show the same table (`python -m app.modules.data.fixtures.build_fixtures`).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from bench import run as bench
+
+RESULTS = Path(__file__).resolve().parent / "results.json"
+
+
+def table(results: dict) -> str:
+    """The results as a Markdown table (docs/benchmark.md)."""
+    pct = lambda d: f"{d['mean'] * 100:.1f}%"  # noqa: E731
+    lines = ["| Error type | Injected | Precision | Recall | Repair | No-rules recall | No-rules repair |",
+             "|---|---:|---:|---:|---:|---:|---:|"]
+    for r in results["rows"]:
+        lines.append(f"| `{r['errorType']}` | {r['injected']} | {pct(r['precision'])} | {pct(r['recall'])} | "
+                     f"{pct(r['repair'])} | {pct(r['noRulesRecall'])} | {pct(r['noRulesRepair'])} |")
+    lines += ["", "Held-out variants (never used to write the rules):", "",
+              "| Error type | Injected | Recall | Repair |", "|---|---:|---:|---:|"]
+    for r in results["unseen"]:
+        lines.append(f"| `{r['errorType']}` | {r['injected']} | {pct(r['recall'])} | {pct(r['repair'])} |")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> dict:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--seeds", type=int, nargs="+", default=list(bench.DEFAULT_SEEDS))
+    parser.add_argument("--out", type=Path, default=RESULTS)
+    args = parser.parse_args(argv)
+    results = bench.run(tuple(args.seeds))
+    results["generatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    results["origin"] = "computed"
+    args.out.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(table(results))
+    m = results["matching"]
+    print(f"\nmatching (automatic): precision {m['precision']['mean']:.3f} · recall {m['recall']['mean']:.3f} · "
+          f"F1 {m['f1']['mean']:.3f} · review correct {m['reviewCorrect']['mean']:.3f}")
+    f = results["falseRepairs"]
+    print(f"false repairs: ours {f['ours']['mean']:.0f} · no rules {f['noRules']['mean']:.0f} "
+          f"(of {f['cellsChecked']} untouched cells)")
+    print(f"\nwritten to {args.out}")
+    return results
+
+
+if __name__ == "__main__":
+    main()

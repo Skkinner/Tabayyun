@@ -1,6 +1,7 @@
 // RelationshipDiagram — the two tables and the join keys between them, as SVG (WBS 3.5.2 · Member 3).
 // Drawn left-to-right in both languages (a diagram, not text). The page is dir="rtl", and SVG text
-// inherits CSS `direction`, so the SVG sets direction: ltr itself; otherwise labels anchor on the wrong side.
+// inherits CSS `direction`, so the SVG sets style direction: ltr itself (React's SVG types have no `dir`);
+// otherwise labels anchor on the wrong side.
 import { useTranslations } from "next-intl";
 
 import type { Dataset } from "@/contracts/data";
@@ -41,7 +42,6 @@ export function RelationshipDiagram({ left, right, keys }: { left: Dataset; righ
         className="w-full max-w-2xl"
         role="img"
         aria-label={t("diagramLabel", { left: left.name, right: right.name })}
-        dir="ltr"
         style={{ direction: "ltr", unicodeBidi: "isolate" }}
       >
         {keys.map((k) => {
