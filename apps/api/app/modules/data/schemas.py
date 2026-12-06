@@ -158,6 +158,10 @@ class IntegrationRequest(Model):
     left_dataset_id: str
     right_dataset_id: str
     skip: bool = False
+    # Column mapping (3.5.2), module extension, optional: the left column to match and the reference
+    # column to show and join. Omitted → the suggested pair (hospital ↔ name_en for Demo A).
+    left_column: str | None = None
+    right_column: str | None = None
 
 
 class MatchDecision(Model):

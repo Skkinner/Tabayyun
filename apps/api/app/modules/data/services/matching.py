@@ -230,26 +230,45 @@ def to_result(session: Session, skipped: bool | None = None) -> IntegrationResul
         origin="computed")
 
 
-def session_for(project_id: str, left_dataset_id: str, right_dataset_id: str) -> Session:
+def check_columns(left: pd.DataFrame, right: pd.DataFrame, left_column: str, right_column: str) -> None:
+    """Column mapping (3.5.2): both columns must exist, and personal data is never a join key."""
+    if left_column not in left.columns:
+        raise ValueError(f"unknown left column {left_column!r}")
+    if right_column not in right.columns:
+        raise ValueError(f"unknown reference column {right_column!r}")
+    if left_column in pii.pii_columns(left[[left_column]]):
+        raise ValueError(f"{left_column!r} holds personal data and cannot be a join key")
+
+
+def session_for(project_id: str, left_dataset_id: str, right_dataset_id: str,
+                left_column: str | None = None, right_column: str | None = None) -> Session:
     """Session for two datasets with files; built on first use. KeyError when one is unknown.
 
     The left side is the project's CLEANED table (approved operations only), so the merged data
-    handed on carries the cleaning. When the approved cleaning changes, the session is rebuilt
-    (match decisions are asked again on the new values; a Skip is kept).
+    handed on carries the cleaning.
+    left_column / right_column (column mapping): None keeps the current pair, or the suggested one
+    for a new session. A different pair, or a change in the approved cleaning, runs the matching
+    again and drops the earlier decisions (a Skip is kept).
+    ValueError on a column that does not exist or holds personal data.
     """
     key = (project_id, left_dataset_id, right_dataset_id)
+    current = _SESSIONS.get(key)
+    column, rid, rname = REFERENCE_KEY[right_dataset_id]
+    want_left = left_column or (current.left_column if current else column)
+    want_right = right_column or (current.right_name if current else rname)
     clean = cleaning.session_for(left_dataset_id, project_id)
     cleaning_key = tuple(s.id for s in clean.steps if s.decision == "approved")
-    current = _SESSIONS.get(key)
-    if current is None or current.cleaning_key != cleaning_key:
-        left = cleaning.cleaned_frame(clean)
-        right = hospitals.load_directory(REFERENCE_FILES[right_dataset_id])
-        column, rid, rname = REFERENCE_KEY[right_dataset_id]
-        session = integrate_frames(project_id, left, right, column, rid, rname,
-                                   left_dataset_id, right_dataset_id)
-        session.cleaning_key = cleaning_key
-        session.skipped = current.skipped if current is not None else False
-        _SESSIONS[key] = session
+    if (current and (current.left_column, current.right_name) == (want_left, want_right)
+            and current.cleaning_key == cleaning_key):
+        return current
+    left = cleaning.cleaned_frame(clean)
+    right = current.right if current else hospitals.load_directory(REFERENCE_FILES[right_dataset_id])
+    check_columns(left, right, want_left, want_right)
+    session = integrate_frames(project_id, left, right, want_left, rid, want_right,
+                               left_dataset_id, right_dataset_id)
+    session.cleaning_key = cleaning_key
+    session.skipped = current.skipped if current is not None else False
+    _SESSIONS[key] = session
     return _SESSIONS[key]
 
 

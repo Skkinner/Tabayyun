@@ -14,7 +14,8 @@ benchmark 3.6.1); the paths and shapes do not change.
   GET  /api/datasets/{id}/cleaning            → CleaningResult
   POST /api/datasets/{id}/cleaning/decisions  → CleaningResult
   GET  /api/datasets/{id}/cleaning/export     → CSV
-  POST /api/projects/{id}/integration         → IntegrationResult (matching service for Demo A)
+  POST /api/projects/{id}/integration         → IntegrationResult (matching service for Demo A;
+                                                 optional leftColumn / rightColumn = column mapping)
   POST /api/projects/{id}/integration/decisions → accept / reject matches under review
   GET  /api/bench/results                     → benchmark JSON
   GET  /api/data/summary                      → module summary (path to confirm with M1)
@@ -322,7 +323,11 @@ def _computed_pair(req: IntegrationRequest | IntegrationDecisions) -> bool:
 @router.post("/projects/{project_id}/integration")
 def post_integration(project_id: str, req: IntegrationRequest):
     if _computed_pair(req):
-        session = matching.session_for(project_id, req.left_dataset_id, req.right_dataset_id)
+        try:
+            session = matching.session_for(project_id, req.left_dataset_id, req.right_dataset_id,
+                                           req.left_column, req.right_column)
+        except ValueError as exc:   # column mapping: unknown or personal-data column
+            return error(422, "VALIDATION", str(exc))
         if req.skip:   # kept on the session: a reload or a later call still answers "skipped"
             session.skipped = True
         return ok(dump(matching.to_result(session)), origin="computed")

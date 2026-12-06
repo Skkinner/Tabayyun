@@ -171,3 +171,41 @@ def test_router_other_pairs_are_not_found_but_can_be_skipped(client):
     assert r.status_code == 404 and r.json()["error"]["code"] == "NOT_FOUND"
     r = client.post("/api/projects/p1/integration", json={"leftDatasetId": "a", "rightDatasetId": "b", "skip": True})
     assert r.status_code == 200 and r.json()["data"]["skipped"] is True
+
+
+# ------------------------------------------------------------------ column mapping (3.5.2)
+def test_column_mapping_changes_the_join_key_and_reruns_matching(session):
+    assert (session.left_column, session.right_name) == ("hospital", "name_en")
+    by_region = matching.session_for("p1", "ds_er_visits", "ds_hospitals", "region", "name_en")
+    result = matching.to_result(by_region)
+    assert result.join_keys[0].left == "region"
+    assert result.matched_count == 0   # region names are not hospital names: nothing links
+    back = matching.session_for("p1", "ds_er_visits", "ds_hospitals", "hospital", "name_ar")
+    again = matching.to_result(back)
+    assert again.join_keys[0].right == "name_ar" and again.matched_count == 70
+    shown = [m.right_value for m in again.matches if m.right_value]
+    assert shown and not any(v.isascii() for v in shown)   # the Arabic names are shown
+
+
+def test_same_mapping_keeps_the_decisions(session):
+    review = next(m for m in session.matches if m.status == "needs_review")
+    matching.decide(session, [(review.id, "accepted")])
+    same = matching.session_for("p1", "ds_er_visits", "ds_hospitals", "hospital", "name_en")
+    assert same is session and next(m for m in same.matches if m.id == review.id).status == "accepted"
+
+
+@pytest.mark.parametrize(
+    ("left", "right"), [("nope", "name_en"), ("hospital", "nope"), ("supervisor_mobile", "name_en")]
+)
+def test_bad_or_personal_columns_are_refused(session, left, right):
+    with pytest.raises(ValueError):
+        matching.session_for("p1", "ds_er_visits", "ds_hospitals", left, right)
+    assert matching.session_for("p1", "ds_er_visits", "ds_hospitals") is session   # nothing changed
+
+
+def test_router_column_mapping(client):
+    mapped = {**BODY, "leftColumn": "region", "rightColumn": "name_ar"}
+    r = client.post("/api/projects/p1/integration", json=mapped)
+    assert r.status_code == 200 and r.json()["data"]["joinKeys"] == [{"left": "region", "right": "name_ar"}]
+    bad = client.post("/api/projects/p1/integration", json={**BODY, "leftColumn": "supervisor_mobile"})
+    assert bad.status_code == 422 and bad.json()["error"]["code"] == "VALIDATION"

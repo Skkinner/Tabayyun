@@ -37,10 +37,10 @@ export const dataApi: DataService = {
       method: "POST",
       json: decisions,
     }),
-  integrate: (projectId, leftDatasetId, rightDatasetId, skip = false) =>
+  integrate: (projectId, leftDatasetId, rightDatasetId, skip = false, columns) =>
     apiFetch<IntegrationResult>(`${API}/projects/${projectId}/integration`, {
       method: "POST",
-      json: { leftDatasetId, rightDatasetId, skip },
+      json: { leftDatasetId, rightDatasetId, skip, ...(columns ? { leftColumn: columns.left, rightColumn: columns.right } : {}) },
     }),
   decideMatches: (projectId, leftDatasetId, rightDatasetId, decisions) =>
     apiFetch<IntegrationResult>(`${API}/projects/${projectId}/integration/decisions`, {

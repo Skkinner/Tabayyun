@@ -1,10 +1,11 @@
 "use client";
-// MatchReview — matches that need a person, plus the automatic and unmatched lists (WBS 3.5.2 · Member 3).
+// MatchReview — matches that need a person, the decided and automatic lists, and UnmatchedList (WBS 3.5.2 · Member 3).
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import type { DatasetMatch } from "@/contracts/data";
 
+import { UnmatchedList } from "./UnmatchedList";
 import { type MatchDecision, groupMatches, percent } from "./integration-utils";
 
 const TONE: Record<DatasetMatch["status"], string> = {
@@ -105,10 +106,7 @@ export function MatchReview({
         </section>
       )}
 
-      <section className="space-y-2">
-        <h2 className="font-semibold">{t("unmatchedTitle", { count: g.unmatched.length })}</h2>
-        {g.unmatched.length === 0 ? <p className="text-sm text-muted-foreground">{t("noUnmatched")}</p> : <Table rows={g.unmatched} />}
-      </section>
+      <UnmatchedList matches={matches} />
 
       <details className="space-y-2">
         <summary className="cursor-pointer font-semibold">{t("autoTitle", { count: g.auto.length })}</summary>

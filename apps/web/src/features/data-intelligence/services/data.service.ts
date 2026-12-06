@@ -9,6 +9,8 @@ import { dataApi } from "./data.api";
 import { dataMock } from "./data.mock";
 
 export type MatchDecisionInput = { matchId: string; decision: "accepted" | "rejected" };
+/** Column mapping (3.5.2): the file column to match and the reference column to show and join. */
+export type ColumnPair = { left: string; right: string };
 
 /** "pending" undoes an earlier decision (history records "undone"). */
 export type CleaningDecisionInput = { operationId: string; decision: "approved" | "rejected" | "pending" };
@@ -38,7 +40,14 @@ export interface DataService {
   /** Cleaning sessions are per project: pass projectId so two projects never share decisions. */
   getCleaning(datasetId: string, projectId?: string): Promise<ApiResponse<CleaningResult>>;
   decide(datasetId: string, decisions: CleaningDecisionInput[], projectId?: string): Promise<ApiResponse<CleaningResult>>;
-  integrate(projectId: string, leftDatasetId: string, rightDatasetId: string, skip?: boolean): Promise<ApiResponse<IntegrationResult>>;
+  /** columns: column mapping; omitted → the pair the matcher suggests. */
+  integrate(
+    projectId: string,
+    leftDatasetId: string,
+    rightDatasetId: string,
+    skip?: boolean,
+    columns?: ColumnPair,
+  ): Promise<ApiResponse<IntegrationResult>>;
   /** accepted / rejected for matches that need review (module endpoint, 3.5.2). */
   decideMatches(projectId: string, leftDatasetId: string, rightDatasetId: string, decisions: MatchDecisionInput[]): Promise<ApiResponse<IntegrationResult>>;
   getBenchResults(): Promise<ApiResponse<BenchResults>>;

@@ -12,7 +12,7 @@ import integration from "../mocks/integration.demo_a.json";
 import quality from "../mocks/quality.demo_a.json";
 import { scaledQuality, scriptWithDecisions } from "../components/cleaning/cleaning-utils";
 import type { EdaStats } from "../components/quality/quality-utils";
-import type { BenchResults, CleaningDecisionInput, DataService, MatchDecisionInput } from "./data.service";
+import type { BenchResults, CleaningDecisionInput, ColumnPair, DataService, MatchDecisionInput } from "./data.service";
 
 const DEMO_DATASETS = datasets as unknown as Dataset[];
 const WITH_REPORTS = "ds_er_visits"; // the only Demo A file with quality and cleaning fixtures
@@ -122,16 +122,36 @@ export const dataMock: DataService = {
     return ok(cleaningView(datasetId));
   },
 
-  integrate(_projectId, leftDatasetId, rightDatasetId, skip = false) {
+  integrate(_projectId, leftDatasetId, rightDatasetId, skip = false, columns?: ColumnPair) {
     const base = integrationView();
     if (!skip && (leftDatasetId !== base.leftDatasetId || rightDatasetId !== base.rightDatasetId)) {
       return notFound(`integration of ${leftDatasetId} with ${rightDatasetId}`);
     }
-    return ok(
-      skip
-        ? { ...base, leftDatasetId, rightDatasetId, matches: [], matchedCount: 0, unmatchedCount: 0, skipped: true, mergedPreview: [] }
-        : { ...base, leftDatasetId, rightDatasetId },
-    );
+    if (skip) {
+      return ok({ ...base, leftDatasetId, rightDatasetId, matches: [], matchedCount: 0, unmatchedCount: 0, skipped: true, mergedPreview: [] });
+    }
+    if (!columns || columns.left === INTEGRATION.joinKeys[0]?.left) {
+      // Same file column: the same matches; only the reference column shown changes.
+      return ok({ ...base, leftDatasetId, rightDatasetId, joinKeys: columns ? [columns] : base.joinKeys });
+    }
+    const column = DEMO_DATASETS.find((d) => d.id === leftDatasetId)?.schema.columns.find((c) => c.name === columns.left);
+    if (!column || column.pii) {
+      return Promise.resolve({
+        ok: false,
+        error: { code: "VALIDATION", message: `'${columns.left}' cannot be a join key` },
+        requestId: "mock",
+      } as ApiResponse<IntegrationResult>);
+    }
+    // Another file column holds no hospital names (Demo A): nothing links, like the API.
+    const values = [...new Set(column.sample.map(String).filter(Boolean))];
+    const matches: DatasetMatch[] = values.map((v, i) => ({
+      id: `m_${String(i + 1).padStart(2, "0")}`,
+      leftValue: v,
+      confidence: 0,
+      method: "fuzzy",
+      status: "unmatched",
+    }));
+    return ok({ ...base, leftDatasetId, rightDatasetId, joinKeys: [columns], matches, matchedCount: 0, unmatchedCount: matches.length, mergedPreview: [] });
   },
 
   decideMatches(_projectId, leftDatasetId, rightDatasetId, decisions: MatchDecisionInput[]) {
