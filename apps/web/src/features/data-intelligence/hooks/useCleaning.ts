@@ -11,7 +11,7 @@ export type CleaningState =
   | { status: "error"; code: string }
   | { status: "ready"; result: CleaningResult; saving: boolean; saveError?: string };
 
-export function useCleaning(datasetId: string) {
+export function useCleaning(datasetId: string, projectId?: string) {
   const [state, setState] = useState<CleaningState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
@@ -20,7 +20,7 @@ export function useCleaning(datasetId: string) {
     let alive = true;
     setState({ status: "loading" });
     getDataService()
-      .getCleaning(datasetId)
+      .getCleaning(datasetId, projectId)
       .then((res) => {
         if (!alive) return;
         setState(res.ok ? { status: "ready", result: res.data, saving: false } : { status: "error", code: res.error.code });
@@ -28,19 +28,19 @@ export function useCleaning(datasetId: string) {
     return () => {
       alive = false;
     };
-  }, [datasetId, attempt]);
+  }, [datasetId, projectId, attempt]);
 
   const decide = useCallback(
     async (decisions: CleaningDecisionInput[]) => {
       if (decisions.length === 0) return;
       setState((s) => (s.status === "ready" ? { ...s, saving: true, saveError: undefined } : s));
-      const res = await getDataService().decide(datasetId, decisions);
+      const res = await getDataService().decide(datasetId, decisions, projectId);
       setState((s) => {
         if (s.status !== "ready") return s;
         return res.ok ? { status: "ready", result: res.data, saving: false } : { ...s, saving: false, saveError: res.error.code };
       });
     },
-    [datasetId],
+    [datasetId, projectId],
   );
 
   return { state, decide, reload };

@@ -35,13 +35,13 @@ export default function CleaningPage({
   const { dataset } = use(searchParams);
   const datasetId = dataset || DEFAULT_DATASET;
   const t = useTranslations("data.cleaning");
-  const { state, decide, reload } = useCleaning(datasetId);
+  const { state, decide, reload } = useCleaning(datasetId, id);
   const [view, setView] = useState<DiffView>("side");
   const [selected, setSelected] = useState<string | undefined>(undefined);
 
   const actions = (
     <div className="flex flex-wrap gap-2">
-      <a href={getDataService().exportUrl(datasetId)} download className="rounded-md border px-4 py-2 text-sm font-medium">
+      <a href={getDataService().exportUrl(datasetId, id)} download className="rounded-md border px-4 py-2 text-sm font-medium">
         {t("downloadCsv")}
       </a>
       <Link href={`/projects/${id}/integration?dataset=${datasetId}`} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">

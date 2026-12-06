@@ -161,15 +161,16 @@ def detect_issues(df: pd.DataFrame, directory: pd.DataFrame | None = None,
         t = types.get(col, "string")
         values = [(int(i), str(v)) for i, v in body[col].items() if not is_blank(v)]
         for i, v in values:
+            shown = "•••" if col in personal else v   # examples never quote personal data
             if has_arabic_digits(v):
-                issue("arabic_indic_digits").add(i, col, v)
+                issue("arabic_indic_digits").add(i, col, shown)
             if missing_values.is_missing_token(v):
-                issue("missing_as_text").add(i, col, v)
+                issue("missing_as_text").add(i, col, shown)
             w = to_western_digits(v).strip()
             if t in ("hijri_date", "mixed_date") and not _ISO.match(w) and split_date(w) is not None:
-                issue("mixed_calendar").add(i, col, v)
+                issue("mixed_calendar").add(i, col, shown)
             if t == "number" and (("," in w and parse_number(w) is not None) or parse_percent(w) is not None):
-                issue("type_mismatch").add(i, col, v)
+                issue("type_mismatch").add(i, col, shown)
         if t not in ("category", "string") or col in personal:
             continue
         texts = [v for _, v in values]

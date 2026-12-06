@@ -181,7 +181,7 @@ def client(planned):
 
     from app.modules.data.router import router
 
-    cleaning._SESSIONS["ds_er_visits"] = copy.deepcopy(planned[1])
+    cleaning._SESSIONS[(cleaning.DEFAULT_PROJECT, "ds_er_visits")] = copy.deepcopy(planned[1])
     app = fastapi.FastAPI()
     app.include_router(router, prefix="/api")
     yield TestClient(app)
@@ -213,7 +213,7 @@ def test_router_unknown_operation_is_422(client):
 
 
 def test_router_other_datasets_still_use_the_fixture(client):
-    body = client.get("/api/datasets/d1/cleaning").json()
+    body = client.get("/api/datasets/ds_hajj_stats/cleaning").json()
     assert body["origin"] == "simulated"
 
 

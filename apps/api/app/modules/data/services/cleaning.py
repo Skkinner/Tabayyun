@@ -27,7 +27,7 @@ from pathlib import Path
 import pandas as pd
 
 from .. import stubs
-from ..rules import hospitals, missing_values, regions, registry
+from ..rules import hospitals, missing_values, pii, regions, registry
 from ..rules.types import Change, apply_changes
 from ..schemas import CellChange, CleaningHistoryItem, CleaningOperation, CleaningResult
 from . import profiling
@@ -42,6 +42,7 @@ ISSUE_TYPES = {"normalize_digits": ("arabic_indic_digits", "type_mismatch")}
 MAX_PREVIEW = 200   # cell changes per operation returned to the UI; affectedCells has the full count
 DECISIONS = ("approved", "rejected")
 UNDO = "pending"   # decision value that undoes an earlier decision
+DEFAULT_PROJECT = "default"
 
 
 @dataclass
@@ -71,9 +72,11 @@ class Session:
     source_name: str = "input.csv"
     history: list[CleaningHistoryItem] = field(default_factory=list)
     _after: dict = field(default_factory=dict)   # quality after, cached by the approved set
+    project_id: str = DEFAULT_PROJECT
+    pii_columns: frozenset[str] = frozenset()     # values in these columns never reach the browser
 
 
-_SESSIONS: dict[str, Session] = {}
+_SESSIONS: dict[tuple[str, str], Session] = {}   # (project_id, dataset_id)
 
 
 # ------------------------------------------------------------------ apply (shared by plan, apply, script)
@@ -140,7 +143,7 @@ def _ambiguous(rule_id: str, df: pd.DataFrame, columns: list[str]) -> tuple[list
 
 
 def plan_frame(df: pd.DataFrame, dataset_id: str, directory: pd.DataFrame | None = None,
-               source_name: str = "input.csv") -> Session:
+               source_name: str = "input.csv", project_id: str = DEFAULT_PROJECT) -> Session:
     """Build the operations for a table. `df` is not modified."""
     raw = df.copy()
     types = profiling.column_types(raw)
@@ -178,14 +181,15 @@ def plan_frame(df: pd.DataFrame, dataset_id: str, directory: pd.DataFrame | None
             # The plan assumes yes, so later rules see the table as it would be after approval.
             work = apply_changes(work, [e for e in edits if e.row in work.index])
 
-    session = Session(dataset_id, raw, steps, report.score, source_name)
+    session = Session(dataset_id, raw, steps, report.score, source_name, project_id=project_id,
+                      pii_columns=frozenset(pii.pii_columns(raw)))
     _fill_previews(session)
     for step in steps:
         if step.kind == "ambiguous":
-            req = stubs.create_request(dataset_id, step.question or step.title, list(DECISIONS),
-                                       operation_id=step.id, rule=step.rule)
+            req = stubs.create_request(project_id, step.question or step.title, list(DECISIONS),
+                                       operation_id=step.id, rule=step.rule, dataset_id=dataset_id)
             step.request_id = req.id
-    stubs.emit(dataset_id, "cleaning", "cleaning plan ready", operations=len(steps),
+    stubs.emit(project_id, "cleaning", "cleaning plan ready", operations=len(steps),
                ambiguous=sum(s.kind == "ambiguous" for s in steps))
     return session
 
@@ -279,7 +283,8 @@ def to_result(session: Session, origin: str = "computed") -> CleaningResult:
                              affected_cells=s.affected, decision=s.decision, question=s.question,
                              code=_code(s))
            for s in session.steps]
-    changes = [CellChange(row=c.row, column=c.column, before=_shown_before(s, c), after=c.after, operation_id=s.id)
+    changes = [CellChange(row=c.row, column=c.column, before=_shown_before(s, c, session.pii_columns),
+                          after=_shown_after(s, c, session.pii_columns), operation_id=s.id)
                for s in session.steps for c in s.preview]
     return CleaningResult(dataset_id=session.dataset_id, operations=ops, changes=changes,
                           quality_before=session.quality_before, quality_after=_quality_after(session),
@@ -289,11 +294,19 @@ def to_result(session: Session, origin: str = "computed") -> CleaningResult:
 HIDDEN = "•••"
 
 
-def _shown_before(step: Step, change: Change) -> str:
-    """Value shown in the UI before the change: personal data is never sent to the browser."""
+def _shown_before(step: Step, change: Change, pii_columns: frozenset[str] = frozenset()) -> str:
+    """Value shown in the UI before the change: personal data is never sent to the browser,
+    whatever the step (digits or missing-value fixes also touch personal columns)."""
     if change.before is None:
         return ""
-    return HIDDEN if step.rule == "mask_pii" else str(change.before)
+    return HIDDEN if step.rule == "mask_pii" or change.column in pii_columns else str(change.before)
+
+
+def _shown_after(step: Step, change: Change, pii_columns: frozenset[str] = frozenset()):
+    """Value shown after the change; the masked token is safe, any other personal value is hidden."""
+    if change.after is None or step.rule == "mask_pii" or change.column not in pii_columns:
+        return change.after
+    return HIDDEN
 
 
 def _code(step: Step) -> str:
@@ -302,12 +315,18 @@ def _code(step: Step) -> str:
     return f"run({step.rule!r})" if step.columns is None else f"run({step.rule!r}, {step.columns!r})"
 
 
-def session_for(dataset_id: str) -> Session:
-    """The cleaning session of a dataset with a file; planned on first use. KeyError if unknown."""
-    if dataset_id not in _SESSIONS:
+def session_for(dataset_id: str, project_id: str = DEFAULT_PROJECT) -> Session:
+    """The cleaning session of a dataset with a file in one project; planned on first use.
+
+    Keyed by project too: the same demo dataset in two projects has two independent sessions.
+    KeyError if the dataset has no file.
+    """
+    key = (project_id, dataset_id)
+    if key not in _SESSIONS:
         path = profiling.DATASET_FILES[dataset_id]
-        _SESSIONS[dataset_id] = plan_frame(profiling.read_table(path), dataset_id, source_name=Path(path).name)
-    return _SESSIONS[dataset_id]
+        _SESSIONS[key] = plan_frame(profiling.read_table(path), dataset_id, source_name=Path(path).name,
+                                    project_id=project_id)
+    return _SESSIONS[key]
 
 
 def decide(session: Session, decisions: list[tuple[str, str]]) -> Session:
@@ -330,7 +349,7 @@ def decide(session: Session, decisions: list[tuple[str, str]]) -> Session:
         session.history.append(CleaningHistoryItem(at=now, operation_id=op_id, decision=logged))
         if step.request_id and decision != UNDO:
             stubs.decide(step.request_id, decision)
-    stubs.emit(session.dataset_id, "cleaning", "decisions saved", count=len(decisions))
+    stubs.emit(session.project_id, "cleaning", "decisions saved", count=len(decisions))
     return session
 
 
@@ -348,5 +367,6 @@ def reset(dataset_id: str | None = None) -> None:
     if dataset_id is None:
         _SESSIONS.clear()
     else:
-        _SESSIONS.pop(dataset_id, None)
+        for key in [k for k in _SESSIONS if k[1] == dataset_id]:
+            del _SESSIONS[key]
 

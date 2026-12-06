@@ -10,6 +10,11 @@ import type { BenchResults, DataService } from "./data.service";
 /** Every data endpoint lives under /api (FastAPI router prefix). */
 const API = "/api";
 
+/** Adds ?projectId= (cleaning sessions are per project); unchanged when no project is given. */
+function withProject(path: string, projectId?: string): string {
+  return projectId ? `${path}?projectId=${encodeURIComponent(projectId)}` : path;
+}
+
 export const dataApi: DataService = {
   listDatasets: (projectId) => apiFetch<Dataset[]>(`${API}/projects/${projectId}/datasets`),
 
@@ -25,9 +30,13 @@ export const dataApi: DataService = {
   getQuality: (datasetId) => apiFetch<QualityReport>(`${API}/datasets/${datasetId}/quality`),
   getEda: (datasetId) => apiFetch<EdaStats>(`${API}/datasets/${datasetId}/quality/eda`),
   reportUrl: (datasetId) => apiUrl(`${API}/datasets/${datasetId}/quality/report`),
-  getCleaning: (datasetId) => apiFetch<CleaningResult>(`${API}/datasets/${datasetId}/cleaning`),
-  decide: (datasetId, decisions) =>
-    apiFetch<CleaningResult>(`${API}/datasets/${datasetId}/cleaning/decisions`, { method: "POST", json: decisions }),
+  getCleaning: (datasetId, projectId) =>
+    apiFetch<CleaningResult>(withProject(`${API}/datasets/${datasetId}/cleaning`, projectId)),
+  decide: (datasetId, decisions, projectId) =>
+    apiFetch<CleaningResult>(withProject(`${API}/datasets/${datasetId}/cleaning/decisions`, projectId), {
+      method: "POST",
+      json: decisions,
+    }),
   integrate: (projectId, leftDatasetId, rightDatasetId, skip = false) =>
     apiFetch<IntegrationResult>(`${API}/projects/${projectId}/integration`, {
       method: "POST",
@@ -39,5 +48,5 @@ export const dataApi: DataService = {
       json: { leftDatasetId, rightDatasetId, decisions },
     }),
   getBenchResults: () => apiFetch<BenchResults>(`${API}/bench/results`),
-  exportUrl: (datasetId) => apiUrl(`${API}/datasets/${datasetId}/cleaning/export`),
+  exportUrl: (datasetId, projectId) => apiUrl(withProject(`${API}/datasets/${datasetId}/cleaning/export`, projectId)),
 };
