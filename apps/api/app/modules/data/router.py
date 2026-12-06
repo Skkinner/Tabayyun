@@ -56,6 +56,7 @@ from app.modules.data.services import (
     matching,
     ocr,
     profiling,
+    project_link,
     report_html,
     validation,
 )
@@ -93,6 +94,10 @@ def error(status: int, code: str, message: str, **details: object) -> JSONRespon
 
 def dump(model) -> dict:
     return model.model_dump(by_alias=True, mode="json")
+
+
+def _real(project_id: str) -> bool:
+    return bool(project_id) and project_id != cleaning.DEFAULT_PROJECT
 
 
 def fixture_ids() -> set[str]:
@@ -247,6 +252,7 @@ async def upload_dataset(project_id: str, file: UploadFile = File(...)):
         if ext == "pdf":
             data["ocrStatus"] = "failed"
     UPLOADS.setdefault(project_id, {})[file_id] = data
+    project_link.mark_stage(project_id, "data", "done")   # the project has data now
     return ok(dump(Dataset.model_validate(data)))
 
 
@@ -268,7 +274,10 @@ def list_datasets(project_id: str):
                                                     row.size_bytes, None)
     except Exception:  # noqa: BLE001 — no database (module tests): uploads of this run only
         pass
-    items = [dict(d, projectId=project_id) for d in fixture("datasets.demo_a")] + list(uploads.values())
+    # The Demo A files belong to a Demo A project only (review: Demo C listed the hospital files).
+    demo_a = project_link.is_demo_a(project_id)
+    demo = [dict(d, projectId=project_id) for d in fixture("datasets.demo_a")] if demo_a else []
+    items = demo + list(uploads.values())
     return ok([dump(Dataset.model_validate(d)) for d in items])
 
 
@@ -280,8 +289,12 @@ def get_quality(dataset_id: str, project_id: str = ProjectQuery):
     A plain `def`: profiling is CPU work, so FastAPI runs it in a worker thread.
     """
     if _has_file(dataset_id):
-        events_to = None if project_id == cleaning.DEFAULT_PROJECT else project_id   # the project's drawer
-        return ok(dump(profiling.profile(dataset_id, events_to)), origin="computed")
+        events_to = project_id if _real(project_id) else None   # the project's drawer
+        report = profiling.profile(dataset_id, events_to)
+        if events_to:
+            project_link.mark_stage(project_id, "data", "done")
+            project_link.mark_stage(project_id, "quality", "done")
+        return ok(dump(report), origin="computed")
     if dataset_id not in fixture_ids():
         return not_found(dataset_id)
     return ok(dump(QualityReport.model_validate(dict(fixture("quality.demo_a"), datasetId=dataset_id))))
@@ -323,7 +336,10 @@ def get_quality_report(dataset_id: str, engine: str = "talia"):
 @router.get("/datasets/{dataset_id}/cleaning")
 def get_cleaning(dataset_id: str, project_id: str = ProjectQuery):
     if _has_file(dataset_id):
-        return ok(dump(cleaning.to_result(cleaning.session_for(dataset_id, project_id))), origin="computed")
+        session = cleaning.session_for(dataset_id, project_id)
+        if _real(project_id):
+            project_link.cleaning_stage(project_id, session)
+        return ok(dump(cleaning.to_result(session)), origin="computed")
     if dataset_id not in fixture_ids():
         return not_found(dataset_id)
     return ok(dump(CleaningResult.model_validate(dict(fixture("cleaning.demo_a"), datasetId=dataset_id))))
@@ -337,6 +353,8 @@ def post_decisions(dataset_id: str, decisions: list[CleaningDecision], project_i
             cleaning.decide(session, [(d.operation_id, d.decision) for d in decisions])
         except ValueError as exc:
             return error(422, "VALIDATION", str(exc))
+        if _real(project_id):
+            project_link.cleaning_stage(project_id, session)
         return ok(dump(cleaning.to_result(session)), origin="computed")
     if dataset_id not in fixture_ids():
         return not_found(dataset_id)
@@ -379,12 +397,14 @@ def post_integration(project_id: str, req: IntegrationRequest):
             matching.set_skipped(session, True)
         elif req.resume or req.left_column or req.right_column:   # the way back: undo Skip, or map columns
             matching.set_skipped(session, False)
+        project_link.integration_stage(project_id, session)
         return ok(dump(matching.to_result(session)), origin="computed")
     data = dict(fixture("integration.demo_a"), leftDatasetId=req.left_dataset_id, rightDatasetId=req.right_dataset_id)
     if not req.skip:   # 5.3.1: no reference list for this pair → say so instead of showing Demo A matches
         return error(404, "NOT_FOUND", "There is no reference list or shared column for these files.",
                      leftDatasetId=req.left_dataset_id, rightDatasetId=req.right_dataset_id)
     data.update(matches=[], matchedCount=0, unmatchedCount=0, skipped=True, mergedPreview=[])
+    project_link.mark_stage(project_id, "integration", "skipped")   # a file with nothing to link to
     return ok(dump(IntegrationResult.model_validate(data)))
 
 
@@ -398,6 +418,7 @@ def post_integration_decisions(project_id: str, req: IntegrationDecisions):
         matching.decide(session, [(d.match_id, d.decision) for d in req.decisions])
     except ValueError as exc:
         return error(422, "VALIDATION", str(exc))
+    project_link.integration_stage(project_id, session)
     return ok(dump(matching.to_result(session)), origin="computed")
 
 

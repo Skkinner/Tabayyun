@@ -107,17 +107,20 @@ def create_request(project_id: str, question: str, options: list[str], *, agent:
             options=[{"value": o, "label": o} for o in options], project_id=project_id,
             on_decide=on_decide,
             context={k: v for k, v in context.items() if isinstance(v, (str, int, float, bool))})
-        req = ApprovalRequest(core.id, project_id, question, options, context=dict(context), in_core=True)
+        req = ApprovalRequest(core.id, project_id, question, options,
+                              context=dict(context, on_decide=on_decide), in_core=True)
     except Exception as exc:  # noqa: BLE001 — no database or no such project (module tests): keep it local
         log.info("approval kept in memory (%s)", type(exc).__name__)
         req = ApprovalRequest(f"apr_{uuid.uuid4().hex[:10]}", project_id, question, options,
-                              context=dict(context))
+                              context=dict(context, on_decide=on_decide))
     _APPROVALS[req.id] = req
     return req
 
 
-def decide(request_id: str, decision: str) -> ApprovalRequest:
-    req = _APPROVALS[request_id]
+def decide(request_id: str, decision: str) -> ApprovalRequest | None:
+    req = _APPROVALS.get(request_id)
+    if req is None:   # closed as superseded, or from before a restart: nothing to tell core
+        return None
     if decision not in req.options:
         raise ValueError(f"{decision!r} is not one of {req.options}")
     req.decision = decision
@@ -130,3 +133,43 @@ def decide(request_id: str, decision: str) -> ApprovalRequest:
         except Exception as exc:  # noqa: BLE001 — e.g. 409 when an undone decision is changed
             log.warning("core approval %s not updated: %s", request_id, exc)
     return req
+
+
+SUPERSEDED = "Superseded: the step ran again with a new plan."
+
+
+def close_open_requests(project_id: str, handler_key: str, **match: object) -> int:
+    """Close this module's pending approval requests for one session before it is planned again
+    (review item 3: running matching again left the old requests pending, 48 for 16 questions).
+
+    Closed as "answered" with a note, without running the handler, so nothing is decided by it.
+    Works on core (finds them by handler key, project and context, also after a restart) and on the
+    in-memory fallback. Returns how many were closed.
+    """
+    closed = 0
+    for rid, req in list(_APPROVALS.items()):
+        if (req.project_id == project_id and req.decision is None
+                and req.context.get("on_decide") == handler_key
+                and all(req.context.get(k) == v for k, v in match.items())):
+            del _APPROVALS[rid]
+            closed += 1
+    try:
+        from sqlmodel import Session, select
+
+        from app.core.db import ApprovalRequestRow, get_engine, utcnow
+
+        with Session(get_engine()) as s:
+            rows = s.exec(select(ApprovalRequestRow).where(
+                ApprovalRequestRow.project_id == project_id,
+                ApprovalRequestRow.status == "pending",
+                ApprovalRequestRow.handler_key == handler_key)).all()
+            for row in rows:
+                ctx = row.context or {}
+                if all(ctx.get(k) == v for k, v in match.items()):
+                    row.status, row.answer, row.decided_at = "answered", SUPERSEDED, utcnow()
+                    s.add(row)
+                    closed += 1
+            s.commit()
+    except Exception as exc:  # noqa: BLE001 — no database (module tests): memory only
+        log.debug("core approvals not closed: %s", type(exc).__name__)
+    return closed

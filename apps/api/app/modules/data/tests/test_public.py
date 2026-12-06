@@ -21,9 +21,26 @@ def _read(path):
     return pd.read_csv(path, dtype=str, keep_default_na=False)
 
 
-def test_a_project_with_no_cleaning_gets_demo_a():
-    assert public.get_clean_dataset("prj_new").name == "er_visits_model_ready.csv"
-    assert public.get_summary("prj_new").origin == "simulated"
+def test_a_demo_a_project_with_no_cleaning_gets_demo_a(core_db):
+    pytest.importorskip("sqlmodel")
+    project = core_db("prj_demo_a", demo="A")
+    assert public.get_clean_dataset(project).name == "er_visits_model_ready.csv"
+    assert public.get_summary(project).origin == "simulated"
+
+
+def test_a_demo_c_project_with_no_cleaning_gets_none(core_db):
+    """Review (Fahad): Demo C got the hospital file, so its feasibility said "needs more data"."""
+    pytest.importorskip("sqlmodel")
+    project = core_db("prj_demo_c", demo="C")
+    assert public.get_clean_dataset(project) is None
+    assert public.get_summary(project) is None
+    plain = core_db("prj_plain")   # a project with no demo at all
+    assert public.get_clean_dataset(plain) is None and public.get_summary(plain) is None
+
+
+def test_an_unknown_project_gets_none():
+    assert public.get_clean_dataset("prj_nobody") is None
+    assert public.get_summary("prj_nobody") is None
 
 
 def test_a_project_gets_its_own_cleaned_table_with_personal_data_masked():

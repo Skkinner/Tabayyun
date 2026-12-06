@@ -83,3 +83,22 @@ export function downloadText(text: string, fileName: string, type = "text/x-pyth
   a.click();
   URL.revokeObjectURL(url);
 }
+
+/**
+ * What an ambiguous operation asks, as message parameters, so the question is shown in the page's
+ * language (review fix: the API's question text is English). Built from the operation's own
+ * changes: the columns, up to 4 "before → after" pairs, and how many cells it touches.
+ * null when the rule has no question of its own (the API text is shown then).
+ */
+export function questionParams(
+  op: CleaningOperation,
+  changes: CleaningResult["changes"],
+): { key: "zero" | "match"; columns: string; sample: string; count: number } | null {
+  const mine = changes.filter((c) => c.operationId === op.id);
+  const columns = [...new Set(mine.map((c) => c.column))].join(", ");
+  const pairs = [...new Set(mine.map((c) => `${c.before ?? ""} → ${c.after ?? ""}`))];
+  const sample = pairs.slice(0, 4).join(" · ") + (pairs.length > 4 ? " …" : "");
+  if (op.rule === "text_to_null") return { key: "zero", columns, sample, count: op.affectedCells };
+  if (op.rule === "map_region" || op.rule === "map_hospital") return { key: "match", columns, sample, count: op.affectedCells };
+  return null;
+}

@@ -219,3 +219,27 @@ Follow-up in this module:
   `tests/test_public.py`.
 - Cleaned schema checks use the project's session.
 - Unused placeholder files deleted.
+
+## Final fixes (Mon 7 Dec, Member 1's review of the real API)
+
+- **Hand-over per demo** (`public.py`): a project with no cleaning session gets the Demo A file and
+  summary only when it is a Demo A project (`ProjectRow.demo == "A"`); any other project, or one
+  that is not found, gets `None` from both `get_clean_dataset` and `get_summary` (Demo C no longer
+  gets the hospital file).
+- **Dataset list per demo**: the Demo A fixture files are listed only for Demo A projects.
+- **Data sources page** loads the project's files when it opens (`useDatasets` → `listDatasets`),
+  so Demo A shows its files and uploads are still there after a refresh.
+- **No stale approvals**: planning cleaning or running matching again first closes that session's
+  pending requests in core (status `answered`, "Superseded …", handler not run); the handlers ignore
+  a request that is not the session's current one. 16 questions → 16 pending requests.
+- **Project stages** (`services/project_link.py`): upload → `data` done; quality → `quality` done;
+  cleaning → `needs_review` / `in_progress` / `done`; integration → `needs_review` / `done` /
+  `skipped`. A done stage is never moved back, and the project's current stage moves on.
+- **Decisions survive a restart** (`services/session_store.py`): cleaning decisions and history, and
+  matching columns, skip and decisions (by the file's spelling), are saved as small JSON files in
+  `STORAGE_DIR/data-sessions/` and replayed when the session is planned again. No personal data is
+  saved. `TALIA_DATA_STATE=off` disables it (the module tests do).
+- **Cleaning questions in Arabic**: the page builds the question from the operation (columns, a
+  sample of changes, the count) with `cleaning.questions.*` messages, instead of the API's English text.
+- Tests: `tests/test_final_fixes.py`, `tests/test_public.py` (real database through the `core_db`
+  fixture in `tests/conftest.py`), and web `cleaning.test.ts`, `sources.test.tsx`.
