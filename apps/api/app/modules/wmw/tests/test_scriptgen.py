@@ -159,6 +159,27 @@ def test_passing_run_is_not_repaired(session, demo, monkeypatch):
     assert res.status == "passed"
 
 
+def test_manual_time_covers_the_whole_sample_batch(session, demo, monkeypatch):
+    """The sandbox times the whole batch, so the manual time must be per item × items.
+
+    Regression: one invoice's manual time (27.5 s) was compared with the script's time for all
+    ten, showing the manual time ten times too small in the lab and on the results page.
+    """
+    v1 = scripts.save(session, scriptgen.generate_script(demo, "opp_wf_demo_b"), demo.id)
+    seen: dict[str, float] = {}
+
+    def fake_test(script, *a, manual_duration_sec, **k):
+        seen["manual"] = manual_duration_sec
+        return result("passed")
+
+    monkeypatch.setattr(sandbox, "test_script", fake_test)
+    per_item = scripts.manual_seconds(session, demo.id)
+    items = len(scripts.sample_names(session, demo.id))
+    scripts.run_test(session, v1.id)
+    assert per_item > 0 and items == 10
+    assert seen["manual"] == pytest.approx(per_item * items)
+
+
 # ------------------------------------------------------------------ sample inputs
 
 

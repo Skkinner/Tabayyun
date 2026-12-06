@@ -181,6 +181,7 @@ def samples_for(session: Session, workflow_id: str) -> Samples:
 
 
 def manual_seconds(session: Session, workflow_id: str) -> float:
+    """Seconds to do one item by hand: the user's figure, else the sum of the step estimates."""
     inp = inputs_service.get(session, workflow_id)
     if inp and inp.manual_seconds_per_run:
         return float(inp.manual_seconds_per_run)
@@ -203,7 +204,9 @@ def run_test(session: Session, script_id: str, *, repair=None) -> AutomationTest
     script = AutomationScript.model_validate(row.data)
     workflow_id = row.workflow_id
     samples = samples_for(session, workflow_id)
-    manual = manual_seconds(session, workflow_id)
+    # The run processes the whole sample batch, so compare with doing every file by hand
+    # (manual_seconds is per item: one invoice, one row).
+    manual = manual_seconds(session, workflow_id) * max(1, len(samples.names))
     try:
         result = _run_once(script, samples, manual)
         _record_run(session, script.id, result)
