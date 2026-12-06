@@ -201,7 +201,7 @@ def inject_unseen(demo: DemoSet, seed: int, rate: float = 0.08) -> DemoSet:
     rng = random.Random(seed * 31 + 7)
     gen = _generator()
     keep = demo.clean[demo.clean["expected_action"] == "keep"]
-    names = dict(zip(demo.directory["hospital_id"], demo.directory["name_en"]))
+    names = dict(zip(demo.directory["hospital_id"], demo.directory["name_en"], strict=True))
     raw = pd.DataFrame({
         "visit_date": keep["visit_date"], "region": keep["region"],
         "hospital": keep["hospital_id"].map(names), "shift": keep["shift"],
@@ -326,7 +326,7 @@ NO_NETWORK = ("the Raha datasets are downloaded from GitHub; this machine has no
 
 def _not_run(per_seed: list[dict]) -> list[dict]:
     out = [] if all(s["ydata"] for s in per_seed) else [{"name": "ydata_alerts", "reason": NOT_INSTALLED}]
-    return out + [{"name": "raha_hospital_flights", "reason": NO_NETWORK}]
+    return [*out, {"name": "raha_hospital_flights", "reason": NO_NETWORK}]
 
 
 def _avg(values: list[float]) -> dict:
@@ -374,7 +374,7 @@ def run(seeds: tuple[int, ...] = DEFAULT_SEEDS) -> dict:
                     "recall": _avg([s["unseen"][t]["recall"] for s in per_seed]),
                     "repair": _avg([s["unseen"][t]["repair"] for s in per_seed])} for t in UNSEEN],
         "unseenFalseRepairs": _avg([s["unseen"]["falseRepairs"] for s in per_seed]),
-        "baselines": ["no_rules"] + (["ydata_alerts"] if all(s["ydata"] for s in per_seed) else []),
+        "baselines": ["no_rules", *(["ydata_alerts"] if all(s["ydata"] for s in per_seed) else [])],
         "notRun": _not_run(per_seed),
         "perSeed": per_seed,
     }
