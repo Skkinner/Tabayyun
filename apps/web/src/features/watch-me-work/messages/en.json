@@ -153,6 +153,8 @@
       "preview": "Recording preview",
       "stored": "Saved recording (no preview after saving)",
       "readingDuration": "Reading duration…",
+      "noPreview": "This browser can't play this recording's format, so there's no preview. It will still be analyzed on the server.",
+      "durationUnknown": "Duration read on the server",
       "duration": "Duration {time}",
       "remove": "Remove",
       "replace": "Choose another recording",

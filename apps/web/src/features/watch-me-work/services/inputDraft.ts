@@ -474,6 +474,49 @@ export function formatBytes(n: number): string {
   return `${n} B`;
 }
 
+/**
+ * Reads an MP4/MOV recording's length from its `moov/mvhd` header, without decoding the video.
+ * Used when the browser can't play the codec (e.g. MPEG-4 Part 2 or HEVC), so `loadedmetadata`
+ * never fires. Walks the top-level boxes by reading only their headers; `moov` may be at the end.
+ * Returns null for anything it can't read (including WebM).
+ */
+export async function readMp4Duration(file: Blob): Promise<number | null> {
+  const bytes = async (from: number, to: number) => new DataView(await file.slice(from, to).arrayBuffer());
+  const kind = (v: DataView, at: number) => String.fromCharCode(v.getUint8(at), v.getUint8(at + 1), v.getUint8(at + 2), v.getUint8(at + 3));
+  try {
+    let off = 0;
+    for (let guard = 0; off + 8 <= file.size && guard < 1000; guard++) {
+      const h = await bytes(off, off + 16);
+      let size = h.getUint32(0);
+      let header = 8;
+      if (size === 1 && h.byteLength >= 16) {
+        size = Number(h.getBigUint64(8));
+        header = 16;
+      } else if (size === 0) size = file.size - off;
+      if (size < header) return null;
+      if (kind(h, 4) === 'moov') {
+        const moov = await bytes(off + header, Math.min(off + size, file.size));
+        for (let p = 0; p + 8 <= moov.byteLength; ) {
+          const s = moov.getUint32(p);
+          if (kind(moov, p + 4) === 'mvhd') {
+            const v1 = moov.getUint8(p + 8) === 1;
+            const scale = moov.getUint32(p + (v1 ? 28 : 20));
+            const dur = v1 ? Number(moov.getBigUint64(p + 32)) : moov.getUint32(p + 24);
+            return scale > 0 && dur > 0 ? dur / scale : null;
+          }
+          if (s < 8) return null;
+          p += s;
+        }
+        return null;
+      }
+      off += size;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function formatDuration(sec: number): string {
   const s = Math.round(sec);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
