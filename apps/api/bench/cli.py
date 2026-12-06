@@ -19,9 +19,12 @@ from bench import run as bench
 RESULTS = Path(__file__).resolve().parent / "results.json"
 
 
+def pct(d: dict) -> str:
+    return f"{d['mean'] * 100:.1f}%"
+
+
 def table(results: dict) -> str:
     """The results as a Markdown table (docs/benchmark.md)."""
-    pct = lambda d: f"{d['mean'] * 100:.1f}%"  # noqa: E731
     lines = ["| Error type | Injected | Precision | Recall | Repair | No-rules recall | No-rules repair |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     for r in results["rows"]:
@@ -45,8 +48,9 @@ def main(argv: list[str] | None = None) -> dict:
     args.out.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(table(results))
     m = results["matching"]
-    print(f"\nmatching (automatic): precision {m['precision']['mean']:.3f} · recall {m['recall']['mean']:.3f} · "
-          f"F1 {m['f1']['mean']:.3f} · review correct {m['reviewCorrect']['mean']:.3f}")
+    print(f"\nmatching (automatic): precision {m['precision']['mean']:.3f} · "
+          f"recall {m['recall']['mean']:.3f} · F1 {m['f1']['mean']:.3f} · "
+          f"review correct {m['reviewCorrect']['mean']:.3f}")
     f = results["falseRepairs"]
     print(f"false repairs: ours {f['ours']['mean']:.0f} · no rules {f['noRules']['mean']:.0f} "
           f"(of {f['cellsChecked']} untouched cells)")

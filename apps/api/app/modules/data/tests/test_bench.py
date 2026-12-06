@@ -30,7 +30,8 @@ def test_saudi_rules_beat_the_generic_pipeline(results):
 
 def test_seed_1445_reproduces_demo_a(results):
     injected = {r["errorType"]: r["injected"] for r in results["rows"]}
-    assert injected["duplicate"] == 42 and injected["aggregate_row"] == 10 and injected["mixed_calendar"] == 1111
+    assert injected["duplicate"] == 42 and injected["aggregate_row"] == 10
+    assert injected["mixed_calendar"] == 1111
 
 
 def test_matching_scores_are_reported(results):

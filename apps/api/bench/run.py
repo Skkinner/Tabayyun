@@ -70,7 +70,10 @@ def _generator():
 def inject(seed: int, folder: Path) -> DemoSet:
     """A Demo A set for this seed (seed 1445 = the committed Demo A files)."""
     _generator().main(seed=seed, out=folder)
-    read = lambda name: pd.read_csv(folder / name, dtype=str, keep_default_na=False, encoding="utf-8-sig")  # noqa: E731
+
+    def read(name: str) -> pd.DataFrame:
+        return pd.read_csv(folder / name, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+
     raw = read("er_visits_raw.csv")
     raw.index = range(1, len(raw) + 1)
     clean = read("er_visits_clean.csv").set_index("row_id")
@@ -168,7 +171,8 @@ def run_pipeline(demo: DemoSet) -> dict:
 # "seen" variants. These are variants the rules were never tuned on: typos, other separators,
 # Persian digits, other missing words. They show where the library stops working.
 
-UNSEEN = ("mixed_calendar", "arabic_indic_digits", "region_name_variant", "hospital_name_variant", "missing_as_text")
+UNSEEN = ("mixed_calendar", "arabic_indic_digits", "region_name_variant", "hospital_name_variant",
+          "missing_as_text")
 _PERSIAN = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 _ARABIC = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 UNSEEN_MISSING = ("NULL", "غير متوفر", "؟", "N.A.", "لا ينطبق", "#N/A", "غ/م", "(blank)")
@@ -201,7 +205,8 @@ def inject_unseen(demo: DemoSet, seed: int, rate: float = 0.08) -> DemoSet:
     raw = pd.DataFrame({
         "visit_date": keep["visit_date"], "region": keep["region"],
         "hospital": keep["hospital_id"].map(names), "shift": keep["shift"],
-        "er_visits": keep["er_visits"], "admitted": keep["admitted"], "staff_on_shift": keep["staff_on_shift"],
+        "er_visits": keep["er_visits"], "admitted": keep["admitted"],
+        "staff_on_shift": keep["staff_on_shift"],
         "supervisor_name": demo.raw.loc[keep.index, "supervisor_name"],
         "supervisor_mobile": demo.raw.loc[keep.index, "supervisor_mobile"],
     })
@@ -219,14 +224,16 @@ def inject_unseen(demo: DemoSet, seed: int, rate: float = 0.08) -> DemoSet:
             g = date.fromisoformat(keep.at[row_id, "visit_date"])
             year, first = max(((y, d) for y, d in start.values() if d <= g), key=lambda t: t[1])
             day = (g - first).days + 1
-            text = rng.choice((f"{year}-12-{day:02d}", f"{day:02d}/12/{year}هـ", f"{day} ذو الحجة {year}"))
+            formats = (f"{year}-12-{day:02d}", f"{day:02d}/12/{year}هـ", f"{day} ذو الحجة {year}")
+            text = rng.choice(formats)
             log(row_id, "visit_date", "mixed_calendar", text, keep.at[row_id, "visit_date"])
         if rng.random() < rate and keep.at[row_id, "er_visits"]:
             n = keep.at[row_id, "er_visits"]
             text = rng.choice((n.translate(_PERSIAN), f"{int(n):,}".replace(",", "٬").translate(_ARABIC)))
             log(row_id, "er_visits", "arabic_indic_digits", text, n)
         if rng.random() < rate and keep.at[row_id, "region"]:
-            log(row_id, "region", "region_name_variant", _typo(keep.at[row_id, "region"], rng), keep.at[row_id, "region"])
+            region = keep.at[row_id, "region"]
+            log(row_id, "region", "region_name_variant", _typo(region, rng), region)
         if rng.random() < rate and keep.at[row_id, "hospital_id"]:
             name = names[keep.at[row_id, "hospital_id"]]
             text = rng.choice((_typo(name, rng), name.lower().replace(" hospital", ""), name.upper()))
@@ -242,8 +249,9 @@ def run_unseen(demo: DemoSet, seed: int) -> dict:
     held = inject_unseen(demo, seed)
     ours = run_pipeline(held)
     counts = held.errors["error_type"].value_counts().to_dict()
-    return {t: {"injected": counts.get(t, 0), "recall": ours["detection"][t]["recall"],
-                "repair": ours["repair"].get(t, 0.0)} for t in UNSEEN} | {"falseRepairs": ours["falseRepairs"]}
+    scores = {t: {"injected": counts.get(t, 0), "recall": ours["detection"][t]["recall"],
+                  "repair": ours["repair"].get(t, 0.0)} for t in UNSEEN}
+    return scores | {"falseRepairs": ours["falseRepairs"]}
 
 
 # ------------------------------------------------------------------ baseline: no Saudi rules
@@ -265,13 +273,15 @@ def run_no_rules(demo: DemoSet) -> dict:
     flagged_rows |= set(df.index[dup])
     truth = _truth_rows(demo.errors)
     # A generic check cannot name a Saudi error type: score recall of "any flag" per type.
-    detection = {t: {"recall": round(len(flagged_rows & truth.get(t, set())) / len(truth[t]), 4) if truth.get(t) else 1.0}
-                 for t in TYPES}
+    detection = {}
+    for t in TYPES:
+        rows = truth.get(t, set())
+        detection[t] = {"recall": round(len(flagged_rows & rows) / len(rows), 4) if rows else 1.0}
 
     cleaned = df.drop_duplicates(keep="first")
     for col in NUMBER_COLUMNS:
         num = pd.to_numeric(cleaned[col], errors="coerce")
-        cleaned[col] = num.map(lambda v: "" if pd.isna(v) else str(int(v)) if float(v).is_integer() else str(v))
+        cleaned[col] = num.map(_number_text)
     for col in DATE_COLUMNS:
         with warnings.catch_warnings():   # mixed formats on purpose: that is what a generic script does
             warnings.simplefilter("ignore")
@@ -297,6 +307,28 @@ def run_ydata(demo: DemoSet) -> dict | None:  # pragma: no cover - needs the ml 
 
 # ------------------------------------------------------------------ all seeds
 
+def _number_text(v: object) -> str:
+    if pd.isna(v):
+        return ""
+    return str(int(v)) if float(v).is_integer() else str(v)
+
+
+def _ydata_recall(per_seed: list[dict], error_type: str) -> dict | None:
+    if not all(s["ydata"] for s in per_seed):
+        return None
+    return _avg([s["ydata"]["detection"].get(error_type, {"recall": 0.0})["recall"] for s in per_seed])
+
+
+NOT_INSTALLED = "ydata-profiling is not installed (uv sync --extra ml)"
+NO_NETWORK = ("the Raha datasets are downloaded from GitHub; this machine has no network access. "
+              "Steps are in docs/benchmark.md.")
+
+
+def _not_run(per_seed: list[dict]) -> list[dict]:
+    out = [] if all(s["ydata"] for s in per_seed) else [{"name": "ydata_alerts", "reason": NOT_INSTALLED}]
+    return out + [{"name": "raha_hospital_flights", "reason": NO_NETWORK}]
+
+
 def _avg(values: list[float]) -> dict:
     return {"mean": round(mean(values), 4), "min": round(min(values), 4), "max": round(max(values), 4)}
 
@@ -308,8 +340,8 @@ def run(seeds: tuple[int, ...] = DEFAULT_SEEDS) -> dict:
             demo = inject(seed, Path(tmp) / str(seed))
             counts = demo.errors["error_type"].value_counts().to_dict()
             per_seed.append({"seed": seed, "rows": len(demo.raw), "injected": counts,
-                             "ours": run_pipeline(demo), "noRules": run_no_rules(demo), "ydata": run_ydata(demo),
-                             "unseen": run_unseen(demo, seed)})
+                             "ours": run_pipeline(demo), "noRules": run_no_rules(demo),
+                             "ydata": run_ydata(demo), "unseen": run_unseen(demo, seed)})
 
     rows = []
     for t in TYPES:
@@ -323,8 +355,7 @@ def run(seeds: tuple[int, ...] = DEFAULT_SEEDS) -> dict:
             "repair": _avg([s["ours"]["repair"].get(t, 0.0) for s in per_seed]),
             "noRulesRecall": _avg(base_d),
             "noRulesRepair": _avg([s["noRules"]["repair"].get(t, 0.0) for s in per_seed]),
-            "ydataRecall": (_avg([s["ydata"]["detection"].get(t, {"recall": 0.0})["recall"] for s in per_seed])
-                            if all(s["ydata"] for s in per_seed) else None),
+            "ydataRecall": _ydata_recall(per_seed, t),
         })
     m = [s["ours"]["matching"] for s in per_seed]
     return {
@@ -333,7 +364,8 @@ def run(seeds: tuple[int, ...] = DEFAULT_SEEDS) -> dict:
         "seeds": list(seeds),
         "rows": rows,
         "matching": {k: _avg([x[k] for x in m]) for k in ("precision", "recall", "f1", "reviewCorrect")}
-        | {"spellings": round(mean(x["spellings"] for x in m)), "needsReview": round(mean(x["needsReview"] for x in m))},
+        | {"spellings": round(mean(x["spellings"] for x in m)),
+           "needsReview": round(mean(x["needsReview"] for x in m))},
         "falseRepairs": {"ours": _avg([s["ours"]["falseRepairs"] for s in per_seed]),
                          "noRules": _avg([s["noRules"]["falseRepairs"] for s in per_seed]),
                          "cellsChecked": round(mean(s["ours"]["cellsChecked"] for s in per_seed))},
@@ -343,9 +375,6 @@ def run(seeds: tuple[int, ...] = DEFAULT_SEEDS) -> dict:
                     "repair": _avg([s["unseen"][t]["repair"] for s in per_seed])} for t in UNSEEN],
         "unseenFalseRepairs": _avg([s["unseen"]["falseRepairs"] for s in per_seed]),
         "baselines": ["no_rules"] + (["ydata_alerts"] if all(s["ydata"] for s in per_seed) else []),
-        "notRun": ([] if all(s["ydata"] for s in per_seed)
-                   else [{"name": "ydata_alerts", "reason": "ydata-profiling is not installed (uv sync --extra ml)"}])
-        + [{"name": "raha_hospital_flights", "reason": "the Raha datasets are downloaded from GitHub; "
-            "this machine has no network access. Steps are in docs/benchmark.md."}],
+        "notRun": _not_run(per_seed),
         "perSeed": per_seed,
     }
