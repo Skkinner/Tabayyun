@@ -36,7 +36,172 @@
   },
   "landing": {
     "headline": "The first week of every AI project, done by an agent.",
-    "enterWorkspace": "Enter workspace"
+    "enterWorkspace": "Enter workspace",
+    "nav": {
+      "label": "Landing page sections",
+      "capabilities": "Capabilities",
+      "howItWorks": "How it works",
+      "saudiData": "Saudi data rules",
+      "home": "Tali'a home",
+      "preview": "Preview"
+    },
+    "hero": {
+      "eyebrow": "AI project discovery for Saudi organizations",
+      "lead": "Tali'a interviews your team, checks your data and tells you whether an AI project is feasible — before anyone writes a line of model code.",
+      "secondary": "See how it works",
+      "noAccount": "No account or sign-up. Your work stays in this browser.",
+      "previewTitle": "Week one, in one workspace",
+      "previewItems": {
+        "interview": "Stakeholder interview",
+        "data": "Data quality profile",
+        "cleaning": "Cleaning with approval",
+        "feasibility": "Feasibility with measured models",
+        "report": "Grounded report, in Arabic and English"
+      }
+    },
+    "explanation": {
+      "title": "Why Tali'a",
+      "body": "Most AI projects stall in their first weeks: unclear problem statements, messy spreadsheets and no honest answer about whether the data can support a model. Tali'a gives that week to agents that ask, check and measure — and keeps a person approving every decision."
+    },
+    "capabilities": {
+      "title": "Two capabilities, one workspace",
+      "discovery": {
+        "title": "AI Project Discovery",
+        "body": "From a vague idea to a decision you can defend.",
+        "points": {
+          "interview": "An interview agent turns your goal into an approved problem statement.",
+          "data": "Your files are profiled, cleaned and joined, with every change shown before it is applied.",
+          "feasibility": "Baseline models are trained and measured on your own data.",
+          "report": "A report grounded in NDMO and MOH governance documents."
+        }
+      },
+      "watchMeWork": {
+        "title": "Watch Me Work",
+        "body": "Show the agent a repetitive task once; get an automation back.",
+        "points": {
+          "record": "Record your screen, upload screenshots or describe the steps.",
+          "analyze": "The agent finds the steps, the loops and the time spent.",
+          "script": "It writes a script and runs it on a copy of your data, never the original.",
+          "approve": "You compare the results and approve before anything is used."
+        }
+      }
+    },
+    "howItWorks": {
+      "title": "How it works",
+      "lead": "Five steps, each one reviewed by you before the next begins.",
+      "steps": {
+        "ask": {
+          "title": "Ask",
+          "body": "The agent interviews you about the problem, the users and what success looks like."
+        },
+        "test": {
+          "title": "Test",
+          "body": "Your data is profiled for completeness, validity and consistency, and given a quality score."
+        },
+        "connect": {
+          "title": "Connect",
+          "body": "Sources are cleaned and matched into one dataset you can download with its script."
+        },
+        "diagnose": {
+          "title": "Diagnose",
+          "body": "Feasibility checks and baseline models show what the data can really support."
+        },
+        "report": {
+          "title": "Report",
+          "body": "You get a clear recommendation, with sources, in Arabic and English."
+        }
+      }
+    },
+    "saudiData": {
+      "title": "Built for Saudi data",
+      "lead": "The rules library knows the problems that generic tools miss. Each change is listed with its row, column, before and after.",
+      "tableCaption": "Saudi data rules applied while cleaning",
+      "columns": {
+        "rule": "Rule",
+        "before": "In your file",
+        "after": "After cleaning"
+      },
+      "rules": {
+        "hijri": "Hijri and Gregorian dates",
+        "digits": "Arabic-Indic digits",
+        "regions": "Region spellings (13 regions)",
+        "totals": "Total rows inside the data",
+        "letters": "Arabic letter variants",
+        "pii": "Personal data masking"
+      },
+      "after": {
+        "totals": "Removed from the data, kept in the change log",
+        "pii": "Masked before any AI call"
+      },
+      "scrollHint": "Scroll the table sideways to see every column."
+    },
+    "cta": {
+      "title": "Start your first week now",
+      "body": "Open the workspace, start an AI project or record a task. No account needed."
+    },
+    "footer": {
+      "tagline": "The first week of every AI project, done by an agent.",
+      "credits": "A prototype built by the Tali'a team, 2026.",
+      "prototype": "Scores and recommendations are a prototype aid, not NDMO certification.",
+      "sections": "Sections"
+    },
+    "preview": {
+      "title": "See it in the workspace",
+      "lead": "Three screens from the workspace. The examples use simulated data.",
+      "tabsLabel": "Product preview",
+      "keyboardHint": "Use the arrow keys to move between tabs.",
+      "tabs": {
+        "interview": "Interview",
+        "cleaning": "Cleaning diff",
+        "timeline": "Watch Me Work timeline"
+      },
+      "alt": {
+        "interview": "Screenshot of the interview screen with the agent's questions and the draft problem statement",
+        "cleaning": "Screenshot of the cleaning diff with proposed changes and their approval status",
+        "timeline": "Screenshot of the Watch Me Work timeline with the recorded steps"
+      },
+      "interview": {
+        "agent": "Interview agent",
+        "you": "You",
+        "q1": "What decision should this project help you make?",
+        "a1": "We need to plan emergency department staff for the Hajj season.",
+        "q2": "Which data do you have, and how far back does it go?",
+        "a2": "Daily ER visits for each hospital since 1440, in Excel files.",
+        "statementTitle": "Problem statement (draft)",
+        "statement": "Forecast daily emergency visits for each hospital in Makkah during Hajj, two weeks ahead, to plan staffing.",
+        "awaiting": "Awaiting your approval"
+      },
+      "cleaning": {
+        "caption": "Proposed changes to er_visits_raw.csv",
+        "columns": {
+          "column": "Column",
+          "before": "Before",
+          "after": "After",
+          "rule": "Rule",
+          "status": "Status"
+        },
+        "rules": {
+          "hijri": "Hijri to Gregorian",
+          "digits": "Arabic-Indic digits",
+          "region": "Region spelling",
+          "letters": "Letter variants"
+        },
+        "status": {
+          "approved": "Approved",
+          "pending": "Needs review"
+        }
+      },
+      "timeline": {
+        "title": "Recorded task: monthly invoice entry",
+        "steps": {
+          "open": "Open the invoices export",
+          "copy": "Copy the invoice date (Hijri)",
+          "paste": "Paste it into the finance form",
+          "submit": "Submit and move to the next row"
+        },
+        "loop": "Repeats for every row"
+      }
+    }
   },
   "placeholder": {
     "comingSoon": "This page arrives in a later shared release."

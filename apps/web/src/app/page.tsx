@@ -9,7 +9,7 @@
  * WBS Task ID: 1.3.7 Landing page (P0, 2 h); 1.3.8 Landing interactive preview (P1, 1.5 h)
  * Priority: P0
  * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Day-1 stub so / renders; full landing is 1.3.7 (Day 6)
+ * Status: Implemented — WBS 1.3.7 (Sun 6 Dec); 1.3.8 ProductPreview implemented (simulated until module screens exist)
  *
  * Purpose: Explain Tali’a to an enterprise visitor and get them into the workspace with one click.
  *   This is the Next.js App Router page for / ("Landing page").
@@ -115,26 +115,33 @@
  *   modules plug in through their own routers, features and public APIs.
  */
 
-import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
+import {
+  Explanation,
+  FeatureBlocks,
+  Footer,
+  Hero,
+  HowItWorks,
+  LandingCta,
+  Navbar,
+  ProductPreview,
+  SaudiDataSection,
+} from "@/features/platform";
 
-// Day-1 placeholder so "/" renders; the full landing page is WBS 1.3.7 (Day 6).
+/** Landing (P01): static copy, no data fetching. Enter workspace links to /dashboard; no login anywhere. */
 export default function LandingPage() {
-  const t = useTranslations("platform");
   return (
-    <main className="mx-auto flex min-h-dvh max-w-content flex-col items-start justify-center gap-6 px-6">
-      <div className="flex w-full items-center justify-between">
-        <span className="font-display text-xl font-extrabold text-primary">{t("app.name")}</span>
-        <LanguageSwitch />
-      </div>
-      <h1 className="text-display max-w-2xl">{t("landing.headline")}</h1>
-      <Link
-        href="/dashboard"
-        className="rounded-md bg-primary px-5 py-2.5 font-semibold text-primary-foreground hover:bg-primary/90"
-      >
-        {t("landing.enterWorkspace")}
-      </Link>
-    </main>
+    <>
+      <Navbar />
+      <main id="content" tabIndex={-1} className="outline-none">
+        <Hero />
+        <Explanation />
+        <FeatureBlocks />
+        <HowItWorks />
+        <ProductPreview />
+        <SaudiDataSection />
+        <LandingCta />
+      </main>
+      <Footer />
+    </>
   );
 }

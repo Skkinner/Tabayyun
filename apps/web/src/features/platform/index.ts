@@ -64,6 +64,18 @@ export { ProjectList } from "./components/dashboard/ProjectList";
 export { RecentActivity } from "./components/dashboard/RecentActivity";
 export { WorkflowsTile } from "./components/dashboard/WorkflowsTile";
 
+// Landing (P01)
+export { Explanation } from "./components/landing/Explanation";
+export { FeatureBlocks } from "./components/landing/FeatureBlocks";
+export { Footer } from "./components/landing/Footer";
+export { Hero } from "./components/landing/Hero";
+export { HowItWorks, howItWorksSteps } from "./components/landing/HowItWorks";
+export { LandingCta } from "./components/landing/LandingCta";
+export { Navbar } from "./components/landing/Navbar";
+export { ProductPreview, previewTabs, type PreviewScreenshot, type PreviewTab } from "./components/landing/ProductPreview";
+export { SaudiDataSection, saudiRules } from "./components/landing/SaudiDataSection";
+export { landingSectionIds } from "./components/landing/sections";
+
 // Projects (P03)
 export { ProjectCard } from "./components/projects/ProjectCard";
 export { ProjectsTable } from "./components/projects/ProjectsTable";

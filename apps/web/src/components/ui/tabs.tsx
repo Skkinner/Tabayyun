@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/components/ui/tabs.tsx
  * Module: Platform & Core (shared)
@@ -12,7 +11,7 @@
  * Priority: P0
  * Scheduled Date: Tue 1 Dec – Fri 4 Dec 2026 (Days 1–4) · includes Friday 4 Dec half day (~4 h at
  *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — shadcn Tabs on @radix-ui/react-tabs (added for WBS 1.3.8, Sun 6 Dec)
  *
  * Purpose: Tabs: shadcn/ui primitive "Tabs" restyled with Tali'a tokens.
  *
@@ -80,3 +79,78 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import * as TabsPrimitive from "@radix-ui/react-tabs";
+import { cva } from "class-variance-authority";
+import { useLocale } from "next-intl";
+import * as React from "react";
+import { dirOf, resolveLocale } from "@/i18n/config";
+import { cn } from "@/lib/utils";
+
+type TabsVariant = "line" | "pill";
+const TabsVariantContext = React.createContext<TabsVariant>("line");
+
+export type TabsProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root> & { variant?: TabsVariant };
+
+/** Tabs root. Direction follows the locale, so arrow keys are reversed in Arabic. */
+export function Tabs({ variant = "line", dir, ...props }: TabsProps) {
+  const locale = resolveLocale(useLocale());
+  return (
+    <TabsVariantContext.Provider value={variant}>
+      <TabsPrimitive.Root dir={dir ?? dirOf(locale)} {...props} />
+    </TabsVariantContext.Provider>
+  );
+}
+
+const listVariants = cva("inline-flex max-w-full items-center overflow-x-auto", {
+  variants: {
+    variant: {
+      line: "gap-4 border-b border-border",
+      pill: "gap-1 rounded-sm border border-border bg-background p-1",
+    },
+  },
+  defaultVariants: { variant: "line" },
+});
+
+export const TabsList = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.List>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
+>(({ className, ...props }, ref) => {
+  const variant = React.useContext(TabsVariantContext);
+  return <TabsPrimitive.List ref={ref} className={cn(listVariants({ variant }), className)} {...props} />;
+});
+TabsList.displayName = "TabsList";
+
+export const tabsTriggerVariants = cva(
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap text-sm font-medium text-muted transition-colors hover:text-text disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        // Underline the active tab; -mb-px lets it sit on the list border.
+        line: "-mb-px border-b-2 border-transparent px-1 pb-2 pt-1 data-[state=active]:border-primary data-[state=active]:text-text",
+        pill: "rounded-sm px-3 py-1.5 data-[state=active]:bg-surface data-[state=active]:text-text",
+      },
+    },
+    defaultVariants: { variant: "line" },
+  },
+);
+
+export const TabsTrigger = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
+>(({ className, ...props }, ref) => {
+  const variant = React.useContext(TabsVariantContext);
+  return <TabsPrimitive.Trigger ref={ref} className={cn(tabsTriggerVariants({ variant }), className)} {...props} />;
+});
+TabsTrigger.displayName = "TabsTrigger";
+
+export const TabsContent = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Content ref={ref} className={cn("mt-4 rounded-sm", className)} {...props} />
+));
+TabsContent.displayName = "TabsContent";
+
