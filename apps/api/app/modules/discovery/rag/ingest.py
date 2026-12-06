@@ -1,12 +1,17 @@
 import logging
 import os
 import re
+import unicodedata
 from pathlib import Path
 
 LOGGER = logging.getLogger("talia.discovery.rag")
 DOCS_DIR = Path(__file__).resolve().parents[4] / "data" / "docs"
 TEXT_SUFFIXES = (".txt", ".md")
 ARABIC_MARKS = re.compile("[ؐ-ًؚ-ٰٟۖ-ۭـ]")
+ARABIC_LETTERS = re.compile("[ء-ي]")
+LTR_RUN = re.compile(r"[0-9A-Za-z](?:[0-9A-Za-z./:%_,-]*[0-9A-Za-z])?")
+LAM_ALEF = [("لأا", "ألا"), ("لإا", "إلا"), ("لآا", "آلا"), ("لاا", "الا")]
+LONE_AL = re.compile(r"(?<!\S)ال(?!\S)")
 
 
 def docs_dir():
@@ -26,6 +31,39 @@ def clean_text(text):
     return re.sub(r"\n{3,}", "\n\n", joined).strip()
 
 
+def looks_reversed(text):
+    starts = 0
+    ends = 0
+    for word in text.split():
+        if len(word) > 3 and word.startswith("ال"):
+            starts = starts + 1
+        if len(word) > 3 and word.endswith("لا"):
+            ends = ends + 1
+    return ends >= 3 and ends > starts
+
+
+def flip_back(match):
+    return match.group(0)[::-1]
+
+
+def unreverse_line(line):
+    if not ARABIC_LETTERS.search(line):
+        return line
+    for joined, apart in LAM_ALEF:
+        line = line.replace(joined, apart)
+    line = LTR_RUN.sub(flip_back, line[::-1])
+    return LONE_AL.sub("لا", line)
+
+
+def fix_arabic_order(text):
+    if not looks_reversed(text):
+        return text
+    lines = []
+    for line in text.splitlines():
+        lines.append(unreverse_line(line))
+    return "\n".join(lines)
+
+
 def pdf_pages(path):
     import pdfplumber
 
@@ -33,7 +71,8 @@ def pdf_pages(path):
     skipped = []
     with pdfplumber.open(path) as pdf:
         for number, page in enumerate(pdf.pages, start=1):
-            text = clean_text(page.extract_text() or "")
+            raw = unicodedata.normalize("NFKC", page.extract_text() or "")
+            text = clean_text(fix_arabic_order(raw))
             if len(text) < 30:
                 skipped.append(number)
                 continue

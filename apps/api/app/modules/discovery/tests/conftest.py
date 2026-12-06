@@ -19,6 +19,7 @@ FAST_MODELS = "naive_seasonal,linear_regression,gradient_boosting,xgboost"
 def fresh_state(tmp_path, monkeypatch):
     monkeypatch.setenv("LLM_MODE", "mock")
     monkeypatch.setenv("DISCOVERY_MODELS", FAST_MODELS)
+    monkeypatch.setenv("DISCOVERY_DOCS_DIR", str(tmp_path / "no_governance_docs"))
     core_bridge.use_engine(create_engine("sqlite:///" + str(tmp_path / "test.db")))
     stubs.reset_replay()
     stubs.EVENTS.clear()

@@ -1,0 +1,256 @@
+{
+  "mode": "mock",
+  "runAt": "2026-12-06T18:13:59.149612+00:00",
+  "judge": "fixed rules (no LLM)",
+  "model": "none",
+  "trainedModels": [
+    "naive_seasonal",
+    "linear_regression",
+    "gradient_boosting",
+    "xgboost"
+  ],
+  "cases": [
+    {
+      "id": "demo_a_er_visits",
+      "category": "ml_helps",
+      "title": "Demo A: ER visits per hospital during Hajj",
+      "rows": 10579,
+      "expected": "go",
+      "decision": "go",
+      "correct": true,
+      "reason": "models_beat_naive",
+      "criteria": {
+        "data_available": "pass",
+        "target_defined": "pass",
+        "history_sufficient": "pass",
+        "features_relevant": "pass",
+        "business_fit": "pass",
+        "rule_alternative": "warn"
+      },
+      "models": {
+        "metric": "MAE",
+        "naive": 27.08,
+        "naiveLabel": "Naive seasonal (same Hijri day last year)",
+        "best": 21.37,
+        "bestLabel": "XGBoost"
+      },
+      "ruleAlternative": "Plan with last year's value for the same Hijri day.",
+      "seconds": 9.4
+    },
+    {
+      "id": "retail_ramadan_sales",
+      "category": "ml_helps",
+      "title": "Daily sales per store with Ramadan, Eid and weekend effects",
+      "rows": 3831,
+      "expected": "go",
+      "decision": "go",
+      "correct": true,
+      "reason": "models_beat_naive",
+      "criteria": {
+        "data_available": "pass",
+        "target_defined": "pass",
+        "history_sufficient": "pass",
+        "features_relevant": "pass",
+        "business_fit": "pass",
+        "rule_alternative": "warn"
+      },
+      "models": {
+        "metric": "MAE",
+        "naive": 1482.41,
+        "naiveLabel": "Naive seasonal (same Hijri day last year)",
+        "best": 371.94,
+        "bestLabel": "XGBoost"
+      },
+      "ruleAlternative": "Plan with last year's value for the same Hijri day.",
+      "seconds": 8.5
+    },
+    {
+      "id": "clinic_no_shows",
+      "category": "ml_helps",
+      "title": "Predict appointment no-shows in outpatient clinics",
+      "rows": 1563,
+      "expected": "go",
+      "decision": "go",
+      "correct": true,
+      "reason": "models_beat_naive",
+      "criteria": {
+        "data_available": "pass",
+        "target_defined": "pass",
+        "history_sufficient": "pass",
+        "features_relevant": "pass",
+        "business_fit": "pass",
+        "rule_alternative": "warn"
+      },
+      "models": {
+        "metric": "F1",
+        "naive": 0.0,
+        "naiveLabel": "Majority class (always predict no)",
+        "best": 0.49,
+        "bestLabel": "Logistic regression"
+      },
+      "ruleAlternative": "Keep the current process and record the outcome in its own column so it can be measured.",
+      "seconds": 0.5
+    },
+    {
+      "id": "demo_c_permits",
+      "category": "rule_wins",
+      "title": "Demo C: building permit delays",
+      "rows": 380,
+      "expected": "no_go",
+      "decision": "no_go",
+      "correct": true,
+      "reason": "rule_alternative",
+      "criteria": {
+        "data_available": "warn",
+        "target_defined": "fail",
+        "history_sufficient": "fail",
+        "features_relevant": "pass",
+        "business_fit": "pass",
+        "rule_alternative": "fail"
+      },
+      "models": null,
+      "ruleAlternative": "Flag every record where civil_defense_approval is \"no\" as soon as it arrives and act on it straight away, for example by telling the applicant what is missing.",
+      "seconds": 0.0
+    },
+    {
+      "id": "invoice_over_limit",
+      "category": "rule_wins",
+      "title": "Predict which invoices will be rejected",
+      "rows": 782,
+      "expected": "no_go",
+      "decision": "no_go",
+      "correct": true,
+      "reason": "rule_alternative",
+      "criteria": {
+        "data_available": "pass",
+        "target_defined": "pass",
+        "history_sufficient": "pass",
+        "features_relevant": "pass",
+        "business_fit": "pass",
+        "rule_alternative": "fail"
+      },
+      "models": {
+        "metric": "F1",
+        "naive": 0.0,
+        "naiveLabel": "Majority class (always predict approved)",
+        "best": 0.79,
+        "bestLabel": "Logistic regression"
+      },
+      "ruleAlternative": "Flag every record where amount_band is \"over_limit\" as soon as it arrives and act on it straight away, for example by telling the applicant what is missing.",
+      "seconds": 0.4
+    },
+    {
+      "id": "fixed_hijri_schedule",
+      "category": "rule_wins",
+      "title": "Daily visitors at charity centres that follow the same Hijri schedule every year",
+      "rows": 2554,
+      "expected": "no_go",
+      "decision": "no_go",
+      "correct": true,
+      "reason": "models_not_better",
+      "criteria": {
+        "data_available": "pass",
+        "target_defined": "pass",
+        "history_sufficient": "pass",
+        "features_relevant": "pass",
+        "business_fit": "pass",
+        "rule_alternative": "warn"
+      },
+      "models": {
+        "metric": "MAE",
+        "naive": 7.13,
+        "naiveLabel": "Naive seasonal (same Hijri day last year)",
+        "best": 7.28,
+        "bestLabel": "Linear regression (ridge)"
+      },
+      "ruleAlternative": "Plan with last year's value for the same Hijri day.",
+      "seconds": 6.4
+    },
+    {
+      "id": "target_not_in_data",
+      "category": "missing_target",
+      "title": "Predict ER waiting time with a file that only has visit counts",
+      "rows": 10579,
+      "expected": "needs_more_data",
+      "decision": "needs_more_data",
+      "correct": true,
+      "reason": "target_defined",
+      "criteria": {
+        "data_available": "pass",
+        "target_defined": "fail",
+        "history_sufficient": "pass",
+        "features_relevant": "pass",
+        "business_fit": "pass",
+        "rule_alternative": "warn"
+      },
+      "models": null,
+      "ruleAlternative": "Plan with last year's value for the same Hijri day.",
+      "seconds": 0.0
+    },
+    {
+      "id": "target_never_stated",
+      "category": "missing_target",
+      "title": "Use AI on sales data without saying what to predict",
+      "rows": 3831,
+      "expected": "needs_more_data",
+      "decision": "needs_more_data",
+      "correct": true,
+      "reason": "target_defined",
+      "criteria": {
+        "data_available": "pass",
+        "target_defined": "fail",
+        "history_sufficient": "pass",
+        "features_relevant": "pass",
+        "business_fit": "warn",
+        "rule_alternative": "pass"
+      },
+      "models": null,
+      "ruleAlternative": "Keep the current process and record the outcome in its own column so it can be measured.",
+      "seconds": 0.0
+    },
+    {
+      "id": "short_er_history",
+      "category": "short_history",
+      "title": "Demo A with only the last 240 days of visits",
+      "rows": 1435,
+      "expected": "needs_more_data",
+      "decision": "needs_more_data",
+      "correct": true,
+      "reason": "history_sufficient",
+      "criteria": {
+        "data_available": "pass",
+        "target_defined": "pass",
+        "history_sufficient": "fail",
+        "features_relevant": "pass",
+        "business_fit": "pass",
+        "rule_alternative": "warn"
+      },
+      "models": null,
+      "ruleAlternative": "Plan with last year's value for the same Hijri day.",
+      "seconds": 0.0
+    },
+    {
+      "id": "short_no_show_history",
+      "category": "short_history",
+      "title": "Clinic no-shows with only the last 150 days",
+      "rows": 318,
+      "expected": "needs_more_data",
+      "decision": "needs_more_data",
+      "correct": true,
+      "reason": "history_sufficient",
+      "criteria": {
+        "data_available": "warn",
+        "target_defined": "pass",
+        "history_sufficient": "fail",
+        "features_relevant": "pass",
+        "business_fit": "pass",
+        "rule_alternative": "warn"
+      },
+      "models": null,
+      "ruleAlternative": "Keep the current process and record the outcome in its own column so it can be measured.",
+      "seconds": 0.0
+    }
+  ],
+  "accuracy": 1.0,
+  "costUsd": 0.0
+}

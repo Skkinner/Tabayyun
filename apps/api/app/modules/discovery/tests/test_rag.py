@@ -221,3 +221,45 @@ def test_e5_model_falls_back_to_hashing_when_it_cannot_load(monkeypatch):
     embeddings._loaded.clear()
     assert embeddings.get_embedder().name == embeddings.HASH_NAME
     embeddings._loaded.clear()
+
+
+def test_results_are_written_between_the_markers(tmp_path, monkeypatch):
+    readme = tmp_path / "README.md"
+    readme.write_text("Intro\n" + evaluate.START + "\nold\n" + evaluate.END + "\nAfter\n", encoding="utf-8")
+    monkeypatch.setattr(evaluate, "README_FILE", readme)
+    evaluate.write_results("new table")
+    text = readme.read_text(encoding="utf-8")
+    assert "new table" in text
+    assert "old" not in text
+    assert text.startswith("Intro\n") and text.endswith("\nAfter\n")
+
+
+def test_reversed_arabic_pdf_text_is_put_back_in_order():
+    extracted = "ةمكوح تاسايس\nةينطولا تانايبلا\nيناثلا رادصلأا\nم2021/05/26 خيراتلا"
+    fixed = ingest.fix_arabic_order(extracted)
+    assert fixed.split("\n") == ["سياسات حوكمة", "البيانات الوطنية", "الأصدار الثاني", "التاريخ 2021/05/26م"]
+
+
+def test_reversed_arabic_lines_keep_english_lines_as_they_are():
+    extracted = (
+        "ةهجلا لخاد تايلوؤسملاو راودلأا .4.1.6\nتانايبلا فينصت تايوتسم\n"
+        "ةينطولا تانايبلا ةمكوح\nData Governance Office 12"
+    )
+    fixed = ingest.fix_arabic_order(extracted).split("\n")
+    assert fixed[0].endswith("الأدوار والمسؤوليات داخل الجهة")
+    assert fixed[1] == "مستويات تصنيف البيانات"
+    assert fixed[2] == "حوكمة البيانات الوطنية"
+    assert fixed[3] == "Data Governance Office 12"
+
+
+def test_reversed_words_that_start_with_hamza_or_hold_lam_alef_are_fixed():
+    extracted = "ىلإ ةيلآ يجيتارتسلاا لا رصحلا\nةينطولا تانايبلا"
+    fixed = ingest.fix_arabic_order(extracted).split("\n")
+    assert fixed[0] == "الحصر لا الاستراتيجي آلية إلى"
+    assert fixed[1] == "البيانات الوطنية"
+
+
+def test_arabic_text_in_normal_order_is_not_changed():
+    text = "سياسة حوكمة البيانات الوطنية والتصنيف والمشاركة والتاريخ"
+    assert ingest.fix_arabic_order(text) == text
+    assert ingest.fix_arabic_order("Data classification levels") == "Data classification levels"

@@ -1,11 +1,15 @@
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 from app.modules.discovery.rag.ingest import clean_text
 from app.modules.discovery.rag.retrieve import retrieve, status
 
 QUESTIONS_FILE = Path(__file__).resolve().parent / "eval_questions.json"
+README_FILE = Path(__file__).resolve().parent / "README.md"
+START = "<!-- results start -->"
+END = "<!-- results end -->"
 
 
 def is_relevant(text, expected):
@@ -84,9 +88,20 @@ def markdown(result, info):
     return "\n".join(lines)
 
 
+def write_results(text):
+    readme = README_FILE.read_text(encoding="utf-8")
+    before = readme.split(START)[0]
+    after = readme.split(END)[1]
+    README_FILE.write_text(before + START + "\n" + text + "\n" + END + after, encoding="utf-8")
+
+
 if __name__ == "__main__":
     info = status()
     if not info.get("ready"):
         print("The index is empty. Put the governance PDFs in apps/api/data/docs and run again.", info)
         sys.exit(1)
-    print(markdown(evaluate(), info))
+    text = "Run: " + date.today().isoformat() + " · " + markdown(evaluate(), info)
+    print(text)
+    if "--write" in sys.argv:
+        write_results(text)
+        print("wrote", README_FILE)
