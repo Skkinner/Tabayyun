@@ -278,7 +278,7 @@ def run_no_rules(demo: DemoSet) -> dict:
         rows = truth.get(t, set())
         detection[t] = {"recall": round(len(flagged_rows & rows) / len(rows), 4) if rows else 1.0}
 
-    cleaned = df.drop_duplicates(keep="first")
+    cleaned = df.drop_duplicates(keep="first").copy()   # .copy(): the edits below must stick
     for col in NUMBER_COLUMNS:
         num = pd.to_numeric(cleaned[col], errors="coerce")
         cleaned[col] = num.map(_number_text)

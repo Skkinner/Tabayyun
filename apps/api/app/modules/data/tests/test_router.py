@@ -13,10 +13,16 @@ client = TestClient(app)
 
 
 @pytest.mark.parametrize("path", ["/api/projects/p1/datasets", "/api/datasets/d1/quality", "/api/datasets/d1/cleaning",
-                                  "/api/bench/results", "/api/data/summary"])
+                                  "/api/data/summary"])
 def test_get_endpoints(path):
     r = client.get(path)
     assert r.status_code == 200 and r.json()["ok"] is True and r.json()["origin"] == "simulated"
+
+
+def test_bench_results_come_from_the_benchmark_run():
+    body = client.get("/api/bench/results").json()
+    assert body["ok"] is True and body["origin"] == "computed"   # bench/results.json (3.6.1)
+    assert body["data"]["status"] == "ok" and "perSeed" not in body["data"]
 
 
 def test_upload_csv():
