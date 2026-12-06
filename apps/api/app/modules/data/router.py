@@ -50,10 +50,19 @@ from app.modules.data.schemas import (
     IntegrationResult,
     QualityReport,
 )
-from app.modules.data.services import cleaning, matching, ocr, profiling, report_html, validation
+from app.modules.data.services import (
+    approvals_bridge,
+    cleaning,
+    matching,
+    ocr,
+    profiling,
+    report_html,
+    validation,
+)
 
 router = APIRouter(tags=["data"])
 log = logging.getLogger("talia.data.router")
+approvals_bridge.register()   # decisions from the approvals API reach cleaning and matching
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 DEMO_A = Path(__file__).resolve().parents[3] / "data" / "demo_a"
@@ -107,37 +116,80 @@ def _db_session():
     return Session(get_engine())
 
 
+def pdf_table_path(pdf: Path, ocr_status: str = "not_required") -> Path:
+    """Where the table read from an uploaded PDF is kept: next to the stored file, so it survives a
+    restart and goes away with the project's folder. `.ocr.csv` when it came from OCR."""
+    return pdf.with_name(f"{pdf.stem}.{'ocr' if ocr_status == 'done' else 'table'}.csv")
+
+
+def _kept_pdf_table(pdf: Path) -> tuple[Path, str] | None:
+    for status in ("not_required", "done"):
+        if pdf_table_path(pdf, status).exists():
+            return pdf_table_path(pdf, status), status
+    return None
+
+
+def _pdf_table(pdf: Path, project_id: str) -> tuple[Path | None, str]:
+    """(table CSV, ocrStatus) for an uploaded PDF: the kept table, else read it now (text layer, then
+    OCR). No table → (None, status): pending without an OCR engine, failed when nothing was found."""
+    kept = _kept_pdf_table(pdf)
+    if kept is not None:
+        return kept
+    try:
+        read = ocr.read_pdf(pdf.read_bytes(), project_id)
+    except Exception:  # noqa: BLE001 — a broken PDF must not fail the upload; it is stored, can be retried
+        return None, "failed"
+    if read.frame is None or read.frame.empty:
+        return None, "pending" if read.ocr_status == "pending" else "failed"
+    table = pdf_table_path(pdf, read.ocr_status)
+    read.frame.to_csv(table, index=False, encoding="utf-8-sig")
+    return table, read.ocr_status
+
+
 def _dataset_json(project_id: str, dataset_id: str, name: str, ext: str, size: int,
                   path: Path | None) -> dict:
-    """Dataset contract for an uploaded file, computed from the file itself (not Demo A)."""
+    """Dataset contract for an uploaded file, computed from the file itself (not Demo A).
+
+    PDF: the table read from it (text layer or OCR) is what quality, cleaning and integration use.
+    """
     data = {"id": dataset_id, "projectId": project_id, "name": name, "fileName": name, "kind": ext,
             "sizeBytes": size, "rowCount": 0, "columnCount": 0, "schema": {"columns": []},
             "uploadStatus": "uploaded", "piiStatus": "not_checked",
             "ocrStatus": "pending" if ext == "pdf" else "not_required", "origin": "computed"}
-    if path is not None and ext in ("csv", "xlsx"):
-        df = profiling.read_table(path)
+    table = path if ext in ("csv", "xlsx") else None
+    if path is not None and ext == "pdf":
+        table, data["ocrStatus"] = _pdf_table(path, project_id)
+    if table is not None:
+        df = profiling.read_table(table)
         types = profiling.column_types(df)
-        personal = set(pii.pii_columns(df))
+        personal = pii.pii_columns(df)   # {column: name | national_id | phone | email}
         cols = []
         for c in df.columns:
             values = [str(v) for v in df[c] if not is_blank(v)]
+            # pii kind on the column: the page badges it and never offers it as a join key
             cols.append({"name": str(c), "type": types.get(c, "string"), "nullable": len(values) < len(df),
-                         "pii": None, "sample": ["•••" if c in personal else v for v in values[:3]]})
+                         "pii": personal.get(c), "sample": ["•••" if c in personal else v for v in values[:3]]})
         data.update(rowCount=len(df), columnCount=df.shape[1], schema={"columns": cols},
                     piiStatus="found" if personal else "none_found")
-        profiling.DATASET_FILES[dataset_id] = path   # quality, cleaning and export now use this file
+        profiling.DATASET_FILES[dataset_id] = table   # quality, cleaning and export now use this table
     return data
 
 
 def _has_file(dataset_id: str) -> bool:
-    """True when the dataset has a file: Demo A, an upload of this run, or one in core storage."""
+    """True when the dataset has a table: Demo A, an upload of this run, or one in core storage
+    (a PDF once its table was read)."""
     if dataset_id in profiling.DATASET_FILES:
         return True
     try:
         with _db_session() as s:
             row = core_storage.get_for_module(s, dataset_id, "data")
+            path = core_storage.open_for_module(s, dataset_id, "data")
             if row.kind in ("csv", "xlsx"):
-                profiling.DATASET_FILES[dataset_id] = core_storage.open_for_module(s, dataset_id, "data")
+                profiling.DATASET_FILES[dataset_id] = path
+                return True
+            kept = _kept_pdf_table(path) if row.kind == "pdf" else None
+            if kept is not None:
+                profiling.DATASET_FILES[dataset_id] = kept[0]
                 return True
     except Exception:  # noqa: BLE001 — unknown id, or no database (module tests)
         pass
@@ -188,21 +240,14 @@ async def upload_dataset(project_id: str, file: UploadFile = File(...)):
     except AppError as exc:
         return error(exc.status_code, exc.code, exc.message, fileName=name)
     stubs.emit(project_id, "profiling", "file uploaded", fileName=name)
-    try:   # the real file's rows, columns and schema (personal values never sampled)
+    try:   # the real file's rows, columns and schema (personal values never sampled); a PDF's table
         data = await run_in_threadpool(_dataset_json, project_id, file_id, name, ext, size, path)
     except Exception:  # noqa: BLE001 — unreadable table: stored, shown with no schema
         data = _dataset_json(project_id, file_id, name, ext, size, None)
-    if ext == "pdf":   # 3.7.1: text-layer table, else OCR of the scanned pages (pending without an engine)
-        data["ocrStatus"] = await run_in_threadpool(_pdf_ocr_status, path.read_bytes(), project_id)
+        if ext == "pdf":
+            data["ocrStatus"] = "failed"
     UPLOADS.setdefault(project_id, {})[file_id] = data
     return ok(dump(Dataset.model_validate(data)))
-
-
-def _pdf_ocr_status(content: bytes, project_id: str) -> str:
-    try:
-        return ocr.read_pdf(content, project_id).ocr_status
-    except Exception:  # a broken PDF must not fail the upload; the file is stored, OCR can be retried
-        return "failed"
 
 
 @router.get("/projects/{project_id}/datasets")
@@ -229,13 +274,14 @@ def list_datasets(project_id: str):
 
 # ------------------------------------------------------------------ quality
 @router.get("/datasets/{dataset_id}/quality")
-def get_quality(dataset_id: str):
+def get_quality(dataset_id: str, project_id: str = ProjectQuery):
     """Computed by the profiler for datasets with a file (Demo A); the fixture for the others.
 
     A plain `def`: profiling is CPU work, so FastAPI runs it in a worker thread.
     """
     if _has_file(dataset_id):
-        return ok(dump(profiling.profile(dataset_id)), origin="computed")
+        events_to = None if project_id == cleaning.DEFAULT_PROJECT else project_id   # the project's drawer
+        return ok(dump(profiling.profile(dataset_id, events_to)), origin="computed")
     if dataset_id not in fixture_ids():
         return not_found(dataset_id)
     return ok(dump(QualityReport.model_validate(dict(fixture("quality.demo_a"), datasetId=dataset_id))))
@@ -252,11 +298,12 @@ def get_quality_eda(dataset_id: str):
 
 
 @router.get("/datasets/{dataset_id}/quality/schema")
-def get_quality_schema(dataset_id: str, cleaned: bool = False):
+def get_quality_schema(dataset_id: str, cleaned: bool = False, project_id: str = ProjectQuery):
     """pandera schema checks (3.2.2): the raw file, or with ?cleaned=true the cleaned copy."""
     if not _has_file(dataset_id):
         return error(404, "NOT_FOUND", f"No file for dataset {dataset_id}.", datasetId=dataset_id)
-    return ok(validation.dataset_schema_report(dataset_id, cleaned=cleaned).to_dict(), origin="computed")
+    report = validation.dataset_schema_report(dataset_id, cleaned=cleaned, project_id=project_id)
+    return ok(report.to_dict(), origin="computed")
 
 
 @router.get("/datasets/{dataset_id}/quality/report")
@@ -329,7 +376,9 @@ def post_integration(project_id: str, req: IntegrationRequest):
         except ValueError as exc:   # column mapping: unknown or personal-data column
             return error(422, "VALIDATION", str(exc))
         if req.skip:   # kept on the session: a reload or a later call still answers "skipped"
-            session.skipped = True
+            matching.set_skipped(session, True)
+        elif req.resume or req.left_column or req.right_column:   # the way back: undo Skip, or map columns
+            matching.set_skipped(session, False)
         return ok(dump(matching.to_result(session)), origin="computed")
     data = dict(fixture("integration.demo_a"), leftDatasetId=req.left_dataset_id, rightDatasetId=req.right_dataset_id)
     if not req.skip:   # 5.3.1: no reference list for this pair → say so instead of showing Demo A matches

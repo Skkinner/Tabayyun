@@ -245,15 +245,20 @@ def profile_warnings(df: pd.DataFrame) -> list[str]:
 
 
 def profile_frame(df: pd.DataFrame, dataset_id: str, directory: pd.DataFrame | None = None,
-                  origin: str = "computed", detected: list[DetectedIssue] | None = None) -> QualityReport:
+                  origin: str = "computed", detected: list[DetectedIssue] | None = None,
+                  project_id: str | None = None) -> QualityReport:
     """QualityReport for a table. ValueError("EMPTY_DATASET") when there is nothing to score.
 
     `detected`: issues already found by detect_issues (the cleaning engine passes them, so the
     table is scanned once).
+    `project_id`: the project the Profiling Agent events belong to (the activity drawer is per
+    project). None = an internal re-score (quality after cleaning, report): no events.
     """
     if df.empty or df.shape[1] == 0:
         raise ValueError("EMPTY_DATASET")
-    stubs.emit(dataset_id, "profiling", "profiling started", rows=len(df), columns=df.shape[1])
+    if project_id:
+        stubs.emit(project_id, "profiling", "profiling started", dataset=dataset_id, rows=len(df),
+                   columns=df.shape[1])
     types = column_types(df)
     if detected is None:
         detected = detect_issues(df, directory, types)
@@ -274,7 +279,9 @@ def profile_frame(df: pd.DataFrame, dataset_id: str, directory: pd.DataFrame | N
     report = QualityReport(dataset_id=dataset_id, score=total, dimension_scores=dims, weights=weights,
                            rows=len(df), columns=df.shape[1], missing_cells=missing, duplicate_rows=dup,
                            invalid_values=invalid, issues=issues, origin=origin)
-    stubs.emit(dataset_id, "profiling", "profiling finished", score=total, issues=len(issues))
+    if project_id:
+        stubs.emit(project_id, "profiling", "profiling finished", dataset=dataset_id, score=total,
+                   issues=len(issues))
     return report
 
 
@@ -289,11 +296,11 @@ def read_table(path: str | Path) -> pd.DataFrame:
     return df
 
 
-def profile(dataset_id: str) -> QualityReport:
-    """Interface from the plan: profile(dataset_id) -> QualityReport."""
+def profile(dataset_id: str, project_id: str | None = None) -> QualityReport:
+    """Interface from the plan: profile(dataset_id) -> QualityReport (events go to project_id)."""
     if dataset_id not in DATASET_FILES:
         raise KeyError(dataset_id)
-    return profile_frame(read_table(DATASET_FILES[dataset_id]), dataset_id)
+    return profile_frame(read_table(DATASET_FILES[dataset_id]), dataset_id, project_id=project_id)
 
 
 def eda(df: pd.DataFrame) -> dict:

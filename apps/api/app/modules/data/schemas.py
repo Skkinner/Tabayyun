@@ -162,6 +162,8 @@ class IntegrationRequest(Model):
     # column to show and join. Omitted → the suggested pair (hospital ↔ name_en for Demo A).
     left_column: str | None = None
     right_column: str | None = None
+    # Way back from Skip (module extension): true matches again. Picking columns also resumes.
+    resume: bool = False
 
 
 class MatchDecision(Model):

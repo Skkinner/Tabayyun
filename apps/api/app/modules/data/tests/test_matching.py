@@ -209,3 +209,26 @@ def test_router_column_mapping(client):
     assert r.status_code == 200 and r.json()["data"]["joinKeys"] == [{"left": "region", "right": "name_ar"}]
     bad = client.post("/api/projects/p1/integration", json={**BODY, "leftColumn": "supervisor_mobile"})
     assert bad.status_code == 422 and bad.json()["error"]["code"] == "VALIDATION"
+
+
+# ------------------------------------------------------------------ skip and the way back (3.5.2)
+def test_skip_is_kept_and_can_be_undone(session):
+    review = next(m for m in session.matches if m.status == "needs_review")
+    matching.decide(session, [(review.id, "accepted")])
+    matching.set_skipped(session, True)
+    assert matching.to_result(session).skipped and matching.to_result(session).matches == []
+    assert matching.session_for("p1", "ds_er_visits", "ds_hospitals").skipped   # a reload keeps it
+    matching.set_skipped(session, False)
+    back = matching.to_result(session)
+    assert not back.skipped and next(m for m in back.matches if m.id == review.id).status == "accepted"
+
+
+def test_router_undo_skip(client):
+    skip = client.post("/api/projects/p1/integration", json={**BODY, "skip": True}).json()["data"]
+    assert skip["skipped"] is True
+    assert client.post("/api/projects/p1/integration", json=BODY).json()["data"]["skipped"] is True
+    back = client.post("/api/projects/p1/integration", json={**BODY, "resume": True}).json()["data"]
+    assert back["skipped"] is False and back["matches"]
+    client.post("/api/projects/p1/integration", json={**BODY, "skip": True})
+    mapped = client.post("/api/projects/p1/integration", json={**BODY, "leftColumn": "hospital"}).json()["data"]
+    assert mapped["skipped"] is False   # picking columns is also a way back

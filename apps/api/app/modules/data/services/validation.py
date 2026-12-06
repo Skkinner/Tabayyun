@@ -274,11 +274,14 @@ def validate(df: pd.DataFrame, schema: list[ColumnSchema] | None = None, engine:
     return SchemaReport("pandas", schema, _validate_pandas(df, schema))
 
 
-def dataset_schema_report(dataset_id: str, cleaned: bool = False) -> SchemaReport:
-    """Schema report of a dataset with a file: the raw file, or the cleaned copy (approved operations)."""
+def dataset_schema_report(dataset_id: str, cleaned: bool = False,
+                          project_id: str | None = None) -> SchemaReport:
+    """Schema report of a dataset with a file: the raw file, or the cleaned copy (approved operations
+    of that project's cleaning session; sessions are per project)."""
     raw = profiling.read_table(profiling.DATASET_FILES[dataset_id])
     schema = infer_schema(raw)
     if not cleaned:
         return validate(raw, schema)
     from . import cleaning
-    return validate(cleaning.cleaned_frame(cleaning.session_for(dataset_id)), schema)
+    session = cleaning.session_for(dataset_id, project_id or cleaning.DEFAULT_PROJECT)
+    return validate(cleaning.cleaned_frame(session), schema)

@@ -43,6 +43,7 @@ MAX_PREVIEW = 200   # cell changes per operation returned to the UI; affectedCel
 DECISIONS = ("approved", "rejected")
 UNDO = "pending"   # decision value that undoes an earlier decision
 DEFAULT_PROJECT = "default"
+APPROVAL_HANDLER = "data.cleaning"   # approvals_bridge.on_cleaning_decided
 
 
 @dataclass
@@ -148,7 +149,8 @@ def plan_frame(df: pd.DataFrame, dataset_id: str, directory: pd.DataFrame | None
     raw = df.copy()
     types = profiling.column_types(raw)
     detected = profiling.detect_issues(raw, directory, types)
-    report = profiling.profile_frame(raw, dataset_id, directory, detected=detected)
+    report = profiling.profile_frame(raw, dataset_id, directory, detected=detected,
+                                     project_id=None if project_id == DEFAULT_PROJECT else project_id)
     issue_id = {i.type: i.id for i in report.issues}
     titles = {t: info[2] for t, info in profiling.ISSUE_INFO.items()}
 
@@ -187,7 +189,8 @@ def plan_frame(df: pd.DataFrame, dataset_id: str, directory: pd.DataFrame | None
     for step in steps:
         if step.kind == "ambiguous":
             req = stubs.create_request(project_id, step.question or step.title, list(DECISIONS),
-                                       operation_id=step.id, rule=step.rule, dataset_id=dataset_id)
+                                       on_decide=APPROVAL_HANDLER, operation_id=step.id, rule=step.rule,
+                                       dataset_id=dataset_id)
             step.request_id = req.id
     stubs.emit(project_id, "cleaning", "cleaning plan ready", operations=len(steps),
                ambiguous=sum(s.kind == "ambiguous" for s in steps))

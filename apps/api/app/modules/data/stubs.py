@@ -56,9 +56,13 @@ EVENTS: list = []
 MAX_EVENTS = 200
 
 
-def emit(project_id: str, agent: str, message: str, status: str = "succeeded", simulated: bool = True,
+def emit(project_id: str, agent: str, message: str, status: str = "succeeded", simulated: bool = False,
          **data: object):
-    """Record one agent action. Returns the AgentEvent (validated against the contract)."""
+    """Record one agent action. Returns the AgentEvent (validated against the contract).
+
+    simulated=False by default: every caller reports a computed result (profiling, cleaning,
+    matching, OCR). Pass True only for a fixture or a demo stand-in.
+    """
     from app.schemas.common import AgentEvent  # shared release 0.1
 
     action = message.lower().replace(" ", "_")
@@ -92,13 +96,16 @@ _APPROVALS: dict[str, ApprovalRequest] = {}
 
 
 def create_request(project_id: str, question: str, options: list[str], *, agent: str = "cleaning",
-                   **context: object) -> ApprovalRequest:
+                   on_decide: str | None = None, **context: object) -> ApprovalRequest:
+    """on_decide: the approval handler (approvals_bridge) that applies a decision made from the
+    approvals API or the drawer back to the cleaning or matching session."""
     from app.core import approvals as core_approvals
 
     try:
         core = core_approvals.create_request(
             agent=agent, title=question[:120], question=question,  # type: ignore[arg-type]
             options=[{"value": o, "label": o} for o in options], project_id=project_id,
+            on_decide=on_decide,
             context={k: v for k, v in context.items() if isinstance(v, (str, int, float, bool))})
         req = ApprovalRequest(core.id, project_id, question, options, context=dict(context), in_core=True)
     except Exception as exc:  # noqa: BLE001 — no database or no such project (module tests): keep it local

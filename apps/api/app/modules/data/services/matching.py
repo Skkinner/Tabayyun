@@ -37,6 +37,7 @@ REVIEW = 0.70
 SPLINK_MIN_ROWS = 1000
 PREVIEW_ROWS = 10
 DECISIONS = ("accepted", "rejected")
+APPROVAL_HANDLER = "data.matching"   # approvals_bridge.on_match_decided
 
 # Reference tables known to the module (the client's hospital directory for Demo A).
 REFERENCE_FILES: dict[str, Path] = {"ds_hospitals": hospitals.DEFAULT_DIRECTORY}
@@ -141,7 +142,7 @@ class Session:
     engine: str
     matches: list[DatasetMatch] = field(default_factory=list)
     requests: dict[str, str] = field(default_factory=dict)   # match id → approval request id
-    skipped: bool = False                  # the user chose Skip; kept until the session is rebuilt
+    skipped: bool = False                  # the user chose Skip; kept on rebuilds, undone by set_skipped
     cleaning_key: tuple[str, ...] = ()     # approved cleaning operations the left side was built from
 
 
@@ -170,8 +171,9 @@ def integrate_frames(project_id: str, left: pd.DataFrame, right: pd.DataFrame, l
         session.matches.append(m)
         if status == "needs_review":
             question = f"Is '{m.left_value}' the same as '{m.right_value}' ({m.right_key})?"
-            req = stubs.create_request(project_id, question, list(DECISIONS), agent="matching", match_id=m.id,
-                                       confidence=m.confidence)
+            req = stubs.create_request(project_id, question, list(DECISIONS), agent="matching",
+                                       on_decide=APPROVAL_HANDLER, match_id=m.id, confidence=m.confidence,
+                                       left_dataset_id=left_dataset_id, right_dataset_id=right_dataset_id)
             session.requests[m.id] = req.id
     stubs.emit(project_id, "matching", "integration ready", engine=engine, values=len(values),
                auto=sum(m.status == "auto" for m in session.matches),
@@ -212,6 +214,15 @@ def merged_frame(session: Session) -> pd.DataFrame:
     left["_key"] = left[session.left_column].map(lambda v: keep.get(str(v)))
     right = session.right.add_prefix("ref_").rename(columns={f"ref_{session.right_id}": "_key"})
     return left.merge(right, on="_key", how="left").rename(columns={"_key": session.right_id})
+
+
+def set_skipped(session: Session, skipped: bool) -> Session:
+    """Skip, or undo a skip (3.5.2). Matches and decisions are kept, so undoing shows them again."""
+    if session.skipped != skipped:
+        session.skipped = skipped
+        action = "integration skipped" if skipped else "integration resumed"
+        stubs.emit(session.project_id, "matching", action)
+    return session
 
 
 def to_result(session: Session, skipped: bool | None = None) -> IntegrationResult:

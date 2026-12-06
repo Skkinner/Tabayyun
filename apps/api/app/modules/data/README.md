@@ -1,6 +1,80 @@
-# Data Intelligence module (Member 3)
+# Data Intelligence module (Member 3 · Razan)
 
-Final version on Mon 7 Dec (WBS 5.3.3). Decisions recorded so far:
+Takes the messy files a government body sends (Excel, CSV, PDF) and turns them into a clean,
+trusted table the rest of Tali'a can build on. Final version: Mon 7 Dec (WBS 5.3.3).
+
+```
+upload ─► quality ─► cleaning (a person approves) ─► integration (a person decides) ─► clean data for Member 2
+          profiling     rules library + engine          matching service
+```
+
+## Run it
+
+From `apps/api`:
+
+| What | Command |
+|---|---|
+| Module tests | `uv run pytest app/modules/data` |
+| One end-to-end test (quality → export → integration → hand-over) | `uv run pytest app/modules/data/tests/test_flow.py` |
+| Against a real database (core tables, one project): uploads, approvals, events | `uv run pytest app/modules/data/tests/test_with_database.py` |
+| Benchmark (3 seeds, writes `bench/results.json`) | `uv run python -m bench.cli` · see `docs/benchmark.md` |
+| Rebuild the fixtures and the web mocks after a change | `uv run python -m app.modules.data.fixtures.build_fixtures` |
+| Optional engines (PaddleOCR, Splink, ydata-profiling) | `uv sync --extra ml` (Linux / Docker; blocked by Smart App Control on Windows) |
+
+The router is mounted by Member 1 under `/api`. Every response uses the shared envelope
+`{ ok, data | error, origin, requestId }`: `origin: "computed"` when a service produced it,
+`"simulated"` when it is a fixture.
+
+## Endpoints
+
+| Method | Path | Returns | Notes |
+|---|---|---|---|
+| POST | `/api/projects/{id}/datasets` | `Dataset` | multipart upload; CSV, XLSX, PDF; a PDF's table (text layer or OCR) becomes the dataset |
+| GET | `/api/projects/{id}/datasets` | `Dataset[]` | |
+| GET | `/api/datasets/{id}/quality[?projectId=]` | `QualityReport` | computed for Demo A and uploaded CSV / XLSX; Profiling events go to that project |
+| GET | `/api/datasets/{id}/quality/eda` | missing, numbers, top values | quality page charts |
+| GET | `/api/datasets/{id}/quality/schema[?cleaned=true&projectId=]` | schema checks | pandera when installed; cleaned = that project's approved fixes |
+| GET | `/api/datasets/{id}/quality/report[?engine=ydata]` | HTML download | |
+| GET | `/api/datasets/{id}/cleaning?projectId=` | `CleaningResult` | one session per project; every operation starts `pending` |
+| POST | `/api/datasets/{id}/cleaning/decisions?projectId=` | `CleaningResult` | `[{operationId, decision}]`; `"pending"` = undo |
+| GET | `/api/datasets/{id}/cleaning/export?projectId=` | CSV (UTF-8 BOM) | approved operations only |
+| POST | `/api/projects/{id}/integration` | `IntegrationResult` | `{leftDatasetId, rightDatasetId, skip?, resume?, leftColumn?, rightColumn?}`; runs on the cleaned table; a skip is kept until `resume` or new columns; 404 for a pair with no reference list; 422 for a bad or personal-data column |
+| POST | `/api/projects/{id}/integration/decisions` | `IntegrationResult` | `{leftDatasetId, rightDatasetId, decisions: [{matchId, decision}]}` |
+| GET | `/api/bench/results` | benchmark JSON | `bench/results.json` |
+| GET | `/api/data/summary` | module summary | |
+
+## Folder map
+
+| Path | What |
+|---|---|
+| `rules/` | Saudi data rules library (digits, Hijri dates, regions, hospitals, Arabic spelling, totals, missing text, personal data, duplicates). See `rules/README.md`. |
+| `services/profiling.py`, `quality_score.py` | column types, issues, quality score |
+| `services/validation.py`, `report_html.py` | schema checks, HTML report |
+| `services/cleaning.py` | cleaning engine: approved-only, generated pandas script, export |
+| `services/matching.py` | matching service, column mapping, skip and undo |
+| `services/approvals_bridge.py` | decisions made in the approvals API applied back to cleaning and matching |
+| `services/pdf_tables.py`, `ocr.py` | PDF tables: text layer, then OCR for scanned pages |
+| `router.py`, `schemas.py` | endpoints and Pydantic models (camelCase on the wire) |
+| `public.py` | the only import for other modules: `get_clean_dataset`, `get_summary`, `get_module_summary` |
+| `stubs.py` | adapter to Member 1's core events, approvals and storage; in-memory fallback without a database (module tests) |
+| `fixtures/` | Demo A fixtures, built from the services (single source for the web mocks) |
+| `tests/` | pytest; `test_flow.py` is the end-to-end test |
+| `../../../bench/` | benchmark (3.6.1) |
+
+## Limits (said plainly)
+
+- Uploaded CSV / XLSX files go to core storage and are profiled from their own rows. An uploaded
+  PDF's table (text layer, or OCR of scanned pages) is kept next to the file and used the same way;
+  a scanned PDF waits (`pending`, 404 on quality) until an OCR engine reads it. Matching has a
+  reference list for the hospital directory only.
+- PaddleOCR and Splink run only where they install (`uv sync --extra ml`); without them OCR reports
+  `pending` and matching uses blocked fuzzy scoring. Both are said in the response.
+- Benchmark baselines: Raha/Baran need a download (no network where the benchmark ran); ydata-profiling
+  was blocked by Windows Smart App Control. Reasons are in `bench/results.json` (`notRun`).
+- The quality score is a prototype formula, not NDMO certification.
+- Cleaning and matching sessions live in memory: after a restart they are planned again from the
+  file (decisions made before are not replayed). Once core has a decision, changing it on the data
+  page is logged but core keeps the first one (core answers 409).
 
 ## The 8 Saudi issue types (open question Q09, decided by M3)
 
@@ -9,22 +83,14 @@ Final version on Mon 7 Dec (WBS 5.3.3). Decisions recorded so far:
 `arabic_normalization`, `aggregate_row`, `missing_as_text`, `pii`.
 `duplicate` and `type_mismatch` are generic; they are still detected and reported.
 
-## Endpoints
-
-See the docstring of `router.py`. Day 1: fixtures with `origin: "simulated"`.
-
-## Public API for other modules
-
-`public.py`: `get_clean_dataset(project_id) -> Path | None`, `get_summary(project_id) -> DataSummary`,
-`get_module_summary()`.
-
 ## Profiling and quality score (WBS 3.2.2)
 
 `services/profiling.py` turns a table into a `QualityReport`: column types, the rules library's
 detectors, affected rows per issue, and the score from `services/quality_score.py`
 (prototype formula, not NDMO certification; weights are in the report). On Demo A every issue count
 equals the answer key (`tests/test_profiling.py`). `GET /datasets/ds_er_visits/quality` is now
-computed (`origin: "computed"`); other dataset ids still return the fixture.
+computed (`origin: "computed"`), and so are uploaded files; the other demo ids return the fixture and
+unknown ids answer 404.
 `fixtures/build_fixtures.py` takes the quality fixture from the profiler, so mock and API agree.
 
 ## Cleaning engine (WBS 3.4.1)
@@ -90,6 +156,61 @@ Page `/projects/[id]/integration`, components in `apps/web/src/features/data-int
 ## Page states and Arabic pass (WBS 5.3.1)
 
 - Every data page has loading, error (with **Try again** when it can help) and empty states; NOT_FOUND says so plainly.
-- Integration: files with no reference list or shared column answer NOT_FOUND (API 404, mock the same) instead of showing the hospital matches; **Skip** still works. **Continue** goes to the dashboard.
+- Integration: files with no reference list or shared column answer NOT_FOUND (API 404, mock the same) instead of showing the hospital matches; **Skip** still works.
 - All visible text is in `messages/ar.json` and `messages/en.json`; diagram labels readable in dark mode.
 - Frontend tests cover rejected operations (cleaning) and uncertain matches (integration).
+
+## Column mapping and unmatched list (WBS 3.5.2, completed Mon 7 Dec)
+
+- **Column mapping** (`ColumnMapping.tsx`): pick the file column to match and the reference column to
+  show and join, with sample values; **Match again** re-runs the matching on that pair. Earlier
+  decisions are dropped (the page warns). Personal-data columns are never offered; the API refuses
+  them with 422 `VALIDATION`.
+- Demo A: `region` ↔ `name_en` links nothing (region names are not hospital names); `hospital` ↔
+  `name_ar` gives the same 70 automatic and 16 to decide, shown with the Arabic names.
+- **Unmatched list** (`UnmatchedList.tsx`): values with no reference record, closest first, with the
+  best score; when most values land here the page suggests another mapping.
+
+## After merging main (WBS 5.3.2)
+
+- `main` (Member 1: dashboard, projects, landing page) merged into `feature/data-intelligence` with
+  no conflict and no change to this module's files.
+- Links use Member 1's `stageRoute` (`lib/routes.ts`): **Continue** on the integration page opens the
+  next stage, `feasibility`; the **Project** breadcrumb opens the `problem` stage (there is no
+  `/projects/[id]` page).
+
+## Final tests (WBS 5.3.3)
+
+- `tests/test_flow.py`: the whole flow on Demo A through the services: quality below 100 → approve
+  every cleaning operation → export (fewer rows, personal data `[MASKED]`) → schema checks fail on
+  the raw file and pass on the cleaned one → decide every uncertain match (all values linked,
+  preview masked) → `public.py` answers → the original file is unchanged.
+- Web: `tests/messages.test.ts` checks the Arabic pass: same keys in `ar.json` and `en.json`, no empty
+  text, same `{placeholders}`, Arabic text in Arabic.
+
+## Review fixes (PR #10, Member 1) and follow-up (Mon 7 Dec)
+
+From Member 1's review, merged into this branch: personal data hidden in every preview and example;
+cleaning sessions per project (`?projectId=`); uploads profiled from the real file and kept in core
+storage; core events, approvals and storage through `stubs.py`; integration on the cleaned table;
+stale answers dropped in `useIntegration`; Skip kept on reload; streamed 25 MB check; safe project
+ids and export names.
+
+Follow-up in this module:
+- **Undo Skip**: `resume: true` (or picking columns) brings the matches and earlier decisions back;
+  the page shows **Link the files after all** when the step was skipped.
+- **Real database test** (`tests/test_with_database.py`): core tables in a SQLite file, one project:
+  upload → core storage → found again after a restart; cleaning and matching approvals created in
+  core, decided both ways; skip and undo; the project's events, none marked simulated.
+- **Approval handlers** (`services/approvals_bridge.py`): requests carry `on_decide`
+  (`data.cleaning`, `data.matching`), so a decision from the approvals API or the drawer updates
+  the cleaning or matching session.
+- **Events**: Profiling events go to the project (not the dataset id); events are `simulated: false`
+  by default because every result is computed.
+- **Uploads**: personal-data columns carry their kind (`pii: "phone"` …), so the page badges them and
+  never offers them for column mapping.
+- **Uploaded PDFs** (item 6): the table read from the PDF is kept next to the stored file
+  (`<name>.table.csv`, or `.ocr.csv` after OCR) and used by quality, cleaning, export and
+  integration like a CSV; it is found again after a restart. Tests: `tests/test_pdf_upload.py`.
+- Cleaned schema checks use the project's session.
+- Unused placeholder files deleted.
