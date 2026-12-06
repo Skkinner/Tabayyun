@@ -27,7 +27,7 @@
     {
       "at": "2026-12-01T10:00:06Z",
       "level": "error",
-      "message": "Comparison: 9 of 10 expected rows matched; invoice dates are Hijri, expected Gregorian"
+      "message": "Comparison: 0 of 10 expected rows match (INV-1007 missing; the other 9 have Hijri dates, expected Gregorian)"
     }
   ],
   "error": "Dates were written in Hijri; the expected file uses Gregorian dates.",

@@ -303,7 +303,8 @@ RUN_FAILED = {
         log(
             "00:06",
             "error",
-            "Comparison: 9 of 10 expected rows matched; invoice dates are Hijri, expected Gregorian",
+            "Comparison: 0 of 10 expected rows match (INV-1007 missing; "
+            "the other 9 have Hijri dates, expected Gregorian)",
         ),
     ],
     "error": "Dates were written in Hijri; the expected file uses Gregorian dates.",
