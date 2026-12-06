@@ -55,7 +55,7 @@ The router is mounted by Member 1 under `/api`. Every response uses the shared e
 | `services/approvals_bridge.py` | decisions made in the approvals API applied back to cleaning and matching |
 | `services/pdf_tables.py`, `ocr.py` | PDF tables: text layer, then OCR for scanned pages |
 | `router.py`, `schemas.py` | endpoints and Pydantic models (camelCase on the wire) |
-| `public.py` | the only import for other modules: `get_clean_dataset`, `get_summary`, `get_module_summary` |
+| `public.py` | the only import for other modules: `get_clean_dataset` (the project's own cleaned table, linked when integration ran, personal data masked; Demo A for a project with no cleaning yet), `get_summary` (computed from the project), `get_module_summary` |
 | `stubs.py` | adapter to Member 1's core events, approvals and storage; in-memory fallback without a database (module tests) |
 | `fixtures/` | Demo A fixtures, built from the services (single source for the web mocks) |
 | `tests/` | pytest; `test_flow.py` is the end-to-end test |
@@ -212,5 +212,10 @@ Follow-up in this module:
 - **Uploaded PDFs** (item 6): the table read from the PDF is kept next to the stored file
   (`<name>.table.csv`, or `.ocr.csv` after OCR) and used by quality, cleaning, export and
   integration like a CSV; it is found again after a restart. Tests: `tests/test_pdf_upload.py`.
+- **Hand-over to Member 2** (`public.py`): `get_clean_dataset(project_id)` writes the project's own
+  cleaned table (approved fixes; `hospital_id` and `ref_*` columns when integration ran and was not
+  skipped; personal data always masked) instead of the Demo A file; `get_summary` is computed from
+  the project's sessions. A project with no cleaning session yet still gets Demo A. Tests:
+  `tests/test_public.py`.
 - Cleaned schema checks use the project's session.
 - Unused placeholder files deleted.
