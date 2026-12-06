@@ -57,7 +57,8 @@ Same seeds → same numbers. Seed 1445 is exactly the committed Demo A set.
   (`KAH - Makkah`) are sent for review instead of linked, and 100% of them point to the right hospital.
 - **False repairs:** ours 0 · no rules 769 (of 18,820 cells with no injected error; 749 to 783 across
   the seeds). The generic pipeline reads correct ISO dates day-first and swaps day and month
-  (`2020-07-05` → `2020-05-07`).
+  (`2020-07-05` → `2020-05-07`). This count depends on the pandas version: the CI's pandas reads
+  ISO dates correctly and the generic pipeline makes 0 false repairs there. Ours is 0 on both.
 
 ### Held-out variants
 

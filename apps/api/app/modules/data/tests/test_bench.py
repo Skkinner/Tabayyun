@@ -25,7 +25,10 @@ def test_saudi_rules_beat_the_generic_pipeline(results):
     for r in results["rows"]:
         assert r["recall"]["mean"] >= r["noRulesRecall"]["mean"]
         assert r["repair"]["mean"] >= r["noRulesRepair"]["mean"]
-    assert results["falseRepairs"]["ours"]["mean"] < results["falseRepairs"]["noRules"]["mean"]
+    # Ours must change nothing it should not. The generic count depends on how the installed pandas
+    # reads dates (769 with pandas 3, 0 on CI), so only "not worse" is checked for it.
+    assert results["falseRepairs"]["ours"]["mean"] == 0
+    assert results["falseRepairs"]["ours"]["mean"] <= results["falseRepairs"]["noRules"]["mean"]
 
 
 def test_seed_1445_reproduces_demo_a(results):
