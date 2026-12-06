@@ -1,5 +1,6 @@
 import random
 from datetime import date, timedelta
+from pathlib import Path
 
 import pandas as pd
 from hijridate import Gregorian
@@ -23,7 +24,12 @@ def every_day(start, end):
     return days
 
 
+DATA_MODULE_DEMO_A = Path(__file__).resolve().parents[5] / "data" / "demo_a" / "er_visits_model_ready.csv"
+
+
 def demo_a():
+    if DATA_MODULE_DEMO_A.exists():
+        return pd.read_csv(DATA_MODULE_DEMO_A)
     return pd.read_csv(demo_data.DEMO_A_FILE)
 
 

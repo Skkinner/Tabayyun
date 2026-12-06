@@ -1,6 +1,6 @@
 {
   "mode": "mock",
-  "runAt": "2026-12-06T18:13:59.149612+00:00",
+  "runAt": "2026-12-06T19:38:00.417407+00:00",
   "judge": "fixed rules (no LLM)",
   "model": "none",
   "trainedModels": [
@@ -13,8 +13,8 @@
     {
       "id": "demo_a_er_visits",
       "category": "ml_helps",
-      "title": "Demo A: ER visits per hospital during Hajj",
-      "rows": 10579,
+      "title": "Demo A: ER visits per hospital and shift around Hajj (Data module file)",
+      "rows": 3360,
       "expected": "go",
       "decision": "go",
       "correct": true,
@@ -29,13 +29,13 @@
       },
       "models": {
         "metric": "MAE",
-        "naive": 27.08,
+        "naive": 127.97,
         "naiveLabel": "Naive seasonal (same Hijri day last year)",
-        "best": 21.37,
-        "bestLabel": "XGBoost"
+        "best": 91.9,
+        "bestLabel": "Linear regression (ridge)"
       },
       "ruleAlternative": "Plan with last year's value for the same Hijri day.",
-      "seconds": 9.4
+      "seconds": 8.0
     },
     {
       "id": "retail_ramadan_sales",
@@ -62,7 +62,7 @@
         "bestLabel": "XGBoost"
       },
       "ruleAlternative": "Plan with last year's value for the same Hijri day.",
-      "seconds": 8.5
+      "seconds": 7.8
     },
     {
       "id": "clinic_no_shows",
@@ -89,7 +89,7 @@
         "bestLabel": "Logistic regression"
       },
       "ruleAlternative": "Keep the current process and record the outcome in its own column so it can be measured.",
-      "seconds": 0.5
+      "seconds": 0.4
     },
     {
       "id": "demo_c_permits",
@@ -137,7 +137,7 @@
         "bestLabel": "Logistic regression"
       },
       "ruleAlternative": "Flag every record where amount_band is \"over_limit\" as soon as it arrives and act on it straight away, for example by telling the applicant what is missing.",
-      "seconds": 0.4
+      "seconds": 0.3
     },
     {
       "id": "fixed_hijri_schedule",
@@ -164,13 +164,13 @@
         "bestLabel": "Linear regression (ridge)"
       },
       "ruleAlternative": "Plan with last year's value for the same Hijri day.",
-      "seconds": 6.4
+      "seconds": 5.8
     },
     {
       "id": "target_not_in_data",
       "category": "missing_target",
       "title": "Predict ER waiting time with a file that only has visit counts",
-      "rows": 10579,
+      "rows": 3360,
       "expected": "needs_more_data",
       "decision": "needs_more_data",
       "correct": true,
@@ -211,8 +211,8 @@
     {
       "id": "short_er_history",
       "category": "short_history",
-      "title": "Demo A with only the last 240 days of visits",
-      "rows": 1435,
+      "title": "Demo A with only the last 240 days",
+      "rows": 672,
       "expected": "needs_more_data",
       "decision": "needs_more_data",
       "correct": true,

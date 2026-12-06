@@ -3,7 +3,7 @@ import shutil
 import tempfile
 
 from app.modules.discovery.ml.evaluation import ModelOutcome
-from app.modules.discovery.ml.features import CATEGORY_FEATURES, NUMERIC_FEATURES
+from app.modules.discovery.ml.features import category_features, numeric_features
 
 LABEL = "AutoGluon Tabular"
 DEFAULT_SECONDS = 300
@@ -24,7 +24,7 @@ def run_autogluon(train, test, seconds=None, seed=1446):
         return ModelOutcome(
             "autogluon", LABEL, note="AutoGluon was skipped because the ml extra is not installed."
         )
-    columns = NUMERIC_FEATURES + CATEGORY_FEATURES
+    columns = numeric_features(train) + category_features(train)
     folder = tempfile.mkdtemp(prefix="talia_autogluon_")
     try:
         predictor = TabularPredictor(

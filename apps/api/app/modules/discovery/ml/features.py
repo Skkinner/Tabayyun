@@ -18,6 +18,10 @@ NUMERIC_FEATURES = [
     "same_hijri_day_last_year",
 ]
 CATEGORY_FEATURES = ["group", "region"]
+SEASON_FEATURES = ["hijri_day", "dhu_al_hijjah_day", "day_of_week", "season_pilgrims", "log_season_pilgrims"]
+SEASON_CATEGORIES = ["group", "region", "season_day"]
+HAJJ_PILGRIMS = {1441: 10000, 1442: 58745, 1443: 926062, 1444: 1845045, 1445: 1833164}
+SEASON_COVERAGE = 0.5
 
 _hijri_cache = {}
 
@@ -71,6 +75,27 @@ def full_daily_series(part, start, end):
     return part.reset_index()
 
 
+def is_season_frame(frame):
+    return "season_day" in frame.columns
+
+
+def numeric_features(frame):
+    if is_season_frame(frame):
+        return SEASON_FEATURES
+    return NUMERIC_FEATURES
+
+
+def category_features(frame):
+    if is_season_frame(frame):
+        return SEASON_CATEGORIES
+    return CATEGORY_FEATURES
+
+
+def is_season_data(data):
+    days = (data["date"].max() - data["date"].min()).days + 1
+    return data["date"].nunique() < days * SEASON_COVERAGE
+
+
 def last_year_values(series_frame):
     years = list(series_frame["hijri_year"])
     months = list(series_frame["hijri_month"])
@@ -90,6 +115,24 @@ def last_year_values(series_frame):
     return values
 
 
+def add_season_features(series):
+    pilgrims = []
+    days = []
+    months = series["hijri_month"]
+    hijri_days = series["hijri_day"]
+    for month, day, year in zip(months, hijri_days, series["hijri_year"], strict=True):
+        value = HAJJ_PILGRIMS.get(year)
+        if value is None:
+            pilgrims.append(np.nan)
+        else:
+            pilgrims.append(value / 1000000)
+        days.append(str(month).zfill(2) + "-" + str(day).zfill(2))
+    series["season_pilgrims"] = pilgrims
+    series["log_season_pilgrims"] = np.log(series["season_pilgrims"])
+    series["season_day"] = days
+    return series
+
+
 def build_features(df, date_col, target_col, group_col=None, region_col=None, horizon=14):
     data = pd.DataFrame()
     data["date"] = pd.to_datetime(df[date_col], errors="coerce")
@@ -105,6 +148,7 @@ def build_features(df, date_col, target_col, group_col=None, region_col=None, ho
     data = data.dropna(subset=["date"])
     start = data["date"].min()
     end = data["date"].max()
+    season = is_season_data(data)
     parts = []
     for group in sorted(data["group"].unique()):
         part = data[data["group"] == group][["date", "target", "region"]]
@@ -118,6 +162,8 @@ def build_features(df, date_col, target_col, group_col=None, region_col=None, ho
         series["lag_horizon_14"] = series["target"].shift(horizon + 14)
         series["mean_7_before_horizon"] = series["target"].shift(horizon).rolling(7, min_periods=4).mean()
         series["same_hijri_day_last_year"] = last_year_values(series)
+        if season:
+            series = add_season_features(series)
         parts.append(series)
     result = pd.concat(parts, ignore_index=True)
     return result.sort_values(["date", "group"]).reset_index(drop=True)

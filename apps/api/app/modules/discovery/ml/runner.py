@@ -8,7 +8,7 @@ from app.modules.discovery.ml.evaluation import (
     regression_evaluations,
     select_best,
 )
-from app.modules.discovery.ml.features import build_features
+from app.modules.discovery.ml.features import build_features, is_season_frame
 from app.modules.discovery.ml.split import InsufficientDataError, cutoff_date, time_split, time_split_share
 
 ALL_MODELS = [
@@ -45,6 +45,7 @@ class ModelReport:
         self.holdout_start = None
         self.holdout_end = None
         self.positive = None
+        self.season = False
 
 
 def wanted_models():
@@ -73,7 +74,12 @@ def run_forecasting(df, spec, models=None, progress=None):
     time_split(full.dropna(subset=["target"]), "date", HOLDOUT_DAYS)
     cutoff = cutoff_date(full, "date", HOLDOUT_DAYS)
     usable = full.dropna(subset=["target", "same_hijri_day_last_year"])
-    train = usable[usable["date"] < cutoff].reset_index(drop=True)
+    if is_season_frame(full):
+        report.season = True
+        known = full.dropna(subset=["target"])
+        train = known[known["date"] < cutoff].reset_index(drop=True)
+    else:
+        train = usable[usable["date"] < cutoff].reset_index(drop=True)
     test = usable[usable["date"] >= cutoff].reset_index(drop=True)
     if len(train) < 100 or len(test) < 14:
         raise InsufficientDataError("Not enough rows with a value for the same Hijri day last year.")

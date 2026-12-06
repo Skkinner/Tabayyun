@@ -82,6 +82,12 @@ TEXT = {
         "lim_per_day": (
             "The data has one row per {group} per day, so the forecasts are per day, not per shift."
         ),
+        "lim_season": (
+            "The data covers only a short window around Hajj in each season, so the models learn from"
+            " earlier seasons: the day of the season, each series, and the season's total number of pilgrims"
+            " (published by GASTAT). The pilgrim total of the season being forecast is treated as known in"
+            " advance, as in the season's plan; here the published count stands in for it."
+        ),
         "lim_holdout": (
             "Holdout: {start} to {end} ({rows} rows). Every forecast uses only data at least "
             "{horizon} days old."
@@ -186,6 +192,12 @@ TEXT = {
             "التوظيف لدى العميل (مثل عدد المرضى لكل ممرض في المناوبة)."
         ),
         "lim_per_day": "في البيانات صف واحد لكل {group} في اليوم، لذا التوقعات يومية وليست لكل مناوبة.",
+        "lim_season": (
+            "تغطي البيانات فترة قصيرة حول الحج في كل موسم فقط، لذا تتعلم النماذج من المواسم السابقة:"
+            " يوم الموسم، وكل سلسلة بيانات، وإجمالي عدد الحجاج في الموسم"
+            " (كما تنشره الهيئة العامة للإحصاء). يُعامَل إجمالي"
+            " حجاج الموسم المراد توقعه على أنه معروف مسبقًا كما في خطة الموسم، ويحل محله هنا العدد المنشور."
+        ),
         "lim_holdout": (
             "فترة الاختبار: من {start} إلى {end} (عدد الصفوف {rows}). كل توقع يستخدم بيانات مضى "
             "عليها {horizon} يومًا على الأقل."

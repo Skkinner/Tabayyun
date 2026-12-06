@@ -1,4 +1,5 @@
 import json
+import random
 from pathlib import Path
 
 import pandas as pd
@@ -333,3 +334,58 @@ def test_rows_per_shift_are_forecast_per_hospital_and_shift(monkeypatch):
     assert holdout_rows(per_shift) == 3 * holdout_rows(per_day)
     assert not any("not per shift" in item for item in per_shift["limitations"])
     assert any("not per shift" in item for item in per_day["limitations"])
+
+
+HAJJ_STARTS = {
+    1441: "2020-07-22",
+    1442: "2021-07-11",
+    1443: "2022-06-30",
+    1444: "2023-06-19",
+    1445: "2024-06-07",
+}
+HAJJ_DAY_FACTOR = {7: 1.3, 8: 1.8, 9: 2.6, 10: 2.9, 11: 2.4, 12: 2.0, 13: 1.6, 14: 1.2}
+
+
+def hajj_windows():
+    rng = random.Random(1446)
+    rows = []
+    for year, start in HAJJ_STARTS.items():
+        level = 40 + 260 * features.HAJJ_PILGRIMS[year] / 1000000
+        for day in range(1, 15):
+            visit_date = (pd.Timestamp(start) + pd.Timedelta(days=day - 1)).date().isoformat()
+            for hospital, size in [("H1", 1.0), ("H2", 0.6), ("H3", 1.4)]:
+                for shift, factor in [("morning", 1.15), ("evening", 1.0), ("night", 0.75)]:
+                    mean = level * size * factor * HAJJ_DAY_FACTOR.get(day, 1.0)
+                    visits = max(3, int(rng.gauss(mean, mean * 0.12)))
+                    rows.append(
+                        {
+                            "visit_date": visit_date,
+                            "hospital_id": hospital,
+                            "shift": shift,
+                            "er_visits": visits,
+                        }
+                    )
+    return pd.DataFrame(rows)
+
+
+def test_only_windows_around_hajj_switch_to_season_features():
+    windows = hajj_windows()
+    windows["date"] = pd.to_datetime(windows["visit_date"])
+    assert features.is_season_data(windows)
+    daily = pd.read_csv(demo_data.DEMO_A_FILE)
+    daily["date"] = pd.to_datetime(daily["visit_date"])
+    assert not features.is_season_data(daily)
+    built = features.build_features(hajj_windows(), "visit_date", "er_visits", "hospital_id")
+    assert features.is_season_frame(built)
+    assert features.numeric_features(built) == features.SEASON_FEATURES
+    assert "season_day" in features.category_features(built)
+
+
+def test_hajj_windows_are_measured_against_last_year_with_the_season_note(monkeypatch):
+    project_id = approved_project("A")
+    use_frame(monkeypatch, hajj_windows(), "data_module")
+    result = feasibility.assess(project_id, refresh=True)
+    assert any("short window around Hajj" in item for item in result["limitations"])
+    maes = {item["model"]: item["value"] for item in result["evaluations"] if item["metric"] == "MAE"}
+    assert maes["naive_seasonal"] is not None and maes["linear_regression"] is not None
+    assert result["decision"] == "go"

@@ -313,6 +313,8 @@ def build_limitations(dataset, prof, problem, report, task, locale, insufficient
         items.append(say(locale, "lim_staffing"))
         if prof is not None and prof.group_col and asks_per_shift(problem) and not has_shift_column(dataset):
             items.append(say(locale, "lim_per_day", group=prof.group_col))
+    if report is not None and report.season:
+        items.append(say(locale, "lim_season"))
     if report is not None and report.test_rows:
         if report.metric == "F1":
             items.append(

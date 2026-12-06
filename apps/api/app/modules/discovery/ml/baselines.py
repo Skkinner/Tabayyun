@@ -8,7 +8,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 
 from app.modules.discovery.ml.evaluation import ModelOutcome
-from app.modules.discovery.ml.features import CATEGORY_FEATURES, NUMERIC_FEATURES
+from app.modules.discovery.ml.features import category_features, is_season_frame, numeric_features
 
 SEED = 1446
 LABELS = {
@@ -61,39 +61,53 @@ def naive_seasonal(test):
 
 
 def linear_regression(train, test, seed=SEED):
+    numeric = numeric_features(train)
+    categories = category_features(train)
+    season = is_season_frame(train)
+
     def train_and_predict():
         pipeline = Pipeline(
             [
-                ("prep", one_hot_preprocessor(NUMERIC_FEATURES, CATEGORY_FEATURES)),
+                ("prep", one_hot_preprocessor(numeric, categories)),
                 ("model", Ridge(alpha=1.0, random_state=seed)),
             ]
         )
-        pipeline.fit(train[NUMERIC_FEATURES + CATEGORY_FEATURES], train["target"])
-        return pipeline.predict(test[NUMERIC_FEATURES + CATEGORY_FEATURES])
+        if season:
+            pipeline.fit(train[numeric + categories], np.log1p(train["target"]))
+            return np.expm1(pipeline.predict(test[numeric + categories]))
+        pipeline.fit(train[numeric + categories], train["target"])
+        return pipeline.predict(test[numeric + categories])
 
     return safe_run("linear_regression", LABELS["linear_regression"], train_and_predict)
 
 
 def gradient_boosting(train, test, seed=SEED):
+    numeric = numeric_features(train)
+    categories = category_features(train)
+
     def train_and_predict():
-        model = HistGradientBoostingRegressor(max_iter=300, categorical_features=[0, 1], random_state=seed)
+        positions = list(range(len(categories)))
+        model = HistGradientBoostingRegressor(max_iter=300, categorical_features=positions, random_state=seed)
         pipeline = Pipeline(
-            [("prep", ordinal_preprocessor(NUMERIC_FEATURES, CATEGORY_FEATURES)), ("model", model)]
+            [("prep", ordinal_preprocessor(numeric, categories)), ("model", model)]
         )
         grid = {"model__learning_rate": [0.05, 0.1], "model__max_leaf_nodes": [15, 31]}
         best = tune(
             pipeline,
             grid,
-            train[NUMERIC_FEATURES + CATEGORY_FEATURES],
+            train[numeric + categories],
             train["target"],
             "neg_mean_absolute_error",
         )
-        return best.predict(test[NUMERIC_FEATURES + CATEGORY_FEATURES])
+        return best.predict(test[numeric + categories])
 
     return safe_run("gradient_boosting", LABELS["gradient_boosting"], train_and_predict)
 
 
 def xgboost_model(train, test, seed=SEED):
+    numeric = numeric_features(train)
+    categories = category_features(train)
+
     def train_and_predict():
         from xgboost import XGBRegressor
 
@@ -106,17 +120,17 @@ def xgboost_model(train, test, seed=SEED):
             n_jobs=2,
         )
         pipeline = Pipeline(
-            [("prep", one_hot_preprocessor(NUMERIC_FEATURES, CATEGORY_FEATURES)), ("model", model)]
+            [("prep", one_hot_preprocessor(numeric, categories)), ("model", model)]
         )
         grid = {"model__max_depth": [4, 6], "model__learning_rate": [0.05, 0.1]}
         best = tune(
             pipeline,
             grid,
-            train[NUMERIC_FEATURES + CATEGORY_FEATURES],
+            train[numeric + categories],
             train["target"],
             "neg_mean_absolute_error",
         )
-        return best.predict(test[NUMERIC_FEATURES + CATEGORY_FEATURES])
+        return best.predict(test[numeric + categories])
 
     return safe_run("xgboost", LABELS["xgboost"], train_and_predict)
 

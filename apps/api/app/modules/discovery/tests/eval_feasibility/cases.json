@@ -4,18 +4,22 @@
     {
       "id": "demo_a_er_visits",
       "category": "ml_helps",
-      "title": "Demo A: ER visits per hospital during Hajj",
-      "data": {"maker": "demo_a"},
+      "title": "Demo A: ER visits per hospital and shift around Hajj (Data module file)",
+      "data": {
+        "maker": "demo_a"
+      },
       "problemFrom": "demo_a",
       "problem": {},
       "expected": "go",
-      "whyExpected": "Five years of daily visits with Hajj, Ramadan, weekday and growth effects. Copying last year misses the growth and the weekday shift, so models should clearly beat it."
+      "whyExpected": "Five Hajj seasons, 14 days each, per hospital and shift. Visits follow the day of Hajj and the number of pilgrims, while each single day is noisy. A model that learns the day pattern and the pilgrim effect across all hospitals should clearly beat copying one noisy day from last year."
     },
     {
       "id": "retail_ramadan_sales",
       "category": "ml_helps",
       "title": "Daily sales per store with Ramadan, Eid and weekend effects",
-      "data": {"maker": "retail_sales"},
+      "data": {
+        "maker": "retail_sales"
+      },
       "problemFrom": "blank",
       "problem": {
         "businessObjective": "Plan stock for each store before Ramadan and Eid",
@@ -25,7 +29,9 @@
         "currentProcess": "Planners copy last year's numbers into Excel and adjust by hand",
         "potentialAiTask": "forecasting",
         "targetVariable": "daily_sales per store, 14 days ahead",
-        "successCriteria": ["Fewer empty shelves in the last ten nights of Ramadan"]
+        "successCriteria": [
+          "Fewer empty shelves in the last ten nights of Ramadan"
+        ]
       },
       "expected": "go",
       "whyExpected": "Sales grow every year and depend on the weekday. The same Hijri day last year falls on a different weekday, so a model that knows the weekday and the trend should be clearly better."
@@ -34,7 +40,9 @@
       "id": "clinic_no_shows",
       "category": "ml_helps",
       "title": "Predict appointment no-shows in outpatient clinics",
-      "data": {"maker": "clinic_no_shows"},
+      "data": {
+        "maker": "clinic_no_shows"
+      },
       "problemFrom": "blank",
       "problem": {
         "businessObjective": "Reduce empty appointment slots",
@@ -44,7 +52,9 @@
         "currentProcess": "Reception calls patients at random when they have time",
         "potentialAiTask": "classification",
         "targetVariable": "Whether the patient misses the appointment (no_show), yes or no",
-        "successCriteria": ["Fewer empty slots per clinic each week"]
+        "successCriteria": [
+          "Fewer empty slots per clinic each week"
+        ]
       },
       "expected": "go",
       "whyExpected": "No-shows depend on booking lead time, SMS reminders and age together. No single value decides the outcome, and always guessing 'shows up' never finds a no-show."
@@ -53,7 +63,9 @@
       "id": "demo_c_permits",
       "category": "rule_wins",
       "title": "Demo C: building permit delays",
-      "data": {"maker": "demo_c"},
+      "data": {
+        "maker": "demo_c"
+      },
       "problemFrom": "demo_c",
       "problem": {},
       "expected": "no_go",
@@ -63,7 +75,9 @@
       "id": "invoice_over_limit",
       "category": "rule_wins",
       "title": "Predict which invoices will be rejected",
-      "data": {"maker": "invoices"},
+      "data": {
+        "maker": "invoices"
+      },
       "problemFrom": "blank",
       "problem": {
         "businessObjective": "Stop wasting time on invoices that will be rejected",
@@ -73,7 +87,9 @@
         "currentProcess": "Every invoice goes through the full review",
         "potentialAiTask": "classification",
         "targetVariable": "Whether an invoice will be rejected (approval_status)",
-        "successCriteria": ["Less review time per invoice"]
+        "successCriteria": [
+          "Less review time per invoice"
+        ]
       },
       "expected": "no_go",
       "whyExpected": "Every invoice over the spending limit is rejected. The finance policy already is the rule, so the right answer is to apply it, not to train a model."
@@ -82,7 +98,9 @@
       "id": "fixed_hijri_schedule",
       "category": "rule_wins",
       "title": "Daily visitors at charity centres that follow the same Hijri schedule every year",
-      "data": {"maker": "schedule_visits"},
+      "data": {
+        "maker": "schedule_visits"
+      },
       "problemFrom": "blank",
       "problem": {
         "businessObjective": "Have enough volunteers at each centre",
@@ -92,7 +110,9 @@
         "currentProcess": "The coordinator looks at the same Hijri days last year",
         "potentialAiTask": "forecasting",
         "targetVariable": "Number of visitors per centre per day, 14 days ahead",
-        "successCriteria": ["No day with too few volunteers"]
+        "successCriteria": [
+          "No day with too few volunteers"
+        ]
       },
       "expected": "no_go",
       "whyExpected": "Distribution days are fixed on the Hijri calendar, so each year repeats the last one almost exactly. What the coordinator already does (copy the same Hijri day last year) is as good as a model."
@@ -101,7 +121,9 @@
       "id": "target_not_in_data",
       "category": "missing_target",
       "title": "Predict ER waiting time with a file that only has visit counts",
-      "data": {"maker": "demo_a"},
+      "data": {
+        "maker": "demo_a"
+      },
       "problemFrom": "demo_a",
       "problem": {
         "targetVariable": "Average waiting time in minutes before a patient is seen"
@@ -113,7 +135,9 @@
       "id": "target_never_stated",
       "category": "missing_target",
       "title": "Use AI on sales data without saying what to predict",
-      "data": {"maker": "retail_sales"},
+      "data": {
+        "maker": "retail_sales"
+      },
       "problemFrom": "blank",
       "problem": {
         "businessObjective": "We want to use AI on our sales data",
@@ -130,18 +154,26 @@
     {
       "id": "short_er_history",
       "category": "short_history",
-      "title": "Demo A with only the last 240 days of visits",
-      "data": {"maker": "demo_a", "dateColumn": "visit_date", "lastDays": 240},
+      "title": "Demo A with only the last 240 days",
+      "data": {
+        "maker": "demo_a",
+        "dateColumn": "visit_date",
+        "lastDays": 240
+      },
       "problemFrom": "demo_a",
       "problem": {},
       "expected": "needs_more_data",
-      "whyExpected": "240 days do not cover a single full Hijri year, so the Hajj peak has never been seen in training. A forecast for Hajj cannot be checked."
+      "whyExpected": "The last 240 days hold a single Hajj season, so there is no earlier season to learn from or to compare with."
     },
     {
       "id": "short_no_show_history",
       "category": "short_history",
       "title": "Clinic no-shows with only the last 150 days",
-      "data": {"maker": "clinic_no_shows", "dateColumn": "appointment_date", "lastDays": 150},
+      "data": {
+        "maker": "clinic_no_shows",
+        "dateColumn": "appointment_date",
+        "lastDays": 150
+      },
       "problemFrom": "clinic_no_shows",
       "problem": {},
       "expected": "needs_more_data",
