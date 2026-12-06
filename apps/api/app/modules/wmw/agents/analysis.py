@@ -21,6 +21,7 @@ repetition, median step durations) comes from the recording itself.
 from __future__ import annotations
 
 import difflib
+import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Literal, TypedDict
@@ -496,6 +497,30 @@ def merge_sources(*sources: list[DraftStep]) -> list[dict]:
 # ------------------------------------------------------------------ entry point
 
 
+_FIXTURE_SHOT = re.compile(r"shot-(\d+)")
+
+
+def _bind_fixture_screenshots(data: dict, inp: WorkflowInput) -> None:
+    """Point the mock fixture's screenshot evidence (``shot-01``…) at the user's real uploads.
+
+    The fixtures were written against the demo's screenshot ids; uploaded screenshots get their
+    own ids, so without this the evidence panel asks for images that don't exist (404). The Nth
+    fixture shot maps to the Nth uploaded screenshot; evidence with no matching upload is dropped.
+    """
+    ids = [s.id for s in inp.screenshots or []]
+    for step in data.get("steps") or []:
+        kept = []
+        for ev in step.get("evidence") or []:
+            m = _FIXTURE_SHOT.fullmatch(str(ev.get("ref", ""))) if ev.get("source") == "screenshots" else None
+            if m:
+                n = int(m.group(1))
+                if not 1 <= n <= len(ids):
+                    continue
+                ev = {**ev, "ref": ids[n - 1]}
+            kept.append(ev)
+        step["evidence"] = kept
+
+
 def analyze(
     workflow_id: str,
     inp: WorkflowInput,
@@ -517,6 +542,7 @@ def analyze(
         fixture = "analysis.insufficient.json" if too_thin(inp) else f"analysis.{key}.json"
         data = stubs.load_fixture(fixture)
         data.update(workflowId=workflow_id, combination=combo)
+        _bind_fixture_screenshots(data, inp)
         stubs.emit(
             {
                 "agent": "workflow_analysis",
