@@ -1,63 +1,131 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/discovery/hooks/useReport.ts
- * Module: AI Discovery & Feasibility
- * Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
- * Branch: feature/ai-discovery
- * WBS Task ID: 2.6.2 Report UI and print export (P0, 2 h)
- * Priority: P0
- * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: useReport — React hook: Generate/load DiagnosticReport per locale; approve.
- *
- * Responsibilities:
- *   - Generate/load DiagnosticReport per locale; approve.
- *   - Returns { data, status, error, actions } so components stay presentational.
- *   - Delegates I/O to the feature service (mock or API chosen by configuration).
- *
- * Implementation Steps:
- *   1. Define the return type using contract types.
- *   2. Call the feature service; map ApiError to the error field.
- *   3. Expose loading/empty/error status for the page states.
- *   4. Unit-test with the mock service.
- *
- * Required Technologies:
- *   - React hooks
- *   - Zustand (when shared state is needed)
- *
- * Expected Interfaces:
- *   - export function useReport(…): { data; status; error; …actions }
- *
- * Dependencies:
- *   - [WBS 2.6.2 depends on] 2.6.1
- *   - features/discovery/services
- *
- * Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
- *   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
- *   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
- *   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
- *   change only. Train and test on apps/api/data/demo_a clean fixture until
- *   data.public.get_clean_dataset() is wired on Day 6.
- *
- * Edge Cases:
- *   - Component unmounts during a request → ignore the late result.
- *   - Retry after an LLM failure must not duplicate a message or decision.
- *
- * Acceptance Criteria:
- *   - [WBS 2.6.2] Print preview correct in EN and AR.
- *
- * Testing Instructions:
- *   - [WBS 2.6.2] Snapshot tests.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
- *   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
- *   cross-module data is read only through data.public (backend) or the other feature's index.ts
- *   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
- *   pyproject.toml) are requested from M1 as integration requests.
- */
+'use client';
+
+import { useLocale } from 'next-intl';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Locale } from '@/contracts/common';
+import type { DiagnosticReport } from '@/contracts/feasibility';
+import type { Project } from '@/contracts/project';
+import { afterReportApproved, afterReportWritten } from '../lib/project-stages';
+import { discoveryDataSource, getDiscoveryService } from '../services/discovery.service';
+import { getProjectRepository } from '../services/project-repository';
+import type { ReportEvidence } from '../types';
+import type { DiscoveryFailure } from './errors';
+
+export type ReportStatus = 'loading' | 'ready' | 'needsReport' | 'needsApproval' | 'needsFeasibility' | 'error';
+export type ReportAction = 'generate' | 'approve';
+
+async function updateStage(projectId: string, change: (project: Project) => Partial<Project>) {
+  try {
+    const repository = getProjectRepository();
+    const project = await repository.get(projectId);
+    if (!project) return;
+    await repository.update(projectId, change(project));
+  } catch {
+    return;
+  }
+}
+
+function statusFor(error: DiscoveryFailure): ReportStatus {
+  const details = error.details ?? {};
+  if (details.needsApproval) return 'needsApproval';
+  if (details.needsFeasibility) return 'needsFeasibility';
+  if (details.needsReport) return 'needsReport';
+  return 'error';
+}
+
+export function useReport(projectId: string) {
+  const service = useMemo(() => getDiscoveryService(), []);
+  const mode = useMemo(() => discoveryDataSource(), []);
+  const uiLocale = useLocale() as Locale;
+  const [language, setLanguage] = useState<Locale>(uiLocale);
+  const [data, setData] = useState<DiagnosticReport | null>(null);
+  const [evidence, setEvidence] = useState<ReportEvidence | null>(null);
+  const [status, setStatus] = useState<ReportStatus>('loading');
+  const [error, setError] = useState<DiscoveryFailure | null>(null);
+  const [pending, setPending] = useState<ReportAction | null>(null);
+  const [actionError, setActionError] = useState<DiscoveryFailure | null>(null);
+  const [lastAction, setLastAction] = useState<ReportAction | null>(null);
+  const active = useRef(true);
+  const latest = useRef(0);
+
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
+
+  const load = useCallback(async () => {
+    const call = latest.current + 1;
+    latest.current = call;
+    setStatus('loading');
+    const [report, proof] = await Promise.all([
+      service.getReport(projectId, language),
+      service.getReportEvidence(projectId, language),
+    ]);
+    if (!active.current || latest.current !== call) return;
+    if (!report.ok) {
+      setError(report.error);
+      setStatus(statusFor(report.error));
+      return;
+    }
+    if (!proof.ok) {
+      setError(proof.error);
+      setStatus('error');
+      return;
+    }
+    setError(null);
+    setData(report.data);
+    setEvidence(proof.data);
+    setStatus('ready');
+  }, [service, projectId, language]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const run = useCallback(
+    async (action: ReportAction) => {
+      setPending(action);
+      setLastAction(action);
+      setActionError(null);
+      const response =
+        action === 'generate'
+          ? await service.generateReport(projectId, language)
+          : await service.approveReport(projectId, language);
+      if (!active.current) return;
+      setPending(null);
+      if (!response.ok) {
+        const next = statusFor(response.error);
+        if (next === 'error' || next === 'needsReport') setActionError(response.error);
+        else {
+          setError(response.error);
+          setStatus(next);
+        }
+        return;
+      }
+      await updateStage(projectId, action === 'generate' ? afterReportWritten : afterReportApproved);
+      await load();
+    },
+    [service, projectId, language, load],
+  );
+
+  return {
+    data,
+    evidence,
+    status,
+    error,
+    mode,
+    language,
+    pending,
+    actionError,
+    lastAction,
+    actions: {
+      reload: load,
+      setLanguage,
+      generate: () => run('generate'),
+      approve: () => run('approve'),
+      retry: () => (lastAction ? run(lastAction) : load()),
+    },
+  };
+}

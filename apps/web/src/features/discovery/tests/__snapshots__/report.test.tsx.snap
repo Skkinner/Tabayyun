@@ -1,0 +1,439 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Report components (snapshots) > renders a missing evidence id in the error style 1`] = `
+<button
+  aria-controls="x"
+  aria-expanded="false"
+  class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-error/50 bg-error/10 text-error"
+  data-evidence-ref="data.invented"
+  dir="ltr"
+  title="Not in the evidence list"
+  type="button"
+>
+  data.invented
+</button>
+`;
+
+exports[`Report components (snapshots) > renders an Arabic section with evidence chips 1`] = `
+<section
+  aria-labelledby="report-section-quality-title"
+  class="report-section scroll-mt-24 border-t border-border pt-4 first:border-t-0 first:pt-0"
+  data-section="quality"
+  id="report-section-quality"
+>
+  <h2
+    class="mb-2 text-base font-semibold text-text"
+    id="report-section-quality-title"
+  >
+    جودة البيانات
+  </h2>
+  <div
+    class="flex flex-col gap-2 text-sm leading-relaxed text-text"
+  >
+    <p>
+      تقرير الجودة من وحدة البيانات غير مربوط بعد، لذلك لا تظهر درجة جودة البيانات.
+    </p>
+    <p>
+      البيانات المستخدمة: بيانات بديلة اصطناعية (إلى أن تُربط وحدة البيانات). ما قاسته وحدة الاكتشاف:
+    </p>
+    <ul
+      class="list-disc ps-5"
+    >
+      <li>
+        عدد الصفوف: 10,579
+      </li>
+      <li>
+        عدد الأعمدة: 7
+      </li>
+      <li>
+        الخلايا الناقصة في أعمدة النمذجة: 0.0%
+      </li>
+      <li>
+        الفترة الزمنية: 
+        <bdi
+          dir="ltr"
+        >
+          2019-08-31
+        </bdi>
+         – 
+        <bdi
+          dir="ltr"
+        >
+          2024-07-06
+        </bdi>
+      </li>
+      <li>
+        عدد أيام السجل: 1,772
+      </li>
+      <li>
+        مواسم الحج المغطاة: 1441, 1442, 1443, 1444, 1445
+      </li>
+      <li>
+        عمود المتغير المستهدف: er_visits
+      </li>
+    </ul>
+  </div>
+  <div
+    aria-label="مصادر جودة البيانات"
+    class="mt-3 flex flex-wrap gap-1.5 print:hidden"
+    role="group"
+  >
+    <button
+      aria-controls="report-section-quality-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="data.source"
+      dir="ltr"
+      title="البيانات المستخدمة"
+      type="button"
+    >
+      data.source
+    </button>
+    <button
+      aria-controls="report-section-quality-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="data.rows"
+      dir="ltr"
+      title="عدد الصفوف"
+      type="button"
+    >
+      data.rows
+    </button>
+    <button
+      aria-controls="report-section-quality-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="data.columns"
+      dir="ltr"
+      title="عدد الأعمدة"
+      type="button"
+    >
+      data.columns
+    </button>
+    <button
+      aria-controls="report-section-quality-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="data.missing"
+      dir="ltr"
+      title="الخلايا الناقصة في أعمدة النمذجة"
+      type="button"
+    >
+      data.missing
+    </button>
+    <button
+      aria-controls="report-section-quality-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="data.dateRange"
+      dir="ltr"
+      title="الفترة الزمنية"
+      type="button"
+    >
+      data.dateRange
+    </button>
+    <button
+      aria-controls="report-section-quality-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="data.span"
+      dir="ltr"
+      title="عدد أيام السجل"
+      type="button"
+    >
+      data.span
+    </button>
+    <button
+      aria-controls="report-section-quality-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="data.seasons"
+      dir="ltr"
+      title="مواسم الحج المغطاة"
+      type="button"
+    >
+      data.seasons
+    </button>
+    <button
+      aria-controls="report-section-quality-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="data.target"
+      dir="ltr"
+      title="عمود المتغير المستهدف"
+      type="button"
+    >
+      data.target
+    </button>
+  </div>
+  <p
+    class="report-sources mt-2 hidden text-xs text-muted print:block"
+    dir="auto"
+  >
+    المصادر
+    : 
+    data.source, data.rows, data.columns, data.missing, data.dateRange, data.span, data.seasons, data.target
+  </p>
+</section>
+`;
+
+exports[`Report components (snapshots) > renders an English section with evidence chips 1`] = `
+<section
+  aria-labelledby="report-section-evaluation-title"
+  class="report-section scroll-mt-24 border-t border-border pt-4 first:border-t-0 first:pt-0"
+  data-section="evaluation"
+  id="report-section-evaluation"
+>
+  <h2
+    class="mb-2 text-base font-semibold text-text"
+    id="report-section-evaluation-title"
+  >
+    Model evaluation
+  </h2>
+  <div
+    class="flex flex-col gap-2 text-sm leading-relaxed text-text"
+  >
+    <p>
+      Models were compared on a time-ordered holdout using MAE; lower is better.
+    </p>
+    <ul
+      class="list-disc ps-5"
+    >
+      <li>
+        Naive seasonal: MAE 27.08
+      </li>
+      <li>
+        Linear: MAE 23.82 (-3.26 compared with the naive baseline)
+      </li>
+      <li>
+        Gradient boosting: MAE 22.13 (-4.95 compared with the naive baseline)
+      </li>
+      <li>
+        XGBoost: MAE 21.37 (-5.71 compared with the naive baseline)
+      </li>
+      <li>
+        AutoGluon: MAE 21.15 (-5.93 compared with the naive baseline)
+      </li>
+      <li>
+        LSTM: MAE 21.46 (-5.62 compared with the naive baseline)
+      </li>
+      <li>
+        Prophet: MAE 24.43 (-2.65 compared with the naive baseline)
+      </li>
+    </ul>
+    <p>
+      Best model: AutoGluon, 22% better than the naive baseline on MAE.
+    </p>
+  </div>
+  <div
+    aria-label="Sources for Model evaluation"
+    class="mt-3 flex flex-wrap gap-1.5 print:hidden"
+    role="group"
+  >
+    <button
+      aria-controls="report-section-evaluation-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="model.naive_seasonal.mae"
+      dir="ltr"
+      title="Naive seasonal"
+      type="button"
+    >
+      model.naive_seasonal.mae
+    </button>
+    <button
+      aria-controls="report-section-evaluation-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="model.linear_regression.mae"
+      dir="ltr"
+      title="Linear"
+      type="button"
+    >
+      model.linear_regression.mae
+    </button>
+    <button
+      aria-controls="report-section-evaluation-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="model.gradient_boosting.mae"
+      dir="ltr"
+      title="Gradient boosting"
+      type="button"
+    >
+      model.gradient_boosting.mae
+    </button>
+    <button
+      aria-controls="report-section-evaluation-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="model.xgboost.mae"
+      dir="ltr"
+      title="XGBoost"
+      type="button"
+    >
+      model.xgboost.mae
+    </button>
+    <button
+      aria-controls="report-section-evaluation-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="model.autogluon.mae"
+      dir="ltr"
+      title="AutoGluon"
+      type="button"
+    >
+      model.autogluon.mae
+    </button>
+    <button
+      aria-controls="report-section-evaluation-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="model.lstm.mae"
+      dir="ltr"
+      title="LSTM"
+      type="button"
+    >
+      model.lstm.mae
+    </button>
+    <button
+      aria-controls="report-section-evaluation-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="model.prophet.mae"
+      dir="ltr"
+      title="Prophet"
+      type="button"
+    >
+      model.prophet.mae
+    </button>
+    <button
+      aria-controls="report-section-evaluation-evidence"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium font-mono transition focus-visible:outline-2 focus-visible:outline-ring border-border bg-background text-text hover:border-primary"
+      data-evidence-ref="model.improvement"
+      dir="ltr"
+      title="Best model compared with the naive baseline"
+      type="button"
+    >
+      model.improvement
+    </button>
+  </div>
+  <p
+    class="report-sources mt-2 hidden text-xs text-muted print:block"
+    dir="auto"
+  >
+    Sources
+    : 
+    model.naive_seasonal.mae, model.linear_regression.mae, model.gradient_boosting.mae, model.xgboost.mae, model.autogluon.mae, model.lstm.mae, model.prophet.mae, model.improvement
+  </p>
+</section>
+`;
+
+exports[`Report components (snapshots) > renders the contents in Arabic 1`] = `
+<nav
+  aria-label="المحتويات"
+  class="print:hidden"
+>
+  <h2
+    class="mb-2 text-xs font-medium uppercase tracking-wider text-muted"
+  >
+    المحتويات
+  </h2>
+  <ol
+    class="flex flex-col gap-1 text-sm"
+    dir="rtl"
+    lang="ar"
+  >
+    <li>
+      <a
+        class="block rounded-md px-2 py-1 text-text hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        href="#report-section-executive_summary"
+      >
+        الملخص التنفيذي
+      </a>
+    </li>
+    <li>
+      <a
+        class="block rounded-md px-2 py-1 text-text hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        href="#report-section-problem"
+      >
+        المشكلة
+      </a>
+    </li>
+    <li>
+      <a
+        class="block rounded-md px-2 py-1 text-text hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        href="#report-section-context"
+      >
+        السياق والحوكمة
+      </a>
+    </li>
+    <li>
+      <a
+        class="block rounded-md px-2 py-1 text-text hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        href="#report-section-quality"
+      >
+        جودة البيانات
+      </a>
+    </li>
+    <li>
+      <a
+        class="block rounded-md px-2 py-1 text-text hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        href="#report-section-cleaning"
+      >
+        التنظيف
+      </a>
+    </li>
+    <li>
+      <a
+        class="block rounded-md px-2 py-1 text-text hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        href="#report-section-integration"
+      >
+        الربط
+      </a>
+    </li>
+    <li>
+      <a
+        class="block rounded-md px-2 py-1 text-text hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        href="#report-section-feasibility"
+      >
+        الجدوى
+      </a>
+    </li>
+    <li>
+      <a
+        class="block rounded-md px-2 py-1 text-text hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        href="#report-section-evaluation"
+      >
+        تقييم النماذج
+      </a>
+    </li>
+    <li>
+      <a
+        class="block rounded-md px-2 py-1 text-text hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        href="#report-section-risks"
+      >
+        المخاطر والقيود
+      </a>
+    </li>
+    <li>
+      <a
+        class="block rounded-md px-2 py-1 text-text hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        href="#report-section-next_steps"
+      >
+        الخطوات التالية
+      </a>
+    </li>
+    <li>
+      <a
+        class="block rounded-md px-2 py-1 text-text hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        href="#report-section-evidence"
+      >
+        الأدلة
+      </a>
+    </li>
+  </ol>
+</nav>
+`;

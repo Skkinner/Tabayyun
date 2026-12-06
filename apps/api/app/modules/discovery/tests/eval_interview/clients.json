@@ -1,0 +1,127 @@
+[
+  {
+    "id": "er_hajj",
+    "language": "en",
+    "project": {
+      "name": "Hajj emergency department planning",
+      "organization": "Makkah Health Cluster",
+      "industry": "Healthcare",
+      "initialProblem": "We want an AI dashboard for our emergency departments during Hajj.",
+      "desiredOutcome": "Fewer overcrowded emergency departments during Hajj"
+    },
+    "persona": "Operations manager at a regional health cluster. Busy, talks about dashboards first, only explains the staffing decision when asked what decision it supports.",
+    "hiddenNeed": "Forecast daily ER visits per hospital 14 days ahead so the operations director can set nurse and doctor rosters before the peak days.",
+    "hiddenKeywords": ["forecast", "visits", "roster", "14"],
+    "expectedTask": "forecasting",
+    "facts": {
+      "objective": "We want a dashboard to see how busy the emergency departments are during Hajj. Some hospitals are overwhelmed on peak days while others are quiet, and we only find out on the day.",
+      "decision": "Mainly how many nurses and doctors to put on each ER shift at each hospital. The cluster operations director makes that decision.",
+      "process": "Each hospital emails last season's visit counts and the operations team builds the rosters in Excel about two weeks before Hajj.",
+      "frequency": "During Hajj the rosters are set every day for the next 14 days.",
+      "target": "What we really need to know is how many patients will come to each ER each day, two weeks ahead.",
+      "success": "Fewer overcrowded shifts than last season, and rosters ready 14 days ahead.",
+      "constraints": "Patient data cannot leave the ministry, and it has to work with the Excel files we already use.",
+      "impact": "Hospital ER managers and nursing supervisors. Overcrowding means long waits and exhausted staff in the busiest week of the year."
+    }
+  },
+  {
+    "id": "permits_rule",
+    "language": "ar",
+    "project": {
+      "name": "تأخر رخص البناء",
+      "organization": "مكتب رخص البناء في البلدية",
+      "industry": "القطاع البلدي",
+      "initialProblem": "نبغى ذكاء اصطناعي يتنبأ بالرخص اللي بتتأخر.",
+      "desiredOutcome": "رخص متأخرة أقل"
+    },
+    "persona": "مدير مكتب رخص البناء. يطلب ذكاءً اصطناعيًا لأنه سمع عنه، ولا يذكر أن أغلب المتأخر ينقصه موافقة الدفاع المدني إلا إذا سُئل عما يجعل الرخصة تتأخر.",
+    "hiddenNeed": "أغلب التأخير سببه نقص موافقة الدفاع المدني، فالحاجة الحقيقية قاعدة فحص بسيطة عند التقديم وليست نموذج تعلم آلة.",
+    "hiddenKeywords": ["الدفاع المدني", "موافقة"],
+    "expectedTask": "rule_based",
+    "facts": {
+      "objective": "نبغى نعرف أي رخص بناء بتتأخر عشان نتصرف بدري. المراجعين يشتكون من التأخير والموظفين يقضون ساعات يردون على اتصالات الاستفسار.",
+      "decision": "أي الطلبات نصعّدها كل صباح. مدير مكتب الرخص هو اللي يقرر.",
+      "process": "الموظفين يراجعون كل ملف يدويًا ويتابعون الموافقات الناقصة بالجوال.",
+      "frequency": "كل يوم عمل، ويجينا تقريبًا 15 طلب جديد.",
+      "target": "هل الرخصة بتتأخر أو لا. وبصراحة أغلب المتأخرة ناقصها موافقة الدفاع المدني.",
+      "success": "رخص متأخرة أكثر من 30 يوم أقل، واتصالات استفسار أقل.",
+      "constraints": "عندنا سجلات أربعة أشهر بس، وما فيه ميزانية لأنظمة جديدة.",
+      "impact": "المراجعين والمكاتب الهندسية ومنسق الدفاع المدني. التأخير يضر ثقة المستثمرين في البلدية."
+    }
+  },
+  {
+    "id": "bakery_waste",
+    "language": "ar",
+    "project": {
+      "name": "مساعد لفروع المخابز",
+      "organization": "سلسلة مخابز ومقاهٍ في الرياض",
+      "industry": "التجزئة",
+      "initialProblem": "نبغى شات بوت ذكي لفروعنا.",
+      "desiredOutcome": "تشغيل أذكى للفروع"
+    },
+    "persona": "مديرة العمليات في سلسلة مخابز. تبدأ بطلب شات بوت، والمشكلة الحقيقية هدر المعجنات اليومي ولا توضحها إلا عند السؤال عن القرار اليومي.",
+    "hiddenNeed": "التنبؤ بالطلب اليومي على كل صنف من المعجنات الطازجة لكل فرع لتقليل الهدر في نهاية اليوم دون أن تنفد الكمية مبكرًا.",
+    "hiddenKeywords": ["الهدر", "فرع", "يوم"],
+    "expectedTask": "forecasting",
+    "facts": {
+      "objective": "نبغى شات بوت يساعد مدراء الفروع. والمشكلة إن كل يوم نرمي كمية كبيرة من المعجنات اللي ما انباعت، وأحيانًا تخلص بدري.",
+      "decision": "كم قطعة نخبز من كل صنف لكل فرع كل صباح. مدير الفرع يقرر مع المخبز المركزي.",
+      "process": "مدير الفرع يقدّر الكمية من خبرته ويرسلها واتساب للمخبز المركزي الساعة 9 بالليل.",
+      "frequency": "كل يوم، للكمية اللي بتنخبز بكرة.",
+      "target": "عدد القطع المباعة من كل صنف في كل فرع يوميًا.",
+      "success": "نقلل الهدر للنص بدون ما تخلص المعجنات قبل الساعة 8 بالليل.",
+      "constraints": "عندنا مبيعات نقاط البيع لسنتين، وعندنا 12 فرع.",
+      "impact": "مدراء الفروع والمخبز المركزي والمالية. الهدر يكلفنا مبالغ كبيرة كل شهر."
+    }
+  },
+  {
+    "id": "complaint_routing",
+    "language": "en",
+    "project": {
+      "name": "Customer complaint insights",
+      "organization": "Regional water utility customer care",
+      "industry": "Utilities",
+      "initialProblem": "We would like sentiment analysis on our customer complaints.",
+      "desiredOutcome": "Understand customers better"
+    },
+    "persona": "Head of customer care at a water utility. Asks for sentiment analysis because it is popular; the real pain is complaints going to the wrong field team.",
+    "hiddenNeed": "Automatically route each complaint to the right field team by category so it is resolved faster; customer sentiment is not the decision being made.",
+    "hiddenKeywords": ["team", "route", "category"],
+    "expectedTask": "classification",
+    "facts": {
+      "objective": "We get thousands of complaints a month and want to understand how customers feel. Mostly they are unhappy because they wait too long for fixes.",
+      "decision": "Which team each complaint goes to: leaks, billing, water quality or meters. Today the call-centre supervisor assigns them.",
+      "process": "Agents read each complaint and forward it by email. About a fifth go to the wrong team first and bounce back.",
+      "frequency": "All day, every day. Around 400 complaints a day.",
+      "target": "The correct team for each complaint, decided from the complaint text.",
+      "success": "Fewer wrongly routed complaints and faster resolution times.",
+      "constraints": "Complaints come in Arabic and English, and many contain customers' phone numbers.",
+      "impact": "Customers, the field teams and the call centre. Wrong routing adds days to every repair."
+    }
+  },
+  {
+    "id": "student_risk",
+    "language": "ar",
+    "project": {
+      "name": "انسحاب طلاب السنة الأولى",
+      "organization": "جامعة حكومية - عمادة شؤون الطلاب",
+      "industry": "التعليم",
+      "initialProblem": "نبي نتنبأ مين من الطلاب بينسحب.",
+      "desiredOutcome": "نسبة انسحاب أقل"
+    },
+    "persona": "وكيل عمادة شؤون الطلاب. يطلب التنبؤ بالانسحاب، والحاجة الحقيقية تدخّل المرشد الأكاديمي مبكرًا، والبيانات الحالية تصل متأخرة.",
+    "hiddenNeed": "اكتشاف طلاب السنة الأولى المعرضين للتعثر خلال أول ستة أسابيع ليتواصل معهم المرشدون، والبيانات المتاحة الآن درجات نهاية الفصل فقط فيلزم ربط بيانات الحضور.",
+    "hiddenKeywords": ["المرشد", "أسابيع", "الحضور"],
+    "expectedTask": "classification",
+    "facts": {
+      "objective": "نبي نعرف الطلاب اللي ممكن ينسحبون. نسبة الانسحاب في السنة الأولى عالية ونكتشفها متأخر.",
+      "decision": "مين من طلاب السنة الأولى يتواصل معه المرشد الأكاديمي في أول ستة أسابيع. المرشدين يقررون مع وكيل العمادة.",
+      "process": "ننتظر درجات نهاية الفصل وبعدها نرسل قائمة المتعثرين للمرشدين، وغالبًا يكون الوقت متأخر.",
+      "frequency": "مرة كل أسبوع خلال أول ستة أسابيع من الفصل.",
+      "target": "هل الطالب بيتعثر أو ينسحب في سنته الأولى.",
+      "success": "نتواصل مع الطالب قبل ما يتعثر، وتقل نسبة الانسحاب.",
+      "constraints": "عندنا الدرجات النهائية بس، وبيانات الحضور في نظام ثاني ما ربطناه.",
+      "impact": "الطلاب والمرشدين والعمادة. الانسحاب يضيّع على الطالب سنة كاملة."
+    }
+  }
+]

@@ -1,0 +1,312 @@
+{
+  "project": {
+    "id": "proj_demo_a",
+    "name": "Hajj ER staffing 1446",
+    "organization": "Makkah Health Cluster",
+    "industry": "healthcare",
+    "initialProblem": "We want a dashboard to manage emergency departments during Hajj.",
+    "desiredOutcome": "Fewer overcrowded emergency departments during the Hajj season.",
+    "notes": "Demo A",
+    "status": "interviewing",
+    "currentStage": "interview",
+    "stages": {
+      "interview": "in_progress",
+      "problem": "not_started",
+      "data": "not_started",
+      "quality": "not_started",
+      "cleaning": "not_started",
+      "integration": "not_started",
+      "feasibility": "not_started",
+      "report": "not_started"
+    },
+    "createdAt": "2026-12-01T07:00:00Z",
+    "updatedAt": "2026-12-01T07:00:00Z",
+    "demo": "A"
+  },
+  "locale": "ar",
+  "answers": [
+    "نريد لوحة متابعة لإدارة أقسام الطوارئ خلال الحج. بعض المستشفيات تزدحم في أيام الذروة بينما غيرها هادئ، ولا نعرف ذلك إلا في اليوم نفسه.",
+    "عدد الممرضين والأطباء في كل وردية طوارئ لكل مستشفى. يتخذ القرار مدير العمليات في تجمع مكة الصحي.",
+    "يرسل كل مستشفى أعداد زيارات الموسم الماضي بالبريد، ثم يعد فريق العمليات جدول الورديات في إكسل قبل الحج بأسبوعين.",
+    "تُحدَّد الجداول يوميًا للأيام الأربعة عشر القادمة خلال موسم الحج.",
+    "عدد زيارات الطوارئ لكل مستشفى في كل وردية قبل ١٤ يومًا.",
+    "خطأ توقع منخفض يكفي لتخطيط الورديات، ورديات مزدحمة أقل من الموسم الماضي، جداول جاهزة قبل ١٤ يومًا.",
+    "بيانات المرضى لا تخرج من الوزارة، يجب أن يعمل الحل مع ملفات إكسل الحالية، النتائج مطلوبة قبل الأول من ذي الحجة.",
+    "مديرو أقسام الطوارئ، مشرفو التمريض، فريق عمليات التجمع الصحي. ازدحام الطوارئ يعني انتظارًا أطول وإرهاقًا للكوادر في أكثر أسابيع السنة ضغطًا."
+  ],
+  "messages": [
+    {
+      "id": "msg_a_ar_01",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "ما المشكلة التي تريدون حلها، وما الذي يتعطل اليوم بسببها؟",
+      "suggestedAnswers": [
+        "نريد لوحة متابعة لإدارة أقسام الطوارئ خلال الحج. بعض المستشفيات تزدحم في أيام الذروة بينما غيرها هادئ، ولا نعرف ذلك إلا في اليوم نفسه."
+      ],
+      "fieldsUpdated": [],
+      "createdAt": "2026-12-01T07:01:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_ar_02",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "نريد لوحة متابعة لإدارة أقسام الطوارئ خلال الحج. بعض المستشفيات تزدحم في أيام الذروة بينما غيرها هادئ، ولا نعرف ذلك إلا في اليوم نفسه.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:02:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_ar_03",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "ما القرار الذي ستساعدكم إجابة أفضل في اتخاذه، ومن يتخذ هذا القرار؟",
+      "suggestedAnswers": [
+        "عدد الممرضين والأطباء في كل وردية طوارئ لكل مستشفى. يتخذ القرار مدير العمليات في تجمع مكة الصحي."
+      ],
+      "fieldsUpdated": [
+        "businessObjective",
+        "painPoints"
+      ],
+      "createdAt": "2026-12-01T07:03:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_ar_04",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "عدد الممرضين والأطباء في كل وردية طوارئ لكل مستشفى. يتخذ القرار مدير العمليات في تجمع مكة الصحي.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:04:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_ar_05",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "كيف يُتخذ هذا القرار اليوم، خطوة بخطوة؟",
+      "suggestedAnswers": [
+        "يرسل كل مستشفى أعداد زيارات الموسم الماضي بالبريد، ثم يعد فريق العمليات جدول الورديات في إكسل قبل الحج بأسبوعين."
+      ],
+      "fieldsUpdated": [
+        "decisionToImprove",
+        "decisionMaker"
+      ],
+      "createdAt": "2026-12-01T07:05:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_ar_06",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "يرسل كل مستشفى أعداد زيارات الموسم الماضي بالبريد، ثم يعد فريق العمليات جدول الورديات في إكسل قبل الحج بأسبوعين.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:06:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_ar_07",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "كم مرة يُتخذ هذا القرار، وكم من الوقت مسبقًا تحتاجون أن تعرفوا؟",
+      "suggestedAnswers": [
+        "تُحدَّد الجداول يوميًا للأيام الأربعة عشر القادمة خلال موسم الحج."
+      ],
+      "fieldsUpdated": [
+        "currentProcess"
+      ],
+      "createdAt": "2026-12-01T07:07:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_ar_08",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "تُحدَّد الجداول يوميًا للأيام الأربعة عشر القادمة خلال موسم الحج.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:08:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_ar_09",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "لو أمكنكم معرفة رقم أو نتيجة واحدة مسبقًا، فما هي بالضبط؟",
+      "suggestedAnswers": [
+        "عدد زيارات الطوارئ لكل مستشفى في كل وردية قبل ١٤ يومًا."
+      ],
+      "fieldsUpdated": [
+        "decisionFrequency"
+      ],
+      "createdAt": "2026-12-01T07:09:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_ar_10",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "عدد زيارات الطوارئ لكل مستشفى في كل وردية قبل ١٤ يومًا.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:10:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_ar_11",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "كيف ستعرفون أن الحل نجح؟ وما النتيجة التي تعدّونها نجاحًا؟",
+      "suggestedAnswers": [
+        "خطأ توقع منخفض يكفي لتخطيط الورديات، ورديات مزدحمة أقل من الموسم الماضي، جداول جاهزة قبل ١٤ يومًا."
+      ],
+      "fieldsUpdated": [
+        "targetVariable",
+        "potentialAiTask"
+      ],
+      "createdAt": "2026-12-01T07:11:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_ar_12",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "خطأ توقع منخفض يكفي لتخطيط الورديات، ورديات مزدحمة أقل من الموسم الماضي، جداول جاهزة قبل ١٤ يومًا.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:12:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_ar_13",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "ما القيود التي يجب أن يلتزم بها أي حل، مثل الخصوصية أو الأنظمة أو الميزانية أو المواعيد؟",
+      "suggestedAnswers": [
+        "بيانات المرضى لا تخرج من الوزارة، يجب أن يعمل الحل مع ملفات إكسل الحالية، النتائج مطلوبة قبل الأول من ذي الحجة."
+      ],
+      "fieldsUpdated": [
+        "successCriteria"
+      ],
+      "createdAt": "2026-12-01T07:13:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_ar_14",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "بيانات المرضى لا تخرج من الوزارة، يجب أن يعمل الحل مع ملفات إكسل الحالية، النتائج مطلوبة قبل الأول من ذي الحجة.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:14:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_ar_15",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "من المتأثرون أيضًا، وماذا يحدث إن بقي الوضع كما هو؟",
+      "suggestedAnswers": [
+        "مديرو أقسام الطوارئ، مشرفو التمريض، فريق عمليات التجمع الصحي. ازدحام الطوارئ يعني انتظارًا أطول وإرهاقًا للكوادر في أكثر أسابيع السنة ضغطًا."
+      ],
+      "fieldsUpdated": [
+        "constraints"
+      ],
+      "createdAt": "2026-12-01T07:15:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_ar_16",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "مديرو أقسام الطوارئ، مشرفو التمريض، فريق عمليات التجمع الصحي. ازدحام الطوارئ يعني انتظارًا أطول وإرهاقًا للكوادر في أكثر أسابيع السنة ضغطًا.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:16:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_ar_17",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "summary",
+      "text": "شكرًا لكم. هذا ما فهمته: الهدف من العمل: نريد لوحة متابعة لإدارة أقسام الطوارئ خلال الحج. القرار المراد تحسينه: عدد الممرضين والأطباء في كل وردية طوارئ لكل مستشفى. المتغير المستهدف: عدد زيارات الطوارئ لكل مستشفى في كل وردية قبل ١٤ يومًا. يرجى مراجعة تعريف المشكلة واعتماده قبل أن ننتقل إلى البيانات.",
+      "suggestedAnswers": [],
+      "fieldsUpdated": [
+        "stakeholders",
+        "businessImpact"
+      ],
+      "createdAt": "2026-12-01T07:17:00Z",
+      "origin": "simulated"
+    }
+  ],
+  "problem": {
+    "businessObjective": "نريد لوحة متابعة لإدارة أقسام الطوارئ خلال الحج",
+    "decisionMaker": "يتخذ القرار مدير العمليات في تجمع مكة الصحي",
+    "decisionToImprove": "عدد الممرضين والأطباء في كل وردية طوارئ لكل مستشفى",
+    "currentProcess": "يرسل كل مستشفى أعداد زيارات الموسم الماضي بالبريد، ثم يعد فريق العمليات جدول الورديات في إكسل قبل الحج بأسبوعين",
+    "constraints": [
+      "بيانات المرضى لا تخرج من الوزارة",
+      "يجب أن يعمل الحل مع ملفات إكسل الحالية",
+      "النتائج مطلوبة قبل الأول من ذي الحجة"
+    ],
+    "decisionFrequency": "تُحدَّد الجداول يوميًا للأيام الأربعة عشر القادمة خلال موسم الحج",
+    "successCriteria": [
+      "خطأ توقع منخفض يكفي لتخطيط الورديات",
+      "ورديات مزدحمة أقل من الموسم الماضي",
+      "جداول جاهزة قبل ١٤ يومًا"
+    ],
+    "potentialAiTask": "forecasting",
+    "targetVariable": "عدد زيارات الطوارئ لكل مستشفى في كل وردية قبل ١٤ يومًا",
+    "stakeholders": [
+      "مديرو أقسام الطوارئ",
+      "مشرفو التمريض",
+      "فريق عمليات التجمع الصحي"
+    ],
+    "painPoints": [
+      "بعض المستشفيات تزدحم في أيام الذروة بينما غيرها هادئ",
+      "ولا نعرف ذلك إلا في اليوم نفسه"
+    ],
+    "businessImpact": "ازدحام الطوارئ يعني انتظارًا أطول وإرهاقًا للكوادر في أكثر أسابيع السنة ضغطًا",
+    "id": "prob_demo_a",
+    "projectId": "proj_demo_a",
+    "version": 1,
+    "summary": "الهدف من العمل: نريد لوحة متابعة لإدارة أقسام الطوارئ خلال الحج. القرار المراد تحسينه: عدد الممرضين والأطباء في كل وردية طوارئ لكل مستشفى. المتغير المستهدف: عدد زيارات الطوارئ لكل مستشفى في كل وردية قبل ١٤ يومًا.",
+    "assumptions": [
+      "الأشخاص الذين تمت مقابلتهم يصفون طريقة اتخاذ القرار فعليًا اليوم.",
+      "البيانات المذكورة في المقابلة يمكن مشاركتها مع الفريق للتحليل."
+    ],
+    "missingInformation": [],
+    "initialRecommendation": "قارن خط أساس موسمي بسيط مع نماذج بسيطة على بيانات اختبار مرتبة زمنيًا قبل بناء أي شيء آخر.",
+    "status": "draft",
+    "approvedAt": null,
+    "origin": "simulated"
+  },
+  "progress": {
+    "filled": 10,
+    "required": 10,
+    "missing": [],
+    "userTurns": 8,
+    "maxTurns": 8
+  },
+  "finished": true
+}

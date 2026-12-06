@@ -1,0 +1,38 @@
+{
+  "A": {
+    "en": {
+      "name": "Hajj ER staffing 1446",
+      "organization": "Makkah Health Cluster",
+      "industry": "healthcare",
+      "initialProblem": "We want a dashboard to manage emergency departments during Hajj.",
+      "desiredOutcome": "Fewer overcrowded emergency departments during the Hajj season.",
+      "notes": ""
+    },
+    "ar": {
+      "name": "تشغيل الطوارئ في حج ١٤٤٦",
+      "organization": "تجمع مكة المكرمة الصحي",
+      "industry": "healthcare",
+      "initialProblem": "نريد لوحة متابعة لإدارة أقسام الطوارئ خلال الحج.",
+      "desiredOutcome": "تقليل ازدحام أقسام الطوارئ خلال موسم الحج.",
+      "notes": ""
+    }
+  },
+  "C": {
+    "en": {
+      "name": "Building permit delays",
+      "organization": "Municipal permits office",
+      "industry": "government",
+      "initialProblem": "Use AI to predict which building permits will be delayed.",
+      "desiredOutcome": "Fewer delayed permits and fewer status calls.",
+      "notes": ""
+    },
+    "ar": {
+      "name": "تأخر تراخيص البناء",
+      "organization": "مكتب التراخيص في البلدية",
+      "industry": "government",
+      "initialProblem": "نريد استخدام الذكاء الاصطناعي للتنبؤ بتراخيص البناء التي ستتأخر.",
+      "desiredOutcome": "تراخيص متأخرة أقل واتصالات استفسار أقل.",
+      "notes": ""
+    }
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "projectId": "proj_demo_c",
+  "locale": "ar",
+  "items": [
+    {
+      "id": "project.organization",
+      "kind": "problem",
+      "label": "الجهة",
+      "value": "Municipal permits office",
+      "source": "بيانات المشروع"
+    },
+    {
+      "id": "project.name",
+      "kind": "problem",
+      "label": "المشروع",
+      "value": "Building permit delays",
+      "source": "بيانات المشروع"
+    },
+    {
+      "id": "problem.version",
+      "kind": "problem",
+      "label": "نسخة تعريف المشكلة المعتمدة",
+      "value": "1",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.approvedAt",
+      "kind": "problem",
+      "label": "تاريخ اعتماد تعريف المشكلة",
+      "value": "2026-12-01",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.businessObjective",
+      "kind": "problem",
+      "label": "الهدف من العمل",
+      "value": "نريد استخدام الذكاء الاصطناعي للتنبؤ بتراخيص البناء التي ستتأخر",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.decisionToImprove",
+      "kind": "problem",
+      "label": "القرار المراد تحسينه",
+      "value": "أي التراخيص نصعّدها مبكرًا كل صباح",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.decisionMaker",
+      "kind": "problem",
+      "label": "صاحب القرار",
+      "value": "يقرر ذلك مدير مكتب التراخيص",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.currentProcess",
+      "kind": "problem",
+      "label": "الطريقة الحالية",
+      "value": "يراجع الموظفون كل ملف يدويًا ويتابعون الموافقات الناقصة بالهاتف",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.decisionFrequency",
+      "kind": "problem",
+      "label": "تكرار القرار",
+      "value": "كل يوم عمل، لنحو ١٥ طلب ترخيص جديد",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.targetVariable",
+      "kind": "problem",
+      "label": "المتغير المستهدف",
+      "value": "هل سيتأخر الترخيص أم لا",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.potentialAiTask",
+      "kind": "problem",
+      "label": "مهمة الذكاء الاصطناعي المحتملة",
+      "value": "التصنيف",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.painPoints",
+      "kind": "problem",
+      "label": "نقاط الألم",
+      "value": "المتقدمون يشتكون من التأخير; والموظفون يقضون ساعات في الرد على اتصالات الاستفسار",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.successCriteria",
+      "kind": "problem",
+      "label": "معايير النجاح",
+      "value": "تراخيص أقل تتأخر أكثر من ٣٠ يومًا; اتصالات استفسار أقل من المتقدمين",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.constraints",
+      "kind": "problem",
+      "label": "القيود",
+      "value": "لدينا سجلات أربعة أشهر فقط; لا توجد ميزانية لأنظمة جديدة",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.stakeholders",
+      "kind": "problem",
+      "label": "أصحاب المصلحة",
+      "value": "المتقدمون; المكاتب الهندسية; منسق الدفاع المدني",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.businessImpact",
+      "kind": "problem",
+      "label": "الأثر على العمل",
+      "value": "التأخير يضعف ثقة المستثمرين في البلدية",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "data.source",
+      "kind": "data",
+      "label": "البيانات المستخدمة",
+      "value": "بيانات بديلة اصطناعية (إلى أن تُربط وحدة البيانات)",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.rows",
+      "kind": "data",
+      "label": "عدد الصفوف",
+      "value": "380",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.columns",
+      "kind": "data",
+      "label": "عدد الأعمدة",
+      "value": "8",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.missing",
+      "kind": "data",
+      "label": "الخلايا الناقصة في أعمدة النمذجة",
+      "value": "0.0%",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.dateRange",
+      "kind": "data",
+      "label": "الفترة الزمنية",
+      "value": "2024-03-03 – 2024-06-30",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.span",
+      "kind": "data",
+      "label": "عدد أيام السجل",
+      "value": "120",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.seasons",
+      "kind": "data",
+      "label": "مواسم الحج المغطاة",
+      "value": "1445",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.horizon",
+      "kind": "data",
+      "label": "مدى التنبؤ بالأيام",
+      "value": "14",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "feasibility.decision",
+      "kind": "feasibility",
+      "label": "قرار الجدوى",
+      "value": "لا نمضي",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "feasibility.task",
+      "kind": "feasibility",
+      "label": "المهمة المقترحة",
+      "value": "قائم على قواعد (بدون تعلم آلة)",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "feasibility.recommended",
+      "kind": "feasibility",
+      "label": "النهج الموصى به",
+      "value": "لا حاجة لنموذج: البديل القائم على قاعدة يكفي.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "feasibility.ruleAlternative",
+      "kind": "feasibility",
+      "label": "البديل القائم على القواعد",
+      "value": "ضع علامة على كل سجل تكون فيه قيمة civil_defense_approval «no» فور وصوله وتصرف فيه مباشرة، مثل إبلاغ المتقدم بما ينقصه.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "criterion.data_available",
+      "kind": "feasibility",
+      "label": "توفر البيانات",
+      "value": "تنبيه. عدد الصفوف 380 وعدد الأعمدة 8: تكفي للبدء لكنها قليلة.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "criterion.target_defined",
+      "kind": "feasibility",
+      "label": "تحديد المتغير المستهدف",
+      "value": "غير ناجح. لا يوجد عمود في البيانات يطابق المتغير المستهدف «Whether a permit will be delayed or not, yes or no». يجب تسجيله قبل أن يتعلمه أي نموذج.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "criterion.history_sufficient",
+      "kind": "feasibility",
+      "label": "كفاية السجل التاريخي",
+      "value": "غير ناجح. طول السجل بالأيام 120 فقط؛ نحتاج 12 شهرًا على الأقل للحكم على أي نموذج بإنصاف.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "criterion.features_relevant",
+      "kind": "feasibility",
+      "label": "أعمدة مدخلة مفيدة",
+      "value": "ناجح. عدد الأعمدة المدخلة 6 (district, building_type, floors, engineering_office, civil_defense_approval, …)، ونسبة الخلايا الناقصة 0.0%.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "criterion.business_fit",
+      "kind": "feasibility",
+      "label": "الملاءمة للعمل",
+      "value": "ناجح. القرار المطلوب تحسينه ومن يتخذه وكم مرة يُتخذ كلها محددة، فلمخرجات النموذج مكان واضح.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "criterion.rule_alternative",
+      "kind": "feasibility",
+      "label": "بديل بقاعدة بسيطة",
+      "value": "غير ناجح. عندما تكون قيمة civil_defense_approval «no» تكون قيمة status «on_hold» في 100% من الصفوف (عددها 119). قاعدة بسيطة تفسر ذلك دون ذكاء اصطناعي.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "limitation.1",
+      "kind": "feasibility",
+      "label": "قيد",
+      "value": "هذه النتائج مبنية على بيانات بديلة اصطناعية إلى أن تربط وحدة البيانات بيانات العميل المنظفة.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "nextStep.1",
+      "kind": "feasibility",
+      "label": "خطوة تالية",
+      "value": "طبق القاعدة الآن واحسب عدد الحالات التي تلتقطها كل أسبوع.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "nextStep.2",
+      "kind": "feasibility",
+      "label": "خطوة تالية",
+      "value": "اتفق مع صاحب القرار على المتغير المستهدف «Whether a permit will be delayed or not, yes or no» وابدأ تسجيله في عمود خاص به.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "nextStep.3",
+      "kind": "feasibility",
+      "label": "خطوة تالية",
+      "value": "اجمع سجلات 12 شهرًا على الأقل (موسمي حج للتوقعات الموسمية) ثم أعد هذا التقييم.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "nextStep.4",
+      "kind": "feasibility",
+      "label": "خطوة تالية",
+      "value": "أعد هذا التقييم على بيانات العميل المنظفة بعد ربط وحدة البيانات.",
+      "source": "تقييم الجدوى"
+    }
+  ],
+  "grounding": {
+    "passed": true,
+    "numbersChecked": 43,
+    "groundedCount": 43,
+    "ungrounded": [],
+    "unknownRefs": [],
+    "sectionsWithoutEvidence": []
+  }
+}

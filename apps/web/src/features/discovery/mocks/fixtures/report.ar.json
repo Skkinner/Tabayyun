@@ -1,0 +1,191 @@
+{
+  "id": "rep_proj_demo_a_ar",
+  "projectId": "proj_demo_a",
+  "locale": "ar",
+  "status": "draft",
+  "generatedAt": "2026-12-01T09:00:00Z",
+  "approvedAt": null,
+  "origin": "simulated",
+  "sections": [
+    {
+      "key": "executive_summary",
+      "title": "الملخص التنفيذي",
+      "body": "طلبت Makkah Health Cluster: نريد لوحة متابعة لإدارة أقسام الطوارئ خلال الحج.\nالقرار الذي يدعمه هذا العمل: عدد الممرضين والأطباء في كل وردية طوارئ لكل مستشفى.\nما سيتنبأ به النموذج: عدد زيارات الطوارئ لكل مستشفى في كل وردية قبل ١٤ يومًا.\nقرار الجدوى: نمضي.\nAutoGluon Tabular: متوسط الخطأ المطلق 21.15 مقابل 27.08 للخط الأساسي الموسمي البسيط (أقل بنسبة 22%).\nالأرقام أدناه مأخوذة من بيانات بديلة اصطناعية إلى أن تُربط وحدة البيانات.\nاعتُمدت النسخة 1 من تعريف المشكلة بتاريخ 2026-12-01.",
+      "evidenceRefs": [
+        "problem.businessObjective",
+        "project.organization",
+        "problem.decisionToImprove",
+        "problem.targetVariable",
+        "feasibility.decision",
+        "feasibility.recommended",
+        "data.source",
+        "problem.version",
+        "problem.approvedAt"
+      ]
+    },
+    {
+      "key": "problem",
+      "title": "المشكلة",
+      "body": "صاحب القرار: يتخذ القرار مدير العمليات في تجمع مكة الصحي.\nالطريقة الحالية: يرسل كل مستشفى أعداد زيارات الموسم الماضي بالبريد، ثم يعد فريق العمليات جدول الورديات في إكسل قبل الحج بأسبوعين.\nتكرار القرار: تُحدَّد الجداول يوميًا للأيام الأربعة عشر القادمة خلال موسم الحج.\nالمتغير المستهدف: عدد زيارات الطوارئ لكل مستشفى في كل وردية قبل ١٤ يومًا.\nمهمة الذكاء الاصطناعي المحتملة: التنبؤ.\nنقاط الألم:\n- بعض المستشفيات تزدحم في أيام الذروة بينما غيرها هادئ\n- ولا نعرف ذلك إلا في اليوم نفسه\nمعايير النجاح:\n- خطأ توقع منخفض يكفي لتخطيط الورديات\n- ورديات مزدحمة أقل من الموسم الماضي\n- جداول جاهزة قبل ١٤ يومًا\nالقيود:\n- بيانات المرضى لا تخرج من الوزارة\n- يجب أن يعمل الحل مع ملفات إكسل الحالية\n- النتائج مطلوبة قبل الأول من ذي الحجة",
+      "evidenceRefs": [
+        "problem.decisionMaker",
+        "problem.currentProcess",
+        "problem.decisionFrequency",
+        "problem.targetVariable",
+        "problem.potentialAiTask",
+        "problem.painPoints",
+        "problem.successCriteria",
+        "problem.constraints"
+      ]
+    },
+    {
+      "key": "context",
+      "title": "السياق والحوكمة",
+      "body": "أصحاب المصلحة:\n- مديرو أقسام الطوارئ\n- مشرفو التمريض\n- فريق عمليات التجمع الصحي\nالأثر على العمل: ازدحام الطوارئ يعني انتظارًا أطول وإرهاقًا للكوادر في أكثر أسابيع السنة ضغطًا.\nلم تُفهرس وثائق الحوكمة بعد، لذلك لا يستشهد التقرير بمقتطفات منها.",
+      "evidenceRefs": [
+        "problem.stakeholders",
+        "problem.businessImpact"
+      ]
+    },
+    {
+      "key": "quality",
+      "title": "جودة البيانات",
+      "body": "تقرير الجودة من وحدة البيانات غير مربوط بعد، لذلك لا تظهر درجة جودة البيانات.\nالبيانات المستخدمة: بيانات بديلة اصطناعية (إلى أن تُربط وحدة البيانات). ما قاسته وحدة الاكتشاف:\n- عدد الصفوف: 10,579\n- عدد الأعمدة: 7\n- الخلايا الناقصة في أعمدة النمذجة: 0.0%\n- الفترة الزمنية: 2019-08-31 – 2024-07-06\n- عدد أيام السجل: 1,772\n- مواسم الحج المغطاة: 1441, 1442, 1443, 1444, 1445\n- عمود المتغير المستهدف: er_visits",
+      "evidenceRefs": [
+        "data.source",
+        "data.rows",
+        "data.columns",
+        "data.missing",
+        "data.dateRange",
+        "data.span",
+        "data.seasons",
+        "data.target"
+      ]
+    },
+    {
+      "key": "cleaning",
+      "title": "التنظيف",
+      "body": "نتائج التنظيف غير مربوطة بعد. عند ربط وحدة البيانات يعرض هذا القسم عمليات التنظيف المعتمدة ودرجة الجودة قبلها وبعدها.",
+      "evidenceRefs": [
+        "data.source"
+      ]
+    },
+    {
+      "key": "integration",
+      "title": "الربط",
+      "body": "نتائج الربط غير مربوطة بعد، واستخدم التقييم مجموعة بيانات واحدة.",
+      "evidenceRefs": [
+        "data.source"
+      ]
+    },
+    {
+      "key": "feasibility",
+      "title": "الجدوى",
+      "body": "القرار: نمضي. المهمة المقترحة: التنبؤ.\n- توفر البيانات (ناجح): عدد الصفوف 10,579 وعدد الأعمدة 7.\n- تحديد المتغير المستهدف (ناجح): المتغير المستهدف هو العمود er_visits.\n- كفاية السجل التاريخي (ناجح): طول السجل بالأيام 1,772 (من 2019-08-31 إلى 2024-07-06)، وعدد مواسم الحج المغطاة 5.\n- أعمدة مدخلة مفيدة (ناجح): عدد الأعمدة المدخلة 5 (hijri_date, region, hospital_id, hospital, staff_on_shift)، ونسبة الخلايا الناقصة 0.0%. تضاف تلقائيًا خصائص التقويم الهجري (يوم ذي الحجة، رمضان) والقيم السابقة.\n- الملاءمة للعمل (ناجح): القرار المطلوب تحسينه ومن يتخذه وكم مرة يُتخذ كلها محددة، فلمخرجات النموذج مكان واضح.\n- بديل بقاعدة بسيطة (تنبيه): استخدام قيمة اليوم الهجري نفسه في العام الماضي قاعدة معقولة، ويجب أن يتفوق عليها النموذج بوضوح ليستحق البناء.\nالبديل القائم على القواعد: خطط بقيمة اليوم الهجري نفسه من العام الماضي.",
+      "evidenceRefs": [
+        "feasibility.decision",
+        "feasibility.task",
+        "criterion.data_available",
+        "criterion.target_defined",
+        "criterion.history_sufficient",
+        "criterion.features_relevant",
+        "criterion.business_fit",
+        "criterion.rule_alternative",
+        "feasibility.ruleAlternative"
+      ]
+    },
+    {
+      "key": "evaluation",
+      "title": "تقييم النماذج",
+      "body": "قورنت النماذج على فترة اختبار مرتبة زمنيًا باستخدام MAE، والأقل أفضل.\n- الموسمي البسيط: MAE 27.08\n- انحدار خطي: MAE 23.82 (الفرق عن الخط الأساسي البسيط: -3.26)\n- التعزيز المتدرج: MAE 22.13 (الفرق عن الخط الأساسي البسيط: -4.95)\n- XGBoost: MAE 21.37 (الفرق عن الخط الأساسي البسيط: -5.71)\n- AutoGluon: MAE 21.15 (الفرق عن الخط الأساسي البسيط: -5.93)\n- LSTM: MAE 21.46 (الفرق عن الخط الأساسي البسيط: -5.62)\n- Prophet: MAE 24.43 (الفرق عن الخط الأساسي البسيط: -2.65)\nأفضل نموذج: AutoGluon، وهو أفضل من الخط الأساسي البسيط بنسبة 22% في MAE.",
+      "evidenceRefs": [
+        "model.naive_seasonal.mae",
+        "model.linear_regression.mae",
+        "model.gradient_boosting.mae",
+        "model.xgboost.mae",
+        "model.autogluon.mae",
+        "model.lstm.mae",
+        "model.prophet.mae",
+        "model.improvement"
+      ]
+    },
+    {
+      "key": "risks",
+      "title": "المخاطر والقيود",
+      "body": "- هذه النتائج مبنية على بيانات بديلة اصطناعية إلى أن تربط وحدة البيانات بيانات العميل المنظفة.\n- تتنبأ طليعة بعدد المرضى لا بعدد الموظفين. تحويل الزيارات إلى أعداد موظفين يحتاج قواعد التوظيف لدى العميل (مثل عدد المرضى لكل ممرض في المناوبة).\n- في البيانات صف واحد لكل hospital_id في اليوم، لذا التوقعات يومية وليست لكل مناوبة.\n- فترة الاختبار: من 2024-01-09 إلى 2024-07-06 (عدد الصفوف 1,066). كل توقع يستخدم بيانات مضى عليها 14 يومًا على الأقل.\n- يعاد تدريب Prophet مرة كل 28 يومًا، لذا تستخدم بعض توقعاته بيانات أقدم من 14 يومًا.",
+      "evidenceRefs": [
+        "limitation.1",
+        "limitation.2",
+        "limitation.3",
+        "limitation.4",
+        "limitation.5"
+      ]
+    },
+    {
+      "key": "next_steps",
+      "title": "الخطوات التالية",
+      "body": "- اتفق مع العميل على قاعدة التوظيف (عدد المرضى لكل ممرض في المناوبة) قبل تحويل التوقعات إلى جداول مناوبات.\n- راجع توقعات موسم الحج الماضي مع شخصين يعرفان العمل جيدًا قبل الاعتماد عليها.\n- أعد هذا التقييم على بيانات العميل المنظفة بعد ربط وحدة البيانات.",
+      "evidenceRefs": [
+        "nextStep.1",
+        "nextStep.2",
+        "nextStep.3"
+      ]
+    },
+    {
+      "key": "evidence",
+      "title": "الأدلة",
+      "body": "كل رقم في هذا التقرير مأخوذ من أحد المصادر التالية:\n- project.organization: الجهة (بيانات المشروع)\n- problem.version: نسخة تعريف المشكلة المعتمدة (تعريف المشكلة، النسخة 1)\n- problem.approvedAt: تاريخ اعتماد تعريف المشكلة (تعريف المشكلة، النسخة 1)\n- problem.businessObjective: الهدف من العمل (تعريف المشكلة، النسخة 1)\n- problem.decisionToImprove: القرار المراد تحسينه (تعريف المشكلة، النسخة 1)\n- problem.decisionMaker: صاحب القرار (تعريف المشكلة، النسخة 1)\n- problem.currentProcess: الطريقة الحالية (تعريف المشكلة، النسخة 1)\n- problem.decisionFrequency: تكرار القرار (تعريف المشكلة، النسخة 1)\n- problem.targetVariable: المتغير المستهدف (تعريف المشكلة، النسخة 1)\n- problem.potentialAiTask: مهمة الذكاء الاصطناعي المحتملة (تعريف المشكلة، النسخة 1)\n- problem.painPoints: نقاط الألم (تعريف المشكلة، النسخة 1)\n- problem.successCriteria: معايير النجاح (تعريف المشكلة، النسخة 1)\n- problem.constraints: القيود (تعريف المشكلة، النسخة 1)\n- problem.stakeholders: أصحاب المصلحة (تعريف المشكلة، النسخة 1)\n- problem.businessImpact: الأثر على العمل (تعريف المشكلة، النسخة 1)\n- data.source: البيانات المستخدمة (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- data.rows: عدد الصفوف (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- data.columns: عدد الأعمدة (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- data.missing: الخلايا الناقصة في أعمدة النمذجة (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- data.dateRange: الفترة الزمنية (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- data.span: عدد أيام السجل (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- data.seasons: مواسم الحج المغطاة (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- data.target: عمود المتغير المستهدف (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- feasibility.decision: قرار الجدوى (تقييم الجدوى)\n- feasibility.task: المهمة المقترحة (تقييم الجدوى)\n- feasibility.recommended: النهج الموصى به (تقييم الجدوى)\n- feasibility.ruleAlternative: البديل القائم على القواعد (تقييم الجدوى)\n- criterion.data_available: توفر البيانات (تقييم الجدوى)\n- criterion.target_defined: تحديد المتغير المستهدف (تقييم الجدوى)\n- criterion.history_sufficient: كفاية السجل التاريخي (تقييم الجدوى)\n- criterion.features_relevant: أعمدة مدخلة مفيدة (تقييم الجدوى)\n- criterion.business_fit: الملاءمة للعمل (تقييم الجدوى)\n- criterion.rule_alternative: بديل بقاعدة بسيطة (تقييم الجدوى)\n- limitation.1: قيد (تقييم الجدوى)\n- limitation.2: قيد (تقييم الجدوى)\n- limitation.3: قيد (تقييم الجدوى)\n- limitation.4: قيد (تقييم الجدوى)\n- limitation.5: قيد (تقييم الجدوى)\n- nextStep.1: خطوة تالية (تقييم الجدوى)\n- nextStep.2: خطوة تالية (تقييم الجدوى)\n- nextStep.3: خطوة تالية (تقييم الجدوى)\n- model.naive_seasonal.mae: الموسمي البسيط (تقييم النماذج على فترة اختبار مرتبة زمنيًا)\n- model.linear_regression.mae: انحدار خطي (تقييم النماذج على فترة اختبار مرتبة زمنيًا)\n- model.gradient_boosting.mae: التعزيز المتدرج (تقييم النماذج على فترة اختبار مرتبة زمنيًا)\n- model.xgboost.mae: XGBoost (تقييم النماذج على فترة اختبار مرتبة زمنيًا)\n- model.autogluon.mae: AutoGluon (تقييم النماذج على فترة اختبار مرتبة زمنيًا)\n- model.lstm.mae: LSTM (تقييم النماذج على فترة اختبار مرتبة زمنيًا)\n- model.prophet.mae: Prophet (تقييم النماذج على فترة اختبار مرتبة زمنيًا)\n- model.improvement: أفضل نموذج مقارنة بالخط الأساسي البسيط (تقييم النماذج على فترة اختبار مرتبة زمنيًا)",
+      "evidenceRefs": [
+        "project.organization",
+        "problem.version",
+        "problem.approvedAt",
+        "problem.businessObjective",
+        "problem.decisionToImprove",
+        "problem.decisionMaker",
+        "problem.currentProcess",
+        "problem.decisionFrequency",
+        "problem.targetVariable",
+        "problem.potentialAiTask",
+        "problem.painPoints",
+        "problem.successCriteria",
+        "problem.constraints",
+        "problem.stakeholders",
+        "problem.businessImpact",
+        "data.source",
+        "data.rows",
+        "data.columns",
+        "data.missing",
+        "data.dateRange",
+        "data.span",
+        "data.seasons",
+        "data.target",
+        "feasibility.decision",
+        "feasibility.task",
+        "feasibility.recommended",
+        "feasibility.ruleAlternative",
+        "criterion.data_available",
+        "criterion.target_defined",
+        "criterion.history_sufficient",
+        "criterion.features_relevant",
+        "criterion.business_fit",
+        "criterion.rule_alternative",
+        "limitation.1",
+        "limitation.2",
+        "limitation.3",
+        "limitation.4",
+        "limitation.5",
+        "nextStep.1",
+        "nextStep.2",
+        "nextStep.3",
+        "model.naive_seasonal.mae",
+        "model.linear_regression.mae",
+        "model.gradient_boosting.mae",
+        "model.xgboost.mae",
+        "model.autogluon.mae",
+        "model.lstm.mae",
+        "model.prophet.mae",
+        "model.improvement"
+      ]
+    }
+  ]
+}

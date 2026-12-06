@@ -1,66 +1,24 @@
-# Discovery fixtures (backend)
+# Discovery fixtures
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+Single source for MOCK mode and tests. A copy lives in `apps/web/src/features/discovery/mocks/fixtures/`. Run `python -m app.modules.discovery.sync_fixtures` after any change; a pytest test fails if the copies differ.
 
-**File:** `apps/api/app/modules/discovery/fixtures/README.md`  
-**Module:** AI Discovery & Feasibility  
-**Owner:** Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)  
-**Branch:** feature/ai-discovery  
-**WBS Task ID:** 2.1.1 Discovery fixtures and mock services (P0, 2 h)  
-**Priority:** P0  
-**Scheduled Date:** Tue 1 Dec 2026 (Day 1)  
-**Status:** Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)  
+| File | Type | Used by |
+|---|---|---|
+| `interview_script.json` | question plan EN/AR, Demo A/C suggested answers, vague markers, AI-task keywords, recommendations | scripted interviewer (Python and TypeScript) |
+| `interview.demo_a.json`, `interview.demo_c.json` | recorded transcript (EN): InterviewMessage[] plus the final ProblemStatement | tests, web mocks |
+| `interview.demo_a.ar.json`, `interview.demo_c.ar.json` | the same in Arabic | tests, web mocks |
+| `problem.demo_a.json`, `problem.demo_c.json` | ProblemStatement | tests, web mocks |
+| `feasibility.go.json`, `feasibility.no_go.json`, `feasibility.needs_more_data.json` (+ `.ar.json`) | FeasibilityResult recorded from the real assessment: Demo A, Demo C, Demo C without the approval column | `?scenario=` on the feasibility route, web mocks |
+| `report.en.json`, `report.ar.json` | DiagnosticReport (Demo A, Go) written by the scripted writer from the recorded feasibility result; the Arabic one from the Arabic interview | web mocks, grounding tests |
+| `report.demo_c.en.json`, `report.demo_c.ar.json` | DiagnosticReport (Demo C, No-Go) | web mocks, grounding tests |
+| `report_evidence.demo_a.en.json` … `report_evidence.demo_c.ar.json` | ReportEvidence: the evidence bundle and grounding result for each report | web mocks, grounding tests |
+| `projects.json` | Demo A and Demo C projects | in-memory project repository |
+| `new_project_prefill.json` | Demo A/C form values EN/AR | /projects/new prefill buttons |
+| `summary.json` | ModuleSummary | dashboard mock |
+| `llm/interview.json` | recorded Claude answers for route discovery/interview (Demo A, with one vague answer and one invented field) | pytest (fake gateway in `tests/fakes.py`) |
+| `llm/interview_summary.json` | recorded Claude summary | pytest (fake gateway in `tests/fakes.py`) |
+| `llm/feasibility.json` | recorded Claude feasibility judgments (Demo A, Demo C) | pytest (fake gateway in `tests/fakes.py`) |
+| `data/demo_a_er_visits.csv` | stand-in for Member 3's cleaned Demo A data: daily ER visits for 6 hospitals, 1441–1445 (10,579 rows) | feasibility and models until Day 6 |
+| `data/demo_c_permits.csv` | Demo C permits: 380 rows over 4 months, no `delayed` column | feasibility |
 
-## Purpose
-
-Documents the backend fixtures used by MOCK mode and tests. No fixture data is fabricated by this skeleton; M2 creates the files on Day 1. The same JSON feeds frontend mocks.
-
-## Responsibilities
-
-- interview.demo_a.json, interview.demo_c.json — InterviewMessage[] + expected final ProblemStatement.
-- problem.demo_a.json, problem.demo_c.json.
-- feasibility.go.json, feasibility.no_go.json, feasibility.needs_more_data.json.
-- report.en.json, report.ar.json.
-- llm/<route>.json — recorded LLM responses for pytest.
-- summary.json — ModuleSummary.
-
-## Implementation Steps
-
-1. Create files typed against the contracts.
-2. Validate with test_schemas.py.
-
-## Required Technologies
-
-- JSON
-
-## Expected Interfaces
-
-- Loaded by stubs.py, gateway mock mode and tests.
-
-## Dependencies
-
-- [WBS 2.1.1 depends on] Contracts draft
-
-## Independent Development Strategy
-
-Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals until M1 releases them (D2/D3) — same function names and signatures, so switching is an import change only. Train and test on apps/api/data/demo_a clean fixture until data.public.get_clean_dataset() is wired on Day 6.
-
-## Edge Cases
-
-- No real personal data.
-
-## Acceptance Criteria
-
-- [WBS 2.1.1] Fixtures type-check; the same JSON feeds frontend mocks and backend MOCK mode.
-
-## Testing Instructions
-
-- [WBS 2.1.1] Service unit tests.
-
-## Integration Notes
-
-Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-
-## Ownership Boundary
-
-Owned exclusively by Member 2 (feature/ai-discovery). It must not import internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work; cross-module data is read only through data.public (backend) or the other feature's index.ts (frontend). Changes needed in shared files (contracts, core, components, lib, package.json, pyproject.toml) are requested from M1 as integration requests.
+The transcripts are re-recorded from the scripted engine. The CSV files are generated by `demo_data.py` (seed 1446). All data is synthetic; hospital names are used only as labels.

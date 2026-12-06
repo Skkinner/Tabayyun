@@ -1,86 +1,97 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/discovery/components/feasibility/ModelComparisonChart.tsx
- * Module: AI Discovery & Feasibility
- * Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
- * Branch: feature/ai-discovery
- * WBS Task ID: 2.5.3 Feasibility UI (P0, 2 h); 2.5.4 Time-series models: LSTM (Keras) and Prophet
- *   (P0, 3.5 h)
- * Priority: P0
- * Scheduled Date: Thu 3 Dec – Sat 5 Dec 2026 (Days 3–5) · includes Friday 4 Dec half day (~4 h at
- *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: ModelComparisonChart — Recharts bar chart of ModelEvaluation values (naive seasonal,
- *   linear, gradient boosting, XGBoost, AutoGluon, LSTM, Prophet) — readable in RTL and dark mode.
- *   Used on /projects/[id]/feasibility (AI feasibility assessment).
- *
- * Responsibilities:
- *   - Recharts bar chart of ModelEvaluation values (naive seasonal, linear, gradient boosting,
- *     XGBoost, AutoGluon, LSTM, Prophet) — readable in RTL and dark mode.
- *   - Page context (P11): Decide honestly whether AI helps, with a baseline to prove it.
- *
- * Implementation Steps:
- *   1. Define ModelComparisonChartProps using types from contracts/discovery.ts,
- *      contracts/feasibility.ts, contracts/project.ts; do not redefine contract types locally.
- *   2. Render: Recharts bar chart of ModelEvaluation values (naive seasonal, linear, gradient
- *      boosting, XGBoost, AutoGluon, LSTM, Prophet) — readable in RTL and dark mode.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "discovery" next-intl namespace (features/discovery/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/discovery/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *   - Recharts
- *
- * Expected Interfaces:
- *   - export function ModelComparisonChart(props: ModelComparisonChartProps)
- *
- * Dependencies:
- *   - [WBS 2.5.3 depends on] 2.5.1
- *   - [WBS 2.5.4 depends on] 2.5.2
- *   - features/discovery/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
- *   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
- *   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
- *   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
- *   change only. Train and test on apps/api/data/demo_a clean fixture until
- *   data.public.get_clean_dataset() is wired on Day 6.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 2.5.3] Three decisions render; chart readable in RTL/dark.
- *   - [WBS 2.5.4] Both models evaluated on the same time split; results appear in the comparison
- *     chart; seeds fixed.
- *   - [Page spec P11] Three decisions render; rule alternative always shown; metrics labeled
- *     Illustrative.
- *
- * Testing Instructions:
- *   - [WBS 2.5.3] Component tests.
- *   - [WBS 2.5.4] pytest on fixture series.
- *   - Component test for ModelComparisonChart: renders with fixture data in EN and AR; key
- *     interactions fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
- *   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
- *   cross-module data is read only through data.public (backend) or the other feature's index.ts
- *   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
- *   pyproject.toml) are requested from M1 as integration requests.
- */
+'use client';
+
+import { useLocale, useTranslations } from 'next-intl';
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import type { ModelEvaluation } from '@/contracts/feasibility';
+import { formatNumber } from '../../lib/format';
+import { modelRows, primaryMetric } from '../../lib/model-metrics';
+import { EmptyBlock } from '../shared/StateViews';
+import { cardClass } from '../shared/styles';
+
+export interface ModelComparisonChartProps {
+  evaluations: ModelEvaluation[];
+}
+
+interface ValueLabelProps {
+  x?: number | string;
+  y?: number | string;
+  width?: number | string;
+  height?: number | string;
+  value?: unknown;
+}
+
+function valueLabel(rtl: boolean) {
+  return function ValueLabel({ x = 0, y = 0, width = 0, height = 0, value }: ValueLabelProps) {
+    const start = Number(x);
+    const end = start + Number(width);
+    const left = Math.min(start, end);
+    const right = Math.max(start, end);
+    return (
+      <text
+        x={rtl ? left - 6 : right + 6}
+        y={Number(y) + Number(height) / 2}
+        textAnchor={rtl ? 'end' : 'start'}
+        dominantBaseline="central"
+        fill="rgb(var(--color-text))"
+        fontSize={12}
+      >
+        {value === undefined || value === null || typeof value === 'boolean' ? '' : String(value)}
+      </text>
+    );
+  };
+}
+
+function barColor(isBaseline: boolean, isBest: boolean): string {
+  if (isBaseline) return 'rgb(var(--color-muted))';
+  if (isBest) return 'rgb(var(--color-primary))';
+  return 'color-mix(in srgb, rgb(var(--color-primary)) 55%, rgb(var(--color-surface)))';
+}
+
+export function ModelComparisonChart({ evaluations }: ModelComparisonChartProps) {
+  const t = useTranslations('discovery.feasibility');
+  const locale = useLocale();
+  const rtl = locale === 'ar';
+  if (!evaluations.length) {
+    return <EmptyBlock title={t('noModelsTitle')} body={t('noModelsBody')} />;
+  }
+  const metric = primaryMetric(evaluations);
+  const rows = modelRows(evaluations).map((row) => ({
+    name: t(`model.${row.model}`),
+    value: row.value,
+    shown: formatNumber(row.value, locale),
+    isBaseline: row.isBaseline,
+    isBest: row.isBest,
+  }));
+  const summary = rows.map((row) => `${row.name} ${row.shown}`).join(', ');
+  const height = rows.length * 44 + 40;
+  return (
+    <section className={cardClass} aria-labelledby="feasibility-models">
+      <h2 id="feasibility-models" className="text-base font-semibold">
+        {t('models')}
+      </h2>
+      <p className="mb-3 text-xs text-muted">{metric === 'F1' ? t('modelsHintF1') : t('modelsHintMae')}</p>
+      <figure role="img" aria-label={t('chartLabel', { metric, values: summary })} className="m-0" style={{ height, direction: 'ltr' }}>
+        <ResponsiveContainer width="100%" height={height} initialDimension={{ width: 640, height }}>
+          <BarChart data={rows} layout="vertical" margin={{ top: 4, right: rtl ? 8 : 44, bottom: 4, left: rtl ? 44 : 8 }}>
+            <CartesianGrid horizontal={false} stroke="rgb(var(--color-border))" />
+            <XAxis type="number" reversed={rtl} tick={{ fill: 'rgb(var(--color-muted))', fontSize: 12 }} stroke="rgb(var(--color-border))" />
+            <YAxis
+              type="category"
+              dataKey="name"
+              orientation={rtl ? 'right' : 'left'}
+              width={112}
+              tick={{ fill: 'rgb(var(--color-text))', fontSize: 12 }}
+              stroke="rgb(var(--color-border))"
+            />
+            <Bar dataKey="value" radius={4} isAnimationActive={false}>
+              {rows.map((row) => (
+                <Cell key={row.name} fill={barColor(row.isBaseline, row.isBest)} />
+              ))}
+              <LabelList dataKey="shown" content={valueLabel(rtl)} />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </figure>
+    </section>
+  );
+}

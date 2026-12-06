@@ -1,0 +1,173 @@
+{
+  "description": "Recorded Claude responses for the Demo A interview (route discovery/interview). Answer 2 is vague on purpose; response 2 contains one invented field (SAP) that the quote check must discard.",
+  "answers": [
+    "How many nurses and doctors to put on each ER shift. The Makkah health cluster operations director decides, every day for the next 14 days.",
+    "Not sure really.",
+    "Each hospital emails last season's counts and the team builds the roster in Excel. Some hospitals are overwhelmed while others are quiet.",
+    "The number of ER visits per hospital per shift. Success means fewer overcrowded shifts. Patient data cannot leave the ministry.",
+    "ER managers and nursing supervisors. Long waits and exhausted staff."
+  ],
+  "responses": [
+    {
+      "reply": "Thank you. You mentioned a dashboard for emergency departments during Hajj. Which decision would that dashboard help someone make, and who makes it?",
+      "kind": "question",
+      "answer_was_vague": false,
+      "problem_patch": [
+        {
+          "field": "businessObjective",
+          "value": "Manage emergency departments during Hajj",
+          "quote": "manage emergency departments during Hajj"
+        }
+      ],
+      "missing": [
+        "painPoints",
+        "decisionToImprove",
+        "decisionMaker",
+        "currentProcess",
+        "decisionFrequency",
+        "targetVariable",
+        "potentialAiTask",
+        "successCriteria",
+        "constraints"
+      ],
+      "suggested_answers": [],
+      "reply_language": "en"
+    },
+    {
+      "reply": "How is the roster built today, step by step?",
+      "kind": "question",
+      "answer_was_vague": false,
+      "problem_patch": [
+        {
+          "field": "decisionToImprove",
+          "value": "How many nurses and doctors to put on each ER shift",
+          "quote": "How many nurses and doctors to put on each ER shift"
+        },
+        {
+          "field": "decisionMaker",
+          "value": "The Makkah health cluster operations director",
+          "quote": "The Makkah health cluster operations director decides"
+        },
+        {
+          "field": "decisionFrequency",
+          "value": "Every day, for the next 14 days",
+          "quote": "every day for the next 14 days"
+        },
+        {
+          "field": "currentProcess",
+          "value": "They plan shifts in a SAP workforce module",
+          "quote": "we plan everything in SAP workforce"
+        }
+      ],
+      "missing": [
+        "painPoints",
+        "currentProcess",
+        "targetVariable",
+        "potentialAiTask",
+        "successCriteria",
+        "constraints"
+      ],
+      "suggested_answers": [
+        "Each hospital sends counts by email",
+        "We use Excel"
+      ],
+      "reply_language": "en"
+    },
+    {
+      "reply": "Could you walk me through last season, for example who sent which numbers and when?",
+      "kind": "clarification",
+      "answer_was_vague": true,
+      "problem_patch": [],
+      "missing": [
+        "painPoints",
+        "currentProcess",
+        "targetVariable",
+        "potentialAiTask",
+        "successCriteria",
+        "constraints"
+      ],
+      "suggested_answers": [],
+      "reply_language": "en"
+    },
+    {
+      "reply": "If you could know one number 14 days ahead, what exactly would it be?",
+      "kind": "question",
+      "answer_was_vague": false,
+      "problem_patch": [
+        {
+          "field": "currentProcess",
+          "value": "Each hospital emails last season's counts and the team builds the roster in Excel",
+          "quote": "Each hospital emails last season's counts and the team builds the roster in Excel"
+        },
+        {
+          "field": "painPoints",
+          "value": "Some hospitals are overwhelmed while others are quiet",
+          "quote": "Some hospitals are overwhelmed while others are quiet"
+        }
+      ],
+      "missing": [
+        "targetVariable",
+        "potentialAiTask",
+        "successCriteria",
+        "constraints"
+      ],
+      "suggested_answers": [],
+      "reply_language": "en"
+    },
+    {
+      "reply": "Who else is affected, and what happens if nothing changes?",
+      "kind": "question",
+      "answer_was_vague": false,
+      "problem_patch": [
+        {
+          "field": "targetVariable",
+          "value": "ER visits per hospital per shift",
+          "quote": "The number of ER visits per hospital per shift"
+        },
+        {
+          "field": "potentialAiTask",
+          "value": "forecasting",
+          "quote": "The number of ER visits per hospital per shift"
+        },
+        {
+          "field": "successCriteria",
+          "value": "Fewer overcrowded shifts",
+          "quote": "fewer overcrowded shifts"
+        },
+        {
+          "field": "constraints",
+          "value": "Patient data cannot leave the ministry",
+          "quote": "Patient data cannot leave the ministry"
+        }
+      ],
+      "missing": [],
+      "suggested_answers": [],
+      "reply_language": "en"
+    },
+    {
+      "reply": "Thank you, that is clear.",
+      "kind": "question",
+      "answer_was_vague": false,
+      "problem_patch": [
+        {
+          "field": "stakeholders",
+          "value": "ER managers",
+          "quote": "ER managers"
+        },
+        {
+          "field": "stakeholders",
+          "value": "Nursing supervisors",
+          "quote": "nursing supervisors"
+        },
+        {
+          "field": "businessImpact",
+          "value": "Long waits and exhausted staff",
+          "quote": "Long waits and exhausted staff"
+        }
+      ],
+      "missing": [],
+      "suggested_answers": [],
+      "reply_language": "en"
+    }
+  ]
+}

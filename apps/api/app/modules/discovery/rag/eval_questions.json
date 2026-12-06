@@ -1,0 +1,15 @@
+{
+  "description": "Retrieval test set for WBS 2.6.0: 10 questions (5 English, 5 Arabic). A result is relevant when its text contains at least one of the expected terms. Arabic questions list English terms too, because the multilingual model can return English chunks for Arabic questions.",
+  "questions": [
+    {"id": "q01", "language": "en", "question": "What are the dimensions of data quality?", "expected": ["data quality", "accuracy", "completeness", "consistency", "timeliness", "validity", "uniqueness"]},
+    {"id": "q02", "language": "ar", "question": "ما أبعاد جودة البيانات؟", "expected": ["جودة البيانات", "الدقة", "الاكتمال", "data quality", "accuracy", "completeness"]},
+    {"id": "q03", "language": "en", "question": "How must personal data be protected before it is processed?", "expected": ["personal data", "consent", "data subject", "privacy"]},
+    {"id": "q04", "language": "ar", "question": "ما متطلبات حماية البيانات الشخصية؟", "expected": ["البيانات الشخصية", "حماية البيانات", "personal data", "data subject"]},
+    {"id": "q05", "language": "en", "question": "Who is responsible for data governance inside an entity?", "expected": ["data management office", "chief data officer", "data steward", "data governance", "data owner"]},
+    {"id": "q06", "language": "ar", "question": "ما دور مكتب إدارة البيانات في الجهة؟", "expected": ["مكتب إدارة البيانات", "مكتب الجهة", "data management office", "chief data officer"]},
+    {"id": "q07", "language": "en", "question": "How should government data be classified?", "expected": ["classification", "top secret", "restricted", "confidential", "public"]},
+    {"id": "q08", "language": "ar", "question": "ما مستويات تصنيف البيانات؟", "expected": ["تصنيف", "سري", "مقيد", "classification", "restricted", "top secret"]},
+    {"id": "q09", "language": "en", "question": "What are the rules for sharing data between government entities?", "expected": ["data sharing", "sharing request", "share data"]},
+    {"id": "q10", "language": "ar", "question": "ما ضوابط مشاركة البيانات بين الجهات؟", "expected": ["مشاركة البيانات", "data sharing", "sharing"]}
+  ]
+}

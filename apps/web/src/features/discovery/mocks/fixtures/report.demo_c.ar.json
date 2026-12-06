@@ -1,0 +1,169 @@
+{
+  "id": "rep_proj_demo_c_ar",
+  "projectId": "proj_demo_c",
+  "locale": "ar",
+  "status": "draft",
+  "generatedAt": "2026-12-01T09:00:00Z",
+  "approvedAt": null,
+  "origin": "simulated",
+  "sections": [
+    {
+      "key": "executive_summary",
+      "title": "الملخص التنفيذي",
+      "body": "طلبت Municipal permits office: نريد استخدام الذكاء الاصطناعي للتنبؤ بتراخيص البناء التي ستتأخر.\nالقرار الذي يدعمه هذا العمل: أي التراخيص نصعّدها مبكرًا كل صباح.\nما سيتنبأ به النموذج: هل سيتأخر الترخيص أم لا.\nقرار الجدوى: لا نمضي.\nلا حاجة لنموذج: البديل القائم على قاعدة يكفي.\nالمسار المقترح دون ذكاء اصطناعي: ضع علامة على كل سجل تكون فيه قيمة civil_defense_approval «no» فور وصوله وتصرف فيه مباشرة، مثل إبلاغ المتقدم بما ينقصه.\nالأرقام أدناه مأخوذة من بيانات بديلة اصطناعية إلى أن تُربط وحدة البيانات.\nاعتُمدت النسخة 1 من تعريف المشكلة بتاريخ 2026-12-01.",
+      "evidenceRefs": [
+        "problem.businessObjective",
+        "project.organization",
+        "problem.decisionToImprove",
+        "problem.targetVariable",
+        "feasibility.decision",
+        "feasibility.recommended",
+        "feasibility.ruleAlternative",
+        "data.source",
+        "problem.version",
+        "problem.approvedAt"
+      ]
+    },
+    {
+      "key": "problem",
+      "title": "المشكلة",
+      "body": "صاحب القرار: يقرر ذلك مدير مكتب التراخيص.\nالطريقة الحالية: يراجع الموظفون كل ملف يدويًا ويتابعون الموافقات الناقصة بالهاتف.\nتكرار القرار: كل يوم عمل، لنحو ١٥ طلب ترخيص جديد.\nالمتغير المستهدف: هل سيتأخر الترخيص أم لا.\nمهمة الذكاء الاصطناعي المحتملة: التصنيف.\nنقاط الألم:\n- المتقدمون يشتكون من التأخير\n- والموظفون يقضون ساعات في الرد على اتصالات الاستفسار\nمعايير النجاح:\n- تراخيص أقل تتأخر أكثر من ٣٠ يومًا\n- اتصالات استفسار أقل من المتقدمين\nالقيود:\n- لدينا سجلات أربعة أشهر فقط\n- لا توجد ميزانية لأنظمة جديدة",
+      "evidenceRefs": [
+        "problem.decisionMaker",
+        "problem.currentProcess",
+        "problem.decisionFrequency",
+        "problem.targetVariable",
+        "problem.potentialAiTask",
+        "problem.painPoints",
+        "problem.successCriteria",
+        "problem.constraints"
+      ]
+    },
+    {
+      "key": "context",
+      "title": "السياق والحوكمة",
+      "body": "أصحاب المصلحة:\n- المتقدمون\n- المكاتب الهندسية\n- منسق الدفاع المدني\nالأثر على العمل: التأخير يضعف ثقة المستثمرين في البلدية.\nلم تُفهرس وثائق الحوكمة بعد، لذلك لا يستشهد التقرير بمقتطفات منها.",
+      "evidenceRefs": [
+        "problem.stakeholders",
+        "problem.businessImpact"
+      ]
+    },
+    {
+      "key": "quality",
+      "title": "جودة البيانات",
+      "body": "تقرير الجودة من وحدة البيانات غير مربوط بعد، لذلك لا تظهر درجة جودة البيانات.\nالبيانات المستخدمة: بيانات بديلة اصطناعية (إلى أن تُربط وحدة البيانات). ما قاسته وحدة الاكتشاف:\n- عدد الصفوف: 380\n- عدد الأعمدة: 8\n- الخلايا الناقصة في أعمدة النمذجة: 0.0%\n- الفترة الزمنية: 2024-03-03 – 2024-06-30\n- عدد أيام السجل: 120",
+      "evidenceRefs": [
+        "data.source",
+        "data.rows",
+        "data.columns",
+        "data.missing",
+        "data.dateRange",
+        "data.span"
+      ]
+    },
+    {
+      "key": "cleaning",
+      "title": "التنظيف",
+      "body": "نتائج التنظيف غير مربوطة بعد. عند ربط وحدة البيانات يعرض هذا القسم عمليات التنظيف المعتمدة ودرجة الجودة قبلها وبعدها.",
+      "evidenceRefs": [
+        "data.source"
+      ]
+    },
+    {
+      "key": "integration",
+      "title": "الربط",
+      "body": "نتائج الربط غير مربوطة بعد، واستخدم التقييم مجموعة بيانات واحدة.",
+      "evidenceRefs": [
+        "data.source"
+      ]
+    },
+    {
+      "key": "feasibility",
+      "title": "الجدوى",
+      "body": "القرار: لا نمضي. المهمة المقترحة: قائم على قواعد (بدون تعلم آلة).\n- توفر البيانات (تنبيه): عدد الصفوف 380 وعدد الأعمدة 8: تكفي للبدء لكنها قليلة.\n- تحديد المتغير المستهدف (غير ناجح): لا يوجد عمود في البيانات يطابق المتغير المستهدف «Whether a permit will be delayed or not, yes or no». يجب تسجيله قبل أن يتعلمه أي نموذج.\n- كفاية السجل التاريخي (غير ناجح): طول السجل بالأيام 120 فقط؛ نحتاج 12 شهرًا على الأقل للحكم على أي نموذج بإنصاف.\n- أعمدة مدخلة مفيدة (ناجح): عدد الأعمدة المدخلة 6 (district, building_type, floors, engineering_office, civil_defense_approval, …)، ونسبة الخلايا الناقصة 0.0%.\n- الملاءمة للعمل (ناجح): القرار المطلوب تحسينه ومن يتخذه وكم مرة يُتخذ كلها محددة، فلمخرجات النموذج مكان واضح.\n- بديل بقاعدة بسيطة (غير ناجح): عندما تكون قيمة civil_defense_approval «no» تكون قيمة status «on_hold» في 100% من الصفوف (عددها 119). قاعدة بسيطة تفسر ذلك دون ذكاء اصطناعي.\nالبديل القائم على القواعد: ضع علامة على كل سجل تكون فيه قيمة civil_defense_approval «no» فور وصوله وتصرف فيه مباشرة، مثل إبلاغ المتقدم بما ينقصه.",
+      "evidenceRefs": [
+        "feasibility.decision",
+        "feasibility.task",
+        "criterion.data_available",
+        "criterion.target_defined",
+        "criterion.history_sufficient",
+        "criterion.features_relevant",
+        "criterion.business_fit",
+        "criterion.rule_alternative",
+        "feasibility.ruleAlternative"
+      ]
+    },
+    {
+      "key": "evaluation",
+      "title": "تقييم النماذج",
+      "body": "لم تُدرَّب أي نماذج لأن الفحوصات التالية لم تنجح:\n- تحديد المتغير المستهدف (غير ناجح): لا يوجد عمود في البيانات يطابق المتغير المستهدف «Whether a permit will be delayed or not, yes or no». يجب تسجيله قبل أن يتعلمه أي نموذج.\n- كفاية السجل التاريخي (غير ناجح): طول السجل بالأيام 120 فقط؛ نحتاج 12 شهرًا على الأقل للحكم على أي نموذج بإنصاف.\n- بديل بقاعدة بسيطة (غير ناجح): عندما تكون قيمة civil_defense_approval «no» تكون قيمة status «on_hold» في 100% من الصفوف (عددها 119). قاعدة بسيطة تفسر ذلك دون ذكاء اصطناعي.",
+      "evidenceRefs": [
+        "criterion.target_defined",
+        "criterion.history_sufficient",
+        "criterion.rule_alternative"
+      ]
+    },
+    {
+      "key": "risks",
+      "title": "المخاطر والقيود",
+      "body": "- هذه النتائج مبنية على بيانات بديلة اصطناعية إلى أن تربط وحدة البيانات بيانات العميل المنظفة.",
+      "evidenceRefs": [
+        "limitation.1"
+      ]
+    },
+    {
+      "key": "next_steps",
+      "title": "الخطوات التالية",
+      "body": "- طبق القاعدة الآن واحسب عدد الحالات التي تلتقطها كل أسبوع.\n- اتفق مع صاحب القرار على المتغير المستهدف «Whether a permit will be delayed or not, yes or no» وابدأ تسجيله في عمود خاص به.\n- اجمع سجلات 12 شهرًا على الأقل (موسمي حج للتوقعات الموسمية) ثم أعد هذا التقييم.\n- أعد هذا التقييم على بيانات العميل المنظفة بعد ربط وحدة البيانات.",
+      "evidenceRefs": [
+        "nextStep.1",
+        "nextStep.2",
+        "nextStep.3",
+        "nextStep.4"
+      ]
+    },
+    {
+      "key": "evidence",
+      "title": "الأدلة",
+      "body": "كل رقم في هذا التقرير مأخوذ من أحد المصادر التالية:\n- project.organization: الجهة (بيانات المشروع)\n- problem.version: نسخة تعريف المشكلة المعتمدة (تعريف المشكلة، النسخة 1)\n- problem.approvedAt: تاريخ اعتماد تعريف المشكلة (تعريف المشكلة، النسخة 1)\n- problem.businessObjective: الهدف من العمل (تعريف المشكلة، النسخة 1)\n- problem.decisionToImprove: القرار المراد تحسينه (تعريف المشكلة، النسخة 1)\n- problem.decisionMaker: صاحب القرار (تعريف المشكلة، النسخة 1)\n- problem.currentProcess: الطريقة الحالية (تعريف المشكلة، النسخة 1)\n- problem.decisionFrequency: تكرار القرار (تعريف المشكلة، النسخة 1)\n- problem.targetVariable: المتغير المستهدف (تعريف المشكلة، النسخة 1)\n- problem.potentialAiTask: مهمة الذكاء الاصطناعي المحتملة (تعريف المشكلة، النسخة 1)\n- problem.painPoints: نقاط الألم (تعريف المشكلة، النسخة 1)\n- problem.successCriteria: معايير النجاح (تعريف المشكلة، النسخة 1)\n- problem.constraints: القيود (تعريف المشكلة، النسخة 1)\n- problem.stakeholders: أصحاب المصلحة (تعريف المشكلة، النسخة 1)\n- problem.businessImpact: الأثر على العمل (تعريف المشكلة، النسخة 1)\n- data.source: البيانات المستخدمة (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- data.rows: عدد الصفوف (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- data.columns: عدد الأعمدة (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- data.missing: الخلايا الناقصة في أعمدة النمذجة (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- data.dateRange: الفترة الزمنية (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- data.span: عدد أيام السجل (ملف البيانات الذي قاسته وحدة الاكتشاف)\n- feasibility.decision: قرار الجدوى (تقييم الجدوى)\n- feasibility.task: المهمة المقترحة (تقييم الجدوى)\n- feasibility.recommended: النهج الموصى به (تقييم الجدوى)\n- feasibility.ruleAlternative: البديل القائم على القواعد (تقييم الجدوى)\n- criterion.data_available: توفر البيانات (تقييم الجدوى)\n- criterion.target_defined: تحديد المتغير المستهدف (تقييم الجدوى)\n- criterion.history_sufficient: كفاية السجل التاريخي (تقييم الجدوى)\n- criterion.features_relevant: أعمدة مدخلة مفيدة (تقييم الجدوى)\n- criterion.business_fit: الملاءمة للعمل (تقييم الجدوى)\n- criterion.rule_alternative: بديل بقاعدة بسيطة (تقييم الجدوى)\n- limitation.1: قيد (تقييم الجدوى)\n- nextStep.1: خطوة تالية (تقييم الجدوى)\n- nextStep.2: خطوة تالية (تقييم الجدوى)\n- nextStep.3: خطوة تالية (تقييم الجدوى)\n- nextStep.4: خطوة تالية (تقييم الجدوى)",
+      "evidenceRefs": [
+        "project.organization",
+        "problem.version",
+        "problem.approvedAt",
+        "problem.businessObjective",
+        "problem.decisionToImprove",
+        "problem.decisionMaker",
+        "problem.currentProcess",
+        "problem.decisionFrequency",
+        "problem.targetVariable",
+        "problem.potentialAiTask",
+        "problem.painPoints",
+        "problem.successCriteria",
+        "problem.constraints",
+        "problem.stakeholders",
+        "problem.businessImpact",
+        "data.source",
+        "data.rows",
+        "data.columns",
+        "data.missing",
+        "data.dateRange",
+        "data.span",
+        "feasibility.decision",
+        "feasibility.task",
+        "feasibility.recommended",
+        "feasibility.ruleAlternative",
+        "criterion.data_available",
+        "criterion.target_defined",
+        "criterion.history_sufficient",
+        "criterion.features_relevant",
+        "criterion.business_fit",
+        "criterion.rule_alternative",
+        "limitation.1",
+        "nextStep.1",
+        "nextStep.2",
+        "nextStep.3",
+        "nextStep.4"
+      ]
+    }
+  ]
+}

@@ -1,65 +1,179 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/discovery/hooks/useInterview.ts
- * Module: AI Discovery & Feasibility
- * Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
- * Branch: feature/ai-discovery
- * WBS Task ID: 2.3.2 Interview UI: chat and live problem panel (P0, 4.5 h)
- * Priority: P0
- * Scheduled Date: Wed 2 Dec 2026 (Day 2)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: useInterview — React hook: Send answers, receive { reply, problem }, keep message
- *   history, resume after reload.
- *
- * Responsibilities:
- *   - Send answers, receive { reply, problem }, keep message history, resume after reload.
- *   - Returns { data, status, error, actions } so components stay presentational.
- *   - Delegates I/O to the feature service (mock or API chosen by configuration).
- *
- * Implementation Steps:
- *   1. Define the return type using contract types.
- *   2. Call the feature service; map ApiError to the error field.
- *   3. Expose loading/empty/error status for the page states.
- *   4. Unit-test with the mock service.
- *
- * Required Technologies:
- *   - React hooks
- *   - Zustand (when shared state is needed)
- *
- * Expected Interfaces:
- *   - export function useInterview(…): { data; status; error; …actions }
- *
- * Dependencies:
- *   - [WBS 2.3.2 depends on] 2.1.1
- *   - features/discovery/services
- *
- * Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
- *   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
- *   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
- *   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
- *   change only. Train and test on apps/api/data/demo_a clean fixture until
- *   data.public.get_clean_dataset() is wired on Day 6.
- *
- * Edge Cases:
- *   - Component unmounts during a request → ignore the late result.
- *   - Retry after an LLM failure must not duplicate a message or decision.
- *
- * Acceptance Criteria:
- *   - [WBS 2.3.2] Works on mock and API; resume after reload; incomplete interview lists missing
- *     fields.
- *
- * Testing Instructions:
- *   - [WBS 2.3.2] Component tests.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
- *   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
- *   cross-module data is read only through data.public (backend) or the other feature's index.ts
- *   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
- *   pyproject.toml) are requested from M1 as integration requests.
- */
+'use client';
+
+import { useLocale } from 'next-intl';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { Locale } from '@/contracts/common';
+import type { InterviewMessage } from '@/contracts/discovery';
+import type { Project } from '@/contracts/project';
+import { afterInterviewFinished } from '../lib/project-stages';
+import { getDiscoveryService } from '../services/discovery.service';
+import { getProjectRepository } from '../services/project-repository';
+import { useInterviewStore } from '../store/interview.store';
+import type { InterviewAction, ProjectContext } from '../types';
+import type { DiscoveryFailure } from './errors';
+
+export type InterviewStatus = 'loading' | 'ready' | 'sending' | 'error';
+
+function contextOf(projectId: string, project: Project | undefined): ProjectContext {
+  if (!project) return { id: projectId };
+  return {
+    id: projectId,
+    name: project.name,
+    organization: project.organization,
+    industry: project.industry,
+    initialProblem: project.initialProblem,
+    desiredOutcome: project.desiredOutcome,
+    notes: project.notes,
+    demo: project.demo,
+  };
+}
+
+export function useInterview(projectId: string, project: Project | undefined, projectReady: boolean) {
+  const locale = useLocale() as Locale;
+  const service = useMemo(() => getDiscoveryService(), []);
+  const messages = useInterviewStore((state) => state.messages);
+  const problem = useInterviewStore((state) => state.problem);
+  const progress = useInterviewStore((state) => state.progress);
+  const finished = useInterviewStore((state) => state.finished);
+  const highlighted = useInterviewStore((state) => state.highlighted);
+  const [status, setStatus] = useState<InterviewStatus>('loading');
+  const [pendingAction, setPendingAction] = useState<InterviewAction | null>(null);
+  const [error, setError] = useState<DiscoveryFailure | null>(null);
+  const active = useRef(true);
+  const started = useRef(false);
+  const retryAction = useRef<(() => void) | null>(null);
+  const wasFinished = useRef(false);
+
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    useInterviewStore.getState().reset(projectId);
+  }, [projectId]);
+
+  const isCurrent = useCallback(() => active.current && useInterviewStore.getState().projectId === projectId, [projectId]);
+
+  const markFinished = useCallback(async () => {
+    try {
+      const repository = getProjectRepository();
+      const current = await repository.get(projectId);
+      if (current) await repository.update(projectId, afterInterviewFinished(current));
+    } catch {
+      return;
+    }
+  }, [projectId]);
+
+  const send = useCallback(
+    async (action: InterviewAction, text = ''): Promise<boolean> => {
+      const store = useInterviewStore.getState();
+      setStatus('sending');
+      setPendingAction(action);
+      setError(null);
+      let pendingId: string | null = null;
+      if (action === 'answer') {
+        pendingId = `pending_${Date.now()}`;
+        const pending: InterviewMessage = {
+          id: pendingId,
+          projectId,
+          role: 'user',
+          kind: 'answer',
+          text,
+          createdAt: new Date().toISOString(),
+          origin: 'user',
+        };
+        store.addPending(pending);
+      }
+      const response = await service.sendInterview(projectId, {
+        action,
+        text,
+        locale,
+        project: action === 'start' ? contextOf(projectId, project) : undefined,
+      });
+      if (!isCurrent()) return false;
+      if (!response.ok) {
+        if (pendingId) useInterviewStore.getState().removePending(pendingId);
+        setError(response.error);
+        setStatus('error');
+        setPendingAction(null);
+        retryAction.current = () => {
+          send(action, text);
+        };
+        return false;
+      }
+      const result = response.data;
+      const added = result.userMessage ? [result.userMessage, result.reply] : [result.reply];
+      useInterviewStore.getState().applyTurn(pendingId, added, result.problem, result.progress, result.finished);
+      setStatus('ready');
+      setPendingAction(null);
+      if (result.finished && !wasFinished.current) markFinished();
+      wasFinished.current = result.finished;
+      return true;
+    },
+    [service, projectId, locale, project, isCurrent, markFinished],
+  );
+
+  const load = useCallback(async () => {
+    useInterviewStore.getState().reset(projectId);
+    setStatus('loading');
+    setError(null);
+    const response = await service.getInterview(projectId);
+    if (!isCurrent()) return;
+    if (!response.ok) {
+      setError(response.error);
+      setStatus('error');
+      retryAction.current = () => {
+        load();
+      };
+      return;
+    }
+    const state = response.data;
+    useInterviewStore.getState().load({
+      messages: state.messages,
+      problem: state.problem ?? null,
+      progress: state.progress,
+      finished: state.finished,
+    });
+    wasFinished.current = state.finished;
+    if (state.messages.length === 0) {
+      await send('start');
+    } else {
+      setStatus('ready');
+    }
+  }, [service, projectId, send, isCurrent]);
+
+  useEffect(() => {
+    if (!projectReady || started.current) return;
+    started.current = true;
+    load();
+  }, [projectReady, load]);
+
+  const retry = useCallback(() => {
+    if (retryAction.current) retryAction.current();
+  }, []);
+
+  const lastAgent = [...messages].reverse().find((message) => message.role === 'agent');
+
+  return {
+    data: {
+      messages,
+      problem,
+      progress,
+      finished,
+      highlighted,
+      suggestions: status === 'sending' ? [] : (lastAgent?.suggestedAnswers ?? []),
+    },
+    status,
+    pendingAction,
+    error,
+    actions: {
+      answer: (text: string) => send('answer', text),
+      finish: () => send('finish'),
+      retry,
+      clearHighlight: () => useInterviewStore.getState().clearHighlight(),
+    },
+  };
+}

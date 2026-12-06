@@ -1,0 +1,420 @@
+{
+  "projectId": "proj_demo_a",
+  "locale": "en",
+  "items": [
+    {
+      "id": "project.organization",
+      "kind": "problem",
+      "label": "Organization",
+      "value": "Makkah Health Cluster",
+      "source": "Project details"
+    },
+    {
+      "id": "project.name",
+      "kind": "problem",
+      "label": "Project",
+      "value": "Hajj ER staffing 1446",
+      "source": "Project details"
+    },
+    {
+      "id": "problem.version",
+      "kind": "problem",
+      "label": "Approved problem statement version",
+      "value": "1",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.approvedAt",
+      "kind": "problem",
+      "label": "Problem statement approved on",
+      "value": "2026-12-01",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.businessObjective",
+      "kind": "problem",
+      "label": "Business objective",
+      "value": "We want a dashboard to manage emergency departments during Hajj",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.decisionToImprove",
+      "kind": "problem",
+      "label": "Decision to improve",
+      "value": "How many nurses and doctors to put on each ER shift in each hospital",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.decisionMaker",
+      "kind": "problem",
+      "label": "Decision maker",
+      "value": "The Makkah health cluster operations director makes that call",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.currentProcess",
+      "kind": "problem",
+      "label": "Current process",
+      "value": "Each hospital sends last season's visit counts by email, and the operations team builds the shift roster in Excel two weeks before Hajj",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.decisionFrequency",
+      "kind": "problem",
+      "label": "Decision frequency",
+      "value": "Rosters are set every day for the next 14 days during the Hajj season",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.targetVariable",
+      "kind": "problem",
+      "label": "Target variable",
+      "value": "The number of ER visits per hospital per shift, 14 days ahead",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.potentialAiTask",
+      "kind": "problem",
+      "label": "Potential AI task",
+      "value": "Forecasting",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.painPoints",
+      "kind": "problem",
+      "label": "Pain points",
+      "value": "Some hospitals are overwhelmed on peak days while others are quiet; we only find out on the day",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.successCriteria",
+      "kind": "problem",
+      "label": "Success criteria",
+      "value": "Forecast error low enough to plan shifts; fewer overcrowded shifts than last season; rosters ready 14 days ahead",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.constraints",
+      "kind": "problem",
+      "label": "Constraints",
+      "value": "Patient data cannot leave the ministry; it must work with the Excel files we already have; results are needed before 1 Dhu al-Hijjah",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.stakeholders",
+      "kind": "problem",
+      "label": "Stakeholders",
+      "value": "Hospital ER managers; nursing supervisors; the cluster operations team",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "problem.businessImpact",
+      "kind": "problem",
+      "label": "Business impact",
+      "value": "Overcrowded emergency rooms mean longer waits and exhausted staff during the busiest week of the year",
+      "source": "Problem statement v1"
+    },
+    {
+      "id": "data.source",
+      "kind": "data",
+      "label": "Dataset used",
+      "value": "Synthetic stand-in dataset (until the Data module is connected)",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.rows",
+      "kind": "data",
+      "label": "Rows",
+      "value": "10,579",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.columns",
+      "kind": "data",
+      "label": "Columns",
+      "value": "7",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.missing",
+      "kind": "data",
+      "label": "Missing cells in the modelling columns",
+      "value": "0.0%",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.dateRange",
+      "kind": "data",
+      "label": "History covered",
+      "value": "2019-08-31 – 2024-07-06",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.span",
+      "kind": "data",
+      "label": "Days of history",
+      "value": "1,772",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.seasons",
+      "kind": "data",
+      "label": "Hajj seasons covered",
+      "value": "1441, 1442, 1443, 1444, 1445",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.target",
+      "kind": "data",
+      "label": "Target column",
+      "value": "er_visits",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "data.horizon",
+      "kind": "data",
+      "label": "Forecast horizon in days",
+      "value": "14",
+      "source": "Data profile measured by Discovery"
+    },
+    {
+      "id": "feasibility.decision",
+      "kind": "feasibility",
+      "label": "Feasibility decision",
+      "value": "Go",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "feasibility.task",
+      "kind": "feasibility",
+      "label": "Suggested task",
+      "value": "Forecasting",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "feasibility.recommended",
+      "kind": "feasibility",
+      "label": "Recommended approach",
+      "value": "AutoGluon Tabular: MAE 21.15 against 27.08 for the naive seasonal baseline (22% lower).",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "feasibility.ruleAlternative",
+      "kind": "feasibility",
+      "label": "Rule-based alternative",
+      "value": "Plan with last year's value for the same Hijri day.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "criterion.data_available",
+      "kind": "feasibility",
+      "label": "Data available",
+      "value": "Pass. 10,579 rows and 7 columns.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "criterion.target_defined",
+      "kind": "feasibility",
+      "label": "Target defined",
+      "value": "Pass. The target is the column er_visits.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "criterion.history_sufficient",
+      "kind": "feasibility",
+      "label": "Enough history",
+      "value": "Pass. 1,772 days of history (2019-08-31 to 2024-07-06) covering 5 Hajj seasons.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "criterion.features_relevant",
+      "kind": "feasibility",
+      "label": "Useful input columns",
+      "value": "Pass. 5 input columns (hijri_date, region, hospital_id, hospital, staff_on_shift) with 0.0% missing cells. Hijri calendar features (day of Dhu al-Hijjah, Ramadan) and past values are added automatically.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "criterion.business_fit",
+      "kind": "feasibility",
+      "label": "Business fit",
+      "value": "Pass. The decision to improve, who makes it and how often are all defined, so a model's output has a clear place to go.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "criterion.rule_alternative",
+      "kind": "feasibility",
+      "label": "Simple rule alternative",
+      "value": "Warning. Using the value from the same Hijri day last year is a sensible rule; a model has to clearly beat it to be worth building.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "limitation.1",
+      "kind": "feasibility",
+      "label": "Limitation",
+      "value": "These results come from a synthetic stand-in dataset until the Data module connects the client's cleaned data.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "limitation.2",
+      "kind": "feasibility",
+      "label": "Limitation",
+      "value": "Tali'a forecasts patient demand, not staffing. Turning visits into staff numbers needs the client's staffing rules (for example, patients per nurse per shift).",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "limitation.3",
+      "kind": "feasibility",
+      "label": "Limitation",
+      "value": "The data has one row per hospital_id per day, so the forecasts are per day, not per shift.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "limitation.4",
+      "kind": "feasibility",
+      "label": "Limitation",
+      "value": "Holdout: 2024-01-09 to 2024-07-06 (1,066 rows). Every forecast uses only data at least 14 days old.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "limitation.5",
+      "kind": "feasibility",
+      "label": "Limitation",
+      "value": "Prophet is refitted every 28 days, so some of its forecasts use data older than 14 days.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "nextStep.1",
+      "kind": "feasibility",
+      "label": "Next step",
+      "value": "Agree the staffing rule (patients per nurse per shift) with the client before turning forecasts into rosters.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "nextStep.2",
+      "kind": "feasibility",
+      "label": "Next step",
+      "value": "Review the forecasts for the last Hajj season with two people who know the operation before relying on them.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "nextStep.3",
+      "kind": "feasibility",
+      "label": "Next step",
+      "value": "Run this assessment again on the client's cleaned data once the Data module is connected.",
+      "source": "Feasibility assessment"
+    },
+    {
+      "id": "model.naive_seasonal.mae",
+      "kind": "model",
+      "label": "Naive seasonal",
+      "value": "MAE 27.08",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.naive_seasonal.mape",
+      "kind": "model",
+      "label": "Naive seasonal",
+      "value": "MAPE 9.58%",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.linear_regression.mae",
+      "kind": "model",
+      "label": "Linear",
+      "value": "MAE 23.82 (-3.26)",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.linear_regression.mape",
+      "kind": "model",
+      "label": "Linear",
+      "value": "MAPE 8.07% (-1.50)",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.gradient_boosting.mae",
+      "kind": "model",
+      "label": "Gradient boosting",
+      "value": "MAE 22.13 (-4.95)",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.gradient_boosting.mape",
+      "kind": "model",
+      "label": "Gradient boosting",
+      "value": "MAPE 7.37% (-2.20)",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.xgboost.mae",
+      "kind": "model",
+      "label": "XGBoost",
+      "value": "MAE 21.37 (-5.71)",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.xgboost.mape",
+      "kind": "model",
+      "label": "XGBoost",
+      "value": "MAPE 7.12% (-2.46)",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.autogluon.mae",
+      "kind": "model",
+      "label": "AutoGluon",
+      "value": "MAE 21.15 (-5.93)",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.autogluon.mape",
+      "kind": "model",
+      "label": "AutoGluon",
+      "value": "MAPE 6.98% (-2.59)",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.lstm.mae",
+      "kind": "model",
+      "label": "LSTM",
+      "value": "MAE 21.46 (-5.62)",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.lstm.mape",
+      "kind": "model",
+      "label": "LSTM",
+      "value": "MAPE 7.08% (-2.49)",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.prophet.mae",
+      "kind": "model",
+      "label": "Prophet",
+      "value": "MAE 24.43 (-2.65)",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.prophet.mape",
+      "kind": "model",
+      "label": "Prophet",
+      "value": "MAPE 7.69% (-1.89)",
+      "source": "Model evaluation on the time-ordered holdout"
+    },
+    {
+      "id": "model.improvement",
+      "kind": "model",
+      "label": "Best model compared with the naive baseline",
+      "value": "AutoGluon: 22%",
+      "source": "Model evaluation on the time-ordered holdout"
+    }
+  ],
+  "grounding": {
+    "passed": true,
+    "numbersChecked": 77,
+    "groundedCount": 77,
+    "ungrounded": [],
+    "unknownRefs": [],
+    "sectionsWithoutEvidence": []
+  }
+}
