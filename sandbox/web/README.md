@@ -48,7 +48,7 @@ Sample data: `apps/api/data/demo_b/web/orders.csv` has 8 orders, including Arabi
 
 ## Tests
 
-`apps/api/app/modules/wmw/tests/test_web_sandbox.py`. The container tests skip when the image is missing.
+`apps/api/app/modules/wmw/tests/test_webgen.py`. The container tests skip when the image is missing.
 
 | Check | Result (5 Dec 2026, Docker Desktop) |
 |---|---|

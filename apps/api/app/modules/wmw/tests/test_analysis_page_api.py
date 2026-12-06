@@ -3,8 +3,8 @@
 import pytest
 
 from app.modules.wmw import stubs
+from app.modules.wmw.tests.test_inputs import PNG, meta, new_workflow, upload
 from app.modules.wmw.tests.test_router import inputs as json_inputs
-from app.modules.wmw.tests.test_uploads import PNG, meta, new_workflow, upload
 
 
 @pytest.fixture(autouse=True)

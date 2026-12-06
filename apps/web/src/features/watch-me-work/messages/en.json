@@ -335,6 +335,21 @@
       "label": "Analysis progress",
       "waiting": "Starting…",
       "done": "{count, plural, one {# stage done} other {# stages done}} · {percent}%"
+    },
+    "recording": {
+      "title": "Recording",
+      "player": "Screen recording",
+      "deleted": "The recording was deleted once its steps were extracted, as promised. Its key moments are kept below.",
+      "cantPlay": "This browser can't play the recording's format. Its key moments are below."
+    },
+    "keyframes": {
+      "title": "{count, plural, one {# key moment} other {# key moments}}",
+      "moment": "Key moment at {time}"
+    },
+    "sequence": {
+      "title": "{count, plural, one {Screenshot in step order} other {# screenshots in step order}}",
+      "shot": "Screenshot {n} · steps {steps}",
+      "inferred": "Inferred step {n}:"
     }
   },
   "opportunities": {

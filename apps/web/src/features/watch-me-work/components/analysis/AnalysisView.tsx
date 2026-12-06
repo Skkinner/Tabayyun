@@ -14,12 +14,16 @@ import { useTranslations } from 'next-intl';
 import type { ErrorCode } from '@/contracts/common';
 import type { Workflow, WorkflowInput, WorkflowStep } from '@/contracts/watch-me-work';
 import { incomplete, sameSteps, totalSeconds, unconfirmed } from '../../services/stepsEdit';
-import { getWmwService, type AnalysisResult, type WmwService } from '../../services/wmw.service';
+import { recordingFor } from '../../services/recordingCache';
+import { getWmwService, type AnalysisResult, type Keyframe, type WmwService } from '../../services/wmw.service';
 import { EmptyState, ErrorState, OriginBadge, Skeleton, useErrorText } from '../states';
 import { AnalysisProgress } from './AnalysisProgress';
 import { ClarificationQuestions } from './ClarificationQuestions';
 import { ConflictWarning } from './ConflictWarning';
 import { EvidencePanel } from './EvidencePanel';
+import { KeyframeStrip } from './KeyframeStrip';
+import { ScreenshotSequence } from './ScreenshotSequence';
+import { VideoPlayer, type Seek } from './VideoPlayer';
 import { VideoTimeline } from './VideoTimeline';
 import { WorkflowEditor } from './WorkflowEditor';
 
@@ -42,6 +46,11 @@ function withAnswers(input: WorkflowInput, answers: { question: string; answer: 
   return { ...input, overallDescription: [input.overallDescription, block].filter(Boolean).join('\n\n') };
 }
 
+/** Where a step starts in the recording, from its video evidence. */
+function videoStart(step: WorkflowStep | null | undefined): number | null {
+  return step?.evidence.find((e) => e.source === 'video' && e.startSec != null)?.startSec ?? null;
+}
+
 export function AnalysisView({ workflowId }: { workflowId: string }) {
   const t = useTranslations('wmw');
   const ta = useTranslations('wmw.analysis');
@@ -55,6 +64,8 @@ export function AnalysisView({ workflowId }: { workflowId: string }) {
   const [busy, setBusy] = useState<null | 'save' | 'continue' | 'answer'>(null);
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [service, setService] = useState<WmwService | null>(null);
+  const [keyframes, setKeyframes] = useState<Keyframe[]>([]);
+  const [seek, setSeek] = useState<Seek | null>(null);
 
   const ready = useCallback((workflow: Workflow, input: WorkflowInput | null, analysis: AnalysisResult, origin: string) => {
     setLoad({ state: 'ready', workflow, input, analysis, origin });
@@ -141,6 +152,41 @@ export function AnalysisView({ workflowId }: { workflowId: string }) {
   };
 
   const view = load.state === 'ready' ? load : null;
+  const shownAnalysis = view?.analysis ?? null;
+
+  // Key moments of the recording, once per analysis shown (WBS 4.4.3).
+  useEffect(() => {
+    if (!shownAnalysis) return;
+    let live = true;
+    void (async () => {
+      const svc = await getWmwService();
+      const res = await svc.getKeyframes(workflowId);
+      if (live) setKeyframes(res.ok ? res.data : []);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [shownAnalysis, workflowId]);
+
+  const recording = useMemo(() => (shownAnalysis ? recordingFor(workflowId) : null), [shownAnalysis, workflowId]);
+  const seekTo = (sec: number) => setSeek((prev) => ({ sec, n: (prev?.n ?? 0) + 1 }));
+
+  /** Select a step and move the recording to where it happens. */
+  const selectStep = (id: string) => {
+    setSelectedId(id);
+    const sec = videoStart(steps.find((s) => s.id === id));
+    if (sec != null) seekTo(sec);
+  };
+
+  /** A key moment: move the recording there and select the step it belongs to. */
+  const onKeyframe = (k: Keyframe) => {
+    seekTo(k.startSec);
+    const timed = steps.filter((s) => videoStart(s) != null);
+    const inside = timed.find((s) => videoStart(s)! >= k.startSec - 0.01 && videoStart(s)! < k.endSec + 0.01);
+    const before = timed.filter((s) => videoStart(s)! <= k.startSec + 0.01).sort((a, b) => videoStart(b)! - videoStart(a)!)[0];
+    const match = inside ?? before;
+    if (match) setSelectedId(match.id);
+  };
   const blockers = useMemo(() => {
     if (!view) return [];
     const out: string[] = [];
@@ -263,10 +309,35 @@ export function AnalysisView({ workflowId }: { workflowId: string }) {
                 repetition={view.analysis.repetitions[0]}
                 recordingSec={view.input?.video?.durationSec}
                 selectedId={selectedId}
-                onSelect={setSelectedId}
+                onSelect={selectStep}
               />
+              {view.input?.modes.includes('video') && (
+                <section aria-labelledby="wmw-recording" className="flex flex-col gap-3 rounded-xl border border-border p-4">
+                  <h2 id="wmw-recording" className="text-base font-semibold">
+                    {ta('recording.title')}
+                  </h2>
+                  <div className="laptop:max-w-3xl">
+                    <VideoPlayer file={recording} seek={seek} />
+                  </div>
+                  <KeyframeStrip
+                    keyframes={keyframes}
+                    urlFor={(i) => service?.keyframeUrl(workflowId, i) ?? null}
+                    activeSec={videoStart(selected)}
+                    onSelect={onKeyframe}
+                  />
+                </section>
+              )}
+              {view.input?.modes.includes('screenshots') && !!view.input.screenshots?.length && (
+                <ScreenshotSequence
+                  screenshots={view.input.screenshots}
+                  steps={steps}
+                  urlFor={(sid) => service?.screenshotUrl(workflowId, sid) ?? null}
+                  selectedId={selectedId}
+                  onSelect={selectStep}
+                />
+              )}
               <div className="grid gap-4 laptop:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-                <WorkflowEditor steps={steps} repeatCounts={repeatCounts} selectedId={selectedId} onSelect={setSelectedId} onChange={setSteps} />
+                <WorkflowEditor steps={steps} repeatCounts={repeatCounts} selectedId={selectedId} onSelect={selectStep} onChange={setSteps} />
                 <div className="laptop:sticky laptop:top-4 laptop:self-start">
                   <EvidencePanel
                     step={selected}

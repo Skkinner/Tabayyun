@@ -76,6 +76,13 @@ export interface LabState {
 
 export type LabStale = 'inputs_changed' | 'reanalyzed';
 
+/** One key moment of the recording, in seconds from its start. */
+export interface Keyframe {
+  index: number;
+  startSec: number;
+  endSec: number;
+}
+
 export interface WmwService {
   listWorkflows(status?: WorkflowStatus): Promise<ApiResponse<Workflow[]>>;
   getWorkflow(id: ID): Promise<ApiResponse<Workflow>>;
@@ -93,6 +100,10 @@ export interface WmwService {
   getAnalysis(id: ID): Promise<ApiResponse<AnalysisResult>>;
   /** Image URL of an uploaded screenshot, or null when it cannot be shown (mock fixtures). */
   screenshotUrl(workflowId: ID, screenshotId: ID): string | null;
+  /** Key moments of the recording, kept as thumbnails after it is deleted (WBS 4.4.3). */
+  getKeyframes(workflowId: ID): Promise<ApiResponse<Keyframe[]>>;
+  /** Thumbnail URL of one keyframe, or null when there is no image (mock fixtures). */
+  keyframeUrl(workflowId: ID, index: number): string | null;
   getOpportunities(id: ID): Promise<ApiResponse<AutomationOpportunity[]>>;
   generateScript(id: ID): Promise<ApiResponse<AutomationScript>>;
   testScript(scriptId: ID): Promise<ApiResponse<AutomationTestResult>>;

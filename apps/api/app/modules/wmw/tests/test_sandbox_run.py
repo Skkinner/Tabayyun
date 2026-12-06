@@ -1,55 +1,72 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/wmw/tests/test_sandbox_run.py
-# Module: Watch Me Work
-# Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
-# Branch: feature/watch-me-work
-# WBS Task ID: 4.6.1 Script generation and Docker sandbox runner (P0, 4.5 h)
-# Priority: P0
-# Scheduled Date: Wed 2 Dec – Sun 6 Dec 2026 (Days 2–6) · includes Friday 4 Dec half day (~4 h at
-#   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Watch Me Work test placeholder: Demo B script processes 10 invoices with ≥ 9/10 rows
-#   matching.
-#
-# Responsibilities:
-#   - Demo B script processes 10 invoices with ≥ 9/10 rows matching.
-#
-# Implementation Steps:
-#   1. Write pytest tests; container tests marked docker.
-#   2. Run in CI where Docker is available.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - [WBS 4.6.1 depends on] 4.4.1
-#
-# Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
-#   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
-#   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
-#   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
-#   to Compose on D3.
-#
-# Edge Cases:
-#   - CI without Docker → skip container tests with a clear reason.
-#
-# Acceptance Criteria:
-#   - [WBS 4.6.1] Demo B script processes 10 invoices with ≥ 9/10 rows matching; forbidden imports
-#     rejected before running; never runs in the browser or the API process.
-#
-# Testing Instructions:
-#   - [WBS 4.6.1] pytest with stub script + real container run.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
-#   dependency on Discovery or Data at any point (section 25); it must not import their internals.
-#   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
-#   integration requests; sandbox/** changes need an M1 security review.
+"""WBS 4.6.1 — sandbox runs: the Demo B script on the 10 invoices, errors, Docker missing.
+
+Real-container tests need Docker and the image (``docker build -t talia-sandbox:dev sandbox``);
+they skip otherwise, so CI without Docker stays green. Isolation is in test_sandbox_security.py.
+"""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from app.modules.wmw.schemas import AutomationScript
+from app.modules.wmw.services import sandbox
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+DEMO_B = Path(__file__).resolve().parents[4] / "data" / "demo_b"
+
+needs_docker = pytest.mark.skipif(
+    not sandbox.docker_available(), reason="Docker or talia-sandbox image missing"
+)
+
+
+def demo_script(**over) -> AutomationScript:
+    data = json.loads((FIXTURES / "script.demo_b.json").read_text(encoding="utf-8"))
+    data.update(over)
+    return AutomationScript.model_validate(data)
+
+
+# ------------------------------------------------------------------ no Docker needed
+
+
+def test_rejected_script_gives_failed_result(tmp_path, monkeypatch):
+    monkeypatch.setattr(sandbox.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(AssertionError()))
+    res = sandbox.test_script(demo_script(code="import socket"), tmp_path, None)
+    assert res.status == "failed" and res.simulated is False
+    assert "allow-list" in res.error
+
+
+def test_docker_missing_is_sandbox_failed(tmp_path):
+    cfg = sandbox.SandboxConfig(docker="definitely-not-docker-binary")
+    with pytest.raises(sandbox.stubs.AppError) as e:
+        sandbox.execute("print('hi')", tmp_path, config=cfg)
+    assert e.value.code == "SANDBOX_FAILED"
+
+
+# ------------------------------------------------------------------ real containers
+
+
+# ------------------------------------------------------------------ real containers
+
+
+def test_demo_b_script_matches_expected_excel():
+    """Acceptance: the Demo B script processes the 10 invoices with ≥ 9/10 rows matching."""
+    pytest.importorskip("pandas")
+    res = sandbox.test_script(
+        demo_script(),
+        DEMO_B / "invoices",
+        DEMO_B / "expected.xlsx",
+        key="invoice_number",
+        manual_duration_sec=250,
+    )
+    messages = [line.message for line in res.logs]
+    assert res.rows_compared == 10, messages
+    assert res.rows_compared - res.mismatches >= 9, messages
+    assert res.status == "passed" and res.simulated is False
+    assert res.automated_duration_sec < 30
+
+
+def test_script_error_is_reported(tmp_path):
+    r = sandbox.execute("raise ValueError('bad invoice')\n", tmp_path)
+    assert r.status == "failed" and r.exit_code == 1
+    assert "ValueError: bad invoice" in r.logs[-1].message

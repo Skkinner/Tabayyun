@@ -1,76 +1,116 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/analysis/ScreenshotSequence.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.4.3 Workflow analysis UI (P0, 4.5 h)
- * Priority: P0
- * Scheduled Date: Fri 4 Dec – Sat 5 Dec 2026 (Days 4–5) · includes Friday 4 Dec half day (~4 h at
- *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: ScreenshotSequence — Screenshot sequence view with inferred-step flags between
- *   screenshots (C2). Used on /automations/[id]/analysis (Workflow analysis).
- *
- * Responsibilities:
- *   - Screenshot sequence view with inferred-step flags between screenshots (C2).
- *   - Page context (P15): Show the extracted workflow with its evidence and let the user correct
- *     it.
- *
- * Implementation Steps:
- *   1. Define ScreenshotSequenceProps using types from contracts/watch-me-work.ts; do not
- *      redefine contract types locally.
- *   2. Render: Screenshot sequence view with inferred-step flags between screenshots (C2).
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function ScreenshotSequence(props: ScreenshotSequenceProps)
- *
- * Dependencies:
- *   - [WBS 4.4.3 depends on] 4.4.1, 4.4.2 (fixtures until then)
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.4.3] Inferred steps need confirmation; edits saved through the API.
- *   - [Page spec P15] Layout adapts per combo; every step shows evidence and certainty; conflicts
- *     need confirmation.
- *
- * Testing Instructions:
- *   - [WBS 4.4.3] 7 combo render tests.
- *   - Component test for ScreenshotSequence: renders with fixture data in EN and AR; key
- *     interactions fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * ScreenshotSequence — the uploaded screenshots in step order, with a flag between two of them
+ * for every step the analysis inferred there (nothing on screen shows it, so the user must
+ * confirm it). Choosing a screenshot or a flag selects its step. WBS 4.4.3. Owner: Member 4.
  */
+import { AlertTriangle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import type { Screenshot, WorkflowStep } from '@/contracts/watch-me-work';
+
+export interface ScreenshotSequenceProps {
+  screenshots: Screenshot[];
+  steps: WorkflowStep[];
+  urlFor(id: string): string | null;
+  selectedId: string | null;
+  onSelect(stepId: string): void;
+}
+
+const shotRefs = (s: WorkflowStep) =>
+  s.evidence.filter((e) => e.source === 'screenshots' && e.ref !== 'inferred').map((e) => e.ref);
+
+/**
+ * Steps citing each screenshot, and the inferred steps that come after it (before the next
+ * screenshot is cited). Inferred steps before the first screenshot are listed under index -1.
+ */
+export function sequence(screenshots: Screenshot[], steps: WorkflowStep[]) {
+  const order = [...screenshots].sort((a, b) => a.order - b.order);
+  const pos = new Map(order.map((s, i) => [s.id, i]));
+  const cited = order.map(() => [] as WorkflowStep[]);
+  const inferredAfter = new Map<number, WorkflowStep[]>();
+  let current = -1;
+  for (const step of [...steps].sort((a, b) => a.order - b.order)) {
+    const idx = shotRefs(step).map((r) => pos.get(r)).filter((i): i is number => i != null);
+    if (idx.length) {
+      for (const i of idx) cited[i]!.push(step);
+      current = Math.max(current, ...idx);
+    } else if (step.certainty === 'inferred') {
+      inferredAfter.set(current, [...(inferredAfter.get(current) ?? []), step]);
+    }
+  }
+  return { order, cited, inferredAfter };
+}
+
+export function ScreenshotSequence({ screenshots, steps, urlFor, selectedId, onSelect }: ScreenshotSequenceProps) {
+  const t = useTranslations('wmw.analysis.sequence');
+  if (!screenshots.length) return null;
+  const { order, cited, inferredAfter } = sequence(screenshots, steps);
+
+  const Flags = ({ after }: { after: number }) =>
+    (inferredAfter.get(after) ?? []).map((s) => (
+      <li key={s.id} className="flex shrink-0 items-center">
+        <button
+          type="button"
+          aria-pressed={selectedId === s.id}
+          onClick={() => onSelect(s.id)}
+          className={`flex max-w-40 items-start gap-1 rounded-lg border border-dashed px-2 py-1 text-start text-xs text-warning ${
+            selectedId === s.id ? 'border-primary' : 'border-warning'
+          }`}
+        >
+          <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+          <span>
+            <span className="font-semibold">{t('inferred', { n: s.order })}</span>{' '}
+            <span dir="auto">{s.description}</span>
+          </span>
+        </button>
+      </li>
+    ));
+
+  return (
+    <section aria-labelledby="wmw-sequence" className="flex flex-col gap-2">
+      <h3 id="wmw-sequence" className="text-sm font-semibold">
+        {t('title', { count: order.length })}
+      </h3>
+      <ol className="flex items-stretch gap-2 overflow-x-auto pb-2">
+        <Flags after={-1} />
+        {order.map((shot, i) => {
+          const url = urlFor(shot.id);
+          const first = cited[i]![0];
+          const selected = cited[i]!.some((s) => s.id === selectedId);
+          const label = t('shot', { n: i + 1, steps: cited[i]!.map((s) => s.order).join(', ') || '—' });
+          return [
+            <li key={shot.id} className="shrink-0">
+              <button
+                type="button"
+                aria-pressed={selected}
+                aria-label={label}
+                disabled={!first}
+                onClick={() => first && onSelect(first.id)}
+                className={`flex w-36 flex-col gap-1 rounded-lg border p-1 text-start text-xs disabled:cursor-default ${
+                  selected ? 'border-primary ring-2 ring-primary/40' : 'border-border enabled:hover:border-primary'
+                }`}
+              >
+                {url ? (
+                  // Uploaded screenshots served by the API; not worth next/image optimisation.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={url} alt="" loading="lazy" className="aspect-video w-full rounded object-cover" />
+                ) : (
+                  <span aria-hidden className="flex aspect-video w-full items-center justify-center rounded bg-muted/20 text-muted">
+                    {i + 1}
+                  </span>
+                )}
+                <span className="font-semibold">{label}</span>
+                {shot.description && (
+                  <span dir="auto" className="line-clamp-2 text-muted">
+                    {shot.description}
+                  </span>
+                )}
+              </button>
+            </li>,
+            <Flags key={`f${i}`} after={i} />,
+          ];
+        })}
+      </ol>
+    </section>
+  );
+}

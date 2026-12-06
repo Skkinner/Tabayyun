@@ -13,6 +13,7 @@ Endpoint status on Day 1:
     GET  /workflows/{id}/opportunities ...... calculator numbers + agent advice
     POST /workflows/{id}/script ............. Automation Agent (MOCK fixtures until the gateway lands)
     POST /scripts/{id}/test ................. Docker sandbox + one repair (fixtures without Docker)
+    GET  /workflows/{id}/keyframes .......... key moments of the recording (thumbnails)
     GET  /workflows/{id}/lab ................ latest script, last run, samples, decisions
     GET  /scripts/{id} ...................... one script version
     POST /scripts/{id}/decision ............. approve (needs a passed run) or reject
@@ -48,6 +49,7 @@ from .schemas import (
 )
 from .services import analyses as analyses_service
 from .services import inputs as inputs_service
+from .services import keyframes as keyframes_service
 from .services import lab as lab_service
 from .services import scripts as scripts_service
 from .services import workflows as wf
@@ -125,6 +127,7 @@ def delete_workflow(workflow_id: str, session: Session = SessionDep):
     analyses_service.delete(session, workflow_id)
     opportunities_agent.delete(session, workflow_id)
     lab_service.delete_for_workflow(session, workflow_id)
+    keyframes_service.delete_for_workflow(session, workflow_id)
     return _envelope_ok({"id": workflow_id, "deleted": True}, "user")
 
 
@@ -236,13 +239,22 @@ def analyze_workflow(workflow_id: str, session: Session = SessionDep):
     if not inp:
         raise AppError("INSUFFICIENT_DATA", "Add a description, screenshots or a recording first.")
     wf.set_status(session, workflow_id, "analyzing")
+    load_video = inputs_service.video_loader(session, workflow_id)
+    # Keep the recording's key moments as thumbnails before the recording is deleted (WBS 4.4.3).
+    # Once deleted, a re-analysis keeps the thumbnails it already has.
+    if "video" in inp.modes:
+        path = load_video()
+        if path:
+            keyframes_service.save_from_recording(session, workflow_id, path)
+    else:
+        keyframes_service.delete_for_workflow(session, workflow_id)
     try:
         result = analysis_agent.analyze(
             workflow_id,
             inp,
             name=w.name,
             load_image=inputs_service.image_loader(session, workflow_id),
-            load_video=inputs_service.video_loader(session, workflow_id),
+            load_video=load_video,
         )
     except (AppError, CoreAppError):
         wf.set_status(session, workflow_id, "input_ready")
@@ -285,6 +297,23 @@ def screenshot_image(workflow_id: str, screenshot_id: str, session: Session = Se
 
 
 # ------------------------------------------------------------------ opportunities, script, test
+
+
+@router.get("/workflows/{workflow_id}/keyframes")
+def list_keyframes(workflow_id: str, session: Session = SessionDep):
+    """Key moments of the recording (≤ 30), kept as thumbnails after it is deleted (WBS 4.4.3)."""
+    wf.get(session, workflow_id)
+    return _envelope_ok([k.dump() for k in keyframes_service.list_for(session, workflow_id)], "computed")
+
+
+@router.get("/workflows/{workflow_id}/keyframes/{index}")
+def keyframe_image(workflow_id: str, index: int, session: Session = SessionDep):
+    wf.get(session, workflow_id)
+    return Response(
+        keyframes_service.image(session, workflow_id, index),
+        media_type="image/jpeg",
+        headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"},
+    )
 
 
 @router.get("/workflows/{workflow_id}/opportunities")

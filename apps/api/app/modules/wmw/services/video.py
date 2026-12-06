@@ -266,6 +266,12 @@ def _pick(segments: list[Segment], loop: VideoLoop | None, cap: int) -> list[Key
     ]
 
 
+# Last scans by (file, size, mtime, settings): the analysis graph and the keyframe store read the
+# same recording during one analysis, so the second read is free.
+_SCAN_CACHE: dict[tuple, VideoScan] = {}
+_SCAN_CACHE_SIZE = 2
+
+
 def scan_video(
     path: str | Path,
     *,
@@ -274,8 +280,21 @@ def scan_video(
     min_segment_sec: float = MIN_SEGMENT_SEC,
 ) -> VideoScan:
     """Keyframes with timestamps, screen states and the repeated loop of one recording."""
+    p = Path(path)
+    st = p.stat()
+    key = (str(p.resolve()), st.st_size, st.st_mtime_ns, sample_fps, max_keyframes, min_segment_sec)
+    if key in _SCAN_CACHE:
+        return _SCAN_CACHE[key]
+    scan = _scan(p, sample_fps, max_keyframes, min_segment_sec)
+    _SCAN_CACHE[key] = scan
+    while len(_SCAN_CACHE) > _SCAN_CACHE_SIZE:
+        _SCAN_CACHE.pop(next(iter(_SCAN_CACHE)))
+    return scan
+
+
+def _scan(path: Path, sample_fps: float, max_keyframes: int, min_segment_sec: float) -> VideoScan:
     started = time.monotonic()
-    raw, duration, samples = _segments(Path(path), sample_fps)
+    raw, duration, samples = _segments(path, sample_fps)
     if not raw:
         raise stubs.AppError("UNSUPPORTED_FILE", "No frames could be read from the recording.")
     segments = _drop_transitions(raw, min_segment_sec)

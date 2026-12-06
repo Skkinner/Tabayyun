@@ -16,7 +16,7 @@ import type {
 } from '@/contracts/watch-me-work';
 
 type WorkflowStatus = Workflow['status'];
-import type { AnalysisResult, ApprovalRecord, LabState, NewWorkflow, WmwService, WorkflowPatch } from './wmw.service';
+import type { AnalysisResult, ApprovalRecord, Keyframe, LabState, NewWorkflow, WmwService, WorkflowPatch } from './wmw.service';
 import { filesToUpload, toUploadMeta, type InputDraft } from './inputDraft';
 
 /** Analysis, script writing and sandbox runs call a model or Docker: allow up to 3 minutes. */
@@ -48,6 +48,9 @@ export const wmwApiService: WmwService = {
   getAnalysis: (id: ID) => apiFetch<AnalysisResult>(`/api/workflows/${encodeURIComponent(id)}/analysis`),
   screenshotUrl: (workflowId: ID, screenshotId: ID) =>
     apiUrl(`/api/workflows/${encodeURIComponent(workflowId)}/screenshots/${encodeURIComponent(screenshotId)}`),
+  getKeyframes: (workflowId: ID) => apiFetch<Keyframe[]>(`/api/workflows/${encodeURIComponent(workflowId)}/keyframes`),
+  keyframeUrl: (workflowId: ID, index: number) =>
+    apiUrl(`/api/workflows/${encodeURIComponent(workflowId)}/keyframes/${index}`),
   getOpportunities: (id: ID) =>
     apiFetch<AutomationOpportunity[]>(`/api/workflows/${encodeURIComponent(id)}/opportunities`, SLOW),
   generateScript: (id: ID) =>

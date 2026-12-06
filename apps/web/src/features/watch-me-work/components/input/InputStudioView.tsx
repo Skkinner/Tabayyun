@@ -14,6 +14,7 @@ import { EMPTY_DRAFT, fromWorkflowInput, type InputDraft } from '../../services/
 import { getWmwService } from '../../services/wmw.service';
 import { ErrorState, OriginBadge, Skeleton, useErrorText } from '../states';
 import { InputStudio } from './InputStudio';
+import { rememberRecording } from '../../services/recordingCache';
 
 type Load =
   | { state: 'loading' }
@@ -49,6 +50,8 @@ export function InputStudioView({ workflowId }: { workflowId: string }) {
     const svc = await getWmwService();
     const res = await svc.uploadInputs(workflowId, draft);
     if (res.ok) {
+      // The analysis page plays it from memory; the server deletes its copy after extraction.
+      if (draft.modes.includes('video') && draft.video?.file) rememberRecording(workflowId, draft.video.file);
       router.push(`/automations/${encodeURIComponent(workflowId)}/analysis`);
       return;
     }

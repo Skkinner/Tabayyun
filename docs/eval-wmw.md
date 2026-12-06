@@ -127,7 +127,7 @@ measure the live script generator; more tasks come from the OmniACT subset (WBS 
 
 ## 4. Sandbox security
 
-`tests/test_sandbox.py` and `tests/test_static_checks.py` with Docker available (none skipped):
+`tests/test_sandbox_run.py`, `tests/test_sandbox_security.py` and `tests/test_static_checks.py` with Docker available (none skipped):
 **39 passed**.
 
 | Security test | Result |

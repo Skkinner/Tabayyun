@@ -32,7 +32,7 @@ import runFailed from '../mocks/test-run.failed.json';
 import runPassed from '../mocks/test-run.passed.json';
 import workflowsFixture from '../mocks/workflows.json';
 import { computeSavings, MIN_TEXT_CHARS } from './savings';
-import type { AnalysisResult, ApprovalRecord, LabState, NewWorkflow, WmwService, WorkflowPatch } from './wmw.service';
+import type { AnalysisResult, ApprovalRecord, Keyframe, LabState, NewWorkflow, WmwService, WorkflowPatch } from './wmw.service';
 import { analyzeBlockers, toWorkflowInput, type InputDraft } from './inputDraft';
 
 const ANALYSIS: Record<string, unknown> = {
@@ -210,6 +210,26 @@ export const wmwMockService: WmwService = {
 
   screenshotUrl(workflowId: ID, screenshotId: ID) {
     return inputs.get(workflowId)?.screenshots?.find((s) => s.id === screenshotId)?.objectUrl ?? null;
+  },
+
+  /** Mock: one key moment per distinct video timestamp in the analysis (no images). */
+  async getKeyframes(workflowId: ID) {
+    if (!find(workflowId)) return later(fail<Keyframe[]>('NOT_FOUND', 'Workflow not found'));
+    const spans = new Map<number, number>();
+    for (const s of analyses.get(workflowId)?.steps ?? []) {
+      for (const e of s.evidence) {
+        if (e.source === 'video' && e.startSec != null) spans.set(e.startSec, e.endSec ?? e.startSec);
+      }
+    }
+    const keyframes = [...spans.entries()]
+      .sort(([a], [b]) => a - b)
+      .slice(0, 30)
+      .map(([startSec, endSec], index) => ({ index, startSec, endSec }));
+    return later(ok(keyframes));
+  },
+
+  keyframeUrl() {
+    return null;
   },
 
   async getOpportunities(id: ID) {
