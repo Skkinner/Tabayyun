@@ -272,6 +272,8 @@ export const wmwMockService: WmwService = {
         lastRun: latest?.lastRun ? clone(latest.lastRun) : null,
         samples,
         history: clone(decisions.get(workflowId) ?? []),
+        // Same rule as the API: inputs saved after the script, and not analysed again yet.
+        stale: latest && ['draft', 'input_ready', 'analyzing', 'needs_info'].includes(find(workflowId)!.status) ? 'inputs_changed' : null,
       }),
     );
   },

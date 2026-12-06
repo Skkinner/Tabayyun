@@ -376,8 +376,7 @@ def test_script(script_id: str, session: Session = SessionDep):
     Without Docker (or WMW_SANDBOX=off) the fixtures stand in: the first run fails and the
     second passes, labelled origin "simulated".
     """
-    row = scripts_service.get_row(session, script_id)
-    lab_service.mark_testing(session, row.workflow_id)
+    lab_service.mark_testing(session, script_id)
     if scripts_service.sandbox_enabled():
         result = scripts_service.run_test(session, script_id)
         return _envelope_ok(result.dump(), "computed")

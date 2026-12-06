@@ -70,7 +70,11 @@ export interface LabState {
   lastRun?: AutomationTestResult | null;
   samples: LabSamples;
   history: ApprovalRecord[];
+  /** Set when the script was written before the inputs changed or the workflow was re-analysed. */
+  stale?: LabStale | null;
 }
+
+export type LabStale = 'inputs_changed' | 'reanalyzed';
 
 export interface WmwService {
   listWorkflows(status?: WorkflowStatus): Promise<ApiResponse<Workflow[]>>;

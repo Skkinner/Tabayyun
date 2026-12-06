@@ -8,6 +8,8 @@ workflow (PATCH /workflows/{id}); this record keeps what the agent produced.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from sqlalchemy import JSON, Column
 from sqlmodel import Field, Session, SQLModel
 
@@ -28,7 +30,8 @@ def save(session: Session, result: AnalysisResult) -> None:
         workflow_id=result.workflow_id, data={}, created_at=now_iso()
     )
     row.data = result.dump()
-    row.created_at = now_iso()
+    # Microseconds, so the lab can tell an analysis from a script written in the same second.
+    row.created_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
     session.add(row)
     session.commit()
 

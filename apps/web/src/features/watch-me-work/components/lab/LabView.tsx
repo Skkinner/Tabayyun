@@ -5,14 +5,14 @@
  * decision. Approving needs a passed run on the version shown; it opens the results page.
  * The browser never executes the code. WBS 4.6.2. Owner: Member 4.
  */
-import { Check, X } from 'lucide-react';
+import { Check, RefreshCw, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { ErrorCode } from '@/contracts/common';
 import type { AutomationScript, AutomationTestResult, Workflow } from '@/contracts/watch-me-work';
-import { getWmwService, type ApprovalRecord, type LabSamples } from '../../services/wmw.service';
+import { getWmwService, type ApprovalRecord, type LabSamples, type LabStale } from '../../services/wmw.service';
 import { fieldCls } from '../input/TextDescriptionInput';
 import { EmptyState, ErrorState, OriginBadge, Skeleton, useErrorText } from '../states';
 import { CodeViewer } from './CodeViewer';
@@ -35,6 +35,7 @@ type Load =
       samples: LabSamples;
       history: ApprovalRecord[];
       origin: string;
+      stale: LabStale | null;
     };
 
 const btnPrimary =
@@ -72,6 +73,7 @@ export function LabView({ workflowId }: { workflowId: string }) {
       samples: lab.data.samples,
       history: lab.data.history,
       origin: lab.origin,
+      stale: lab.data.stale ?? null,
     });
   }, [workflowId]);
 
@@ -132,7 +134,8 @@ export function LabView({ workflowId }: { workflowId: string }) {
   const oppHref = `/automations/${encodeURIComponent(workflowId)}/opportunities`;
   const runForScript = view && run && run.scriptId === view.script.id ? run : null;
   const decision = view?.history.filter((h) => h.scriptId === view.script.id).at(-1) ?? null;
-  const canApprove = runForScript?.status === 'passed' && !decision;
+  const stale = view?.stale ?? null;
+  const canApprove = runForScript?.status === 'passed' && !decision && !stale;
   const simulated = run?.simulated ?? view?.origin === 'simulated';
 
   return (
@@ -199,6 +202,23 @@ export function LabView({ workflowId }: { workflowId: string }) {
       {view && (
         <>
           <SandboxBanner simulated={simulated} />
+          {stale && (
+            <div role="status" className="flex flex-col gap-3 rounded-xl border border-warning bg-warning/10 px-4 py-3 text-sm">
+              <p>
+                <span className="font-semibold">{tl(`stale.${stale}.title`)}</span> {tl(`stale.${stale}.body`)}
+              </p>
+              {stale === 'inputs_changed' ? (
+                <Link href={`/automations/${encodeURIComponent(workflowId)}/analysis`} className={`${btnPrimary} self-start`}>
+                  {tl('stale.toAnalysis')}
+                </Link>
+              ) : (
+                <button type="button" className={`${btnPrimary} self-start`} disabled={busy !== null} onClick={() => void onGenerate()}>
+                  <RefreshCw aria-hidden className="size-4" />
+                  {busy === 'generate' ? tl('noScript.generating') : tl('stale.regenerate')}
+                </button>
+              )}
+            </div>
+          )}
 
           <div className="grid gap-4 laptop:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <CodeViewer script={view.script} />
@@ -208,7 +228,7 @@ export function LabView({ workflowId }: { workflowId: string }) {
               <RunButton
                 running={busy === 'run'}
                 retry={runForScript?.status === 'failed'}
-                disabled={busy !== null || view.samples.source === 'none' || !!decision}
+                disabled={busy !== null || view.samples.source === 'none' || !!decision || !!stale}
                 onRun={() => void onRun()}
               />
             </aside>
@@ -235,7 +255,9 @@ export function LabView({ workflowId }: { workflowId: string }) {
               </p>
             ) : (
               <>
-                <p className="text-sm text-muted">{canApprove ? tl('decision.ready') : tl('decision.needsPass')}</p>
+                <p className="text-sm text-muted">
+                  {stale ? tl('stale.decision') : canApprove ? tl('decision.ready') : tl('decision.needsPass')}
+                </p>
                 <label htmlFor={noteId} className="flex flex-col gap-1 text-sm font-semibold">
                   {tl('decision.note')}
                   <textarea
@@ -255,7 +277,7 @@ export function LabView({ workflowId }: { workflowId: string }) {
                 {error}
               </p>
             )}
-            {!decision && (
+            {!decision && !stale && (
               <div className="flex flex-wrap gap-3">
                 <button type="button" className={btnPrimary} disabled={!canApprove || busy !== null} onClick={() => void onDecide('approved')}>
                   <Check aria-hidden className="size-4" />

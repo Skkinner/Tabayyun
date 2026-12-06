@@ -158,4 +158,23 @@ describe('LabView', () => {
     fireEvent.click(await screen.findByRole('button', { name: ar.lab.desktop.generate }, WAIT));
     expect(await screen.findByText(ar.lab.desktop.warningTitle, {}, WAIT)).toBeTruthy();
   });
+  it('marks the script out of date after the inputs change, and blocks run and approve', async () => {
+    await withScript();
+    await svc.saveInputs({ workflowId: 'wf_demo_b', modes: ['text'], privacyAcknowledged: true, text: { description: 'Changed: I copy invoices into Excel every day.', tools: ['Excel'] } });
+    wrap(<LabView workflowId="wf_demo_b" />);
+    expect(await screen.findByText(L.stale.inputs_changed.title, {}, WAIT)).toBeTruthy();
+    expect(screen.getByText(L.stale.inputs_changed.body)).toBeTruthy();
+    expect(screen.getByRole('link', { name: L.stale.toAnalysis }).getAttribute('href')).toBe('/automations/wf_demo_b/analysis');
+    expect(screen.getByRole('button', { name: L.run.run })).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('button', { name: L.decision.approve })).toBeNull();
+    expect(screen.getByText(L.stale.decision)).toBeTruthy();
+  });
+
+  it('shows the out-of-date notice in Arabic', async () => {
+    await withScript();
+    await svc.saveInputs({ workflowId: 'wf_demo_b', modes: ['text'], privacyAcknowledged: true, text: { description: 'تغيّرت المدخلات: أنسخ الفواتير إلى Excel كل يوم.', tools: ['Excel'] } });
+    wrap(<LabView workflowId="wf_demo_b" />, 'ar');
+    expect(await screen.findByText(ar.lab.stale.inputs_changed.title, {}, WAIT)).toBeTruthy();
+    expect(screen.getByRole('link', { name: ar.lab.stale.toAnalysis })).toBeTruthy();
+  });
 });
