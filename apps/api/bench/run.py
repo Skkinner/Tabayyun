@@ -285,7 +285,7 @@ def run_no_rules(demo: DemoSet) -> dict:
     for col in DATE_COLUMNS:
         with warnings.catch_warnings():   # mixed formats on purpose: that is what a generic script does
             warnings.simplefilter("ignore")
-            dates = pd.to_datetime(cleaned[col], errors="coerce", dayfirst=True)
+            dates = pd.to_datetime(cleaned[col], errors="coerce", dayfirst=True, format="mixed")
         cleaned[col] = dates.map(lambda v: "" if pd.isna(v) else v.strftime("%Y-%m-%d"))
     repair, false_repairs, checked = _repair_accuracy(cleaned, demo)
     return {"detection": detection, "repair": repair, "falseRepairs": false_repairs, "cellsChecked": checked}

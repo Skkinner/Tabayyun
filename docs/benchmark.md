@@ -31,6 +31,8 @@ Same seeds → same numbers. Seed 1445 is exactly the committed Demo A set.
 4. **Baseline "no rules".** The same steps without the Saudi rules library: generic pandas
    (`to_numeric`, `to_datetime`, `drop_duplicates`, empty-cell checks). A generic check cannot name a
    Saudi error type, so its detection is the recall of "any flag" on the rows of that type.
+   Dates are parsed cell by cell (`format="mixed"`, `dayfirst=True`): without `format="mixed"` pandas
+   guesses one format from the first cell, and the result changed with the seed and the pandas version.
 5. **Held-out variants.** The same scoring on variants the rules were never written for: typos in region
    and hospital names, Hijri dates as `1445-12-09`, `09/12/1445هـ` or `9 ذو الحجة 1445`, Persian digits
    and the Arabic thousands separator, other words for "missing". This is the honest part: Demo A's
@@ -40,8 +42,8 @@ Same seeds → same numbers. Seed 1445 is exactly the committed Demo A set.
 
 | Error type | Injected | Precision | Recall | Repair | No-rules recall | No-rules repair |
 |---|---:|---:|---:|---:|---:|---:|
-| `mixed_calendar` | 1076 | 100.0% | 100.0% | 100.0% | 100.0% | 0.0% |
-| `arabic_indic_digits` | 465 | 100.0% | 100.0% | 100.0% | 100.0% | 0.0% |
+| `mixed_calendar` | 1076 | 100.0% | 100.0% | 100.0% | 100.0% | 31.8% |
+| `arabic_indic_digits` | 465 | 100.0% | 100.0% | 100.0% | 100.0% | 17.7% |
 | `region_name_variant` | 1244 | 100.0% | 100.0% | 100.0% | 48.4% | 0.0% |
 | `hospital_name_variant` | 1177 | 100.0% | 100.0% | 100.0% | 48.0% | 0.0% |
 | `arabic_normalization` | 341 | 100.0% | 100.0% | 100.0% | 48.6% | 0.0% |
@@ -53,8 +55,9 @@ Same seeds → same numbers. Seed 1445 is exactly the committed Demo A set.
 
 - **Matching** (automatic links): precision 1.000 · recall 0.814 · F1 0.897. The 16 short codes per run
   (`KAH - Makkah`) are sent for review instead of linked, and 100% of them point to the right hospital.
-- **False repairs:** ours 0 · no rules 705 (of 18,820 cells with no injected error). The generic
-  pipeline blanks Hijri dates and Arabic digits it cannot parse.
+- **False repairs:** ours 0 · no rules 769 (of 18,820 cells with no injected error; 749 to 783 across
+  the seeds). The generic pipeline reads correct ISO dates day-first and swaps day and month
+  (`2020-07-05` → `2020-05-07`).
 
 ### Held-out variants
 
