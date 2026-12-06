@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { ModuleShell } from "@/components/layout/ModuleShell";
+import { stageRoute } from "@/lib/routes";
 
 export type DataPage = "data" | "quality" | "cleaning" | "integration";
 
@@ -30,7 +31,8 @@ export function DataPageShell({
       actions={actions}
       breadcrumbs={[
         { label: t("nav.projects"), href: "/projects" },
-        { label: t("nav.project"), href: `/projects/${projectId}` },
+        // There is no /projects/[id] page: the project opens at its problem stage, like approvalRoute.
+        { label: t("nav.project"), href: stageRoute(projectId, "problem") },
         { label: t(`pages.${page}`) },
       ]}
     >
