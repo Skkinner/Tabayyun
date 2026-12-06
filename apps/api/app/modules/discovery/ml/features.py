@@ -63,7 +63,9 @@ def calendar_columns(frame):
 
 def full_daily_series(part, start, end):
     days = pd.date_range(start, end, freq="D")
-    part = part.drop_duplicates(subset=["date"], keep="last").set_index("date")
+    totals = part.groupby("date")["target"].sum(min_count=1)
+    regions = part.groupby("date")["region"].first()
+    part = pd.DataFrame({"target": totals, "region": regions})
     part = part.reindex(days)
     part.index.name = "date"
     return part.reset_index()

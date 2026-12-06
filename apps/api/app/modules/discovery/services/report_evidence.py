@@ -302,6 +302,14 @@ def add_data_module(bundle, summary):
         return
     locale = bundle.locale
     quality = pick(summary, "quality", "qualityReport", "quality_report")
+    flat_score = pick(summary, "qualityScore", "quality_score")
+    if quality is None and flat_score is not None:
+        bundle.quality = True
+        source = say(locale, "source.quality")
+        bundle.add("quality.score", "quality", say(locale, "label.qualityScore"), whole(flat_score), source)
+        rows = pick(summary, "rows")
+        if rows is not None:
+            bundle.add("quality.rows", "quality", say(locale, "label.qualityRows"), whole(rows), source)
     if quality is not None and pick(quality, "score") is not None:
         bundle.quality = True
         source = say(locale, "source.quality")
@@ -444,6 +452,6 @@ def build(project_id, locale):
     result = feasibility_for(project_id, locale)
     if result is not None:
         add_feasibility(bundle, result)
-    add_data_module(bundle, data_bridge.get_data_summary(project_id))
+    add_data_module(bundle, data_bridge.get_data_summary(project_id, project.get("demo")))
     add_governance(bundle)
     return bundle

@@ -231,6 +231,24 @@ def test_data_module_results_appear_with_the_quality_score(client, monkeypatch):
     assert evidence["grounding"]["passed"] is True
 
 
+def test_flat_data_module_summary_gives_the_quality_score(client, monkeypatch):
+    summary = {
+        "projectId": "proj_demo_a",
+        "qualityScore": 91.4,
+        "rows": 3360,
+        "issues": [{"type": "missing_values", "affectedRows": 4}],
+        "operationsPending": 0,
+        "matchedCount": 46,
+        "origin": "computed",
+    }
+    monkeypatch.setattr(data_bridge, "data_get_summary", lambda project_id: summary)
+    assessed_project("A")
+    report = client.post("/api/projects/proj_demo_a/report?locale=en").json()["data"]
+    assert "Data-quality score: 91 out of 100" in report["sections"][3]["body"]
+    evidence = client.get("/api/projects/proj_demo_a/report/evidence?locale=en").json()["data"]
+    assert evidence["grounding"]["passed"] is True
+
+
 def test_governance_passages_are_cited_with_their_page(client, monkeypatch):
     snippet = Snippet(
         text="Health data may be shared only with entities licensed under the policy, article 7.",

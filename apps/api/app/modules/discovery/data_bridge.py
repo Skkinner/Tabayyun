@@ -43,8 +43,19 @@ def data_module_path(project_id):
     return Path(path)
 
 
-def load_dataset(project_id, demo=None):
+def is_demo_a_fallback(path):
+    return path.name == "er_visits_model_ready.csv" and path.parent.name == "demo_a"
+
+
+def own_data_path(project_id, demo=None):
     path = data_module_path(project_id)
+    if path is not None and is_demo_a_fallback(path) and demo != "A":
+        return None
+    return path
+
+
+def load_dataset(project_id, demo=None):
+    path = own_data_path(project_id, demo)
     if path is not None:
         return LoadedDataset(read_table(path), "data_module", path)
     fixture = DEMO_FILES.get(demo or "")
@@ -57,8 +68,11 @@ def has_data_module():
     return data_get_clean_dataset is not None
 
 
-def get_data_summary(project_id):
+def get_data_summary(project_id, demo=None):
     if data_get_summary is None:
+        return None
+    path = data_module_path(project_id)
+    if path is not None and is_demo_a_fallback(path) and demo != "A":
         return None
     try:
         return data_get_summary(project_id)

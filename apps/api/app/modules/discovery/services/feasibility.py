@@ -291,14 +291,18 @@ def asks_per_shift(problem):
     return "shift" in text or "مناوب" in text or "وردي" in text
 
 
-def has_shift_column(dataset):
+def shift_column(dataset):
     for column in dataset.frame.columns:
         name = str(column).lower()
         if name in ("shift", "shift_name", "المناوبة") and not pd.api.types.is_numeric_dtype(
             dataset.frame[column]
         ):
-            return True
-    return False
+            return column
+    return None
+
+
+def has_shift_column(dataset):
+    return shift_column(dataset) is not None
 
 
 def build_limitations(dataset, prof, problem, report, task, locale, insufficient):
@@ -414,12 +418,23 @@ def run_models(dataset, prof, task, models, progress, refresh=False):
     return report
 
 
+def per_shift_frame(dataset, group_col):
+    shift = shift_column(dataset)
+    if shift is None:
+        return dataset.frame, group_col
+    frame = dataset.frame.copy()
+    if group_col:
+        frame["_series"] = frame[group_col].astype(str) + " · " + frame[shift].astype(str)
+    else:
+        frame["_series"] = frame[shift].astype(str)
+    return frame, "_series"
+
+
 def train_models(dataset, prof, task, models, progress):
     if task == "forecasting":
-        spec = runner.DatasetSpec(
-            prof.date_col, prof.target_col, prof.group_col, prof.region_col, prof.horizon
-        )
-        return runner.run_forecasting(dataset.frame, spec, models, progress)
+        frame, group_col = per_shift_frame(dataset, prof.group_col)
+        spec = runner.DatasetSpec(prof.date_col, prof.target_col, group_col, prof.region_col, prof.horizon)
+        return runner.run_forecasting(frame, spec, models, progress)
     spec = runner.DatasetSpec(prof.date_col, prof.target_col, task="classification")
     return runner.run_classification(dataset.frame, spec, progress)
 

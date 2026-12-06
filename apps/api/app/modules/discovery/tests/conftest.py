@@ -7,7 +7,7 @@ from sqlmodel import create_engine
 
 os.environ["LLM_MODE"] = "mock"
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
-from app.modules.discovery import core_bridge, stubs
+from app.modules.discovery import core_bridge, data_bridge, stubs
 from app.modules.discovery.router import router
 from app.modules.discovery.services import feasibility
 from app.modules.discovery.tests.fakes import EnvSettings
@@ -30,6 +30,8 @@ def fresh_state(tmp_path, monkeypatch):
     monkeypatch.setattr(core_bridge, "core_create_request", None)
     monkeypatch.setattr(core_bridge, "core_decide", None)
     monkeypatch.setattr(core_bridge, "core_emit", None)
+    monkeypatch.setattr(data_bridge, "data_get_clean_dataset", None)
+    monkeypatch.setattr(data_bridge, "data_get_summary", None)
     monkeypatch.setattr(core_bridge, "core_get_settings", EnvSettings)
     yield
 

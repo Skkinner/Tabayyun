@@ -6,6 +6,7 @@ import pytest
 
 from app.modules.discovery import core_bridge, data_bridge, demo_data, repository, stubs
 from app.modules.discovery.core_bridge import AppError
+from app.modules.discovery.ml import features
 from app.modules.discovery.schemas import FeasibilityResult
 from app.modules.discovery.services import data_profile, feasibility
 from app.modules.discovery.tests.fakes import recorded_gateway
@@ -273,3 +274,62 @@ def test_router_asks_for_approval_first(client):
     assert response.status_code == 422
     assert body["error"]["code"] == "VALIDATION"
     assert body["error"]["details"]["needsApproval"] is True
+
+
+def test_the_data_module_demo_a_file_is_only_used_for_demo_a(monkeypatch, tmp_path):
+    folder = tmp_path / "demo_a"
+    folder.mkdir()
+    path = folder / "er_visits_model_ready.csv"
+    pd.read_csv(demo_data.DEMO_A_FILE).head(200).to_csv(path, index=False)
+    monkeypatch.setattr(data_bridge, "data_get_clean_dataset", lambda project_id: path)
+    assert data_bridge.load_dataset("proj_x", "A").source == "data_module"
+    assert data_bridge.load_dataset("proj_x", "C").source == "stand_in"
+    assert data_bridge.load_dataset("proj_x", None) is None
+    monkeypatch.setattr(data_bridge, "data_get_summary", lambda project_id: {"qualityScore": 91})
+    assert data_bridge.get_data_summary("proj_x", "A") == {"qualityScore": 91}
+    assert data_bridge.get_data_summary("proj_x", "C") is None
+
+
+def test_several_rows_on_the_same_day_are_added_up():
+    frame = pd.DataFrame({"day": ["2024-01-01", "2024-01-01", "2024-01-02"], "visits": [10, 5, 7]})
+    built = features.build_features(frame, "day", "visits")
+    assert list(built["target"]) == [15, 7]
+
+
+def demo_a_by_shift(hospitals):
+    daily = pd.read_csv(demo_data.DEMO_A_FILE)
+    daily = daily[daily["hospital_id"].isin(hospitals)]
+    rows = []
+    for _, row in daily.iterrows():
+        for shift, share in [("morning", 0.4), ("evening", 0.35), ("night", 0.25)]:
+            rows.append(
+                {
+                    "visit_date": row["visit_date"],
+                    "region": row["region"],
+                    "hospital_id": row["hospital_id"],
+                    "shift": shift,
+                    "er_visits": int(round(row["er_visits"] * share)),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def holdout_rows(result):
+    for item in result["limitations"]:
+        if item.startswith("Holdout:"):
+            return int(item.split("(")[1].split(" ")[0].replace(",", ""))
+    return None
+
+
+def test_rows_per_shift_are_forecast_per_hospital_and_shift(monkeypatch):
+    project_id = approved_project("A")
+    use_frame(monkeypatch, demo_a_by_shift(["H01", "H02"]), "data_module")
+    per_shift = feasibility.assess(project_id, refresh=True)
+    daily = pd.read_csv(demo_data.DEMO_A_FILE)
+    two_hospitals = daily[daily["hospital_id"].isin(["H01", "H02"])].reset_index(drop=True)
+    use_frame(monkeypatch, two_hospitals, "data_module")
+    per_day = feasibility.assess(project_id, refresh=True)
+    assert per_shift["decision"] == "go"
+    assert holdout_rows(per_shift) == 3 * holdout_rows(per_day)
+    assert not any("not per shift" in item for item in per_shift["limitations"])
+    assert any("not per shift" in item for item in per_day["limitations"])
