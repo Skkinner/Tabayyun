@@ -26,16 +26,21 @@ Until then, mount it locally in your branch only.
 from __future__ import annotations
 
 import json
+import logging
+import re
 import uuid
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter, File, Query, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
+from app.core import storage as core_storage
+from app.core.errors import AppError
 from app.modules.data import stubs
-from app.modules.data.services import cleaning, matching, ocr, profiling, report_html, validation
+from app.modules.data.rules import pii
+from app.modules.data.rules.types import is_blank
 from app.modules.data.schemas import (
     CleaningDecision,
     CleaningResult,
@@ -45,14 +50,21 @@ from app.modules.data.schemas import (
     IntegrationResult,
     QualityReport,
 )
+from app.modules.data.services import cleaning, matching, ocr, profiling, report_html, validation
 
 router = APIRouter(tags=["data"])
+log = logging.getLogger("talia.data.router")
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 DEMO_A = Path(__file__).resolve().parents[3] / "data" / "demo_a"
 BENCH_RESULTS = Path(__file__).resolve().parents[3] / "bench" / "results.json"
 MAX_BYTES = 25 * 1024 * 1024
 ALLOWED = {"csv", "xlsx", "pdf"}
+CHUNK = 1024 * 1024
+# Cleaning sessions are per project; the web sends ?projectId=, older callers share "default".
+ProjectQuery = Query(cleaning.DEFAULT_PROJECT, alias="projectId")
+# Uploaded datasets per project (id → Dataset JSON); refilled from core storage after a restart.
+UPLOADS: dict[str, dict[str, dict]] = {}
 
 
 @lru_cache
@@ -74,6 +86,96 @@ def dump(model) -> dict:
     return model.model_dump(by_alias=True, mode="json")
 
 
+def fixture_ids() -> set[str]:
+    return {d["id"] for d in fixture("datasets.demo_a")}
+
+
+def not_found(dataset_id: str) -> JSONResponse:
+    return error(404, "NOT_FOUND", f"No dataset {dataset_id}.", datasetId=dataset_id)
+
+
+def safe_name(value: str) -> str:
+    """File-name part for Content-Disposition: letters, digits, _ and - only."""
+    return re.sub(r"[^A-Za-z0-9_-]", "_", value)[:80] or "dataset"
+
+
+def _db_session():
+    from sqlmodel import Session
+
+    from app.core.db import get_engine
+
+    return Session(get_engine())
+
+
+def _dataset_json(project_id: str, dataset_id: str, name: str, ext: str, size: int,
+                  path: Path | None) -> dict:
+    """Dataset contract for an uploaded file, computed from the file itself (not Demo A)."""
+    data = {"id": dataset_id, "projectId": project_id, "name": name, "fileName": name, "kind": ext,
+            "sizeBytes": size, "rowCount": 0, "columnCount": 0, "schema": {"columns": []},
+            "uploadStatus": "uploaded", "piiStatus": "not_checked",
+            "ocrStatus": "pending" if ext == "pdf" else "not_required", "origin": "computed"}
+    if path is not None and ext in ("csv", "xlsx"):
+        df = profiling.read_table(path)
+        types = profiling.column_types(df)
+        personal = set(pii.pii_columns(df))
+        cols = []
+        for c in df.columns:
+            values = [str(v) for v in df[c] if not is_blank(v)]
+            cols.append({"name": str(c), "type": types.get(c, "string"), "nullable": len(values) < len(df),
+                         "pii": None, "sample": ["•••" if c in personal else v for v in values[:3]]})
+        data.update(rowCount=len(df), columnCount=df.shape[1], schema={"columns": cols},
+                    piiStatus="found" if personal else "none_found")
+        profiling.DATASET_FILES[dataset_id] = path   # quality, cleaning and export now use this file
+    return data
+
+
+def _has_file(dataset_id: str) -> bool:
+    """True when the dataset has a file: Demo A, an upload of this run, or one in core storage."""
+    if dataset_id in profiling.DATASET_FILES:
+        return True
+    try:
+        with _db_session() as s:
+            row = core_storage.get_for_module(s, dataset_id, "data")
+            if row.kind in ("csv", "xlsx"):
+                profiling.DATASET_FILES[dataset_id] = core_storage.open_for_module(s, dataset_id, "data")
+                return True
+    except Exception:  # noqa: BLE001 — unknown id, or no database (module tests)
+        pass
+    return False
+
+
+def _read_limited(file: UploadFile) -> bytes | None:
+    """The upload's bytes, read in chunks; None as soon as it passes MAX_BYTES."""
+    file.file.seek(0)
+    parts, total = [], 0
+    while chunk := file.file.read(CHUNK):
+        total += len(chunk)
+        if total > MAX_BYTES:
+            return None
+        parts.append(chunk)
+    return b"".join(parts)
+
+
+def _store(project_id: str, file: UploadFile, name: str) -> tuple[str, Path, int]:
+    """Save through core storage (streamed size check, random names); local fallback without a DB."""
+    try:
+        with _db_session() as s:
+            row = core_storage.save(s, file, owner_module="data", project_id=project_id)
+            return row.id, core_storage.path_of(row), row.size_bytes
+    except AppError:
+        raise
+    except Exception as exc:  # noqa: BLE001 — no database or project row (module tests): local folder
+        log.info("upload kept in the local folder (%s)", type(exc).__name__)
+    content = _read_limited(file)
+    if content is None:
+        raise AppError("FILE_TOO_LARGE", f"{name} is larger than 25 MB.")
+    try:
+        stored = stubs.save(project_id, name, content)
+    except ValueError as exc:
+        raise AppError("VALIDATION", "The project id is not valid.") from exc
+    return stored.id, stored.path, stored.size_bytes
+
+
 # ------------------------------------------------------------------ datasets
 @router.post("/projects/{project_id}/datasets")
 async def upload_dataset(project_id: str, file: UploadFile = File(...)):
@@ -81,17 +183,18 @@ async def upload_dataset(project_id: str, file: UploadFile = File(...)):
     ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
     if ext not in ALLOWED:
         return error(415, "UNSUPPORTED_FILE", f"{name} is not CSV, XLSX or PDF.", fileName=name)
-    content = await file.read()
-    if len(content) > MAX_BYTES:
-        return error(413, "FILE_TOO_LARGE", f"{name} is larger than 25 MB.", fileName=name)
-    stored = stubs.save(project_id, name, content)
+    try:
+        file_id, path, size = await run_in_threadpool(_store, project_id, file, name)
+    except AppError as exc:
+        return error(exc.status_code, exc.code, exc.message, fileName=name)
     stubs.emit(project_id, "profiling", "file uploaded", fileName=name)
-    # Day 1: answer with the Demo A dataset shape; profiling (3.2.2) fills the real schema.
-    base = next(d for d in fixture("datasets.demo_a") if d["uploadStatus"] == "uploaded")
-    data = dict(base, id=stored.id, projectId=project_id, name=name, fileName=name, kind=ext,
-                sizeBytes=stored.size_bytes, ocrStatus="pending" if ext == "pdf" else "not_required")
+    try:   # the real file's rows, columns and schema (personal values never sampled)
+        data = await run_in_threadpool(_dataset_json, project_id, file_id, name, ext, size, path)
+    except Exception:  # noqa: BLE001 — unreadable table: stored, shown with no schema
+        data = _dataset_json(project_id, file_id, name, ext, size, None)
     if ext == "pdf":   # 3.7.1: text-layer table, else OCR of the scanned pages (pending without an engine)
-        data["ocrStatus"] = await run_in_threadpool(_pdf_ocr_status, content, project_id)
+        data["ocrStatus"] = await run_in_threadpool(_pdf_ocr_status, path.read_bytes(), project_id)
+    UPLOADS.setdefault(project_id, {})[file_id] = data
     return ok(dump(Dataset.model_validate(data)))
 
 
@@ -103,8 +206,24 @@ def _pdf_ocr_status(content: bytes, project_id: str) -> str:
 
 
 @router.get("/projects/{project_id}/datasets")
-async def list_datasets(project_id: str):
-    items = [dict(d, projectId=project_id) for d in fixture("datasets.demo_a")]
+def list_datasets(project_id: str):
+    """Demo fixtures plus this project's uploads (from core storage, so they survive a restart)."""
+    uploads = UPLOADS.setdefault(project_id, {})
+    try:
+        with _db_session() as s:
+            for row in core_storage.list_for_project(s, project_id, "data"):
+                if row.id in uploads:
+                    continue
+                try:
+                    path: Path | None = core_storage.path_of(row)
+                    uploads[row.id] = _dataset_json(project_id, row.id, row.original_name, row.kind,
+                                                    row.size_bytes, path)
+                except Exception:  # noqa: BLE001 — unreadable: list it without a schema
+                    uploads[row.id] = _dataset_json(project_id, row.id, row.original_name, row.kind,
+                                                    row.size_bytes, None)
+    except Exception:  # noqa: BLE001 — no database (module tests): uploads of this run only
+        pass
+    items = [dict(d, projectId=project_id) for d in fixture("datasets.demo_a")] + list(uploads.values())
     return ok([dump(Dataset.model_validate(d)) for d in items])
 
 
@@ -115,15 +234,17 @@ def get_quality(dataset_id: str):
 
     A plain `def`: profiling is CPU work, so FastAPI runs it in a worker thread.
     """
-    if dataset_id in profiling.DATASET_FILES:
+    if _has_file(dataset_id):
         return ok(dump(profiling.profile(dataset_id)), origin="computed")
+    if dataset_id not in fixture_ids():
+        return not_found(dataset_id)
     return ok(dump(QualityReport.model_validate(dict(fixture("quality.demo_a"), datasetId=dataset_id))))
 
 
 @router.get("/datasets/{dataset_id}/quality/eda")
 def get_quality_eda(dataset_id: str):
     """EDA numbers for the quality page (3.3.2): missing by column, numeric stats, top category values."""
-    if dataset_id not in profiling.DATASET_FILES:
+    if not _has_file(dataset_id):
         return error(404, "NOT_FOUND", f"No file for dataset {dataset_id}.", datasetId=dataset_id)
     stats = profiling.eda(profiling.read_table(profiling.DATASET_FILES[dataset_id]))
     return ok({"missingByColumn": stats["missing_by_column"], "numbers": stats["numbers"],
@@ -133,7 +254,7 @@ def get_quality_eda(dataset_id: str):
 @router.get("/datasets/{dataset_id}/quality/schema")
 def get_quality_schema(dataset_id: str, cleaned: bool = False):
     """pandera schema checks (3.2.2): the raw file, or with ?cleaned=true the cleaned copy."""
-    if dataset_id not in profiling.DATASET_FILES:
+    if not _has_file(dataset_id):
         return error(404, "NOT_FOUND", f"No file for dataset {dataset_id}.", datasetId=dataset_id)
     return ok(validation.dataset_schema_report(dataset_id, cleaned=cleaned).to_dict(), origin="computed")
 
@@ -141,32 +262,37 @@ def get_quality_schema(dataset_id: str, cleaned: bool = False):
 @router.get("/datasets/{dataset_id}/quality/report")
 def get_quality_report(dataset_id: str, engine: str = "talia"):
     """Downloadable HTML report (3.2.2). engine=ydata gives the ydata-profiling report when installed."""
-    if dataset_id not in profiling.DATASET_FILES:
+    if not _has_file(dataset_id):
         return error(404, "NOT_FOUND", f"No file for dataset {dataset_id}.", datasetId=dataset_id)
     text, used = report_html.dataset_report(dataset_id, engine)
+    file_name = f"{safe_name(dataset_id)}_quality_{used}.html"
     return Response(text, media_type="text/html; charset=utf-8",
-                    headers={"Content-Disposition": f'attachment; filename="{dataset_id}_quality_{used}.html"'})
+                    headers={"Content-Disposition": f'attachment; filename="{file_name}"'})
 
 
 # ------------------------------------------------------------------ cleaning
 # Datasets with a file (Demo A) go through the cleaning engine (3.4.1); the others answer the fixture.
 # Plain `def`: cleaning is CPU work, so FastAPI runs it in a worker thread.
 @router.get("/datasets/{dataset_id}/cleaning")
-def get_cleaning(dataset_id: str):
-    if dataset_id in profiling.DATASET_FILES:
-        return ok(dump(cleaning.to_result(cleaning.session_for(dataset_id))), origin="computed")
+def get_cleaning(dataset_id: str, project_id: str = ProjectQuery):
+    if _has_file(dataset_id):
+        return ok(dump(cleaning.to_result(cleaning.session_for(dataset_id, project_id))), origin="computed")
+    if dataset_id not in fixture_ids():
+        return not_found(dataset_id)
     return ok(dump(CleaningResult.model_validate(dict(fixture("cleaning.demo_a"), datasetId=dataset_id))))
 
 
 @router.post("/datasets/{dataset_id}/cleaning/decisions")
-def post_decisions(dataset_id: str, decisions: list[CleaningDecision]):
-    if dataset_id in profiling.DATASET_FILES:
-        session = cleaning.session_for(dataset_id)
+def post_decisions(dataset_id: str, decisions: list[CleaningDecision], project_id: str = ProjectQuery):
+    if _has_file(dataset_id):
+        session = cleaning.session_for(dataset_id, project_id)
         try:
             cleaning.decide(session, [(d.operation_id, d.decision) for d in decisions])
         except ValueError as exc:
             return error(422, "VALIDATION", str(exc))
         return ok(dump(cleaning.to_result(session)), origin="computed")
+    if dataset_id not in fixture_ids():
+        return not_found(dataset_id)
     result = CleaningResult.model_validate(dict(fixture("cleaning.demo_a"), datasetId=dataset_id))
     by_id = {d.operation_id: d.decision for d in decisions}
     for op in result.operations:
@@ -175,14 +301,17 @@ def post_decisions(dataset_id: str, decisions: list[CleaningDecision]):
 
 
 @router.get("/datasets/{dataset_id}/cleaning/export")
-def export_cleaned(dataset_id: str):
+def export_cleaned(dataset_id: str, project_id: str = ProjectQuery):
     """Cleaned CSV (UTF-8 BOM). Only approved operations are applied; the original file is untouched."""
-    if dataset_id in profiling.DATASET_FILES:
-        content = cleaning.export_csv(cleaning.session_for(dataset_id))
-    else:
+    if _has_file(dataset_id):
+        content = cleaning.export_csv(cleaning.session_for(dataset_id, project_id))
+    elif dataset_id in fixture_ids():
         content = (DEMO_A / "er_visits_model_ready.csv").read_bytes()
+    else:
+        return not_found(dataset_id)
+    file_name = f"{safe_name(dataset_id)}_clean.csv"
     return Response(content, media_type="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": f'attachment; filename="{dataset_id}_clean.csv"'})
+                    headers={"Content-Disposition": f'attachment; filename="{file_name}"'})
 
 
 # ------------------------------------------------------------------ integration
@@ -199,7 +328,9 @@ def post_integration(project_id: str, req: IntegrationRequest):
                                            req.left_column, req.right_column)
         except ValueError as exc:   # column mapping: unknown or personal-data column
             return error(422, "VALIDATION", str(exc))
-        return ok(dump(matching.to_result(session, skipped=req.skip)), origin="computed")
+        if req.skip:   # kept on the session: a reload or a later call still answers "skipped"
+            session.skipped = True
+        return ok(dump(matching.to_result(session)), origin="computed")
     data = dict(fixture("integration.demo_a"), leftDatasetId=req.left_dataset_id, rightDatasetId=req.right_dataset_id)
     if not req.skip:   # 5.3.1: no reference list for this pair → say so instead of showing Demo A matches
         return error(404, "NOT_FOUND", "There is no reference list or shared column for these files.",

@@ -12,7 +12,7 @@ app.include_router(router, prefix="/api")
 client = TestClient(app)
 
 
-@pytest.mark.parametrize("path", ["/api/projects/p1/datasets", "/api/datasets/d1/quality", "/api/datasets/d1/cleaning",
+@pytest.mark.parametrize("path", ["/api/projects/p1/datasets", "/api/datasets/ds_hajj_stats/quality", "/api/datasets/ds_hajj_stats/cleaning",
                                   "/api/data/summary"])
 def test_get_endpoints(path):
     r = client.get(path)
@@ -36,7 +36,7 @@ def test_upload_unsupported_file():
 
 
 def test_decisions_and_integration():
-    r = client.post("/api/datasets/d1/cleaning/decisions", json=[{"operationId": "op_01", "decision": "approved"}])
+    r = client.post("/api/datasets/ds_hajj_stats/cleaning/decisions", json=[{"operationId": "op_01", "decision": "approved"}])
     assert r.json()["data"]["operations"][0]["decision"] == "approved"
     r = client.post("/api/projects/p1/integration", json={"leftDatasetId": "a", "rightDatasetId": "b", "skip": True})
     assert r.json()["data"]["skipped"] is True

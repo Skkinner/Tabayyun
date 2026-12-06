@@ -1,12 +1,13 @@
-"""Local stand-ins for Member 1's core services (WBS 3.1.1 · Member 3). Delete after Day 6.
+"""Adapter between the data module and Member 1's core services (WBS 3.1.1 · Member 3).
 
-Same roles as core.storage (temp folder), core.events.emit() and core.approvals, so the data
-module runs on its own until shared release 0.3 (Day 3). Swap the imports then; keep the
-signatures in sync with core.
+Events always go to core.events (SSE drawer). Approvals go to core.approvals when the project
+exists in the database, and fall back to an in-memory request otherwise (module tests run without
+a database). Uploads use core.storage in the router; `save` here is the fallback for the same case.
 """
 from __future__ import annotations
 
 import logging
+import re
 import tempfile
 import uuid
 from dataclasses import dataclass, field
@@ -17,6 +18,7 @@ log = logging.getLogger("talia.data.stubs")
 
 # ---------------------------------------------------------------- storage (temp folder)
 _ROOT = Path(tempfile.gettempdir()) / "talia-data-stub"
+_SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 
 
 @dataclass(frozen=True)
@@ -28,6 +30,8 @@ class StoredFile:
 
 
 def save(project_id: str, file_name: str, content: bytes) -> StoredFile:
+    if not _SAFE_ID.match(project_id):   # the id becomes a folder name: no "..", slashes or drives
+        raise ValueError(f"invalid project id {project_id!r}")
     folder = _ROOT / project_id
     folder.mkdir(parents=True, exist_ok=True)
     file_id = f"file_{uuid.uuid4().hex[:10]}"
@@ -64,6 +68,10 @@ def emit(project_id: str, agent: str, message: str, status: str = "succeeded", s
                        at=datetime.now(timezone.utc).isoformat(), simulated=simulated)
     EVENTS.insert(0, event)
     del EVENTS[MAX_EVENTS:]
+    from app.core import events as core_events  # the shared bus: persisted and pushed to SSE
+
+    core_events.emit(core_events.new_event(agent, action, status, project_id=project_id,  # type: ignore[arg-type]
+                                           message=event.message, simulated=simulated))
     log.info("event project=%s agent=%s %s %s", project_id, agent, message, data or "")
     return event
 
@@ -77,13 +85,26 @@ class ApprovalRequest:
     options: list[str]
     decision: str | None = None
     context: dict = field(default_factory=dict)
+    in_core: bool = False   # stored by core.approvals (shows in the approvals API and the drawer)
 
 
 _APPROVALS: dict[str, ApprovalRequest] = {}
 
 
-def create_request(project_id: str, question: str, options: list[str], **context: object) -> ApprovalRequest:
-    req = ApprovalRequest(f"apr_{uuid.uuid4().hex[:10]}", project_id, question, options, context=dict(context))
+def create_request(project_id: str, question: str, options: list[str], *, agent: str = "cleaning",
+                   **context: object) -> ApprovalRequest:
+    from app.core import approvals as core_approvals
+
+    try:
+        core = core_approvals.create_request(
+            agent=agent, title=question[:120], question=question,  # type: ignore[arg-type]
+            options=[{"value": o, "label": o} for o in options], project_id=project_id,
+            context={k: v for k, v in context.items() if isinstance(v, (str, int, float, bool))})
+        req = ApprovalRequest(core.id, project_id, question, options, context=dict(context), in_core=True)
+    except Exception as exc:  # noqa: BLE001 — no database or no such project (module tests): keep it local
+        log.info("approval kept in memory (%s)", type(exc).__name__)
+        req = ApprovalRequest(f"apr_{uuid.uuid4().hex[:10]}", project_id, question, options,
+                              context=dict(context))
     _APPROVALS[req.id] = req
     return req
 
@@ -93,4 +114,12 @@ def decide(request_id: str, decision: str) -> ApprovalRequest:
     if decision not in req.options:
         raise ValueError(f"{decision!r} is not one of {req.options}")
     req.decision = decision
+    if req.in_core:
+        from app.core import approvals as core_approvals
+
+        try:
+            status = "approved" if decision in ("approved", "accepted") else decision
+            core_approvals.decide(request_id, status)  # type: ignore[arg-type]
+        except Exception as exc:  # noqa: BLE001 — e.g. 409 when an undone decision is changed
+            log.warning("core approval %s not updated: %s", request_id, exc)
     return req

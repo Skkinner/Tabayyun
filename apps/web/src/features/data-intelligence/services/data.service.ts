@@ -37,8 +37,9 @@ export interface DataService {
   getEda(datasetId: string): Promise<ApiResponse<EdaStats>>;
   /** Downloadable HTML report (3.2.2). */
   reportUrl(datasetId: string): string;
-  getCleaning(datasetId: string): Promise<ApiResponse<CleaningResult>>;
-  decide(datasetId: string, decisions: CleaningDecisionInput[]): Promise<ApiResponse<CleaningResult>>;
+  /** Cleaning sessions are per project: pass projectId so two projects never share decisions. */
+  getCleaning(datasetId: string, projectId?: string): Promise<ApiResponse<CleaningResult>>;
+  decide(datasetId: string, decisions: CleaningDecisionInput[], projectId?: string): Promise<ApiResponse<CleaningResult>>;
   /** columns: column mapping; omitted → the pair the matcher suggests. */
   integrate(
     projectId: string,
@@ -50,7 +51,7 @@ export interface DataService {
   /** accepted / rejected for matches that need review (module endpoint, 3.5.2). */
   decideMatches(projectId: string, leftDatasetId: string, rightDatasetId: string, decisions: MatchDecisionInput[]): Promise<ApiResponse<IntegrationResult>>;
   getBenchResults(): Promise<ApiResponse<BenchResults>>;
-  exportUrl(datasetId: string): string;
+  exportUrl(datasetId: string, projectId?: string): string;
 }
 
 /** Mock or API from Member 1's switch: NEXT_PUBLIC_DATA_SOURCE_DATA, else NEXT_PUBLIC_DATA_SOURCE, else mock. */

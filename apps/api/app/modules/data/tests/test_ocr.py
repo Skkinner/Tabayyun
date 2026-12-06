@@ -138,5 +138,5 @@ def test_upload_sets_the_ocr_status_of_a_pdf(scanned):
     text_pdf = (SAMPLES / "moh_style_table.pdf").read_bytes()
     r = client.post("/api/projects/p1/datasets", files={"file": ("moh.pdf", text_pdf, "application/pdf")})
     assert r.json()["data"]["ocrStatus"] == "not_required"
-    r = client.post("/api/projects/p1/datasets", files={"file": ("broken.pdf", b"not a pdf", "application/pdf")})
+    r = client.post("/api/projects/p1/datasets", files={"file": ("broken.pdf", b"%PDF-1.4 broken body", "application/pdf")})
     assert r.json()["data"]["ocrStatus"] == "failed"

@@ -30,7 +30,7 @@ from ..rules import fuzzy, hospitals, pii
 from ..rules.arabic_normalization import normalize_arabic
 from ..rules.types import is_blank
 from ..schemas import DatasetMatch, IntegrationResult, JoinKey
-from . import profiling
+from . import cleaning
 
 AUTO = 0.90
 REVIEW = 0.70
@@ -141,6 +141,8 @@ class Session:
     engine: str
     matches: list[DatasetMatch] = field(default_factory=list)
     requests: dict[str, str] = field(default_factory=dict)   # match id → approval request id
+    skipped: bool = False                  # the user chose Skip; kept until the session is rebuilt
+    cleaning_key: tuple[str, ...] = ()     # approved cleaning operations the left side was built from
 
 
 _SESSIONS: dict[tuple[str, str, str], Session] = {}
@@ -168,7 +170,7 @@ def integrate_frames(project_id: str, left: pd.DataFrame, right: pd.DataFrame, l
         session.matches.append(m)
         if status == "needs_review":
             question = f"Is '{m.left_value}' the same as '{m.right_value}' ({m.right_key})?"
-            req = stubs.create_request(project_id, question, list(DECISIONS), match_id=m.id,
+            req = stubs.create_request(project_id, question, list(DECISIONS), agent="matching", match_id=m.id,
                                        confidence=m.confidence)
             session.requests[m.id] = req.id
     stubs.emit(project_id, "matching", "integration ready", engine=engine, values=len(values),
@@ -212,7 +214,8 @@ def merged_frame(session: Session) -> pd.DataFrame:
     return left.merge(right, on="_key", how="left").rename(columns={"_key": session.right_id})
 
 
-def to_result(session: Session, skipped: bool = False) -> IntegrationResult:
+def to_result(session: Session, skipped: bool | None = None) -> IntegrationResult:
+    skipped = session.skipped if skipped is None else skipped
     used = {m.left_value for m in session.matches if m.status in ("auto", "accepted")}
     matched_rows = session.left[session.left_column].astype(str).isin(used)
     preview = merged_frame(session)[matched_rows.values].head(PREVIEW_ROWS)
@@ -241,8 +244,11 @@ def session_for(project_id: str, left_dataset_id: str, right_dataset_id: str,
                 left_column: str | None = None, right_column: str | None = None) -> Session:
     """Session for two datasets with files; built on first use. KeyError when one is unknown.
 
+    The left side is the project's CLEANED table (approved operations only), so the merged data
+    handed on carries the cleaning.
     left_column / right_column (column mapping): None keeps the current pair, or the suggested one
-    for a new session. A different pair runs the matching again and drops the earlier decisions.
+    for a new session. A different pair, or a change in the approved cleaning, runs the matching
+    again and drops the earlier decisions (a Skip is kept).
     ValueError on a column that does not exist or holds personal data.
     """
     key = (project_id, left_dataset_id, right_dataset_id)
@@ -250,13 +256,19 @@ def session_for(project_id: str, left_dataset_id: str, right_dataset_id: str,
     column, rid, rname = REFERENCE_KEY[right_dataset_id]
     want_left = left_column or (current.left_column if current else column)
     want_right = right_column or (current.right_name if current else rname)
-    if current and (current.left_column, current.right_name) == (want_left, want_right):
+    clean = cleaning.session_for(left_dataset_id, project_id)
+    cleaning_key = tuple(s.id for s in clean.steps if s.decision == "approved")
+    if (current and (current.left_column, current.right_name) == (want_left, want_right)
+            and current.cleaning_key == cleaning_key):
         return current
-    left = current.left if current else profiling.read_table(profiling.DATASET_FILES[left_dataset_id])
+    left = cleaning.cleaned_frame(clean)
     right = current.right if current else hospitals.load_directory(REFERENCE_FILES[right_dataset_id])
     check_columns(left, right, want_left, want_right)
-    _SESSIONS[key] = integrate_frames(project_id, left, right, want_left, rid, want_right,
-                                      left_dataset_id, right_dataset_id)
+    session = integrate_frames(project_id, left, right, want_left, rid, want_right,
+                               left_dataset_id, right_dataset_id)
+    session.cleaning_key = cleaning_key
+    session.skipped = current.skipped if current is not None else False
+    _SESSIONS[key] = session
     return _SESSIONS[key]
 
 
