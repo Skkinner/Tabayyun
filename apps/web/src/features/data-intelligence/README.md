@@ -1,75 +1,65 @@
-# features/data-intelligence
+# data-intelligence (frontend · Member 3 · Razan)
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+The four data pages of a project. Final version: Mon 7 Dec (WBS 5.3.3).
+Backend, endpoints and limits: `apps/api/app/modules/data/README.md`.
 
-**File:** `apps/web/src/features/data-intelligence/README.md`  
-**Module:** Data Intelligence  
-**Owner:** Member 3 — Data Intelligence · role: Data Intelligence (full stack)  
-**Branch:** feature/data-intelligence  
-**WBS Task ID:** 3.1.2 Routes, router and schemas skeleton (P0, 1 h); 5.3.3 Data regression and README (P0, 1.5 h)  
-**Priority:** P0  
-**Scheduled Date:** Tue 1 Dec – Mon 7 Dec 2026 (Days 1–7) · includes Friday 4 Dec half day (~4 h at own time, no meetings)  
-**Status:** Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)  
+## Pages
 
-## Purpose
+| Page | Route | What a person does there | Main components |
+|---|---|---|---|
+| Data sources | `/projects/[id]/data` | upload CSV / XLSX / PDF, see columns, types, personal data, OCR status | `components/sources/*` |
+| Data quality | `/projects/[id]/quality` | score, dimensions, issues by severity, EDA charts, schema checks, HTML report, benchmark table | `components/quality/*` |
+| Cleaning studio | `/projects/[id]/cleaning` | approve / reject / undo each fix (uncertain ones first), see changed cells, copy the script, download the clean CSV | `components/cleaning/*` |
+| Data integration | `/projects/[id]/integration` | pick the file and the reference list, map columns, decide uncertain matches, see unmatched values and the merged preview, then continue, or skip (and undo the skip) | `components/integration/*` |
 
-Frontend half of the M3 vertical slice. Structure (section 14): components hooks services mocks store messages tests index.ts.
+The route files in `src/app/projects/[id]/…` are thin: everything else lives in this folder, and other
+code imports only from `index.ts`. Every page has loading, error (with **Try again**), empty and ready
+states, and all text comes from `messages/` (Arabic and English).
 
-## Responsibilities
+Flow between pages: data → quality → cleaning → integration → **Continue** opens the next project
+stage, `feasibility`, through Member 1's `stageRoute` (`lib/routes.ts`). The **Project** breadcrumb
+opens the `problem` stage.
 
-- components/<page>/ — one sub-folder per page.
-- hooks/ — data hooks used by pages.
-- services/ — mock and API implementations behind one interface.
-- mocks/ — fixtures (documented, created by owner).
-- store/ — Zustand UI state.
-- messages/ — en/ar strings.
-- tests/ — Vitest tests.
-- index.ts — the only public import surface.
+## Mock or API
 
-## Implementation Steps
+`services/data.service.ts` returns `data.mock.ts` or `data.api.ts` from Member 1's switch:
 
-1. Start in mock mode on Day 1; flip to API by config when your backend endpoints return real results (Day 3 goal).
-2. Keep pages in src/app thin.
+| Env | Effect |
+|---|---|
+| `NEXT_PUBLIC_DATA_SOURCE_DATA=api` | this module calls the API (`apiFetch` / `apiUpload` from `lib/api.ts`) |
+| `NEXT_PUBLIC_API_BASE_URL` | API base URL |
+| neither | mock mode: the Demo A fixtures, `origin: "simulated"` |
 
-## Required Technologies
+Cleaning, quality and export calls send `?projectId=`: cleaning sessions are per project and the
+Profiling events go to that project's drawer.
 
-- Next.js
-- Tailwind
-- next-intl
-- Zustand
-- Vitest
+The mocks in `mocks/` are copies of the backend fixtures, which are built from the real services
+(`build_fixtures.py`), so mock and API show the same numbers. The mock keeps cleaning and matching
+decisions in memory like the API (`resetMockCleaning`, `resetMockIntegration` in tests).
 
-## Expected Interfaces
+## Run the tests
 
-- index.ts
+From `apps/web`: `pnpm test` (Vitest), `pnpm typecheck`, `pnpm lint`. CI runs all three plus the build.
 
-## Dependencies
+| Test file | Covers |
+|---|---|
+| `tests/sources.test.tsx` | upload checks (type, size), when analysis can start, upload events, OCR badge |
+| `tests/quality.test.ts` | score, severity filter, EDA bars, benchmark table |
+| `tests/cleaning.test.ts` | decisions, bulk approve, undo, script and cleaned view use approved fixes only, quality before → after |
+| `tests/integration.test.ts` | uncertain matches block Continue, skip kept on reload and undone, column mapping, unmatched list |
+| `tests/integration-race.test.ts` | a slow answer for an earlier pair never replaces the current one |
+| `tests/data-services.test.ts`, `tests/data-api.test.ts` | mock and API services, the shared API client |
+| `tests/messages.test.ts` | Arabic pass: same keys in ar and en, no empty text, same placeholders |
 
-- [WBS 3.1.2 depends on] 1.1.2
-- [WBS 5.3.3 depends on] 5.5.1
+## Folder map
 
-## Independent Development Strategy
+- `components/<page>/` one folder per page; `*-utils.ts` hold the pure logic (unit-tested).
+- `components/shell/DataPageShell.tsx` Member 1's `ModuleShell` with the data breadcrumbs.
+- `hooks/` `useDatasets`, `useQuality`, `useCleaning`, `useIntegration` (each has `reload` / `retry`).
+- `services/` mock, API and the interface; `messages/` the `data` namespace in ar and en.
+- `index.ts` the public surface of the feature.
 
-The rules library and profiling are pure Python and testable from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder), core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead of the approved ProblemStatement from Discovery. The frontend reads features/data-intelligence/mocks until the API is live (per-module data-source switch in lib/api.ts).
+## Privacy
 
-## Edge Cases
-
-- Never import from another feature's internals.
-
-## Acceptance Criteria
-
-- [WBS 3.1.2] Routes reachable; OpenAPI shows data endpoints.
-- [WBS 5.3.3] README complete.
-
-## Testing Instructions
-
-- [WBS 3.1.2] Smoke tests.
-- [WBS 5.3.3] Regression checklist.
-
-## Integration Notes
-
-Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-
-## Ownership Boundary
-
-Owned exclusively by Member 3 (feature/data-intelligence). It must not import internals of modules/discovery or modules/wmw; other modules consume data results only through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes (contracts, core, components, dependencies) go to M1 as integration requests.
+Personal-data columns are badged on upload, never offered as join keys, and never reach the browser in
+the cleaning view (`•••`) or the merged preview (`[MASKED]`).

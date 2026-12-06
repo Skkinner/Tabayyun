@@ -1,6 +1,6 @@
 # platform mock fixtures (frontend)
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+> Implementation brief derived from `talia-full-stack-plan-wbs.html` (kept for reference).
 
 **File:** `apps/web/src/features/platform/mocks/README.md`  
 **Module:** Platform & Core (shared)  
@@ -9,7 +9,13 @@
 **WBS Task ID:** 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)  
 **Priority:** P0  
 **Scheduled Date:** Sat 5 Dec 2026 (Day 5)  
-**Status:** Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)  
+**Status:** Implemented — WBS 1.3.4 (Sat 5 Dec)  
+
+## What is here
+
+- `dashboard.seed.json` — ModuleSummary for discovery, data and wmw; pending HumanApprovalRequests; 12 AgentEvents across the agents; the simulated hours-saved estimate.
+- The 6 seeded projects (Demo A, Demo C and 4 more across statuses) live in `src/lib/fixtures/projects.seed.json`, because `lib/project-repository.ts` seeds the in-memory adapter that M2/M3 also use and lib may not import a feature folder.
+- Everything served from these seeds carries origin `"simulated"` (Simulated badge).
 
 ## Purpose
 

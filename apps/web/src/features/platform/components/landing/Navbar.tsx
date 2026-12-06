@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/landing/Navbar.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.7 Landing page (P0, 2 h)
  * Priority: P0
  * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.7 (Sun 6 Dec)
  *
  * Purpose: Navbar — Landing navbar with logo, AR/EN switch and "Enter workspace" button (no login
  *   link). Used on / (Landing page).
@@ -75,3 +74,54 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
+import { ThemeSwitch } from "@/components/layout/ThemeSwitch";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { landingSectionIds, landingSectionOrder } from "./sections";
+
+export interface NavbarProps {
+  className?: string;
+}
+
+/** Landing navbar: logo, section links, theme and AR/EN switch, Enter workspace. No login link by design. */
+export function Navbar({ className }: NavbarProps) {
+  const t = useTranslations("platform");
+
+  return (
+    <header className={cn("sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur", className)}>
+      <a
+        href="#content"
+        className="sr-only rounded-sm bg-surface px-4 py-2 text-sm font-medium text-text focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60]"
+      >
+        {t("shell.skipToContent")}
+      </a>
+      <div className="mx-auto flex h-16 max-w-content items-center gap-6 px-4 tablet:px-6">
+        <Link href="/" className="rounded-sm font-display text-xl font-extrabold text-primary [&:lang(ar)]:font-arabic">
+          {t("app.name")}
+        </Link>
+        <nav aria-label={t("landing.nav.label")} className="hidden laptop:block">
+          <ul className="flex items-center gap-6 text-sm font-medium">
+            {landingSectionOrder.map((key) => (
+              <li key={key}>
+                <a href={`#${landingSectionIds[key]}`} className="rounded-sm text-muted hover:text-text">
+                  {t(`landing.nav.${key}`)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="ms-auto flex items-center gap-2">
+          <ThemeSwitch className="hidden tablet:inline-flex" />
+          <LanguageSwitch />
+          <Button asChild size="sm">
+            <Link href="/dashboard">{t("landing.enterWorkspace")}</Link>
+          </Button>
+        </div>
+      </div>
+    </header>
+  );
+}

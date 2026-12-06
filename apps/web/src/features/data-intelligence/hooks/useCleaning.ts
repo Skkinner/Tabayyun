@@ -1,63 +1,47 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/data-intelligence/hooks/useCleaning.ts
- * Module: Data Intelligence
- * Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
- * Branch: feature/data-intelligence
- * WBS Task ID: 3.4.2 Cleaning studio UI (P0, 3.5 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: useCleaning — React hook: Load operations, send decisions (approve/reject/undo/bulk),
- *   export cleaned CSV.
- *
- * Responsibilities:
- *   - Load operations, send decisions (approve/reject/undo/bulk), export cleaned CSV.
- *   - Returns { data, status, error, actions } so components stay presentational.
- *   - Delegates I/O to the feature service (mock or API chosen by configuration).
- *
- * Implementation Steps:
- *   1. Define the return type using contract types.
- *   2. Call the feature service; map ApiError to the error field.
- *   3. Expose loading/empty/error status for the page states.
- *   4. Unit-test with the mock service.
- *
- * Required Technologies:
- *   - React hooks
- *   - Zustand (when shared state is needed)
- *
- * Expected Interfaces:
- *   - export function useCleaning(…): { data; status; error; …actions }
- *
- * Dependencies:
- *   - [WBS 3.4.2 depends on] 3.4.1
- *   - features/data-intelligence/services
- *
- * Independent Development Strategy: The rules library and profiling are pure Python and testable
- *   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
- *   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
- *   of the approved ProblemStatement from Discovery. The frontend reads
- *   features/data-intelligence/mocks until the API is live (per-module data-source switch in
- *   lib/api.ts).
- *
- * Edge Cases:
- *   - Component unmounts during a request → ignore the late result.
- *   - Retry after an LLM failure must not duplicate a message or decision.
- *
- * Acceptance Criteria:
- *   - [WBS 3.4.2] Rejected ops absent from cleaned view and script.
- *
- * Testing Instructions:
- *   - [WBS 3.4.2] Component tests.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
- *   import internals of modules/discovery or modules/wmw; other modules consume data results only
- *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
- *   (contracts, core, components, dependencies) go to M1 as integration requests.
- */
+"use client";
+// useCleaning — loads the cleaning result of a dataset and sends decisions (WBS 3.4.2 · Member 3).
+import { useCallback, useEffect, useState } from "react";
+
+import type { CleaningResult } from "@/contracts/data";
+
+import { type CleaningDecisionInput, getDataService } from "../services/data.service";
+
+export type CleaningState =
+  | { status: "loading" }
+  | { status: "error"; code: string }
+  | { status: "ready"; result: CleaningResult; saving: boolean; saveError?: string };
+
+export function useCleaning(datasetId: string, projectId?: string) {
+  const [state, setState] = useState<CleaningState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+
+  useEffect(() => {
+    let alive = true;
+    setState({ status: "loading" });
+    getDataService()
+      .getCleaning(datasetId, projectId)
+      .then((res) => {
+        if (!alive) return;
+        setState(res.ok ? { status: "ready", result: res.data, saving: false } : { status: "error", code: res.error.code });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [datasetId, projectId, attempt]);
+
+  const decide = useCallback(
+    async (decisions: CleaningDecisionInput[]) => {
+      if (decisions.length === 0) return;
+      setState((s) => (s.status === "ready" ? { ...s, saving: true, saveError: undefined } : s));
+      const res = await getDataService().decide(datasetId, decisions, projectId);
+      setState((s) => {
+        if (s.status !== "ready") return s;
+        return res.ok ? { status: "ready", result: res.data, saving: false } : { ...s, saving: false, saveError: res.error.code };
+      });
+    },
+    [datasetId, projectId],
+  );
+
+  return { state, decide, reload };
+}

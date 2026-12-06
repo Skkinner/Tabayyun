@@ -1,77 +1,38 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/data-intelligence/components/cleaning/ScriptViewer.tsx
- * Module: Data Intelligence
- * Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
- * Branch: feature/data-intelligence
- * WBS Task ID: 3.4.2 Cleaning studio UI (P0, 3.5 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: ScriptViewer — Generated pandas script (read-only, LTR, monospace) that reflects only
- *   approved operations. Used on /projects/[id]/cleaning (Data cleaning studio).
- *
- * Responsibilities:
- *   - Generated pandas script (read-only, LTR, monospace) that reflects only approved operations.
- *   - Page context (P09): Approve or reject each cleaning step and see exactly what changed.
- *
- * Implementation Steps:
- *   1. Define ScriptViewerProps using types from contracts/data.ts; do not redefine contract
- *      types locally.
- *   2. Render: Generated pandas script (read-only, LTR, monospace) that reflects only approved
- *      operations.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "data" next-intl namespace
- *      (features/data-intelligence/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/data-intelligence/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function ScriptViewer(props: ScriptViewerProps)
- *
- * Dependencies:
- *   - [WBS 3.4.2 depends on] 3.4.1
- *   - features/data-intelligence/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: The rules library and profiling are pure Python and testable
- *   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
- *   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
- *   of the approved ProblemStatement from Discovery. The frontend reads
- *   features/data-intelligence/mocks until the API is live (per-module data-source switch in
- *   lib/api.ts).
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 3.4.2] Rejected ops absent from cleaned view and script.
- *   - [Page spec P09] Original unchanged; bulk only deterministic; diff highlights; script
- *     reflects approvals; download works.
- *
- * Testing Instructions:
- *   - [WBS 3.4.2] Component tests.
- *   - Component test for ScriptViewer: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
- *   import internals of modules/discovery or modules/wmw; other modules consume data results only
- *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
- *   (contracts, core, components, dependencies) go to M1 as integration requests.
- */
+"use client";
+// ScriptViewer — the generated pandas script, with copy and download (WBS 3.4.2 · Member 3).
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+import { downloadText } from "./cleaning-utils";
+
+export function ScriptViewer({ script, datasetId }: { script: string; datasetId: string }) {
+  const t = useTranslations("data.cleaning");
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(script);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <section className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">{t("script")}</h2>
+        <div className="flex gap-2 text-sm">
+          <button type="button" onClick={copy} className="rounded-md border px-3 py-1">
+            {copied ? t("copied") : t("copy")}
+          </button>
+          <button type="button" onClick={() => downloadText(script, `${datasetId}_cleaning.py`)} className="rounded-md border px-3 py-1">
+            {t("downloadScript")}
+          </button>
+        </div>
+      </div>
+      <pre dir="ltr" className="max-h-96 overflow-auto rounded-lg bg-muted p-3 text-xs leading-relaxed">
+        <code>{script}</code>
+      </pre>
+      <p className="text-xs text-muted-foreground">{t("scriptNote")}</p>
+    </section>
+  );
+}

@@ -1,54 +1,42 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/tests/test_rules_fiscal_periods.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.2.1 Saudi data rules library (Python) (P0, 7 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Wed 2 Dec 2026 (Days 1–2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Data test placeholder: "Q3 1445" → correct Gregorian start/end.
-#
-# Responsibilities:
-#   - "Q3 1445" → correct Gregorian start/end.
-#
-# Implementation Steps:
-#   1. Write pytest tests (Arabic cases included).
-#   2. Run in CI.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - None beyond the shared contracts.
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Heavy OCR tests marked slow / worker-only.
-#
-# Acceptance Criteria:
-#   - [WBS 3.2.1] ≥ 40 unit tests; each rule returns changes with row, column, before, after, rule
-#     id; never mutates input.
-#
-# Testing Instructions:
-#   - [WBS 3.2.1] pytest (≥ 40 cases incl. Arabic).
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""WBS 3.2.1 · Hijri periods: "Q3 1445" → correct Gregorian start/end (Umm al-Qura)."""
+from datetime import date
+
+import pandas as pd
+import pytest
+
+from app.modules.data.rules.fiscal_periods import parse_hijri_period, period_bounds
+
+Q3_1445 = (date(2024, 1, 13), date(2024, 4, 9))   # 1 Rajab 1445 – 30 Ramadan 1445
+
+
+@pytest.mark.parametrize("label", ["Q3 1445", "q3-1445", "1445 Q3", "الربع الثالث 1445", "الربع ٣ ١٤٤٥", "Q3 1445هـ"])
+def test_quarter_labels(label):
+    assert parse_hijri_period(label) == Q3_1445
+
+
+def test_fourth_quarter_ends_the_day_before_muharram():
+    assert parse_hijri_period("Q4 1445") == (date(2024, 4, 10), date(2024, 7, 6))
+
+
+@pytest.mark.parametrize("label", ["رمضان 1445", "Ramadan 1445", "شهر رمضان ١٤٤٥"])
+def test_month_labels(label):
+    assert parse_hijri_period(label) == (date(2024, 3, 11), date(2024, 4, 9))
+
+
+def test_dhul_hijjah_starts_on_7_june_2024():
+    assert parse_hijri_period("ذو الحجة 1445")[0] == date(2024, 6, 7)
+
+
+def test_whole_year():
+    assert parse_hijri_period("1445هـ") == (date(2023, 7, 19), date(2024, 7, 6))
+
+
+@pytest.mark.parametrize("label", ["Q5 1445", "next quarter", "Q3 2024"])
+def test_not_a_period(label):
+    with pytest.raises(ValueError):
+        parse_hijri_period(label)
+
+
+def test_period_bounds_column():
+    out = period_bounds(pd.Series(["Q3 1445", "abc"]))
+    assert out.loc[0, "start"] == pd.Timestamp("2024-01-13") and pd.isna(out.loc[1, "start"])

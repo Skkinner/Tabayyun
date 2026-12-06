@@ -9,7 +9,7 @@
  * WBS Task ID: 1.3.6 Settings page (P0, 0.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Day-1 stub rendering in ModuleShell; real page is 1.3.6
+ * Status: Implemented — WBS 1.3.6 (Sat 5 Dec)
  *
  * Purpose: Language, theme and local data controls. This is the Next.js App Router page for
  *   /settings ("Settings").
@@ -105,14 +105,55 @@
  *   modules plug in through their own routers, features and public APIs.
  */
 
+"use client";
+
+import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useId } from "react";
+import { ArrowRight } from "lucide-react";
 import { ModuleShell } from "@/components/layout/ModuleShell";
+import { Button } from "@/components/ui/button";
+import { LanguageSelect, ResetLocalData, ThemeSelect } from "@/features/platform";
+
+function Section({ id, title, description, children }: { id: string; title: string; description: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-4 border-b border-border py-6 first:pt-0 last:border-b-0 tablet:flex-row tablet:items-start tablet:justify-between">
+      <div className="flex max-w-md flex-col gap-1">
+        <h2 id={id} className="text-base font-semibold">
+          {title}
+        </h2>
+        <p className="text-sm text-muted">{description}</p>
+      </div>
+      <div className="shrink-0">{children}</div>
+    </section>
+  );
+}
 
 export default function SettingsPage() {
   const t = useTranslations("platform");
+  const id = useId();
+
   return (
-    <ModuleShell title={t("nav.settings")}>
-      <p className="text-muted">{t("placeholder.comingSoon")}</p>
+    <ModuleShell title={t("nav.settings")} description={t("settings.description")}>
+      <div className="rounded-md border border-border bg-surface px-4 py-6 tablet:px-6">
+        <Section id={`${id}-lang`} title={t("settings.language.title")} description={t("settings.language.description")}>
+          <LanguageSelect labelledBy={`${id}-lang`} />
+        </Section>
+        <Section id={`${id}-theme`} title={t("settings.theme.title")} description={t("settings.theme.description")}>
+          <ThemeSelect labelledBy={`${id}-theme`} />
+        </Section>
+        <Section id={`${id}-local`} title={t("settings.localData.title")} description={t("settings.localData.description")}>
+          <ResetLocalData />
+        </Section>
+        <Section id={`${id}-projects`} title={t("settings.projectData.title")} description={t("settings.projectData.description")}>
+          <Button asChild variant="link" className="px-0">
+            <Link href="/projects">
+              {t("settings.projectData.link")}
+              <ArrowRight aria-hidden className="rtl:-scale-x-100" />
+            </Link>
+          </Button>
+        </Section>
+      </div>
     </ModuleShell>
   );
 }

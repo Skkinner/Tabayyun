@@ -1,72 +1,287 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/services/matching.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.5.1 Matching service: RapidFuzz + Splink (P0, 3 h)
-# Priority: P0
-# Scheduled Date: Sat 5 Dec 2026 (Day 5)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Matching Agent: RapidFuzz + Splink matching and integration → IntegrationResult.
-#
-# Responsibilities:
-#   - Normalize names with the rules library (CAMeL).
-#   - RapidFuzz token-set ratio + code match for small reference lists.
-#   - Splink probabilistic record linkage for larger tables.
-#   - Confidence bands: ≥ 0.9 auto, 0.7–0.9 review (approval request), < 0.7 unmatched.
-#   - Merged preview and counts; skip support.
-#   - Output (idea file): one joined dataset with a match-confidence column (plus match method),
-#     exported with the cleaned data.
-#
-# Implementation Steps:
-#   1. Implement normalization keys.
-#   2. RapidFuzz path.
-#   3. Splink path (worker if heavy).
-#   4. Bands and approval requests.
-#   5. pytest with labeled pairs; Splink and RapidFuzz agree on Demo A.
-#
-# Required Technologies:
-#   - RapidFuzz
-#   - Splink
-#   - CAMeL Tools
-#
-# Expected Interfaces:
-#   - integrate(project_id, left_id, right_id, keys) -> IntegrationResult
-#
-# Dependencies:
-#   - [WBS 3.5.1 depends on] 3.2.1
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - No candidate at all → unmatched.
-#   - Two candidates with equal score → review.
-#
-# AI / ML Design Notes:
-#   - Agent / model purpose: Deterministic Python — no LLM is used in profiling, cleaning or
-#     matching (section 13.3), which keeps results testable.
-#   - Evaluation metrics: Match F1 in the benchmark.
-#   - Human approval: 0.7–0.9 matches require a human decision.
-#
-# Acceptance Criteria:
-#   - [WBS 3.5.1] Demo A hospital names match the directory; uncertain matches create approval
-#     requests.
-#
-# Testing Instructions:
-#   - [WBS 3.5.1] pytest with labeled pairs.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""Matching service (WBS 3.5.1 · Member 3).
+
+Links the values of one column of a dataset (left) to the records of a reference table (right) and
+returns an IntegrationResult: one DatasetMatch per distinct left value, plus a merged preview.
+
+Two engines, chosen by the size of the reference table:
+  reference list (≤ SPLINK_MIN_ROWS rows, e.g. 46 hospitals)
+      names normalized with the rules library (normalize_arabic), then
+      exact name / id / alias  →  short code + city ("KAH - Makkah")  →  RapidFuzz token ratio.
+      This is rules/hospitals.match_hospital, so cleaning and integration agree.
+  record linkage (larger tables)
+      Splink probabilistic linkage when Splink is installed (`uv sync --extra ml`); without it, the
+      same fuzzy scoring on blocked candidates (first letter of the normalized name), so it still
+      runs on a laptop. Which one ran is in `engine`.
+
+Confidence bands (plan §3.5.1):  ≥ 0.90 auto · 0.70–0.90 needs_review · < 0.70 unmatched.
+Every needs_review match opens an approval request (stubs.create_request until core approvals).
+Decisions (accepted / rejected) are kept per project; the merged preview uses auto + accepted only.
+Inputs are never modified.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import pandas as pd
+
+from .. import stubs
+from ..rules import fuzzy, hospitals, pii
+from ..rules.arabic_normalization import normalize_arabic
+from ..rules.types import is_blank
+from ..schemas import DatasetMatch, IntegrationResult, JoinKey
+from . import cleaning
+
+AUTO = 0.90
+REVIEW = 0.70
+SPLINK_MIN_ROWS = 1000
+PREVIEW_ROWS = 10
+DECISIONS = ("accepted", "rejected")
+APPROVAL_HANDLER = "data.matching"   # approvals_bridge.on_match_decided
+
+# Reference tables known to the module (the client's hospital directory for Demo A).
+REFERENCE_FILES: dict[str, Path] = {"ds_hospitals": hospitals.DEFAULT_DIRECTORY}
+REFERENCE_KEY = {"ds_hospitals": ("hospital", "hospital_id", "name_en")}  # left column, right id, right name
+
+
+def band(confidence: float) -> str:
+    """auto | needs_review | unmatched for a 0–1 confidence."""
+    if confidence >= AUTO:
+        return "auto"
+    if confidence >= REVIEW:
+        return "needs_review"
+    return "unmatched"
+
+
+@dataclass
+class Link:
+    left_value: str
+    right_key: str | None
+    confidence: float          # 0–1
+    method: str                # exact | code | fuzzy
+    rows: int = 0              # left rows with this value
+
+
+# ------------------------------------------------------------------ engines
+
+def link_reference(values: list[str], right: pd.DataFrame) -> list[Link]:
+    """Small reference list (hospital directory): the rules library's hospital matcher."""
+    index = hospitals._Index(right)
+    links = []
+    for v in values:
+        m = hospitals.match_hospital(v, _index=index)
+        method = m.method if m.method != "none" else "fuzzy"
+        links.append(Link(v, m.hospital_id, round(m.score / 100, 2), method))
+    return links
+
+
+def _splink_available() -> bool:
+    try:
+        import splink  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+def link_records(values: list[str], right: pd.DataFrame, id_col: str, name_col: str) -> tuple[list[Link], str]:
+    """Large table: Splink when installed, else blocked fuzzy scoring. Returns (links, engine)."""
+    if _splink_available():  # pragma: no cover - needs the ml extra
+        return _link_splink(values, right, id_col, name_col), "splink"
+    blocks: dict[str, dict[str, str]] = {}
+    exact: dict[str, str] = {}
+    for _, r in right.iterrows():
+        key = normalize_arabic(str(r[name_col]))
+        if key:
+            exact.setdefault(key, str(r[id_col]))
+            blocks.setdefault(key[0], {})[str(r[id_col])] = key
+    links = []
+    for v in values:
+        key = normalize_arabic(v)
+        if key in exact:
+            links.append(Link(v, exact[key], 1.0, "exact"))
+            continue
+        best, score = fuzzy.best_match(key, blocks.get(key[:1], {})) if key else (None, 0.0)
+        links.append(Link(v, best if score >= REVIEW * 100 else None, round(score / 100, 2), "fuzzy"))
+    return links, "blocked-fuzzy"
+
+
+def _link_splink(  # pragma: no cover - needs the ml extra
+    values: list[str], right: pd.DataFrame, id_col: str, name_col: str
+) -> list[Link]:
+    """Splink 4 (DuckDB): one comparison on the normalized name, Jaro-Winkler levels, EM-trained."""
+    import splink.comparison_library as cl
+    from splink import DuckDBAPI, Linker, SettingsCreator, block_on
+
+    left = pd.DataFrame({"unique_id": range(len(values)), "name": [normalize_arabic(v) for v in values]})
+    rgt = pd.DataFrame({"unique_id": right[id_col].astype(str), "name": right[name_col].map(normalize_arabic)})
+    settings = SettingsCreator(
+        link_type="link_only",
+        comparisons=[cl.JaroWinklerAtThresholds("name")],
+        blocking_rules_to_generate_predictions=[block_on("substr(name, 1, 1)")],
+    )
+    linker = Linker([left, rgt], settings, db_api=DuckDBAPI())
+    linker.training.estimate_u_using_random_sampling(max_pairs=1e5)
+    pred = linker.inference.predict(threshold_match_probability=REVIEW).as_pandas_dataframe()
+    best = pred.sort_values("match_probability", ascending=False).drop_duplicates("unique_id_l")
+    by_left = {int(r.unique_id_l): (str(r.unique_id_r), float(r.match_probability)) for r in best.itertuples()}
+    return [Link(v, *by_left.get(i, (None, 0.0)), "fuzzy") for i, v in enumerate(values)]
+
+
+# ------------------------------------------------------------------ session
+
+@dataclass
+class Session:
+    project_id: str
+    left_dataset_id: str
+    right_dataset_id: str
+    left: pd.DataFrame
+    right: pd.DataFrame
+    left_column: str
+    right_id: str
+    right_name: str
+    engine: str
+    matches: list[DatasetMatch] = field(default_factory=list)
+    requests: dict[str, str] = field(default_factory=dict)   # match id → approval request id
+    skipped: bool = False                  # the user chose Skip; kept on rebuilds, undone by set_skipped
+    cleaning_key: tuple[str, ...] = ()     # approved cleaning operations the left side was built from
+
+
+_SESSIONS: dict[tuple[str, str, str], Session] = {}
+
+
+def integrate_frames(project_id: str, left: pd.DataFrame, right: pd.DataFrame, left_column: str,
+                     right_id: str, right_name: str, left_dataset_id: str = "left",
+                     right_dataset_id: str = "right") -> Session:
+    """Match every distinct value of `left[left_column]` to `right`. Inputs are not modified."""
+    counts = left[left_column][~left[left_column].map(is_blank)].astype(str).value_counts(sort=False)
+    values = list(counts.index)
+    if len(right) > SPLINK_MIN_ROWS:
+        links, engine = link_records(values, right, right_id, right_name)
+    else:
+        links, engine = link_reference(values, right), "reference"
+    names = dict(zip(right[right_id].astype(str), right[right_name].astype(str)))
+    session = Session(project_id, left_dataset_id, right_dataset_id, left.copy(), right.copy(),
+                      left_column, right_id, right_name, engine)
+    for i, link in enumerate(sorted(links, key=lambda x: (-x.confidence, x.left_value)), start=1):
+        status = band(link.confidence) if link.right_key else "unmatched"
+        m = DatasetMatch(id=f"m_{i:02d}", left_value=link.left_value,
+                         right_value=names.get(link.right_key) if link.right_key else None,
+                         right_key=link.right_key if status != "unmatched" else None,
+                         confidence=link.confidence, method=link.method, status=status)
+        session.matches.append(m)
+        if status == "needs_review":
+            question = f"Is '{m.left_value}' the same as '{m.right_value}' ({m.right_key})?"
+            req = stubs.create_request(project_id, question, list(DECISIONS), agent="matching",
+                                       on_decide=APPROVAL_HANDLER, match_id=m.id, confidence=m.confidence,
+                                       left_dataset_id=left_dataset_id, right_dataset_id=right_dataset_id)
+            session.requests[m.id] = req.id
+    stubs.emit(project_id, "matching", "integration ready", engine=engine, values=len(values),
+               auto=sum(m.status == "auto" for m in session.matches),
+               review=sum(m.status == "needs_review" for m in session.matches))
+    return session
+
+
+def decide(session: Session, decisions: list[tuple[str, str]]) -> Session:
+    """accepted / rejected for needs_review matches. ValueError (nothing changed) on a bad id or value."""
+    by_id = {m.id: m for m in session.matches}
+    for mid, decision in decisions:
+        if mid not in by_id:
+            raise ValueError(f"unknown match {mid!r}")
+        if decision not in DECISIONS:
+            raise ValueError(f"decision must be one of {DECISIONS}")
+        if by_id[mid].status not in ("needs_review", "accepted", "rejected"):
+            raise ValueError(f"match {mid!r} is {by_id[mid].status}, nothing to decide")
+    for mid, decision in decisions:
+        by_id[mid].status = decision
+        if mid in session.requests:
+            stubs.decide(session.requests[mid], decision)
+    stubs.emit(session.project_id, "matching", "match decisions saved", count=len(decisions))
+    return session
+
+
+MASK = "[MASKED]"
+
+
+def merged_frame(session: Session) -> pd.DataFrame:
+    """Left rows with the right record's columns added, for auto and accepted matches only.
+
+    Personal-data columns are masked: the merged table can be shown and handed to Member 2.
+    """
+    keep = {m.left_value: m.right_key for m in session.matches if m.status in ("auto", "accepted")}
+    left = session.left.copy()
+    for col in pii.pii_columns(left):
+        left[col] = left[col].map(lambda v: v if is_blank(v) else MASK)
+    left["_key"] = left[session.left_column].map(lambda v: keep.get(str(v)))
+    right = session.right.add_prefix("ref_").rename(columns={f"ref_{session.right_id}": "_key"})
+    return left.merge(right, on="_key", how="left").rename(columns={"_key": session.right_id})
+
+
+def set_skipped(session: Session, skipped: bool) -> Session:
+    """Skip, or undo a skip (3.5.2). Matches and decisions are kept, so undoing shows them again."""
+    if session.skipped != skipped:
+        session.skipped = skipped
+        action = "integration skipped" if skipped else "integration resumed"
+        stubs.emit(session.project_id, "matching", action)
+    return session
+
+
+def to_result(session: Session, skipped: bool | None = None) -> IntegrationResult:
+    skipped = session.skipped if skipped is None else skipped
+    used = {m.left_value for m in session.matches if m.status in ("auto", "accepted")}
+    matched_rows = session.left[session.left_column].astype(str).isin(used)
+    preview = merged_frame(session)[matched_rows.values].head(PREVIEW_ROWS)
+    preview = preview.astype(object).where(preview.notna(), None)
+    return IntegrationResult(
+        left_dataset_id=session.left_dataset_id, right_dataset_id=session.right_dataset_id,
+        join_keys=[JoinKey(left=session.left_column, right=session.right_name)],
+        matches=[] if skipped else session.matches,
+        matched_count=0 if skipped else sum(m.status in ("auto", "accepted") for m in session.matches),
+        unmatched_count=0 if skipped else sum(m.status in ("unmatched", "rejected") for m in session.matches),
+        skipped=skipped, merged_preview=[] if skipped else preview.to_dict(orient="records"),
+        origin="computed")
+
+
+def check_columns(left: pd.DataFrame, right: pd.DataFrame, left_column: str, right_column: str) -> None:
+    """Column mapping (3.5.2): both columns must exist, and personal data is never a join key."""
+    if left_column not in left.columns:
+        raise ValueError(f"unknown left column {left_column!r}")
+    if right_column not in right.columns:
+        raise ValueError(f"unknown reference column {right_column!r}")
+    if left_column in pii.pii_columns(left[[left_column]]):
+        raise ValueError(f"{left_column!r} holds personal data and cannot be a join key")
+
+
+def session_for(project_id: str, left_dataset_id: str, right_dataset_id: str,
+                left_column: str | None = None, right_column: str | None = None) -> Session:
+    """Session for two datasets with files; built on first use. KeyError when one is unknown.
+
+    The left side is the project's CLEANED table (approved operations only), so the merged data
+    handed on carries the cleaning.
+    left_column / right_column (column mapping): None keeps the current pair, or the suggested one
+    for a new session. A different pair, or a change in the approved cleaning, runs the matching
+    again and drops the earlier decisions (a Skip is kept).
+    ValueError on a column that does not exist or holds personal data.
+    """
+    key = (project_id, left_dataset_id, right_dataset_id)
+    current = _SESSIONS.get(key)
+    column, rid, rname = REFERENCE_KEY[right_dataset_id]
+    want_left = left_column or (current.left_column if current else column)
+    want_right = right_column or (current.right_name if current else rname)
+    clean = cleaning.session_for(left_dataset_id, project_id)
+    cleaning_key = tuple(s.id for s in clean.steps if s.decision == "approved")
+    if (current and (current.left_column, current.right_name) == (want_left, want_right)
+            and current.cleaning_key == cleaning_key):
+        return current
+    left = cleaning.cleaned_frame(clean)
+    right = current.right if current else hospitals.load_directory(REFERENCE_FILES[right_dataset_id])
+    check_columns(left, right, want_left, want_right)
+    session = integrate_frames(project_id, left, right, want_left, rid, want_right,
+                               left_dataset_id, right_dataset_id)
+    session.cleaning_key = cleaning_key
+    session.skipped = current.skipped if current is not None else False
+    _SESSIONS[key] = session
+    return _SESSIONS[key]
+
+
+def reset() -> None:
+    _SESSIONS.clear()

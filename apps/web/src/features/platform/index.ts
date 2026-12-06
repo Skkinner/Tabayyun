@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/index.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec)
  *
  * Purpose: Public frontend API of the platform feature. Pages and other features import ONLY from
  *   this file (section 25: module public APIs are read-only imports for others).
@@ -57,3 +56,50 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+// Dashboard (P02)
+export { DashboardMetrics, type MetricValue } from "./components/dashboard/DashboardMetrics";
+export { PendingReviews } from "./components/dashboard/PendingReviews";
+export { ProjectList } from "./components/dashboard/ProjectList";
+export { RecentActivity } from "./components/dashboard/RecentActivity";
+export { WorkflowsTile } from "./components/dashboard/WorkflowsTile";
+
+// Landing (P01)
+export { Explanation } from "./components/landing/Explanation";
+export { FeatureBlocks } from "./components/landing/FeatureBlocks";
+export { Footer } from "./components/landing/Footer";
+export { Hero } from "./components/landing/Hero";
+export { HowItWorks, howItWorksSteps } from "./components/landing/HowItWorks";
+export { LandingCta } from "./components/landing/LandingCta";
+export { Navbar } from "./components/landing/Navbar";
+export { ProductPreview, previewTabs, type PreviewScreenshot, type PreviewTab } from "./components/landing/ProductPreview";
+export { SaudiDataSection, saudiRules } from "./components/landing/SaudiDataSection";
+export { landingSectionIds } from "./components/landing/sections";
+
+// Projects (P03)
+export { ProjectCard } from "./components/projects/ProjectCard";
+export { ProjectsTable } from "./components/projects/ProjectsTable";
+export {
+  ProjectsToolbar,
+  type ProjectFilters,
+  type ProjectsView,
+  defaultProjectFilters,
+  filterProjects,
+  hasActiveFilters,
+} from "./components/projects/ProjectsToolbar";
+export { RowActions, type ProjectActionHandlers, type ProjectActionKind } from "./components/projects/RowActions";
+
+// Hooks
+export { useModuleSummaries } from "./hooks/useModuleSummaries";
+export { usePendingApprovals } from "./hooks/usePendingApprovals";
+export { useProjects } from "./hooks/useProjects";
+export { useRecentActivity } from "./hooks/useRecentActivity";
+
+// Navigation
+export { approvalRoute, continueRoute, isActiveProject, stageProgress, stageRoute } from "./navigation";
+
+// Settings (PS)
+export { LanguageSelect } from "./components/settings/LanguageSelect";
+export { ResetLocalData, resetLocalData } from "./components/settings/ResetLocalData";
+export { ThemeSelect } from "./components/settings/ThemeSelect";
+export { usePreferencesStore } from "./store/preferences.store";

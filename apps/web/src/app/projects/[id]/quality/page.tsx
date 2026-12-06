@@ -1,124 +1,109 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/app/projects/[id]/quality/page.tsx
- * Module: Data Intelligence
- * Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
- * Branch: feature/data-intelligence
- * WBS Task ID: 3.1.2 Routes, router and schemas skeleton (P0, 1 h); 3.3.2 Quality UI (P0, 3.5 h);
- *   5.3.1 Data states, Arabic pass and tests (P0, 1 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec – Sun 6 Dec 2026 (Days 1–6) · includes Friday 4 Dec half day (~4 h at
- *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: Show how fit the data is and what is wrong, with Saudi-specific detail. This is the
- *   Next.js App Router page for /projects/[id]/quality ("Data quality assessment").
- *
- * Responsibilities:
- *   - Route: /projects/[id]/quality (page id P08). Responsible member: M3.
- *   - Entry points: Start analysis. Exit / navigation: Go to cleaning.
- *   - UI sections (wireframe, top to bottom): Header · stepper | Score 71 (prototype) | Rows |
- *     Missing | Duplicates | Invalid | Quality dimensions | Missing by column | Distribution |
- *     Issues: type · column · severity · rows · example · fix.
- *   - Required components: QualityScore, KpiRow, DimensionBars, MissingChart, DistributionChart,
- *     StatsTable, IssueTable, SeverityFilter.
- *   - User interactions: Filter issues, open issue, jump to fix.
- *   - Data requirements — inputs: Dataset ids; outputs: QualityReport; mock data: Quality report
- *     with 8 Saudi issues.
- *   - API endpoints: GET /api/datasets/{id}/quality → QualityReport · GET /api/bench/results →
- *     benchmark JSON (results table on this page, 3.6.1)
- *   - States: loading → Skeleton (aria-busy) and, for long AI calls, progress from the SSE stream;
- *     empty → EmptyState with a single CTA; success → content with AiBadge ("AI-generated" for
- *     origin "ai", "Simulated" for origin "simulated"); error → ErrorState with Retry mapped from
- *     ErrorCode (never a stack trace).
- *   - Arabic / English: every visible string comes from next-intl messages (no hard-coded text);
- *     Arabic is a full translation, not a mirror of English; numbers use Western digits in UI
- *     except when quoting source data.
- *   - Responsive and RTL: desktop-first 1280 px; sidebar collapses to icons at 1024 px; usable at
- *     768 px and 375 px (sidebar becomes a sheet); logical CSS only so dir="rtl" needs no
- *     overrides; charts and steppers mirror; code and media controls stay LTR.
- *   - Page file stays thin: it composes feature components exported from
- *     features/data-intelligence/index.ts and does no data fetching logic itself beyond calling
- *     the feature hooks.
- *
- * Implementation Steps:
- *   1. Create the page as a server or client component as needed (interactive pages are client
- *      components) and wrap it in the shell provided by M1 (ModuleShell until AppShell lands in
- *      shared release 0.2).
- *   2. Import the feature components for this page only from features/data-intelligence/index.ts
- *      (never from another member's feature).
- *   3. Use the feature hook(s) to load data; the hook decides mock vs API from the per-module
- *      data-source switch in lib/api.ts.
- *   4. Lay out the wireframe regions in this order: Header · stepper → Score 71 (prototype) →
- *      Rows → Missing → Duplicates → Invalid → Quality dimensions → Missing by column.
- *   5. Wire the interactions: Filter issues, open issue, jump to fix. Navigation on completion:
- *      Go to cleaning.
- *   6. Render loading, empty, success and error states with the shared Skeleton, EmptyState and
- *      ErrorState components; show AiBadge on every AI or simulated output.
- *   7. Add EN and AR strings to the data message namespace; verify the page in both languages
- *      and in dark mode.
- *   8. Check 1280, 1024, 768 and 375 px widths and RTL; keyboard-only navigation with visible
- *      focus; AA contrast.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - Default export: the page component for /projects/[id]/quality receiving params.id (project
- *     or workflow id).
- *   - Consumes types from contracts/data.ts.
- *
- * Dependencies:
- *   - [WBS 3.1.2 depends on] 1.1.2
- *   - [WBS 3.3.2 depends on] 3.2.2 (fixture until then)
- *   - features/data-intelligence/index.ts (components and hooks for this page)
- *   - components/layout (ModuleShell / AppShell) and components/shared (M1)
- *   - lib/api.ts data-source switch (M1, 1.3.3)
- *
- * Independent Development Strategy: The rules library and profiling are pure Python and testable
- *   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
- *   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
- *   of the approved ProblemStatement from Discovery. The frontend reads
- *   features/data-intelligence/mocks until the API is live (per-module data-source switch in
- *   lib/api.ts).
- *
- * Edge Cases:
- *   - Unknown or deleted id in the route → NOT_FOUND ErrorState with a link back to the list page.
- *   - API unavailable or slow LLM call → keep showing the last good data, show a retry, never a
- *     blank page.
- *   - Very long Arabic text, mixed Arabic/English content and RTL numbers inside LTR code blocks.
- *   - Insufficient data (< 30 rows or 1 column) → warning + "Add more data".
- *
- * Acceptance Criteria:
- *   - [WBS 3.1.2] Routes reachable; OpenAPI shows data endpoints.
- *   - [WBS 3.3.2] All numbers come from the API in live mode; RTL charts mirrored.
- *   - [WBS 5.3.1] Tests pass in CI.
- *   - [Page spec P08] Transparent formula shown; disclaimer on NDMO; charts + stats; issue table
- *     with severity and fixes.
- *
- * Testing Instructions:
- *   - [WBS 3.1.2] Smoke tests.
- *   - [WBS 3.3.2] Component tests.
- *   - Render test in EN and AR (dir="rtl") with mock data; loading, empty and error states;
- *     navigation targets.
- *
- * Integration Notes: On Day 6 the module flips from mock to API by config only. The page is linked
- *   from the sidebar / stepper (navigation owned by M1 in features/platform/navigation.ts).
- *
- * Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
- *   import internals of modules/discovery or modules/wmw; other modules consume data results only
- *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
- *   (contracts, core, components, dependencies) go to M1 as integration requests.
- */
+"use client";
+// /projects/[id]/quality — Data quality (page P08 · WBS 3.3.2 · Member 3).
+// Thin page: composes components from features/data-intelligence inside Member 1's ModuleShell.
+// Every number comes from the API in live mode (getQuality + getEda); the Demo A fixture in mock mode.
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { use, useState } from "react";
 
-// Day-1 build stub added by M1 (WBS 1.1.2) so `next build` passes. Replace it when implementing this page.
-export default function Page() {
-  return null;
+import {
+  BarList,
+  BenchTable,
+  DataPageShell,
+  DimensionBars,
+  IssueTable,
+  KpiGrid,
+  ScoreCard,
+  StatsTable,
+  distributionBars,
+  getDataService,
+  missingBars,
+  useQuality,
+} from "@/features/data-intelligence";
+
+const DEFAULT_DATASET = "ds_er_visits";
+
+export default function QualityPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ dataset?: string }>;
+}) {
+  const { id } = use(params);
+  const { dataset } = use(searchParams);
+  const datasetId = dataset || DEFAULT_DATASET;
+  const t = useTranslations("data.quality");
+  const state = useQuality(datasetId, id);
+  const [column, setColumn] = useState<string | null>(null);
+
+  const actions = (
+    <div className="flex flex-wrap gap-2">
+      <a
+        href={getDataService().reportUrl(datasetId)}
+        download
+        className="rounded-md border px-4 py-2 text-sm font-medium"
+      >
+        {t("download")}
+      </a>
+      <Link
+        href={`/projects/${id}/cleaning?dataset=${datasetId}`}
+        className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+      >
+        {t("toCleaning")}
+      </Link>
+    </div>
+  );
+
+  return (
+    <DataPageShell projectId={id} page="quality" description={t("subtitle")} actions={actions}>
+      {state.status === "loading" && <p className="text-sm text-muted-foreground" aria-busy="true">{t("loading")}</p>}
+      {state.status === "error" && (
+        <div role="alert" className="space-y-2 text-sm text-destructive">
+          <p>{t(state.code === "NOT_FOUND" ? "notFound" : "error")}</p>
+          {state.code !== "NOT_FOUND" && (
+            <button type="button" onClick={state.reload} className="underline">{t("retry")}</button>
+          )}
+        </div>
+      )}
+      {state.status === "ready" && (
+        <div className="space-y-6">
+          <ScoreCard report={state.report} />
+          <KpiGrid report={state.report} />
+          <DimensionBars report={state.report} />
+
+          {state.eda && (
+            <div className="grid gap-6 rounded-lg border p-5 lg:grid-cols-2">
+              <BarList title={t("missingTitle")} bars={missingBars(state.eda, state.report.rows)} />
+              {Object.keys(state.eda.categories).length > 0 && (
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 text-sm">
+                    <span>{t("distributionOf")}</span>
+                    <select
+                      className="rounded-md border bg-background px-2 py-1 font-mono"
+                      dir="ltr"
+                      value={column ?? Object.keys(state.eda.categories)[0]}
+                      onChange={(e) => setColumn(e.target.value)}
+                    >
+                      {Object.keys(state.eda.categories).map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <BarList
+                    title={t("distributionTitle")}
+                    bars={distributionBars(state.eda, column ?? Object.keys(state.eda.categories)[0] ?? "")}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          {state.eda && <StatsTable eda={state.eda} />}
+          <IssueTable issues={state.report.issues} />
+          {state.bench && <BenchTable results={state.bench} />}
+        </div>
+      )}
+    </DataPageShell>
+  );
 }

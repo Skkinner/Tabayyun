@@ -1,56 +1,55 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/tests/test_pdf_ocr.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.7.1 PDF tables and OCR (pdfplumber + PaddleOCR) (P0, 4 h)
-# Priority: P0
-# Scheduled Date: Wed 2 Dec – Sat 5 Dec 2026 (Days 2–5) · includes Friday 4 Dec half day (~4 h at
-#   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Data test placeholder: PDF table and scanned page become datasets; low-confidence
-#   flagged.
-#
-# Responsibilities:
-#   - PDF table and scanned page become datasets; low-confidence flagged.
-#
-# Implementation Steps:
-#   1. Write pytest tests (Arabic cases included).
-#   2. Run in CI.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - [WBS 3.7.1 depends on] 3.2.2
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Heavy OCR tests marked slow / worker-only.
-#
-# Acceptance Criteria:
-#   - [WBS 3.7.1] An MOH-style PDF table and a scanned page both become datasets; low-confidence
-#     cells flagged.
-#
-# Testing Instructions:
-#   - [WBS 3.7.1] pytest on sample PDFs.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""WBS 3.7.1 · PDF tables (part 1: text layer with pdfplumber). OCR of scanned pages is part 2."""
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("pdfplumber")
+
+from app.modules.data.rules import aggregate_rows, regions  # noqa: E402
+from app.modules.data.rules.digits import parse_number  # noqa: E402
+from app.modules.data.services import pdf_tables  # noqa: E402
+from app.modules.data.services.profiling import profile_frame  # noqa: E402
+
+SAMPLES = Path(__file__).resolve().parents[1] / "fixtures" / "samples"
+MOH = SAMPLES / "moh_style_table.pdf"
+SCAN = SAMPLES / "scanned_page.pdf"
+
+
+def test_text_layer_detected():
+    scan = pdf_tables.scan_pdf(MOH)
+    assert (scan.pages, scan.text_pages, scan.scanned_pages, scan.ocr_status) == (2, [1, 2], [], "not_required")
+
+
+def test_table_over_two_pages_is_merged_and_header_not_repeated():
+    tables = pdf_tables.extract_tables(MOH)
+    assert len(tables) == 1
+    df = tables[0]
+    assert list(df.columns) == ["MoH branch", "2023 Hospitals", "2023 Beds", "2024 Hospitals", "2024 Beds"]
+    assert df.shape == (21, 5)
+    assert df.iloc[0].tolist() == ["Riyadh", "49", "9,107", "48", "8,457"]
+    assert "MoH branch" not in df["MoH branch"].tolist()
+
+
+def test_pdf_table_works_with_the_rules():
+    df = pdf_tables.extract_tables(MOH.read_bytes())[0]          # bytes work too
+    result = aggregate_rows.check_aggregate_rows(df)
+    assert [c.before for c in result.changes] == ["Total"] and result.findings == []   # sums match
+    assert parse_number(df.loc[1, "2023 Beds"]) == 9107
+    assert regions.canonicalize_region("The Holy Capital")[0] == "Makkah"
+
+
+def test_pdf_table_can_be_profiled():
+    df, scan = pdf_tables.extract_largest_table(MOH.open("rb"))
+    report = profile_frame(df, "ds_pdf")
+    assert scan.ocr_status == "not_required"
+    assert {i.type for i in report.issues} >= {"aggregate_row", "type_mismatch"}
+
+
+def test_scanned_page_needs_ocr():
+    df, scan = pdf_tables.extract_largest_table(SCAN)
+    assert df is None and scan.scanned_pages == [1] and scan.ocr_status == "pending"
+
+
+@pytest.mark.parametrize("raw, clean", [(None, ""), ("  Al\nAhsa ", "Al Ahsa"), ("ﻣﻜﺔ", "مكة"), ("١٢٣", "١٢٣")])
+def test_clean_cell(raw, clean):
+    assert pdf_tables.clean_cell(raw) == clean

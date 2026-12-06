@@ -1,0 +1,47 @@
+﻿hospital_id,name_en,name_ar,region_code,beds
+H-0117,King Abdulaziz Hospital,مستشفى الملك عبدالعزيز,02,430
+H-0134,King Faisal Hospital,مستشفى الملك فيصل,02,340
+H-0151,Al Noor Specialist Hospital,مستشفى النور التخصصي,02,140
+H-0168,Ajyad Emergency Hospital,مستشفى أجياد للطوارئ,02,820
+H-0185,Hera General Hospital,مستشفى حراء العام,02,580
+H-0202,Maternity and Children Hospital Makkah,مستشفى الولادة والأطفال بمكة,02,790
+H-0219,King Abdullah Medical City,مدينة الملك عبدالله الطبية,02,510
+H-0236,East Arafat Hospital,مستشفى شرق عرفات,02,810
+H-0253,Jabal Al Rahma Hospital,مستشفى جبل الرحمة,02,880
+H-0270,Mina Al Wadi Hospital,مستشفى منى الوادي,02,170
+H-0287,Mina Emergency Hospital Al Jisr,مستشفى طوارئ منى الجسر,02,150
+H-0304,Mina Al Shamali Hospital,مستشفى منى الشمالي,02,460
+H-0321,Muzdalifah General Hospital,مستشفى مزدلفة العام,02,310
+H-0338,Arafat General Hospital,مستشفى عرفات العام,02,150
+H-0355,Al Zahir Hospital,مستشفى الزاهر,02,690
+H-0372,Al Shara'i Hospital,مستشفى الشرائع,02,190
+H-0389,King Fahd Hospital,مستشفى الملك فهد,03,680
+H-0406,Ohud Hospital,مستشفى أحد,03,150
+H-0423,Al Ansar Hospital,مستشفى الأنصار,03,740
+H-0440,Miqat Hospital,مستشفى الميقات,03,250
+H-0457,King Salman Medical City,مدينة الملك سلمان الطبية,03,210
+H-0474,Maternity and Children Hospital Madinah,مستشفى الولادة والأطفال بالمدينة,03,570
+H-0491,Makkah Health Centre 1,مركز صحي مكة المكرمة 1,02,60
+H-0508,Makkah Health Centre 2,مركز صحي مكة المكرمة 2,02,60
+H-0525,Madinah Health Centre 3,مركز صحي المدينة المنورة 3,03,50
+H-0542,Makkah Health Centre 4,مركز صحي مكة المكرمة 4,02,65
+H-0559,Makkah Health Centre 5,مركز صحي مكة المكرمة 5,02,40
+H-0576,Madinah Health Centre 6,مركز صحي المدينة المنورة 6,03,45
+H-0593,Makkah Health Centre 7,مركز صحي مكة المكرمة 7,02,75
+H-0610,Makkah Health Centre 8,مركز صحي مكة المكرمة 8,02,75
+H-0627,Madinah Health Centre 9,مركز صحي المدينة المنورة 9,03,25
+H-0644,Makkah Health Centre 10,مركز صحي مكة المكرمة 10,02,55
+H-0661,Makkah Health Centre 11,مركز صحي مكة المكرمة 11,02,35
+H-0678,Madinah Health Centre 12,مركز صحي المدينة المنورة 12,03,55
+H-0695,Makkah Health Centre 13,مركز صحي مكة المكرمة 13,02,40
+H-0712,Makkah Health Centre 14,مركز صحي مكة المكرمة 14,02,35
+H-0729,Madinah Health Centre 15,مركز صحي المدينة المنورة 15,03,25
+H-0746,Makkah Health Centre 16,مركز صحي مكة المكرمة 16,02,20
+H-0763,Makkah Health Centre 17,مركز صحي مكة المكرمة 17,02,75
+H-0780,Madinah Health Centre 18,مركز صحي المدينة المنورة 18,03,50
+H-0797,Makkah Health Centre 19,مركز صحي مكة المكرمة 19,02,50
+H-0814,Makkah Health Centre 20,مركز صحي مكة المكرمة 20,02,70
+H-0831,Madinah Health Centre 21,مركز صحي المدينة المنورة 21,03,60
+H-0848,Makkah Health Centre 22,مركز صحي مكة المكرمة 22,02,35
+H-0865,Makkah Health Centre 23,مركز صحي مكة المكرمة 23,02,40
+H-0882,Madinah Health Centre 24,مركز صحي المدينة المنورة 24,03,60
