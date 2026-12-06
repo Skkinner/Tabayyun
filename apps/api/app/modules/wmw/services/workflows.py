@@ -49,8 +49,9 @@ TRANSITIONS: dict[str, set[str]] = {
     "analyzing": {"analyzed", "needs_info", "input_ready"},
     "needs_info": {"input_ready", "analyzing"},
     "analyzed": {"automation_proposed", "not_feasible", "analyzing", "input_ready"},
-    "automation_proposed": {"testing", "rejected", "analyzed"},
-    "testing": {"approved", "rejected", "automation_proposed"},
+    # New inputs restart the journey from input_ready, even after a proposal or a test run.
+    "automation_proposed": {"testing", "rejected", "analyzed", "input_ready"},
+    "testing": {"approved", "rejected", "automation_proposed", "input_ready"},
     "approved": set(),
     "not_feasible": {"input_ready", "analyzed"},
     "rejected": {"input_ready"},

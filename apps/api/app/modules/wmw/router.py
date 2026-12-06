@@ -163,6 +163,14 @@ async def _read_capped(file: Any, limit: int) -> inputs_service.Upload:
 async def save_inputs(workflow_id: str, request: Request, session: Session = SessionDep):
     """multipart/form-data (real files, WBS 4.3.2) or application/json (metadata only, mock mode)."""
     w = wf.get(session, workflow_id)
+    # Check before saving anything, so a refused request leaves the stored inputs untouched.
+    if w.status != "input_ready" and "input_ready" not in wf.TRANSITIONS[w.status]:
+        raise AppError(
+            "VALIDATION",
+            "This automation is already approved, so its inputs can't change. "
+            "Create a new workflow to show the task again.",
+            {"status": w.status},
+        )
     ctype = request.headers.get("content-type", "")
     if ctype.startswith(("multipart/form-data", "application/x-www-form-urlencoded")):
         try:
