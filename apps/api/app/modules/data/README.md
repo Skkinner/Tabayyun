@@ -86,3 +86,10 @@ Page `/projects/[id]/integration`, components in `apps/web/src/features/data-int
 - Matches to decide (accept / reject, or all at once), your decisions, not-linked list, automatic list, merged preview (`ref_*` columns from the reference list, personal data masked).
 - **Continue** is enabled only when no match is left `needs_review`, or after **Skip**.
 - The integration fixture / web mock is now the matching service's own output (86 spellings, 70 automatic, 16 short codes to review).
+
+## Page states and Arabic pass (WBS 5.3.1)
+
+- Every data page has loading, error (with **Try again** when it can help) and empty states; NOT_FOUND says so plainly.
+- Integration: files with no reference list or shared column answer NOT_FOUND (API 404, mock the same) instead of showing the hospital matches; **Skip** still works. **Continue** goes to the dashboard.
+- All visible text is in `messages/ar.json` and `messages/en.json`; diagram labels readable in dark mode.
+- Frontend tests cover rejected operations (cleaning) and uncertain matches (integration).

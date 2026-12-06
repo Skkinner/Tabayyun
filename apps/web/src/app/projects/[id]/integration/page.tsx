@@ -62,11 +62,11 @@ export default function IntegrationPage({
 
   const actions = (
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" onClick={skip} disabled={!ready || ready.saving} className="rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-50">
+      <button type="button" onClick={skip} disabled={state.status === "loading" || ready?.saving} className="rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-50">
         {t("skip")}
       </button>
       {allowed ? (
-        <Link href={`/projects/${id}`} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+        <Link href="/dashboard" className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
           {t("continue")}
         </Link>
       ) : (
@@ -110,7 +110,11 @@ export default function IntegrationPage({
         {state.status === "error" && (
           <div role="alert" className="space-y-2 text-sm text-destructive">
             <p>{t(state.code === "NOT_FOUND" ? "notFound" : "error")}</p>
-            <button type="button" onClick={retry} className="underline">{t("retry")}</button>
+            {state.code === "NOT_FOUND" ? (
+              <button type="button" onClick={skip} className="underline">{t("skip")}</button>
+            ) : (
+              <button type="button" onClick={retry} className="underline">{t("retry")}</button>
+            )}
           </div>
         )}
 

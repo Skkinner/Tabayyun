@@ -59,7 +59,12 @@ export default function QualityPage({
     <DataPageShell projectId={id} page="quality" description={t("subtitle")} actions={actions}>
       {state.status === "loading" && <p className="text-sm text-muted-foreground" aria-busy="true">{t("loading")}</p>}
       {state.status === "error" && (
-        <p role="alert" className="text-sm text-destructive">{t(state.code === "NOT_FOUND" ? "notFound" : "error")}</p>
+        <div role="alert" className="space-y-2 text-sm text-destructive">
+          <p>{t(state.code === "NOT_FOUND" ? "notFound" : "error")}</p>
+          {state.code !== "NOT_FOUND" && (
+            <button type="button" onClick={state.reload} className="underline">{t("retry")}</button>
+          )}
+        </div>
       )}
       {state.status === "ready" && (
         <div className="space-y-6">

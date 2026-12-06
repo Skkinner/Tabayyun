@@ -146,7 +146,8 @@
       "duplicate": "Remove exact duplicate rows.",
       "type_mismatch": "Remove thousands separators and % signs before using as numbers."
     },
-    "wholeRow": "(the whole row)"
+    "wholeRow": "(the whole row)",
+    "retry": "Try again"
   },
   "cleaning": {
     "subtitle": "Approve or reject each fix. The original file never changes; only approved fixes reach the cleaned file and the script.",
@@ -213,7 +214,8 @@
       "map_hospital": "Hospital names to hospital_id",
       "mask_pii": "Mask names and mobile numbers",
       "drop_duplicate": "Remove duplicate rows"
-    }
+    },
+    "retry": "Try again"
   },
   "integration": {
     "subtitle": "Link a file to a reference list (e.g. ER visits to the hospital directory). Decide the uncertain matches before you continue, or skip this step.",
@@ -222,7 +224,7 @@
     "pickTwo": "Pick two different files.",
     "loading": "Matching…",
     "error": "The matching could not run. Try again.",
-    "notFound": "These files cannot be linked yet.",
+    "notFound": "These two files cannot be linked: there is no reference list or shared column for them. Skip this step, or pick another pair.",
     "retry": "Try again",
     "saveError": "The decision was not saved. Try again.",
     "keysTitle": "Suggested keys",

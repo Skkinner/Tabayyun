@@ -166,6 +166,8 @@ def test_router_decisions(client):
     assert bad.status_code == 422
 
 
-def test_router_other_pairs_use_the_fixture(client):
-    body = client.post("/api/projects/p1/integration", json={"leftDatasetId": "a", "rightDatasetId": "b"}).json()
-    assert body["origin"] == "simulated"
+def test_router_other_pairs_are_not_found_but_can_be_skipped(client):
+    r = client.post("/api/projects/p1/integration", json={"leftDatasetId": "a", "rightDatasetId": "b"})
+    assert r.status_code == 404 and r.json()["error"]["code"] == "NOT_FOUND"
+    r = client.post("/api/projects/p1/integration", json={"leftDatasetId": "a", "rightDatasetId": "b", "skip": True})
+    assert r.status_code == 200 and r.json()["data"]["skipped"] is True

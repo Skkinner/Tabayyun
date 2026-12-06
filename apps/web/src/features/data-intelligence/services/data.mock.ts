@@ -124,6 +124,9 @@ export const dataMock: DataService = {
 
   integrate(_projectId, leftDatasetId, rightDatasetId, skip = false) {
     const base = integrationView();
+    if (!skip && (leftDatasetId !== base.leftDatasetId || rightDatasetId !== base.rightDatasetId)) {
+      return notFound(`integration of ${leftDatasetId} with ${rightDatasetId}`);
+    }
     return ok(
       skip
         ? { ...base, leftDatasetId, rightDatasetId, matches: [], matchedCount: 0, unmatchedCount: 0, skipped: true, mergedPreview: [] }

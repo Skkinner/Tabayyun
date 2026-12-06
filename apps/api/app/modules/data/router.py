@@ -185,7 +185,7 @@ def export_cleaned(dataset_id: str):
 
 
 # ------------------------------------------------------------------ integration
-# Demo A (ds_er_visits ↔ ds_hospitals) runs the matching service (3.5.1); other pairs answer the fixture.
+# Demo A (ds_er_visits ↔ ds_hospitals) runs the matching service (3.5.1); other pairs: NOT_FOUND, or skipped.
 def _computed_pair(req: IntegrationRequest | IntegrationDecisions) -> bool:
     return req.left_dataset_id in profiling.DATASET_FILES and req.right_dataset_id in matching.REFERENCE_FILES
 
@@ -196,8 +196,10 @@ def post_integration(project_id: str, req: IntegrationRequest):
         session = matching.session_for(project_id, req.left_dataset_id, req.right_dataset_id)
         return ok(dump(matching.to_result(session, skipped=req.skip)), origin="computed")
     data = dict(fixture("integration.demo_a"), leftDatasetId=req.left_dataset_id, rightDatasetId=req.right_dataset_id)
-    if req.skip:
-        data.update(matches=[], matchedCount=0, unmatchedCount=0, skipped=True, mergedPreview=[])
+    if not req.skip:   # 5.3.1: no reference list for this pair → say so instead of showing Demo A matches
+        return error(404, "NOT_FOUND", "There is no reference list or shared column for these files.",
+                     leftDatasetId=req.left_dataset_id, rightDatasetId=req.right_dataset_id)
+    data.update(matches=[], matchedCount=0, unmatchedCount=0, skipped=True, mergedPreview=[])
     return ok(dump(IntegrationResult.model_validate(data)))
 
 

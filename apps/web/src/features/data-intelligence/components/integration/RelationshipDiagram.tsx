@@ -28,7 +28,7 @@ export function RelationshipDiagram({ left, right, keys }: { left: Dataset; righ
         {title}
       </text>
       {cols.map((c, i) => (
-        <text key={c} x={x + 12} y={y(i) + 4} textAnchor="start" direction="ltr" className={`font-mono text-[11px] ${keyed.has(c) ? "fill-primary font-bold" : "fill-foreground opacity-70"}`}>
+        <text key={c} x={x + 12} y={y(i) + 4} textAnchor="start" direction="ltr" className={`font-mono text-[11px] ${keyed.has(c) ? "fill-primary font-bold" : "opacity-75"}`} fill={keyed.has(c) ? undefined : "currentColor"}>
           {keyed.has(c) ? "🔑 " : ""}
           {c}
         </text>

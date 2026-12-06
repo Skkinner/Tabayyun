@@ -51,6 +51,19 @@ describe("uncertain matches block Continue until decided", () => {
   });
 });
 
+describe("files that cannot be linked (5.3.1)", () => {
+  it("answers NOT_FOUND instead of showing the hospital matches", async () => {
+    const res = await dataMock.integrate(P, er.id, hajj.id);
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.error.code).toBe("NOT_FOUND");
+  });
+
+  it("can still be skipped", async () => {
+    const res = await dataMock.integrate(P, er.id, hajj.id, true);
+    expect(res.ok && res.data.skipped).toBe(true);
+  });
+});
+
 describe("skip", () => {
   it("returns an empty, skipped result that allows Continue", async () => {
     const r = await run(true);

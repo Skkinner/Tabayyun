@@ -35,7 +35,7 @@ export default function CleaningPage({
   const { dataset } = use(searchParams);
   const datasetId = dataset || DEFAULT_DATASET;
   const t = useTranslations("data.cleaning");
-  const { state, decide } = useCleaning(datasetId);
+  const { state, decide, reload } = useCleaning(datasetId);
   const [view, setView] = useState<DiffView>("side");
   const [selected, setSelected] = useState<string | undefined>(undefined);
 
@@ -54,7 +54,12 @@ export default function CleaningPage({
     <DataPageShell projectId={id} page="cleaning" description={t("subtitle")} actions={actions}>
       {state.status === "loading" && <p className="text-sm text-muted-foreground" aria-busy="true">{t("loading")}</p>}
       {state.status === "error" && (
-        <p role="alert" className="text-sm text-destructive">{t(state.code === "NOT_FOUND" ? "notFound" : "error")}</p>
+        <div role="alert" className="space-y-2 text-sm text-destructive">
+          <p>{t(state.code === "NOT_FOUND" ? "notFound" : "error")}</p>
+          {state.code !== "NOT_FOUND" && (
+            <button type="button" onClick={reload} className="underline">{t("retry")}</button>
+          )}
+        </div>
       )}
       {state.status === "ready" && (() => {
         const { result, saving, saveError } = state;

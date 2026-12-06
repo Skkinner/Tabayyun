@@ -13,6 +13,8 @@ export type CleaningState =
 
 export function useCleaning(datasetId: string) {
   const [state, setState] = useState<CleaningState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
     let alive = true;
@@ -26,7 +28,7 @@ export function useCleaning(datasetId: string) {
     return () => {
       alive = false;
     };
-  }, [datasetId]);
+  }, [datasetId, attempt]);
 
   const decide = useCallback(
     async (decisions: CleaningDecisionInput[]) => {
@@ -41,5 +43,5 @@ export function useCleaning(datasetId: string) {
     [datasetId],
   );
 
-  return { state, decide };
+  return { state, decide, reload };
 }

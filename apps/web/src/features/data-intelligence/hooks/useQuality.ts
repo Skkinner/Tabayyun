@@ -1,6 +1,6 @@
 "use client";
 // useQuality — loads the quality report and EDA stats of one dataset (WBS 3.3.2 · Member 3).
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import type { QualityReport } from "@/contracts/data";
 
@@ -12,8 +12,10 @@ export type QualityState =
   | { status: "error"; code: string }
   | { status: "ready"; report: QualityReport; eda: EdaStats | null; bench: BenchResults | null };
 
-export function useQuality(datasetId: string): QualityState {
+export function useQuality(datasetId: string): QualityState & { reload: () => void } {
   const [state, setState] = useState<QualityState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
   useEffect(() => {
     let alive = true;
     setState({ status: "loading" });
@@ -26,6 +28,6 @@ export function useQuality(datasetId: string): QualityState {
     return () => {
       alive = false;
     };
-  }, [datasetId]);
-  return state;
+  }, [datasetId, attempt]);
+  return { ...state, reload };
 }
