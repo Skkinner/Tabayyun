@@ -16,6 +16,11 @@ export { QualityCompare } from "./components/cleaning/QualityCompare";
 export { ScriptViewer } from "./components/cleaning/ScriptViewer";
 export { countByDecision, pendingDeterministic, scriptWithDecisions, visibleChanges } from "./components/cleaning/cleaning-utils";
 export type { DiffView } from "./components/cleaning/cleaning-utils";
+export { MatchReview } from "./components/integration/MatchReview";
+export { MergedPreview } from "./components/integration/MergedPreview";
+export { RelationshipDiagram } from "./components/integration/RelationshipDiagram";
+export { SourcePicker } from "./components/integration/SourcePicker";
+export { canContinue, counts, groupMatches, suggestKeys } from "./components/integration/integration-utils";
 export { BarList } from "./components/quality/BarList";
 export { DimensionBars } from "./components/quality/DimensionBars";
 export { IssueTable } from "./components/quality/IssueTable";
@@ -26,5 +31,6 @@ export { distributionBars, missingBars } from "./components/quality/quality-util
 export type { EdaStats } from "./components/quality/quality-utils";
 export { useCleaning } from "./hooks/useCleaning";
 export { useDatasets } from "./hooks/useDatasets";
+export { useIntegration } from "./hooks/useIntegration";
 export { useQuality } from "./hooks/useQuality";
 export { getDataService } from "./services/data.service";

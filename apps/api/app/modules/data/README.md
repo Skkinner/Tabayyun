@@ -77,3 +77,12 @@ Page `/projects/[id]/cleaning`, components in `apps/web/src/features/data-intell
 - Table rebuilt from the boxes: lines by vertical position, columns from the horizontal extents of the boxes (two words of one cell stay together), right to left when most words are Arabic.
 - Every cell keeps its confidence; cells under 0.80 are listed in `low_cells` for review. `confidence` = mean of the cells.
 - `read_pdf(file)`: text-layer table → `ocrStatus = not_required`; OCR table → `done`; no engine → `pending` (with a note); nothing found → `failed`. The upload endpoint now sets `ocrStatus` this way for PDFs.
+
+## Integration page (WBS 3.5.2)
+
+Page `/projects/[id]/integration`, components in `apps/web/src/features/data-intelligence/components/integration/`.
+
+- Source selection (file + reference list), suggested keys (the matcher's key first, then similar column names; personal data never), SVG relationship diagram.
+- Matches to decide (accept / reject, or all at once), your decisions, not-linked list, automatic list, merged preview (`ref_*` columns from the reference list, personal data masked).
+- **Continue** is enabled only when no match is left `needs_review`, or after **Skip**.
+- The integration fixture / web mock is now the matching service's own output (86 spellings, 70 automatic, 16 short codes to review).

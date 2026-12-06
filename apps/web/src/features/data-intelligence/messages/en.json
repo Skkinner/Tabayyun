@@ -214,5 +214,65 @@
       "mask_pii": "Mask names and mobile numbers",
       "drop_duplicate": "Remove duplicate rows"
     }
+  },
+  "integration": {
+    "subtitle": "Link a file to a reference list (e.g. ER visits to the hospital directory). Decide the uncertain matches before you continue, or skip this step.",
+    "leftSource": "File",
+    "rightSource": "Reference list",
+    "pickTwo": "Pick two different files.",
+    "loading": "Matching…",
+    "error": "The matching could not run. Try again.",
+    "notFound": "These files cannot be linked yet.",
+    "retry": "Try again",
+    "saveError": "The decision was not saved. Try again.",
+    "keysTitle": "Suggested keys",
+    "noKeys": "No shared column found. Pick the key columns by hand.",
+    "keyReason": {
+      "api": "used by the matcher",
+      "name": "similar names",
+      "type": "same type"
+    },
+    "diagramLabel": "How {left} links to {right}",
+    "diagramNote": "Solid line: the key the matcher uses. Dashed: other columns with similar names.",
+    "counts": {
+      "matched": "Linked",
+      "review": "To decide",
+      "unmatched": "Not linked"
+    },
+    "decideFirst": "Decide every uncertain match to continue.",
+    "skip": "Skip this step",
+    "continue": "Continue",
+    "skipped": "Integration was skipped: the cleaned file is used on its own.",
+    "reviewTitle": "Matches to decide ({count})",
+    "noReview": "Nothing left to decide.",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "accept": "Accept",
+    "reject": "Reject",
+    "decidedTitle": "Your decisions ({count})",
+    "unmatchedTitle": "Not linked ({count})",
+    "noUnmatched": "Every value found a match.",
+    "autoTitle": "Linked automatically ({count})",
+    "leftValue": "In the file",
+    "rightValue": "In the reference list",
+    "confidence": "Confidence",
+    "methodLabel": "How",
+    "statusLabel": "Status",
+    "actions": "Actions",
+    "method": {
+      "exact": "Exact name",
+      "code": "Short code",
+      "fuzzy": "Similar name"
+    },
+    "status": {
+      "auto": "Automatic",
+      "needs_review": "To decide",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "unmatched": "Not linked"
+    },
+    "previewTitle": "Merged preview",
+    "previewNote": "First rows after linking. Columns from the reference list start with ref_. Personal data is masked.",
+    "noPreview": "Nothing linked yet."
   }
 }

@@ -1,62 +1,49 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/data-intelligence/hooks/useIntegration.ts
- * Module: Data Intelligence
- * Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
- * Branch: feature/data-intelligence
- * WBS Task ID: 3.5.2 Integration UI (P0, 2 h)
- * Priority: P0
- * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: useIntegration — React hook: Run integration, decide uncertain matches, skip.
- *
- * Responsibilities:
- *   - Run integration, decide uncertain matches, skip.
- *   - Returns { data, status, error, actions } so components stay presentational.
- *   - Delegates I/O to the feature service (mock or API chosen by configuration).
- *
- * Implementation Steps:
- *   1. Define the return type using contract types.
- *   2. Call the feature service; map ApiError to the error field.
- *   3. Expose loading/empty/error status for the page states.
- *   4. Unit-test with the mock service.
- *
- * Required Technologies:
- *   - React hooks
- *   - Zustand (when shared state is needed)
- *
- * Expected Interfaces:
- *   - export function useIntegration(…): { data; status; error; …actions }
- *
- * Dependencies:
- *   - [WBS 3.5.2 depends on] 3.5.1
- *   - features/data-intelligence/services
- *
- * Independent Development Strategy: The rules library and profiling are pure Python and testable
- *   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
- *   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
- *   of the approved ProblemStatement from Discovery. The frontend reads
- *   features/data-intelligence/mocks until the API is live (per-module data-source switch in
- *   lib/api.ts).
- *
- * Edge Cases:
- *   - Component unmounts during a request → ignore the late result.
- *   - Retry after an LLM failure must not duplicate a message or decision.
- *
- * Acceptance Criteria:
- *   - [WBS 3.5.2] Uncertain matches must be decided before continue; skip works.
- *
- * Testing Instructions:
- *   - [WBS 3.5.2] Component tests.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
- *   import internals of modules/discovery or modules/wmw; other modules consume data results only
- *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
- *   (contracts, core, components, dependencies) go to M1 as integration requests.
- */
+"use client";
+// useIntegration — runs the matching for two datasets, sends match decisions, skips (WBS 3.5.2 · Member 3).
+import { useCallback, useEffect, useState } from "react";
+
+import type { IntegrationResult } from "@/contracts/data";
+
+import { type MatchDecisionInput, getDataService } from "../services/data.service";
+
+export type IntegrationState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "error"; code: string }
+  | { status: "ready"; result: IntegrationResult; saving: boolean; saveError?: string };
+
+export function useIntegration(projectId: string, left: string, right: string) {
+  const [state, setState] = useState<IntegrationState>({ status: "idle" });
+
+  const run = useCallback(
+    async (skip = false) => {
+      if (!left || !right || left === right) {
+        setState({ status: "idle" });
+        return;
+      }
+      setState({ status: "loading" });
+      const res = await getDataService().integrate(projectId, left, right, skip);
+      setState(res.ok ? { status: "ready", result: res.data, saving: false } : { status: "error", code: res.error.code });
+    },
+    [projectId, left, right],
+  );
+
+  useEffect(() => {
+    void run(false);
+  }, [run]);
+
+  const decide = useCallback(
+    async (decisions: MatchDecisionInput[]) => {
+      if (decisions.length === 0) return;
+      setState((s) => (s.status === "ready" ? { ...s, saving: true, saveError: undefined } : s));
+      const res = await getDataService().decideMatches(projectId, left, right, decisions);
+      setState((s) => {
+        if (s.status !== "ready") return s;
+        return res.ok ? { status: "ready", result: res.data, saving: false } : { ...s, saving: false, saveError: res.error.code };
+      });
+    },
+    [projectId, left, right],
+  );
+
+  return { state, decide, skip: () => run(true), retry: () => run(false) };
+}

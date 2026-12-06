@@ -33,6 +33,11 @@ export const dataApi: DataService = {
       method: "POST",
       json: { leftDatasetId, rightDatasetId, skip },
     }),
+  decideMatches: (projectId, leftDatasetId, rightDatasetId, decisions) =>
+    apiFetch<IntegrationResult>(`${API}/projects/${projectId}/integration/decisions`, {
+      method: "POST",
+      json: { leftDatasetId, rightDatasetId, decisions },
+    }),
   getBenchResults: () => apiFetch<BenchResults>(`${API}/bench/results`),
   exportUrl: (datasetId) => apiUrl(`${API}/datasets/${datasetId}/cleaning/export`),
 };

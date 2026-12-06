@@ -53,6 +53,14 @@ describe("dataApi", () => {
     });
   });
 
+  it("sends match decisions with both dataset ids", async () => {
+    await dataApi.decideMatches("p1", "ds_er_visits", "ds_hospitals", [{ matchId: "m_71", decision: "accepted" }]);
+    expect(apiFetch).toHaveBeenCalledWith("/api/projects/p1/integration/decisions", {
+      method: "POST",
+      json: { leftDatasetId: "ds_er_visits", rightDatasetId: "ds_hospitals", decisions: [{ matchId: "m_71", decision: "accepted" }] },
+    });
+  });
+
   it("uploads with apiUpload and reports progress as 0–100", async () => {
     const seen: number[] = [];
     await dataApi.uploadDataset("p1", new File(["a,b"], "x.csv"), (p) => seen.push(p));

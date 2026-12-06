@@ -2,7 +2,7 @@
 // Same JSON as apps/api/app/modules/data/fixtures (single source). A missing fixture returns
 // ApiError NOT_FOUND; this service never throws.
 import type { ApiResponse } from "@/contracts/common";
-import type { CleaningResult, Dataset, IntegrationResult, QualityReport } from "@/contracts/data";
+import type { CleaningResult, Dataset, DatasetMatch, IntegrationResult, QualityReport } from "@/contracts/data";
 
 import bench from "../mocks/bench.results.json";
 import cleaning from "../mocks/cleaning.demo_a.json";
@@ -12,7 +12,7 @@ import integration from "../mocks/integration.demo_a.json";
 import quality from "../mocks/quality.demo_a.json";
 import { scaledQuality, scriptWithDecisions } from "../components/cleaning/cleaning-utils";
 import type { EdaStats } from "../components/quality/quality-utils";
-import type { BenchResults, CleaningDecisionInput, DataService } from "./data.service";
+import type { BenchResults, CleaningDecisionInput, DataService, MatchDecisionInput } from "./data.service";
 
 const DEMO_DATASETS = datasets as unknown as Dataset[];
 const WITH_REPORTS = "ds_er_visits"; // the only Demo A file with quality and cleaning fixtures
@@ -36,6 +36,20 @@ let cleaningState: Pick<CleaningResult, "operations" | "history"> = { operations
 /** Back to the fixture (tests). */
 export function resetMockCleaning(): void {
   cleaningState = { operations: CLEANING.operations, history: [] };
+}
+
+// Match decisions, same idea (3.5.2).
+const INTEGRATION = integration as unknown as IntegrationResult;
+let matchState: DatasetMatch[] = INTEGRATION.matches;
+
+export function resetMockIntegration(): void {
+  matchState = INTEGRATION.matches;
+}
+
+function integrationView(): IntegrationResult {
+  const matched = matchState.filter((m) => m.status === "auto" || m.status === "accepted").length;
+  const unmatched = matchState.filter((m) => m.status === "unmatched" || m.status === "rejected").length;
+  return { ...INTEGRATION, matches: matchState, matchedCount: matched, unmatchedCount: unmatched };
 }
 
 function cleaningView(datasetId: string): CleaningResult {
@@ -109,12 +123,27 @@ export const dataMock: DataService = {
   },
 
   integrate(_projectId, leftDatasetId, rightDatasetId, skip = false) {
-    const base = integration as unknown as IntegrationResult;
+    const base = integrationView();
     return ok(
       skip
         ? { ...base, leftDatasetId, rightDatasetId, matches: [], matchedCount: 0, unmatchedCount: 0, skipped: true, mergedPreview: [] }
         : { ...base, leftDatasetId, rightDatasetId },
     );
+  },
+
+  decideMatches(_projectId, leftDatasetId, rightDatasetId, decisions: MatchDecisionInput[]) {
+    const byId = new Map(matchState.map((m) => [m.id, m]));
+    const bad = decisions.find((d) => !byId.has(d.matchId) || byId.get(d.matchId)?.status === "auto" || byId.get(d.matchId)?.status === "unmatched");
+    if (bad) {
+      return Promise.resolve({
+        ok: false,
+        error: { code: "VALIDATION", message: `match '${bad.matchId}' cannot be decided` },
+        requestId: "mock",
+      } as ApiResponse<IntegrationResult>);
+    }
+    const chosen = new Map(decisions.map((d) => [d.matchId, d.decision]));
+    matchState = matchState.map((m) => (chosen.has(m.id) ? { ...m, status: chosen.get(m.id)! } : m));
+    return ok({ ...integrationView(), leftDatasetId, rightDatasetId });
   },
 
   getBenchResults() {

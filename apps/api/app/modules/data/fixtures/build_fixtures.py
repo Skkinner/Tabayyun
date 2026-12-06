@@ -80,6 +80,16 @@ def cleaning_fixture(raw: pd.DataFrame) -> dict:
     return data
 
 
+def integration_fixture(raw: pd.DataFrame, directory: pd.DataFrame) -> dict:
+    from app.modules.data.services import matching
+
+    session = matching.integrate_frames("demo", raw, directory, "hospital", "hospital_id", "name_en",
+                                        "ds_er_visits", "ds_hospitals")
+    data = matching.to_result(session).model_dump(by_alias=True, mode="json")
+    data["origin"] = SIM
+    return data
+
+
 def build() -> dict[str, object]:
     raw, errors = read("er_visits_raw.csv"), read("er_visits_errors.csv")
     directory, hajj, staff = read("hospital_directory.csv"), read("hajj_stats.csv"), read("staff_shifts.csv")
@@ -116,34 +126,8 @@ def build() -> dict[str, object]:
     # in the script and scales qualityAfter (cleaning-utils.ts).
     cleaning = cleaning_fixture(raw_numbered)
 
-    # ---------------- integration: 12 match candidates (hospital names → directory)
-    by_en = dict(zip(directory["name_en"], directory["hospital_id"]))
-    by_ar = dict(zip(directory["name_ar"], directory["hospital_id"]))
-    by_code = {r.name_en: r.hospital_id for r in directory.itertuples()}
-    names = raw["hospital"][raw["hospital"] != ""].drop_duplicates().tolist()
-    picked = ([x for x in names if x in by_en][:4] + [x for x in names if x in by_ar][:3]
-              + [x for x in names if " - " in x][:3] + [x for x in names if x not in by_en and x not in by_ar and " - " not in x][:2])
-    matches = []
-    for i, name in enumerate(picked, start=1):
-        if name in by_en:
-            m = dict(rightValue=name, rightKey=by_en[name], confidence=1.0, method="exact", status="auto")
-        elif name in by_ar:
-            en = directory.loc[directory["name_ar"] == name, "name_en"].iloc[0]
-            m = dict(rightValue=en, rightKey=by_ar[name], confidence=0.96, method="fuzzy", status="auto")
-        elif " - " in name:
-            code = name.split(" - ")[0]
-            en = next((e for e in by_code if "".join(w[0] for w in e.split() if w[0].isupper()).startswith(code[:2])), None)
-            m = dict(rightValue=en, rightKey=by_en.get(en), confidence=0.82, method="code", status="needs_review")
-        else:
-            m = dict(rightValue=None, rightKey=None, confidence=0.61, method="fuzzy", status="unmatched")
-        matches.append({"id": f"m_{i:02d}", "leftValue": name, **m})
-    integration = {"leftDatasetId": "ds_er_visits", "rightDatasetId": "ds_hospitals",
-                   "joinKeys": [{"left": "hospital", "right": "name_en"}], "matches": matches,
-                   "matchedCount": sum(m["status"] == "auto" for m in matches),
-                   "unmatchedCount": sum(m["status"] != "auto" for m in matches), "skipped": False,
-                   "mergedPreview": [{"visit_date": "2024-06-15", "hospital_id": "H-0117", "region_code": "02",
-                                      "er_visits": 1240, "beds": int(directory.loc[directory["hospital_id"] == "H-0117", "beds"].iloc[0])}],
-                   "origin": SIM}
+    # ---------------- integration: the real matching service (3.5.1), review matches undecided
+    integration = integration_fixture(raw_numbered, directory)
 
     bench = {"status": "not_run", "seed": 1445, "note": "Filled by bench/cli.py in WBS 3.6.1.",
              "rows": [], "baselines": ["no_rules", "ydata_alerts"], "origin": SIM}

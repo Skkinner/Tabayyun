@@ -33,7 +33,7 @@ describe("dataMock", () => {
   it("returns 12 match candidates, or none when skipped", async () => {
     const full = await dataMock.integrate("p1", "ds_er_visits", "ds_hospitals");
     const skipped = await dataMock.integrate("p1", "ds_er_visits", "ds_hospitals", true);
-    expect(full.ok && full.data.matches.length).toBe(12);
+    expect(full.ok && full.data.matches.length).toBe(86);
     expect(skipped.ok && skipped.data.skipped).toBe(true);
   });
 

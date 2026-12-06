@@ -30,9 +30,10 @@ def test_cleaning_fixture_has_the_engine_operations_2_ambiguous():
     assert all(op.question for op in c.operations if op.kind == "ambiguous")
 
 
-def test_integration_fixture_has_12_candidates():
+def test_integration_fixture_is_the_matching_service_output():
     r = IntegrationResult.model_validate(load("integration.demo_a"))
-    assert len(r.matches) == 12
+    assert len(r.matches) == 86 and sum(m.status == "needs_review" for m in r.matches) == 16
+    assert all(row["supervisor_name"] == "[MASKED]" for row in r.merged_preview)
 
 
 def test_camel_case_on_the_wire():
