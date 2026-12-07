@@ -63,7 +63,7 @@ export function WorkflowEditor({ steps, repeatCounts, selectedId, onSelect, onCh
         </button>
       </div>
 
-      <ol className="flex flex-col gap-2">
+      <ol className="ms-3.5 flex flex-col gap-3 border-s-2 border-border ps-6">
         {steps.map((s, i) => {
           const active = s.id === selectedId;
           const inferred = s.certainty === 'inferred';
@@ -74,16 +74,25 @@ export function WorkflowEditor({ steps, repeatCounts, selectedId, onSelect, onCh
               data-testid={`step-${s.order}`}
               onFocusCapture={() => onSelect(s.id)}
               onClick={() => onSelect(s.id)}
-              className={`flex flex-col gap-2 rounded-xl border p-3 ${
+              className={`relative flex flex-col gap-2 rounded-lg border bg-surface p-3 transition-colors ${
                 active ? 'border-primary ring-1 ring-primary' : inferred ? 'border-warning' : 'border-border'
               }`}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                  {s.order}
+                {/* Diamond on the baseline: filled = observed or confirmed, outline = inferred. */}
+                <span
+                  className={`absolute -start-[39px] top-3 flex size-7 rotate-45 items-center justify-center ring-4 ring-background ${
+                    inferred
+                      ? 'border-2 border-warning bg-surface text-warning'
+                      : s.certainty === 'user_confirmed'
+                        ? 'bg-success text-primary-foreground'
+                        : 'bg-primary text-primary-foreground'
+                  }`}
+                >
+                  <span className="-rotate-45 text-xs font-bold tabular">{s.order}</span>
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                  className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
                     inferred
                       ? 'bg-warning/15 text-warning'
                       : s.certainty === 'user_confirmed'
@@ -91,6 +100,7 @@ export function WorkflowEditor({ steps, repeatCounts, selectedId, onSelect, onCh
                         : 'bg-muted/15 text-muted'
                   }`}
                 >
+                  {s.certainty === 'user_confirmed' && <Check aria-hidden className="size-3.5" />}
                   {t(`certainty.${s.certainty}`)}
                 </span>
                 {s.repeated && (

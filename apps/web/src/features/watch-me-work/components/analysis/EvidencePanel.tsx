@@ -47,7 +47,7 @@ function Shot({ ev, input, url }: { ev: WorkflowEvidence; input: WorkflowInput |
 export function EvidencePanel({ step, input, screenshotUrl }: EvidencePanelProps) {
   const t = useTranslations('wmw.analysis.evidence');
   return (
-    <aside aria-labelledby="wmw-evidence-title" className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <aside aria-labelledby="wmw-evidence-title" className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
       <h2 id="wmw-evidence-title" className="font-semibold">
         {t('title')}
       </h2>

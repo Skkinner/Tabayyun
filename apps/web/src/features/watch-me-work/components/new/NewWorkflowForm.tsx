@@ -178,7 +178,7 @@ export function NewWorkflowForm({ initial, submitting = false, submitError, onSu
       </Field>
 
       {submitError && (
-        <p role="alert" className="rounded-lg border border-error px-3 py-2 text-sm text-error">
+        <p role="alert" className="rounded-lg border bg-surface border-error px-3 py-2 text-sm text-error">
           {submitError}
         </p>
       )}

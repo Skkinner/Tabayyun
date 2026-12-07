@@ -7,7 +7,7 @@ export function RiskList({ risks }: { risks: string[] }) {
   const t = useTranslations('wmw.opportunities.risks');
   if (!risks.length) return null;
   return (
-    <section aria-labelledby="wmw-risks-title" className="flex flex-col gap-2 rounded-xl border border-border p-4">
+    <section aria-labelledby="wmw-risks-title" className="flex flex-col gap-2 rounded-lg border bg-surface border-border p-4">
       <h2 id="wmw-risks-title" className="font-semibold">
         {t('title')}
       </h2>

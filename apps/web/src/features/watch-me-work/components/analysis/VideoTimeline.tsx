@@ -18,7 +18,7 @@ export interface VideoTimelineProps {
   onSelect(id: string): void;
 }
 
-const COLORS = ['bg-primary/70', 'bg-accent', 'bg-success/60', 'bg-warning/60', 'bg-primary/40', 'bg-muted/40'];
+const COLORS = ['bg-copper/30', 'bg-accent', 'bg-copper/15', 'bg-text/10', 'bg-copper/45', 'bg-text/5'];
 
 function videoTime(s: WorkflowStep): { start?: number; end?: number } {
   const ev = s.evidence.find((e) => e.source === 'video' && e.startSec != null);
@@ -37,7 +37,7 @@ export function VideoTimeline({ steps, repetition, recordingSec, selectedId, onS
   if (!shown.length || total <= 0) return null;
 
   return (
-    <section aria-labelledby="wmw-timeline-title" className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <section aria-labelledby="wmw-timeline-title" className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="wmw-timeline-title" className="font-semibold">
           {repetition ? t('loopTitle') : t('title')}
@@ -51,7 +51,7 @@ export function VideoTimeline({ steps, repetition, recordingSec, selectedId, onS
         )}
       </div>
 
-      <ol dir="ltr" className="flex h-14 w-full overflow-hidden rounded-lg border border-border" aria-label={t('barLabel')}>
+      <ol dir="ltr" className="flex h-14 w-full overflow-hidden rounded-lg border bg-surface border-border" aria-label={t('barLabel')}>
         {shown.map((s, i) => {
           const sec = seconds[i] ?? 0;
           const { start } = videoTime(s);

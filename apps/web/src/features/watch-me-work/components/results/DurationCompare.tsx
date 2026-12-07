@@ -23,7 +23,7 @@ export function DurationCompare({ numbers: n }: { numbers: ResultNumbers }) {
   return (
     <dl className="grid gap-3 tablet:grid-cols-3">
       {tiles.map((k) => (
-        <div key={k.key} data-testid={`duration-${k.key}`} className="rounded-xl border border-border px-4 py-3">
+        <div key={k.key} data-testid={`duration-${k.key}`} className="rounded-lg border bg-surface border-border px-4 py-3">
           <dt className="text-xs text-muted">{t(k.key)}</dt>
           <dd className="text-2xl font-bold tabular-nums">{k.value}</dd>
           <dd className="text-xs text-muted">{k.note}</dd>

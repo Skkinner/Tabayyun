@@ -335,7 +335,7 @@ export function AnalysisView({ workflowId }: { workflowId: string }) {
                 onSelect={selectStep}
               />
               {view.input?.modes.includes('video') && (
-                <section aria-labelledby="wmw-recording" className="flex flex-col gap-3 rounded-xl border border-border p-4">
+                <section aria-labelledby="wmw-recording" className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
                   <h2 id="wmw-recording" className="text-base font-semibold">
                     {ta('recording.title')}
                   </h2>
@@ -370,7 +370,7 @@ export function AnalysisView({ workflowId }: { workflowId: string }) {
                 </div>
               </div>
 
-              <footer className="flex flex-col gap-3 rounded-xl border border-border p-4">
+              <footer className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
                 <p className="text-sm text-muted">
                   {ta('summary', { count: steps.length, sec: totalSeconds(steps) })}
                   {dirty && <span className="ms-2 font-semibold text-warning">{ta('unsaved')}</span>}

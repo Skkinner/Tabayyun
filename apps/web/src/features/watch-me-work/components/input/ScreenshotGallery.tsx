@@ -35,7 +35,7 @@ export function ScreenshotGallery({ items, onMove, onRemove, onReplace, onDescri
       {items.map((s, i) => {
         const n = i + 1;
         return (
-          <li key={s.key} className="flex flex-col gap-2 rounded-xl border border-border p-2">
+          <li key={s.key} className="flex flex-col gap-2 rounded-lg border bg-surface border-border p-2">
             <div className="relative flex h-40 items-center justify-center overflow-hidden rounded-lg bg-muted/15">
               {s.previewUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- local object URL preview

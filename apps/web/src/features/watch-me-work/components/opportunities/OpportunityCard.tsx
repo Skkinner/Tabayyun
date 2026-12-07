@@ -26,7 +26,7 @@ export function OpportunityCard({ opportunity: o, selected, onSelect }: Opportun
       type="button"
       aria-pressed={selected}
       onClick={() => onSelect(o.id)}
-      className={`flex w-full flex-col gap-2 rounded-xl border p-4 text-start ${
+      className={`flex w-full flex-col gap-2 rounded-lg border p-4 text-start ${
         selected ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-primary'
       }`}
     >

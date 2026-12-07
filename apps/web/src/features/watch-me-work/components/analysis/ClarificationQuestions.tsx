@@ -28,7 +28,7 @@ export function ClarificationQuestions({ questions, blocking, submitting, inputH
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={`flex flex-col gap-3 rounded-xl border p-4 ${blocking ? 'border-warning bg-warning/10' : 'border-border'}`}
+      className={`flex flex-col gap-3 rounded-lg border p-4 ${blocking ? 'border-warning bg-warning/10' : 'border-border'}`}
     >
       <h2 id={`${id}-title`} className="flex items-center gap-2 font-semibold">
         <MessageCircleQuestion aria-hidden className="size-5" /> {blocking ? t('blockingTitle') : t('title')}

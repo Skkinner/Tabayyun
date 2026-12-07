@@ -34,7 +34,7 @@ export function DropZone({ label, hint, accept, multiple, disabled, onFiles }: D
       }}
       onDragLeave={() => setOver(false)}
       onDrop={drop}
-      className={`flex flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-6 text-center ${
+      className={`flex flex-col items-center gap-1 rounded-lg border-2 border-dashed px-4 py-6 text-center ${
         over ? 'border-primary bg-primary/5' : 'border-border'
       } ${disabled ? 'opacity-60' : ''}`}
     >
@@ -66,7 +66,7 @@ export function RejectedList({ items }: { items: Rejected[] }) {
   const t = useTranslations('wmw.input.rejected');
   if (!items.length) return null;
   return (
-    <ul role="alert" className="flex flex-col gap-1 rounded-lg border border-error px-3 py-2 text-xs text-error">
+    <ul role="alert" className="flex flex-col gap-1 rounded-lg border bg-surface border-error px-3 py-2 text-xs text-error">
       {items.map((r, i) => (
         <li key={`${r.name}-${i}`}>
           <span dir="auto" className="font-semibold">

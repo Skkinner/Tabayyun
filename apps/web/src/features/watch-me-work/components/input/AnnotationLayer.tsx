@@ -79,7 +79,7 @@ export function AnnotationLayer({ n, imageUrl, annotations, onChange, onClose }:
   const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
 
   return (
-    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3 rounded-xl border border-primary p-3">
+    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3 rounded-lg border bg-surface border-primary p-3">
       <div className="flex items-center justify-between gap-2">
         <h3 id={`${id}-title`} className="font-semibold">
           {t('title', { n })}

@@ -31,7 +31,7 @@ export function BeforeAfterWorkflow({ steps, opportunity, script }: BeforeAfterW
         {t('title')}
       </h2>
       <div className="grid gap-4 tablet:grid-cols-2">
-        <div className="rounded-xl border border-border p-4">
+        <div className="rounded-lg border bg-surface border-border p-4">
           <h3 className="mb-2 text-sm font-semibold text-muted">{t('before', { count: steps.length })}</h3>
           <ol className="flex flex-col gap-1.5 text-sm">
             {steps.map((s) => (
@@ -41,7 +41,7 @@ export function BeforeAfterWorkflow({ steps, opportunity, script }: BeforeAfterW
             ))}
           </ol>
         </div>
-        <div className="rounded-xl border border-primary p-4">
+        <div className="rounded-lg border bg-surface border-primary p-4">
           <h3 className="mb-2 text-sm font-semibold text-muted">{t('after', { count: after.length })}</h3>
           <ol className="flex flex-col gap-1.5 text-sm">
             {after.map((a, i) => (

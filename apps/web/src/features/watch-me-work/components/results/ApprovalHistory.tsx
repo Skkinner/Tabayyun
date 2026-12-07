@@ -8,7 +8,7 @@ export function ApprovalHistory({ history }: { history: ApprovalRecord[] }) {
   const locale = useLocale();
   const fmt = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en', { dateStyle: 'medium', timeStyle: 'short' });
   return (
-    <section aria-labelledby="wmw-history-title" className="flex flex-col gap-2 rounded-xl border border-border p-4">
+    <section aria-labelledby="wmw-history-title" className="flex flex-col gap-2 rounded-lg border bg-surface border-border p-4">
       <h2 id="wmw-history-title" className="font-semibold">
         {t('title')}
       </h2>
