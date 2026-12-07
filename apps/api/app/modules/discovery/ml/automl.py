@@ -1,70 +1,51 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/discovery/ml/automl.py
-# Module: AI Discovery & Feasibility
-# Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
-# Branch: feature/ai-discovery
-# WBS Task ID: 2.5.2 Baseline models: scikit-learn, XGBoost, AutoGluon (P0, 5 h)
-# Priority: P0
-# Scheduled Date: Fri 4 Dec – Sat 5 Dec 2026 (Days 4–5) · includes Friday 4 Dec half day (~4 h at
-#   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: AutoGluon Tabular baseline with a 5-minute time budget on the same split (runs in the
-#   worker image).
-#
-# Responsibilities:
-#   - Fit AutoGluon with time_limit=300 s.
-#   - Evaluate on the shared holdout.
-#
-# Implementation Steps:
-#   1. Wrap AutoGluon training/eval.
-#   2. Skip gracefully when the ml extra is not installed.
-#   3. pytest marked slow.
-#
-# Required Technologies:
-#   - AutoGluon Tabular
-#
-# Expected Interfaces:
-#   - run_autogluon(df) -> ModelEvaluation | None
-#
-# Dependencies:
-#   - [WBS 2.5.2 depends on] Cleaned dataset (fixture CSV until integration)
-#
-# Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
-#   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
-#   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
-#   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
-#   change only. Train and test on apps/api/data/demo_a clean fixture until
-#   data.public.get_clean_dataset() is wired on Day 6.
-#
-# Edge Cases:
-#   - Package missing on API image → return None with note.
-#
-# AI / ML Design Notes:
-#   - Model / algorithm selection (from WBS): AutoGluon Tabular (5-min budget).
-#   - Data preparation: Cleaned Demo A ER visits (fixture CSV until integration); features: date,
-#     Hijri day of Dhu al-Hijjah, Ramadan flag, hospital, region, lags.
-#   - Evaluation metrics: MAE and MAPE on a time-ordered holdout vs naive seasonal.
-#   - Human approval: Results shown on /feasibility; user sees measured numbers.
-#   - Failure and fallback: Model fails to train → excluded with a logged reason; naive baseline
-#     always present.
-#   - Mock-mode behaviour: Feasibility fixtures until real metrics exist.
-#   - Privacy and security: Aggregated counts only; no personal data.
-#
-# Acceptance Criteria:
-#   - [WBS 2.5.2] No leakage (split by time); results reproducible with fixed seed; numbers shown
-#     are measured, not illustrative.
-#
-# Testing Instructions:
-#   - [WBS 2.5.2] pytest on fixture CSV.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
-#   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
-#   cross-module data is read only through data.public (backend) or the other feature's index.ts
-#   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
-#   pyproject.toml) are requested from M1 as integration requests.
+import os
+import shutil
+import tempfile
+
+from app.modules.discovery.ml.evaluation import ModelOutcome
+from app.modules.discovery.ml.features import category_features, numeric_features
+
+LABEL = "AutoGluon Tabular"
+DEFAULT_SECONDS = 300
+
+
+def time_budget():
+    value = os.getenv("DISCOVERY_AUTOGLUON_SECONDS", str(DEFAULT_SECONDS))
+    try:
+        return max(10, int(value))
+    except ValueError:
+        return DEFAULT_SECONDS
+
+
+def run_autogluon(train, test, seconds=None, seed=1446):
+    try:
+        from autogluon.tabular import TabularPredictor
+    except ImportError:
+        return ModelOutcome(
+            "autogluon", LABEL, note="AutoGluon was skipped because the ml extra is not installed."
+        )
+    columns = numeric_features(train) + category_features(train)
+    folder = tempfile.mkdtemp(prefix="talia_autogluon_")
+    try:
+        predictor = TabularPredictor(
+            label="target",
+            problem_type="regression",
+            eval_metric="mean_absolute_error",
+            path=folder,
+            verbosity=0,
+        )
+        predictor.fit(
+            train[columns + ["target"]],
+            time_limit=seconds or time_budget(),
+            presets="medium_quality",
+            excluded_model_types=["NN_TORCH", "FASTAI", "KNN"],
+            ag_args_fit={"random_seed": seed},
+        )
+        predictions = predictor.predict(test[columns]).to_numpy(dtype=float)
+    except Exception as error:
+        return ModelOutcome(
+            "autogluon", LABEL, note="AutoGluon failed to train and was excluded: " + str(error)[:160]
+        )
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    return ModelOutcome("autogluon", LABEL, predictions=predictions)

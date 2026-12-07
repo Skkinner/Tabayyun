@@ -1,62 +1,33 @@
-# Interview role-play eval
+# Interview role-play evaluation (WBS 5.2.2)
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+Five role-play clients ask for something vague and hide a real need. The Discovery interview has to uncover it; a judge then scores the result on six dimensions (1 to 5), and a human scores the same transcripts. Results go to `docs/eval-discovery.md`.
 
-**File:** `apps/api/app/modules/discovery/tests/eval_interview/README.md`  
-**Module:** AI Discovery & Feasibility  
-**Owner:** Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)  
-**Branch:** feature/ai-discovery  
-**WBS Task ID:** 5.2.2 Discovery tests and AI evaluation (P0, 2 h)  
-**Priority:** P0  
-**Scheduled Date:** Sun 6 Dec 2026 (Day 6)  
-**Status:** Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)  
+| File | What it holds |
+|---|---|
+| `clients.json` | The 5 clients: language, project, persona, surface request, hidden need, hidden-need keywords and the facts they can give (one per interview topic). |
+| `rubric.json` | The six rubric dimensions with what a 1 and a 5 look like. |
+| `human_scores.json` | Your 1 to 5 score and a note per client. Fill it after reading the transcripts. |
+| `run.py` | The runner. |
+| `results/mock.json`, `results/live.json` | The last run in each mode, with full transcripts and scores. |
 
-## Purpose
+## Run
 
-5 role-play clients with hidden real needs scored by rubric (human + LLM judge with prompts/judge.v1.md). Results → docs/eval-discovery.md.
+```
+cd apps/api
+uv run python -m app.modules.discovery.tests.eval_interview.run          # mock: scripted interviewer, scripted clients, rule-based judge
+uv run python -m app.modules.discovery.tests.eval_interview.run --live   # Claude interviews, Claude plays the clients, Claude judges
+uv run python -m app.modules.discovery.tests.eval_interview.run --doc-only
+```
 
-## Responsibilities
+- `--live` needs `LLM_MODE=live` and `ANTHROPIC_API_KEY` in `apps/api/.env` (budget about $2-3: roughly 90 short calls plus 4 report drafts).
+- `--clients=er_hajj,bakery_waste` runs only those clients; `--skip-reports` skips the report grounding pass.
+- Every run uses a temporary database, so the app's own data is untouched.
 
-- Role-play scripts (hidden need, persona, language).
-- Rubric and scoring sheet.
+## Human scoring
 
-## Implementation Steps
+1. Open `results/live.json` and read each client's `transcript` and final `problem`.
+2. Compare them with the client's `hiddenNeed` and the rubric.
+3. Put one overall score (1 to 5) and a short note per client in `human_scores.json`, and your name in `scorer`.
+4. Run `--doc-only` to rebuild `docs/eval-discovery.md` with the human average next to the judge's.
 
-1. Write the 5 scripts.
-2. Run with live model (budget approved) and record scores.
-
-## Required Technologies
-
-- LLM judge
-
-## Expected Interfaces
-
-- —
-
-## Dependencies
-
-- None beyond the shared contracts.
-
-## Independent Development Strategy
-
-Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals until M1 releases them (D2/D3) — same function names and signatures, so switching is an import change only. Train and test on apps/api/data/demo_a clean fixture until data.public.get_clean_dataset() is wired on Day 6.
-
-## Edge Cases
-
-- Judge bias — always pair with a human score.
-
-## Acceptance Criteria
-
-- [WBS 5.2.2] Rubric average recorded; all tests pass in CI.
-
-## Testing Instructions
-
-- Covered by the owner's module test suite; see docs/testing-strategy.md.
-
-## Integration Notes
-
-Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-
-## Ownership Boundary
-
-Owned exclusively by Member 2 (feature/ai-discovery). It must not import internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work; cross-module data is read only through data.public (backend) or the other feature's index.ts (frontend). Changes needed in shared files (contracts, core, components, lib, package.json, pyproject.toml) are requested from M1 as integration requests.
+Prompts used now: `discovery/interview_turn.v1` (interviewer), `discovery/roleplay_client.v1` (clients), `discovery/judge.v2` (judge). Each run records its prompt versions in the results file; the first live run used `interview.v1` and `judge.v1`.

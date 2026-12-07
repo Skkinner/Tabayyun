@@ -1,0 +1,166 @@
+{
+  "projectId": "proj_demo_a",
+  "decision": "go",
+  "criteria": [
+    {
+      "key": "data_available",
+      "status": "pass",
+      "note": "عدد الصفوف 10,579 وعدد الأعمدة 7."
+    },
+    {
+      "key": "target_defined",
+      "status": "pass",
+      "note": "المتغير المستهدف هو العمود er_visits."
+    },
+    {
+      "key": "history_sufficient",
+      "status": "pass",
+      "note": "طول السجل بالأيام 1,772 (من 2019-08-31 إلى 2024-07-06)، وعدد مواسم الحج المغطاة 5."
+    },
+    {
+      "key": "features_relevant",
+      "status": "pass",
+      "note": "عدد الأعمدة المدخلة 5 (hijri_date, region, hospital_id, hospital, staff_on_shift)، ونسبة الخلايا الناقصة 0.0%. تضاف تلقائيًا خصائص التقويم الهجري (يوم ذي الحجة، رمضان) والقيم السابقة."
+    },
+    {
+      "key": "business_fit",
+      "status": "pass",
+      "note": "القرار المطلوب تحسينه ومن يتخذه وكم مرة يُتخذ كلها محددة، فلمخرجات النموذج مكان واضح."
+    },
+    {
+      "key": "rule_alternative",
+      "status": "warn",
+      "note": "استخدام قيمة اليوم الهجري نفسه في العام الماضي قاعدة معقولة، ويجب أن يتفوق عليها النموذج بوضوح ليستحق البناء."
+    }
+  ],
+  "suggestedTask": "forecasting",
+  "recommendedBaseline": "AutoGluon Tabular: متوسط الخطأ المطلق 21.15 مقابل 27.08 للخط الأساسي الموسمي البسيط (أقل بنسبة 22%).",
+  "ruleAlternative": "خطط بقيمة اليوم الهجري نفسه من العام الماضي.",
+  "evaluations": [
+    {
+      "model": "naive_seasonal",
+      "label": "Naive seasonal (same Hijri day last year)",
+      "metric": "MAE",
+      "value": 27.08,
+      "deltaVsNaive": null,
+      "illustrative": false
+    },
+    {
+      "model": "naive_seasonal",
+      "label": "Naive seasonal (same Hijri day last year)",
+      "metric": "MAPE",
+      "value": 9.58,
+      "deltaVsNaive": null,
+      "illustrative": false
+    },
+    {
+      "model": "linear_regression",
+      "label": "Linear regression (ridge)",
+      "metric": "MAE",
+      "value": 23.82,
+      "deltaVsNaive": -3.26,
+      "illustrative": false
+    },
+    {
+      "model": "linear_regression",
+      "label": "Linear regression (ridge)",
+      "metric": "MAPE",
+      "value": 8.07,
+      "deltaVsNaive": -1.5,
+      "illustrative": false
+    },
+    {
+      "model": "gradient_boosting",
+      "label": "Gradient boosting (HistGradientBoosting)",
+      "metric": "MAE",
+      "value": 22.13,
+      "deltaVsNaive": -4.95,
+      "illustrative": false
+    },
+    {
+      "model": "gradient_boosting",
+      "label": "Gradient boosting (HistGradientBoosting)",
+      "metric": "MAPE",
+      "value": 7.37,
+      "deltaVsNaive": -2.2,
+      "illustrative": false
+    },
+    {
+      "model": "xgboost",
+      "label": "XGBoost",
+      "metric": "MAE",
+      "value": 21.37,
+      "deltaVsNaive": -5.71,
+      "illustrative": false
+    },
+    {
+      "model": "xgboost",
+      "label": "XGBoost",
+      "metric": "MAPE",
+      "value": 7.12,
+      "deltaVsNaive": -2.46,
+      "illustrative": false
+    },
+    {
+      "model": "autogluon",
+      "label": "AutoGluon Tabular",
+      "metric": "MAE",
+      "value": 21.15,
+      "deltaVsNaive": -5.93,
+      "illustrative": false
+    },
+    {
+      "model": "autogluon",
+      "label": "AutoGluon Tabular",
+      "metric": "MAPE",
+      "value": 6.98,
+      "deltaVsNaive": -2.59,
+      "illustrative": false
+    },
+    {
+      "model": "lstm",
+      "label": "LSTM (Keras)",
+      "metric": "MAE",
+      "value": 21.46,
+      "deltaVsNaive": -5.62,
+      "illustrative": false
+    },
+    {
+      "model": "lstm",
+      "label": "LSTM (Keras)",
+      "metric": "MAPE",
+      "value": 7.08,
+      "deltaVsNaive": -2.49,
+      "illustrative": false
+    },
+    {
+      "model": "prophet",
+      "label": "Prophet with Hajj and Ramadan holidays",
+      "metric": "MAE",
+      "value": 24.43,
+      "deltaVsNaive": -2.65,
+      "illustrative": false
+    },
+    {
+      "model": "prophet",
+      "label": "Prophet with Hajj and Ramadan holidays",
+      "metric": "MAPE",
+      "value": 7.69,
+      "deltaVsNaive": -1.89,
+      "illustrative": false
+    }
+  ],
+  "limitations": [
+    "هذه النتائج مبنية على بيانات بديلة اصطناعية إلى أن تربط وحدة البيانات بيانات العميل المنظفة.",
+    "تتنبأ طليعة بعدد المرضى لا بعدد الموظفين. تحويل الزيارات إلى أعداد موظفين يحتاج قواعد التوظيف لدى العميل (مثل عدد المرضى لكل ممرض في المناوبة).",
+    "في البيانات صف واحد لكل hospital_id في اليوم، لذا التوقعات يومية وليست لكل مناوبة.",
+    "فترة الاختبار: من 2024-01-09 إلى 2024-07-06 (عدد الصفوف 1,066). كل توقع يستخدم بيانات مضى عليها 14 يومًا على الأقل.",
+    "يعاد تدريب Prophet مرة كل 28 يومًا، لذا تستخدم بعض توقعاته بيانات أقدم من 14 يومًا."
+  ],
+  "nextSteps": [
+    "اتفق مع العميل على قاعدة التوظيف (عدد المرضى لكل ممرض في المناوبة) قبل تحويل التوقعات إلى جداول مناوبات.",
+    "راجع توقعات موسم الحج الماضي مع شخصين يعرفان العمل جيدًا قبل الاعتماد عليها.",
+    "أعد هذا التقييم على بيانات العميل المنظفة بعد ربط وحدة البيانات."
+  ],
+  "origin": "simulated"
+}

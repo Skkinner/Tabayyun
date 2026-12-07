@@ -1,0 +1,191 @@
+{
+  "id": "rep_proj_demo_a_en",
+  "projectId": "proj_demo_a",
+  "locale": "en",
+  "status": "draft",
+  "generatedAt": "2026-12-01T09:00:00Z",
+  "approvedAt": null,
+  "origin": "simulated",
+  "sections": [
+    {
+      "key": "executive_summary",
+      "title": "Executive summary",
+      "body": "Makkah Health Cluster asked for: We want a dashboard to manage emergency departments during Hajj.\nThe decision this work supports: How many nurses and doctors to put on each ER shift in each hospital.\nWhat a model would predict: The number of ER visits per hospital per shift, 14 days ahead.\nFeasibility decision: Go.\nAutoGluon Tabular: MAE 21.15 against 27.08 for the naive seasonal baseline (22% lower).\nThe figures below come from a synthetic stand-in dataset until the Data module is connected.\nProblem statement version 1 was approved on 2026-12-01.",
+      "evidenceRefs": [
+        "problem.businessObjective",
+        "project.organization",
+        "problem.decisionToImprove",
+        "problem.targetVariable",
+        "feasibility.decision",
+        "feasibility.recommended",
+        "data.source",
+        "problem.version",
+        "problem.approvedAt"
+      ]
+    },
+    {
+      "key": "problem",
+      "title": "Problem",
+      "body": "Decision maker: The Makkah health cluster operations director makes that call.\nCurrent process: Each hospital sends last season's visit counts by email, and the operations team builds the shift roster in Excel two weeks before Hajj.\nDecision frequency: Rosters are set every day for the next 14 days during the Hajj season.\nTarget variable: The number of ER visits per hospital per shift, 14 days ahead.\nPotential AI task: Forecasting.\nPain points:\n- Some hospitals are overwhelmed on peak days while others are quiet\n- we only find out on the day\nSuccess criteria:\n- Forecast error low enough to plan shifts\n- fewer overcrowded shifts than last season\n- rosters ready 14 days ahead\nConstraints:\n- Patient data cannot leave the ministry\n- it must work with the Excel files we already have\n- results are needed before 1 Dhu al-Hijjah",
+      "evidenceRefs": [
+        "problem.decisionMaker",
+        "problem.currentProcess",
+        "problem.decisionFrequency",
+        "problem.targetVariable",
+        "problem.potentialAiTask",
+        "problem.painPoints",
+        "problem.successCriteria",
+        "problem.constraints"
+      ]
+    },
+    {
+      "key": "context",
+      "title": "Context and governance",
+      "body": "Stakeholders:\n- Hospital ER managers\n- nursing supervisors\n- the cluster operations team\nBusiness impact: Overcrowded emergency rooms mean longer waits and exhausted staff during the busiest week of the year.\nNo governance documents are indexed yet, so no policy passages are cited.",
+      "evidenceRefs": [
+        "problem.stakeholders",
+        "problem.businessImpact"
+      ]
+    },
+    {
+      "key": "quality",
+      "title": "Data quality",
+      "body": "The Data module's quality report is not connected yet, so no data-quality score is shown.\nDataset used: Synthetic stand-in dataset (until the Data module is connected). Measured by Discovery:\n- Rows: 10,579\n- Columns: 7\n- Missing cells in the modelling columns: 0.0%\n- History covered: 2019-08-31 – 2024-07-06\n- Days of history: 1,772\n- Hajj seasons covered: 1441, 1442, 1443, 1444, 1445\n- Target column: er_visits",
+      "evidenceRefs": [
+        "data.source",
+        "data.rows",
+        "data.columns",
+        "data.missing",
+        "data.dateRange",
+        "data.span",
+        "data.seasons",
+        "data.target"
+      ]
+    },
+    {
+      "key": "cleaning",
+      "title": "Cleaning",
+      "body": "No cleaning was done for this project in the Data module.",
+      "evidenceRefs": [
+        "data.source"
+      ]
+    },
+    {
+      "key": "integration",
+      "title": "Integration",
+      "body": "No integration was done for this project in the Data module; the assessment used a single dataset.",
+      "evidenceRefs": [
+        "data.source"
+      ]
+    },
+    {
+      "key": "feasibility",
+      "title": "Feasibility",
+      "body": "Decision: Go. Suggested task: Forecasting.\n- Data available (Pass): 10,579 rows and 7 columns.\n- Target defined (Pass): The target is the column er_visits.\n- Enough history (Pass): 1,772 days of history (2019-08-31 to 2024-07-06) covering 5 Hajj seasons.\n- Useful input columns (Pass): 5 input columns (hijri_date, region, hospital_id, hospital, staff_on_shift) with 0.0% missing cells. Hijri calendar features (day of Dhu al-Hijjah, Ramadan) and past values are added automatically.\n- Business fit (Pass): The decision to improve, who makes it and how often are all defined, so a model's output has a clear place to go.\n- Simple rule alternative (Warning): Using the value from the same Hijri day last year is a sensible rule; a model has to clearly beat it to be worth building.\nRule-based alternative: Plan with last year's value for the same Hijri day.",
+      "evidenceRefs": [
+        "feasibility.decision",
+        "feasibility.task",
+        "criterion.data_available",
+        "criterion.target_defined",
+        "criterion.history_sufficient",
+        "criterion.features_relevant",
+        "criterion.business_fit",
+        "criterion.rule_alternative",
+        "feasibility.ruleAlternative"
+      ]
+    },
+    {
+      "key": "evaluation",
+      "title": "Model evaluation",
+      "body": "Models were compared on a time-ordered holdout using MAE; lower is better.\n- Naive seasonal: MAE 27.08\n- Linear: MAE 23.82 (-3.26 compared with the naive baseline)\n- Gradient boosting: MAE 22.13 (-4.95 compared with the naive baseline)\n- XGBoost: MAE 21.37 (-5.71 compared with the naive baseline)\n- AutoGluon: MAE 21.15 (-5.93 compared with the naive baseline)\n- LSTM: MAE 21.46 (-5.62 compared with the naive baseline)\n- Prophet: MAE 24.43 (-2.65 compared with the naive baseline)\nBest model: AutoGluon, 22% better than the naive baseline on MAE.",
+      "evidenceRefs": [
+        "model.naive_seasonal.mae",
+        "model.linear_regression.mae",
+        "model.gradient_boosting.mae",
+        "model.xgboost.mae",
+        "model.autogluon.mae",
+        "model.lstm.mae",
+        "model.prophet.mae",
+        "model.improvement"
+      ]
+    },
+    {
+      "key": "risks",
+      "title": "Risks and limitations",
+      "body": "- These results come from a synthetic stand-in dataset until the Data module connects the client's cleaned data.\n- Tali'a forecasts patient demand, not staffing. Turning visits into staff numbers needs the client's staffing rules (for example, patients per nurse per shift).\n- The data has one row per hospital_id per day, so the forecasts are per day, not per shift.\n- Holdout: 2024-01-09 to 2024-07-06 (1,066 rows). Every forecast uses only data at least 14 days old.\n- Prophet is refitted every 28 days, so some of its forecasts use data older than 14 days.",
+      "evidenceRefs": [
+        "limitation.1",
+        "limitation.2",
+        "limitation.3",
+        "limitation.4",
+        "limitation.5"
+      ]
+    },
+    {
+      "key": "next_steps",
+      "title": "Next steps",
+      "body": "- Agree the staffing rule (patients per nurse per shift) with the client before turning forecasts into rosters.\n- Review the forecasts for the last Hajj season with two people who know the operation before relying on them.\n- Run this assessment again on the client's cleaned data once the Data module is connected.",
+      "evidenceRefs": [
+        "nextStep.1",
+        "nextStep.2",
+        "nextStep.3"
+      ]
+    },
+    {
+      "key": "evidence",
+      "title": "Evidence",
+      "body": "Every number in this report comes from one of these sources:\n- project.organization: Organization (Project details)\n- problem.version: Approved problem statement version (Problem statement v1)\n- problem.approvedAt: Problem statement approved on (Problem statement v1)\n- problem.businessObjective: Business objective (Problem statement v1)\n- problem.decisionToImprove: Decision to improve (Problem statement v1)\n- problem.decisionMaker: Decision maker (Problem statement v1)\n- problem.currentProcess: Current process (Problem statement v1)\n- problem.decisionFrequency: Decision frequency (Problem statement v1)\n- problem.targetVariable: Target variable (Problem statement v1)\n- problem.potentialAiTask: Potential AI task (Problem statement v1)\n- problem.painPoints: Pain points (Problem statement v1)\n- problem.successCriteria: Success criteria (Problem statement v1)\n- problem.constraints: Constraints (Problem statement v1)\n- problem.stakeholders: Stakeholders (Problem statement v1)\n- problem.businessImpact: Business impact (Problem statement v1)\n- data.source: Dataset used (Data profile measured by Discovery)\n- data.rows: Rows (Data profile measured by Discovery)\n- data.columns: Columns (Data profile measured by Discovery)\n- data.missing: Missing cells in the modelling columns (Data profile measured by Discovery)\n- data.dateRange: History covered (Data profile measured by Discovery)\n- data.span: Days of history (Data profile measured by Discovery)\n- data.seasons: Hajj seasons covered (Data profile measured by Discovery)\n- data.target: Target column (Data profile measured by Discovery)\n- feasibility.decision: Feasibility decision (Feasibility assessment)\n- feasibility.task: Suggested task (Feasibility assessment)\n- feasibility.recommended: Recommended approach (Feasibility assessment)\n- feasibility.ruleAlternative: Rule-based alternative (Feasibility assessment)\n- criterion.data_available: Data available (Feasibility assessment)\n- criterion.target_defined: Target defined (Feasibility assessment)\n- criterion.history_sufficient: Enough history (Feasibility assessment)\n- criterion.features_relevant: Useful input columns (Feasibility assessment)\n- criterion.business_fit: Business fit (Feasibility assessment)\n- criterion.rule_alternative: Simple rule alternative (Feasibility assessment)\n- limitation.1: Limitation (Feasibility assessment)\n- limitation.2: Limitation (Feasibility assessment)\n- limitation.3: Limitation (Feasibility assessment)\n- limitation.4: Limitation (Feasibility assessment)\n- limitation.5: Limitation (Feasibility assessment)\n- nextStep.1: Next step (Feasibility assessment)\n- nextStep.2: Next step (Feasibility assessment)\n- nextStep.3: Next step (Feasibility assessment)\n- model.naive_seasonal.mae: Naive seasonal (Model evaluation on the time-ordered holdout)\n- model.linear_regression.mae: Linear (Model evaluation on the time-ordered holdout)\n- model.gradient_boosting.mae: Gradient boosting (Model evaluation on the time-ordered holdout)\n- model.xgboost.mae: XGBoost (Model evaluation on the time-ordered holdout)\n- model.autogluon.mae: AutoGluon (Model evaluation on the time-ordered holdout)\n- model.lstm.mae: LSTM (Model evaluation on the time-ordered holdout)\n- model.prophet.mae: Prophet (Model evaluation on the time-ordered holdout)\n- model.improvement: Best model compared with the naive baseline (Model evaluation on the time-ordered holdout)",
+      "evidenceRefs": [
+        "project.organization",
+        "problem.version",
+        "problem.approvedAt",
+        "problem.businessObjective",
+        "problem.decisionToImprove",
+        "problem.decisionMaker",
+        "problem.currentProcess",
+        "problem.decisionFrequency",
+        "problem.targetVariable",
+        "problem.potentialAiTask",
+        "problem.painPoints",
+        "problem.successCriteria",
+        "problem.constraints",
+        "problem.stakeholders",
+        "problem.businessImpact",
+        "data.source",
+        "data.rows",
+        "data.columns",
+        "data.missing",
+        "data.dateRange",
+        "data.span",
+        "data.seasons",
+        "data.target",
+        "feasibility.decision",
+        "feasibility.task",
+        "feasibility.recommended",
+        "feasibility.ruleAlternative",
+        "criterion.data_available",
+        "criterion.target_defined",
+        "criterion.history_sufficient",
+        "criterion.features_relevant",
+        "criterion.business_fit",
+        "criterion.rule_alternative",
+        "limitation.1",
+        "limitation.2",
+        "limitation.3",
+        "limitation.4",
+        "limitation.5",
+        "nextStep.1",
+        "nextStep.2",
+        "nextStep.3",
+        "model.naive_seasonal.mae",
+        "model.linear_regression.mae",
+        "model.gradient_boosting.mae",
+        "model.xgboost.mae",
+        "model.autogluon.mae",
+        "model.lstm.mae",
+        "model.prophet.mae",
+        "model.improvement"
+      ]
+    }
+  ]
+}

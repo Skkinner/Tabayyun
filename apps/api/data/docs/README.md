@@ -1,61 +1,24 @@
-# Governance documents for RAG
+# Governance documents for RAG (owned by Member 2)
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+The PDFs in this folder are indexed by the discovery RAG (WBS 2.6.0) and quoted by the report writer (WBS 2.6.1). After adding or replacing a file, run from `apps/api`:
 
-**File:** `apps/api/data/docs/README.md`  
-**Module:** AI Discovery & Feasibility  
-**Owner:** Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)  
-**Branch:** feature/ai-discovery  
-**WBS Task ID:** 2.6.0 RAG index over data-governance documents (P0, 2 h)  
-**Priority:** P0  
-**Scheduled Date:** Sat 5 Dec 2026 (Day 5)  
-**Status:** Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)  
+```
+uv run python -m app.modules.discovery.rag.index --rebuild
+uv run python -m app.modules.discovery.rag.evaluate --write
+```
 
-## Purpose
+The index itself is written outside the repository (see `app/modules/discovery/rag/README.md`). The evaluation results are written to that README.
 
-Placeholder for the RAG corpus owned by M2: NDMO data management standards PDF (downloaded manually from sdaia.gov.sa in a browser — the site blocks scripts), MOH data-governance policy, Deloitte NDMO summary.
+| File name | Document | Where to get it | In git |
+|---|---|---|---|
+| `ndmo_dm_pdp_standards_en.pdf` | NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021) | SDAIA website → National Data Management Office → regulations. The site blocks scripts, so download it in a browser. | Yes |
+| `ndmo_policies_ar.pdf` | National data governance policies (Arabic) | https://sdaia.gov.sa/ndmo/Files/PoliciesAr.pdf | Yes |
+| `moh_data_governance_policy.pdf` | Ministry of Health Data Governance Policy | https://www.moh.gov.sa/Ministry/OpenData/Documents/Data-Governance-Policy.pdf | Yes |
+| `deloitte_ndmo_summary.pdf` | Deloitte, "Adopting NDMO: an opportunity to unlock business value" | https://www.deloitte.com/middle-east/en/services/consulting/perspectives/adopting-ndmo-opportunity-unlock-business-value.html (saved as PDF from the browser) | No, see below |
 
-## Responsibilities
-
-- Record source URL, date, licence for each document.
-
-## Implementation Steps
-
-1. Download manually on Day 5 (or earlier).
-2. Rebuild the FAISS index.
-
-## Required Technologies
-
-- PDF
-
-## Expected Interfaces
-
-- Read by modules/discovery/rag/ingest.py.
-
-## Dependencies
-
-- [WBS 2.6.0 depends on] 1.1.2
-
-## Independent Development Strategy
-
-Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals until M1 releases them (D2/D3) — same function names and signatures, so switching is an import change only. Train and test on apps/api/data/demo_a clean fixture until data.public.get_clean_dataset() is wired on Day 6.
-
-## Edge Cases
-
-- Do not commit documents whose licence forbids redistribution.
-
-## Acceptance Criteria
-
-- [WBS 2.6.0] Top-3 results relevant for 10 test questions (AR + EN); every chunk keeps its source.
-
-## Testing Instructions
-
-- [WBS 2.6.0] Retrieval test set.
-
-## Integration Notes
-
-Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-
-## Ownership Boundary
-
-Owned exclusively by Member 2 (feature/ai-discovery). It must not import internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work; cross-module data is read only through data.public (backend) or the other feature's index.ts (frontend). Changes needed in shared files (contracts, core, components, lib, package.json, pyproject.toml) are requested from M1 as integration requests.
+| File | Downloaded on | Licence note |
+|---|---|---|
+| `ndmo_dm_pdp_standards_en.pdf` | 2026-12-06 | Public document published by SDAIA / NDMO. Kept in this private repository for the project only. |
+| `ndmo_policies_ar.pdf` | 2026-12-06 | Public document published by SDAIA / NDMO. Kept in this private repository for the project only. |
+| `moh_data_governance_policy.pdf` | 2026-12-06 | Published on the Ministry of Health open-data page. Kept in this private repository for the project only. |
+| `deloitte_ndmo_summary.pdf` | 2026-12-06 | Company article under Deloitte's copyright. Indexed locally but not committed (listed in `.gitignore` here); anyone who needs it downloads it from the link above. |

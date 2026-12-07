@@ -1,0 +1,952 @@
+{
+  "status": "ok",
+  "seed": 1445,
+  "seeds": [
+    1445,
+    2024,
+    7
+  ],
+  "rows": [
+    {
+      "errorType": "mixed_calendar",
+      "injected": 1076,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "noRulesRepair": {
+        "mean": 0.318,
+        "min": 0.3018,
+        "max": 0.3337
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "arabic_indic_digits",
+      "injected": 465,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "noRulesRepair": {
+        "mean": 0.1766,
+        "min": 0.1699,
+        "max": 0.1846
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "region_name_variant",
+      "injected": 1244,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 0.4838,
+        "min": 0.47,
+        "max": 0.5069
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "hospital_name_variant",
+      "injected": 1177,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 0.4799,
+        "min": 0.4677,
+        "max": 0.4929
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "arabic_normalization",
+      "injected": 341,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 0.4865,
+        "min": 0.4767,
+        "max": 0.506
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "aggregate_row",
+      "injected": 10,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "missing_as_text",
+      "injected": 308,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 0.9371,
+        "min": 0.9333,
+        "max": 0.9412
+      },
+      "noRulesRepair": {
+        "mean": 0.8818,
+        "min": 0.8729,
+        "max": 0.8916
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "pii",
+      "injected": 6720,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 0.4833,
+        "min": 0.4729,
+        "max": 0.4949
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "duplicate",
+      "injected": 42,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "noRulesRepair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "ydataRecall": null
+    },
+    {
+      "errorType": "type_mismatch",
+      "injected": 89,
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "noRulesRecall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "noRulesRepair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "ydataRecall": null
+    }
+  ],
+  "matching": {
+    "precision": {
+      "mean": 1.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "recall": {
+      "mean": 0.814,
+      "min": 0.814,
+      "max": 0.814
+    },
+    "f1": {
+      "mean": 0.8974,
+      "min": 0.8974,
+      "max": 0.8974
+    },
+    "reviewCorrect": {
+      "mean": 1,
+      "min": 1,
+      "max": 1
+    },
+    "spellings": 86,
+    "needsReview": 16
+  },
+  "falseRepairs": {
+    "ours": {
+      "mean": 0,
+      "min": 0,
+      "max": 0
+    },
+    "noRules": {
+      "mean": 769,
+      "min": 749,
+      "max": 783
+    },
+    "cellsChecked": 18820
+  },
+  "unseen": [
+    {
+      "errorType": "mixed_calendar",
+      "injected": 281,
+      "recall": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "repair": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "errorType": "arabic_indic_digits",
+      "injected": 267,
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "errorType": "region_name_variant",
+      "injected": 276,
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "repair": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "errorType": "hospital_name_variant",
+      "injected": 270,
+      "recall": {
+        "mean": 0.5627,
+        "min": 0.5487,
+        "max": 0.5848
+      },
+      "repair": {
+        "mean": 0.9123,
+        "min": 0.9102,
+        "max": 0.9134
+      }
+    },
+    {
+      "errorType": "missing_as_text",
+      "injected": 6,
+      "recall": {
+        "mean": 0.627,
+        "min": 0.5,
+        "max": 0.7143
+      },
+      "repair": {
+        "mean": 0.627,
+        "min": 0.5,
+        "max": 0.7143
+      }
+    }
+  ],
+  "unseenFalseRepairs": {
+    "mean": 0,
+    "min": 0,
+    "max": 0
+  },
+  "baselines": [
+    "no_rules"
+  ],
+  "notRun": [
+    {
+      "name": "ydata_alerts",
+      "reason": "ydata-profiling is not installed (uv sync --extra ml)"
+    },
+    {
+      "name": "raha_hospital_flights",
+      "reason": "the Raha datasets are downloaded from GitHub; this machine has no network access. Steps are in docs/benchmark.md."
+    }
+  ],
+  "perSeed": [
+    {
+      "seed": 1445,
+      "rows": 3412,
+      "injected": {
+        "pii": 6720,
+        "region_name_variant": 1239,
+        "hospital_name_variant": 1199,
+        "mixed_calendar": 1111,
+        "arabic_indic_digits": 471,
+        "arabic_normalization": 344,
+        "missing_as_text": 311,
+        "type_mismatch": 95,
+        "duplicate": 42,
+        "aggregate_row": 10
+      },
+      "ours": {
+        "detection": {
+          "mixed_calendar": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "arabic_indic_digits": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "region_name_variant": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "hospital_name_variant": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "arabic_normalization": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "aggregate_row": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "missing_as_text": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "pii": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "duplicate": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "type_mismatch": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "repair": {
+          "mixed_calendar": 1,
+          "region_name_variant": 1,
+          "hospital_name_variant": 1,
+          "pii": 1,
+          "arabic_normalization": 1,
+          "arabic_indic_digits": 1,
+          "missing_as_text": 1,
+          "duplicate": 1,
+          "aggregate_row": 1,
+          "type_mismatch": 1
+        },
+        "falseRepairs": 0,
+        "cellsChecked": 18750,
+        "matching": {
+          "precision": 1.0,
+          "recall": 0.814,
+          "f1": 0.8974,
+          "spellings": 86,
+          "auto": 70,
+          "needsReview": 16,
+          "reviewCorrect": 1
+        }
+      },
+      "noRules": {
+        "detection": {
+          "mixed_calendar": {
+            "recall": 1.0
+          },
+          "arabic_indic_digits": {
+            "recall": 1.0
+          },
+          "region_name_variant": {
+            "recall": 0.5069
+          },
+          "hospital_name_variant": {
+            "recall": 0.4929
+          },
+          "arabic_normalization": {
+            "recall": 0.4767
+          },
+          "aggregate_row": {
+            "recall": 1.0
+          },
+          "missing_as_text": {
+            "recall": 0.9412
+          },
+          "pii": {
+            "recall": 0.4949
+          },
+          "duplicate": {
+            "recall": 1.0
+          },
+          "type_mismatch": {
+            "recall": 1.0
+          }
+        },
+        "repair": {
+          "mixed_calendar": 0.3186,
+          "region_name_variant": 0,
+          "hospital_name_variant": 0,
+          "pii": 0,
+          "arabic_normalization": 0,
+          "arabic_indic_digits": 0.1699,
+          "missing_as_text": 0.881,
+          "duplicate": 1,
+          "aggregate_row": 0,
+          "type_mismatch": 0
+        },
+        "falseRepairs": 749,
+        "cellsChecked": 18750
+      },
+      "ydata": null,
+      "unseen": {
+        "mixed_calendar": {
+          "injected": 277,
+          "recall": 0.0,
+          "repair": 0
+        },
+        "arabic_indic_digits": {
+          "injected": 254,
+          "recall": 1.0,
+          "repair": 1
+        },
+        "region_name_variant": {
+          "injected": 293,
+          "recall": 1.0,
+          "repair": 1
+        },
+        "hospital_name_variant": {
+          "injected": 277,
+          "recall": 0.5487,
+          "repair": 0.9134
+        },
+        "missing_as_text": {
+          "injected": 6,
+          "recall": 0.6667,
+          "repair": 0.6667
+        },
+        "falseRepairs": 0
+      }
+    },
+    {
+      "seed": 2024,
+      "rows": 3412,
+      "injected": {
+        "pii": 6720,
+        "region_name_variant": 1260,
+        "hospital_name_variant": 1188,
+        "mixed_calendar": 1077,
+        "arabic_indic_digits": 468,
+        "arabic_normalization": 334,
+        "missing_as_text": 291,
+        "type_mismatch": 93,
+        "duplicate": 42,
+        "aggregate_row": 10
+      },
+      "ours": {
+        "detection": {
+          "mixed_calendar": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "arabic_indic_digits": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "region_name_variant": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "hospital_name_variant": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "arabic_normalization": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "aggregate_row": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "missing_as_text": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "pii": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "duplicate": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "type_mismatch": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "repair": {
+          "hospital_name_variant": 1,
+          "pii": 1,
+          "mixed_calendar": 1,
+          "region_name_variant": 1,
+          "arabic_indic_digits": 1,
+          "arabic_normalization": 1,
+          "duplicate": 1,
+          "missing_as_text": 1,
+          "aggregate_row": 1,
+          "type_mismatch": 1
+        },
+        "falseRepairs": 0,
+        "cellsChecked": 18809,
+        "matching": {
+          "precision": 1.0,
+          "recall": 0.814,
+          "f1": 0.8974,
+          "spellings": 86,
+          "auto": 70,
+          "needsReview": 16,
+          "reviewCorrect": 1
+        }
+      },
+      "noRules": {
+        "detection": {
+          "mixed_calendar": {
+            "recall": 1.0
+          },
+          "arabic_indic_digits": {
+            "recall": 1.0
+          },
+          "region_name_variant": {
+            "recall": 0.4746
+          },
+          "hospital_name_variant": {
+            "recall": 0.479
+          },
+          "arabic_normalization": {
+            "recall": 0.506
+          },
+          "aggregate_row": {
+            "recall": 1.0
+          },
+          "missing_as_text": {
+            "recall": 0.9333
+          },
+          "pii": {
+            "recall": 0.4821
+          },
+          "duplicate": {
+            "recall": 1.0
+          },
+          "type_mismatch": {
+            "recall": 1.0
+          }
+        },
+        "repair": {
+          "hospital_name_variant": 0,
+          "pii": 0,
+          "mixed_calendar": 0.3018,
+          "region_name_variant": 0,
+          "arabic_indic_digits": 0.1752,
+          "arabic_normalization": 0,
+          "duplicate": 1,
+          "missing_as_text": 0.8729,
+          "aggregate_row": 0,
+          "type_mismatch": 0
+        },
+        "falseRepairs": 775,
+        "cellsChecked": 18809
+      },
+      "ydata": null,
+      "unseen": {
+        "mixed_calendar": {
+          "injected": 300,
+          "recall": 0.0,
+          "repair": 0
+        },
+        "arabic_indic_digits": {
+          "injected": 275,
+          "recall": 1.0,
+          "repair": 1
+        },
+        "region_name_variant": {
+          "injected": 276,
+          "recall": 1.0,
+          "repair": 1
+        },
+        "hospital_name_variant": {
+          "injected": 277,
+          "recall": 0.5848,
+          "repair": 0.9134
+        },
+        "missing_as_text": {
+          "injected": 7,
+          "recall": 0.7143,
+          "repair": 0.7143
+        },
+        "falseRepairs": 0
+      }
+    },
+    {
+      "seed": 7,
+      "rows": 3412,
+      "injected": {
+        "pii": 6720,
+        "region_name_variant": 1232,
+        "hospital_name_variant": 1144,
+        "mixed_calendar": 1040,
+        "arabic_indic_digits": 455,
+        "arabic_normalization": 344,
+        "missing_as_text": 323,
+        "type_mismatch": 80,
+        "duplicate": 42,
+        "aggregate_row": 10
+      },
+      "ours": {
+        "detection": {
+          "mixed_calendar": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "arabic_indic_digits": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "region_name_variant": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "hospital_name_variant": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "arabic_normalization": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "aggregate_row": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "missing_as_text": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "pii": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "duplicate": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "type_mismatch": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "repair": {
+          "arabic_normalization": 1,
+          "arabic_indic_digits": 1,
+          "pii": 1,
+          "mixed_calendar": 1,
+          "region_name_variant": 1,
+          "hospital_name_variant": 1,
+          "missing_as_text": 1,
+          "duplicate": 1,
+          "aggregate_row": 1,
+          "type_mismatch": 1
+        },
+        "falseRepairs": 0,
+        "cellsChecked": 18902,
+        "matching": {
+          "precision": 1.0,
+          "recall": 0.814,
+          "f1": 0.8974,
+          "spellings": 86,
+          "auto": 70,
+          "needsReview": 16,
+          "reviewCorrect": 1
+        }
+      },
+      "noRules": {
+        "detection": {
+          "mixed_calendar": {
+            "recall": 1.0
+          },
+          "arabic_indic_digits": {
+            "recall": 1.0
+          },
+          "region_name_variant": {
+            "recall": 0.47
+          },
+          "hospital_name_variant": {
+            "recall": 0.4677
+          },
+          "arabic_normalization": {
+            "recall": 0.4767
+          },
+          "aggregate_row": {
+            "recall": 1.0
+          },
+          "missing_as_text": {
+            "recall": 0.9367
+          },
+          "pii": {
+            "recall": 0.4729
+          },
+          "duplicate": {
+            "recall": 1.0
+          },
+          "type_mismatch": {
+            "recall": 1.0
+          }
+        },
+        "repair": {
+          "arabic_normalization": 0,
+          "arabic_indic_digits": 0.1846,
+          "pii": 0,
+          "mixed_calendar": 0.3337,
+          "region_name_variant": 0,
+          "hospital_name_variant": 0,
+          "missing_as_text": 0.8916,
+          "duplicate": 1,
+          "aggregate_row": 0,
+          "type_mismatch": 0
+        },
+        "falseRepairs": 783,
+        "cellsChecked": 18902
+      },
+      "ydata": null,
+      "unseen": {
+        "mixed_calendar": {
+          "injected": 267,
+          "recall": 0.0,
+          "repair": 0
+        },
+        "arabic_indic_digits": {
+          "injected": 272,
+          "recall": 1.0,
+          "repair": 1
+        },
+        "region_name_variant": {
+          "injected": 260,
+          "recall": 1.0,
+          "repair": 1
+        },
+        "hospital_name_variant": {
+          "injected": 256,
+          "recall": 0.5547,
+          "repair": 0.9102
+        },
+        "missing_as_text": {
+          "injected": 4,
+          "recall": 0.5,
+          "repair": 0.5
+        },
+        "falseRepairs": 0
+      }
+    }
+  ],
+  "generatedAt": "2026-12-06T08:49:41Z",
+  "origin": "computed"
+}

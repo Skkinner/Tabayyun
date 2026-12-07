@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/components/dashboard/RecentActivity.tsx
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec)
  *
  * Purpose: RecentActivity — Latest AgentEvents (12 in the seed) with agent, action, status and
  *   time. Used on /dashboard (Main dashboard).
@@ -74,3 +73,50 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import type { AgentEvent } from "@/contracts/agents";
+import { AgentEventItem } from "@/components/shared/AgentEventItem";
+import { Skeleton } from "@/components/shared/Skeleton";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import type { StreamStatus } from "@/lib/sse";
+
+export interface RecentActivityProps {
+  events: AgentEvent[];
+  status: StreamStatus;
+}
+
+/** Latest AgentEvents with agent, action, status and time; updates live from the SSE stream. */
+export function RecentActivity({ events, status }: RecentActivityProps) {
+  const t = useTranslations("platform");
+  const loading = status === "connecting" && events.length === 0;
+
+  return (
+    <section aria-labelledby="dash-activity" className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="dash-activity" className="text-lg font-semibold">{t("dashboard.activity.title")}</h2>
+        {status === "open" && (
+          <StatusBadge variant="success">{t("dashboard.activity.live")}</StatusBadge>
+        )}
+        {status === "connecting" && events.length > 0 && (
+          <StatusBadge variant="neutral">{t("dashboard.activity.reconnecting")}</StatusBadge>
+        )}
+      </div>
+      {loading ? (
+        <Skeleton variant="text" count={4} />
+      ) : events.length === 0 ? (
+        <p className="py-4 text-sm text-muted">{t("dashboard.activity.empty")}</p>
+      ) : (
+        <ol aria-live="polite" className="flex flex-col divide-y divide-border">
+          {events.map((e) => (
+            <li key={e.id} className="py-3 first:pt-0 last:pb-0">
+              <AgentEventItem event={e} />
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}

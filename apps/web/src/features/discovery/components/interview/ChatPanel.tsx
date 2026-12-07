@@ -1,80 +1,91 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/discovery/components/interview/ChatPanel.tsx
- * Module: AI Discovery & Feasibility
- * Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
- * Branch: feature/ai-discovery
- * WBS Task ID: 2.3.2 Interview UI: chat and live problem panel (P0, 4.5 h)
- * Priority: P0
- * Scheduled Date: Wed 2 Dec 2026 (Day 2)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: ChatPanel — Conversation: agent questions, user answers, clarifications, summary;
- *   composer input; AiBadge per agent message. Used on /projects/[id]/interview (AI interview).
- *
- * Responsibilities:
- *   - Conversation: agent questions, user answers, clarifications, summary; composer input;
- *     AiBadge per agent message.
- *   - Page context (P05): Find the real business need through a short conversation and build the
- *     problem statement live.
- *
- * Implementation Steps:
- *   1. Define ChatPanelProps using types from contracts/discovery.ts, contracts/feasibility.ts,
- *      contracts/project.ts; do not redefine contract types locally.
- *   2. Render: Conversation: agent questions, user answers, clarifications, summary; composer
- *      input; AiBadge per agent message.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "discovery" next-intl namespace (features/discovery/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/discovery/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function ChatPanel(props: ChatPanelProps)
- *
- * Dependencies:
- *   - [WBS 2.3.2 depends on] 2.1.1
- *   - features/discovery/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
- *   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
- *   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
- *   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
- *   change only. Train and test on apps/api/data/demo_a clean fixture until
- *   data.public.get_clean_dataset() is wired on Day 6.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 2.3.2] Works on mock and API; resume after reload; incomplete interview lists missing
- *     fields.
- *   - [Page spec P05] Fields update after answers; clarification on vague answers; progress shown;
- *     resume works; Simulated badge visible.
- *
- * Testing Instructions:
- *   - [WBS 2.3.2] Component tests.
- *   - Component test for ChatPanel: renders with fixture data in EN and AR; key interactions fire
- *     callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
- *   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
- *   cross-module data is read only through data.public (backend) or the other feature's index.ts
- *   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
- *   pyproject.toml) are requested from M1 as integration requests.
- */
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useEffect, useRef, type FormEvent, type KeyboardEvent } from 'react';
+import type { InterviewMessage } from '@/contracts/discovery';
+import { AiBadge } from '../shared/AiBadge';
+import { cardClass, inputClass, primaryButtonClass } from '../shared/styles';
+
+export interface ChatPanelProps {
+  messages: InterviewMessage[];
+  thinking: boolean;
+  disabled: boolean;
+  draft: string;
+  onDraftChange: (value: string) => void;
+  onSubmit: () => void;
+}
+
+function bubbleClass(message: InterviewMessage): string {
+  if (message.role === 'user') return 'ms-auto bg-primary text-primary-foreground';
+  if (message.kind === 'clarification') return 'me-auto border border-warning/60 border-s-4 bg-warning/10 text-text';
+  if (message.kind === 'summary') return 'me-auto border border-primary/40 bg-accent text-text';
+  return 'me-auto border border-border bg-surface text-text';
+}
+
+export function ChatPanel({ messages, thinking, disabled, draft, onDraftChange, onSubmit }: ChatPanelProps) {
+  const t = useTranslations('discovery.interview');
+  const logRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [messages.length, thinking]);
+
+  function submit(event?: FormEvent) {
+    event?.preventDefault();
+    if (!draft.trim() || disabled) return;
+    onSubmit();
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      submit();
+    }
+  }
+
+  return (
+    <section className={`${cardClass} flex min-h-[24rem] flex-col p-0 tablet:p-0`} aria-label={t('logLabel')}>
+      <div ref={logRef} role="log" aria-live="polite" aria-label={t('logLabel')} className="flex max-h-[60vh] min-h-72 flex-1 flex-col gap-3 overflow-y-auto p-4">
+        {messages.map((message) => (
+          <article key={message.id} className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${bubbleClass(message)}`}>
+            <header className="mb-1 flex flex-wrap items-center gap-2 text-xs font-semibold opacity-80">
+              <span>{message.role === 'agent' ? t('agentName') : t('you')}</span>
+              {message.kind === 'clarification' ? <span>· {t('clarification')}</span> : null}
+              {message.kind === 'summary' ? <span>· {t('summary')}</span> : null}
+              {message.role === 'agent' ? <AiBadge origin={message.origin} /> : null}
+            </header>
+            <p className="whitespace-pre-wrap" dir="auto">
+              {message.text}
+            </p>
+          </article>
+        ))}
+        {thinking ? (
+          <div className="me-auto max-w-[85%] rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-muted" role="status">
+            <span className="me-2 inline-block h-2 w-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" aria-hidden="true" />
+            {t('thinking')}
+          </div>
+        ) : null}
+      </div>
+      <form onSubmit={submit} className="flex items-end gap-2 border-t border-border p-3">
+        <label htmlFor="interview-answer" className="sr-only">
+          {t('placeholder')}
+        </label>
+        <textarea
+          id="interview-answer"
+          rows={2}
+          dir="auto"
+          value={draft}
+          onChange={(event) => onDraftChange(event.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder={t('placeholder')}
+          className={`${inputClass} resize-none`}
+          disabled={disabled}
+        />
+        <button type="submit" className={primaryButtonClass} disabled={disabled || !draft.trim()}>
+          {t('send')}
+        </button>
+      </form>
+    </section>
+  );
+}

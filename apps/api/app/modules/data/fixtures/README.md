@@ -1,61 +1,22 @@
-# Data fixtures (backend)
+# Data fixtures (MOCK mode and tests)
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+WBS 3.1.1 · Member 3. Synthetic data only, built from `apps/api/data/demo_a` so the JSON agrees with the CSVs.
 
-**File:** `apps/api/app/modules/data/fixtures/README.md`  
-**Module:** Data Intelligence  
-**Owner:** Member 3 — Data Intelligence · role: Data Intelligence (full stack)  
-**Branch:** feature/data-intelligence  
-**WBS Task ID:** 3.1.1 Data fixtures (Demo A) (P0, 2 h)  
-**Priority:** P0  
-**Scheduled Date:** Tue 1 Dec 2026 (Day 1)  
-**Status:** Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)  
+```bash
+cd apps/api
+python -m app.modules.data.fixtures.build_fixtures
+```
 
-## Purpose
+The script validates every file against `schemas.py` and writes the same JSON to
+`apps/web/src/features/data-intelligence/mocks/` (single source for backend MOCK mode and frontend mocks).
 
-Documents backend fixtures for MOCK mode and tests. Demo A raw/clean CSVs live in apps/api/data/demo_a; JSON fixtures here are created by M3 on Day 1 (not fabricated by this skeleton).
+| File | Contract type | Content |
+|---|---|---|
+| `datasets.demo_a.json` | `Dataset[]` | 4 Demo A files (ER visits, hospital directory, Hajj stats, staff shifts) + 1 failed upload |
+| `quality.demo_a.json` | `QualityReport` | Score 87.2 (prototype formula), the 8 Saudi issue types + duplicate and type_mismatch |
+| `cleaning.demo_a.json` | `CleaningResult` | 8 operations, 2 ambiguous (hospital matches, the zero in staff_on_shift), sample cell changes |
+| `integration.demo_a.json` | `IntegrationResult` | 12 match candidates: exact, Arabic name, code-style (needs review), unmatched |
+| `bench.results.json` | `GET /api/bench/results` | Empty until the benchmark runs (WBS 3.6.1) |
+| `summary.json` | `DataSummary` | What `public.get_summary()` returns |
 
-## Responsibilities
-
-- datasets.demo_a.json, quality.demo_a.json, cleaning.demo_a.json, integration.demo_a.json, bench.results.json, summary.json.
-- Labeled match pairs for test_matching.py.
-
-## Implementation Steps
-
-1. Create and validate with test_schemas.py.
-
-## Required Technologies
-
-- JSON
-
-## Expected Interfaces
-
-- Loaded by stubs/tests and frontend mocks.
-
-## Dependencies
-
-- [WBS 3.1.1 depends on] Contracts draft
-
-## Independent Development Strategy
-
-The rules library and profiling are pure Python and testable from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder), core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead of the approved ProblemStatement from Discovery. The frontend reads features/data-intelligence/mocks until the API is live (per-module data-source switch in lib/api.ts).
-
-## Edge Cases
-
-- Synthetic data only.
-
-## Acceptance Criteria
-
-- [WBS 3.1.1] Raw and clean versions align row by row.
-
-## Testing Instructions
-
-- [WBS 3.1.1] Fixture checks.
-
-## Integration Notes
-
-Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-
-## Ownership Boundary
-
-Owned exclusively by Member 3 (feature/data-intelligence). It must not import internals of modules/discovery or modules/wmw; other modules consume data results only through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes (contracts, core, components, dependencies) go to M1 as integration requests.
+All fixtures carry `origin: "simulated"`. Labeled match pairs for `test_matching.py` are added with WBS 3.5.1.

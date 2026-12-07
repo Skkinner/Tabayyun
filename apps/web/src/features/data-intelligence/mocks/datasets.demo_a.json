@@ -1,0 +1,340 @@
+[
+  {
+    "id": "ds_er_visits",
+    "projectId": "prj_demo_a",
+    "name": "ER visits (Hajj 1441–1445)",
+    "fileName": "er_visits_raw.csv",
+    "kind": "csv",
+    "sizeBytes": 351615,
+    "rowCount": 3412,
+    "columnCount": 9,
+    "schema": {
+      "columns": [
+        {
+          "name": "visit_date",
+          "type": "mixed_date",
+          "nullable": true,
+          "pii": null,
+          "sample": [
+            "1441/12/01",
+            "2020-07-22",
+            "22/7/2020"
+          ]
+        },
+        {
+          "name": "region",
+          "type": "category",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "مكه المكرمه",
+            "Makkah",
+            "مكة المكرمة"
+          ]
+        },
+        {
+          "name": "hospital",
+          "type": "category",
+          "nullable": true,
+          "pii": null,
+          "sample": [
+            "KAH - Makkah",
+            "مستشفى الملك عبدالعزيز",
+            "مستشفي الملك عبدالعزيز"
+          ]
+        },
+        {
+          "name": "shift",
+          "type": "category",
+          "nullable": true,
+          "pii": null,
+          "sample": [
+            "morning",
+            "evening",
+            "night"
+          ]
+        },
+        {
+          "name": "er_visits",
+          "type": "number",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "47",
+            "47",
+            "33"
+          ]
+        },
+        {
+          "name": "admitted",
+          "type": "number",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "3",
+            "4",
+            "2"
+          ]
+        },
+        {
+          "name": "staff_on_shift",
+          "type": "number",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "4",
+            "4",
+            "4"
+          ]
+        },
+        {
+          "name": "supervisor_name",
+          "type": "string",
+          "nullable": true,
+          "pii": "name",
+          "sample": [
+            "•••"
+          ]
+        },
+        {
+          "name": "supervisor_mobile",
+          "type": "string",
+          "nullable": true,
+          "pii": "phone",
+          "sample": [
+            "•••"
+          ]
+        }
+      ]
+    },
+    "uploadStatus": "uploaded",
+    "piiStatus": "found",
+    "ocrStatus": "not_required",
+    "origin": "simulated"
+  },
+  {
+    "id": "ds_hospitals",
+    "projectId": "prj_demo_a",
+    "name": "Hospital directory",
+    "fileName": "hospital_directory.csv",
+    "kind": "csv",
+    "sizeBytes": 3666,
+    "rowCount": 46,
+    "columnCount": 5,
+    "schema": {
+      "columns": [
+        {
+          "name": "hospital_id",
+          "type": "id",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "H-0117",
+            "H-0134",
+            "H-0151"
+          ]
+        },
+        {
+          "name": "name_en",
+          "type": "string",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "King Abdulaziz Hospital",
+            "King Faisal Hospital",
+            "Al Noor Specialist Hospital"
+          ]
+        },
+        {
+          "name": "name_ar",
+          "type": "string",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "مستشفى الملك عبدالعزيز",
+            "مستشفى الملك فيصل",
+            "مستشفى النور التخصصي"
+          ]
+        },
+        {
+          "name": "region_code",
+          "type": "category",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "02",
+            "02",
+            "02"
+          ]
+        },
+        {
+          "name": "beds",
+          "type": "number",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "430",
+            "340",
+            "140"
+          ]
+        }
+      ]
+    },
+    "uploadStatus": "uploaded",
+    "piiStatus": "none_found",
+    "ocrStatus": "not_required",
+    "origin": "simulated"
+  },
+  {
+    "id": "ds_hajj_stats",
+    "projectId": "prj_demo_a",
+    "name": "Hajj statistics",
+    "fileName": "hajj_stats.csv",
+    "kind": "csv",
+    "sizeBytes": 261,
+    "rowCount": 5,
+    "columnCount": 5,
+    "schema": {
+      "columns": [
+        {
+          "name": "hijri_year",
+          "type": "number",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "1441",
+            "1442",
+            "1443"
+          ]
+        },
+        {
+          "name": "gregorian_start",
+          "type": "date",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "2020-07-22",
+            "2021-07-11",
+            "2022-06-30"
+          ]
+        },
+        {
+          "name": "domestic_pilgrims",
+          "type": "number",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "10000",
+            "58745",
+            "147000"
+          ]
+        },
+        {
+          "name": "foreign_pilgrims",
+          "type": "number",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "0",
+            "0",
+            "779000"
+          ]
+        },
+        {
+          "name": "total_pilgrims",
+          "type": "number",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "10000",
+            "58745",
+            "926000"
+          ]
+        }
+      ]
+    },
+    "uploadStatus": "uploaded",
+    "piiStatus": "none_found",
+    "ocrStatus": "not_required",
+    "origin": "simulated"
+  },
+  {
+    "id": "ds_staff_shifts",
+    "projectId": "prj_demo_a",
+    "name": "Staff shifts",
+    "fileName": "staff_shifts.csv",
+    "kind": "csv",
+    "sizeBytes": 97413,
+    "rowCount": 3360,
+    "columnCount": 4,
+    "schema": {
+      "columns": [
+        {
+          "name": "hospital_id",
+          "type": "id",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "H-0117",
+            "H-0117",
+            "H-0117"
+          ]
+        },
+        {
+          "name": "date",
+          "type": "date",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "2020-07-22",
+            "2020-07-22",
+            "2020-07-22"
+          ]
+        },
+        {
+          "name": "shift",
+          "type": "category",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "morning",
+            "evening",
+            "night"
+          ]
+        },
+        {
+          "name": "staff_count",
+          "type": "number",
+          "nullable": false,
+          "pii": null,
+          "sample": [
+            "4",
+            "4",
+            "4"
+          ]
+        }
+      ]
+    },
+    "uploadStatus": "uploaded",
+    "piiStatus": "none_found",
+    "ocrStatus": "not_required",
+    "origin": "simulated"
+  },
+  {
+    "id": "ds_failed",
+    "projectId": "prj_demo_a",
+    "name": "MOH yearbook (scan)",
+    "fileName": "moh_yearbook_scan.pdf",
+    "kind": "pdf",
+    "sizeBytes": 31457280,
+    "rowCount": 0,
+    "columnCount": 0,
+    "schema": {
+      "columns": []
+    },
+    "uploadStatus": "failed",
+    "piiStatus": "not_checked",
+    "ocrStatus": "not_required",
+    "origin": "simulated"
+  }
+]

@@ -1,76 +1,125 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/discovery/components/problem/EditableField.tsx
- * Module: AI Discovery & Feasibility
- * Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
- * Branch: feature/ai-discovery
- * WBS Task ID: 2.4.1 Problem statement review, edit, approve (front + back) (P0, 2.5 h)
- * Priority: P0
- * Scheduled Date: Thu 3 Dec 2026 (Day 3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: EditableField — Inline-editable single field with save/cancel. Used on
- *   /projects/[id]/problem (Problem statement review).
- *
- * Responsibilities:
- *   - Inline-editable single field with save/cancel.
- *   - Page context (P06): Let the client correct and approve the problem before any data work.
- *
- * Implementation Steps:
- *   1. Define EditableFieldProps using types from contracts/discovery.ts,
- *      contracts/feasibility.ts, contracts/project.ts; do not redefine contract types locally.
- *   2. Render: Inline-editable single field with save/cancel.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "discovery" next-intl namespace (features/discovery/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/discovery/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function EditableField(props: EditableFieldProps)
- *
- * Dependencies:
- *   - [WBS 2.4.1 depends on] 2.3.1
- *   - features/discovery/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
- *   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
- *   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
- *   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
- *   change only. Train and test on apps/api/data/demo_a clean fixture until
- *   data.public.get_clean_dataset() is wired on Day 6.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 2.4.1] Approval required to continue; versions stored in DB.
- *   - [Page spec P06] Approval required to continue; editing after approval creates v2 and flags
- *     later stages.
- *
- * Testing Instructions:
- *   - [WBS 2.4.1] API + UI tests.
- *   - Component test for EditableField: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
- *   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
- *   cross-module data is read only through data.public (backend) or the other feature's index.ts
- *   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
- *   pyproject.toml) are requested from M1 as integration requests.
- */
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useState, type KeyboardEvent } from 'react';
+import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../shared/styles';
+import { ListEditor } from './ListEditor';
+
+export type EditableKind = 'text' | 'textarea' | 'list' | 'select';
+
+export interface EditableFieldProps {
+  id: string;
+  label: string;
+  kind: EditableKind;
+  value: string | string[];
+  options?: { value: string; label: string }[];
+  disabled?: boolean;
+  onSave: (value: string | string[]) => Promise<boolean>;
+  onEditingChange?: (editing: boolean) => void;
+}
+
+export function EditableField({ id, label, kind, value, options, disabled, onSave, onEditingChange }: EditableFieldProps) {
+  const t = useTranslations('discovery');
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<string | string[]>(value);
+  const [saving, setSaving] = useState(false);
+
+  function start() {
+    setDraft(Array.isArray(value) ? [...value] : value);
+    setEditing(true);
+    onEditingChange?.(true);
+  }
+
+  function cancel() {
+    setEditing(false);
+    onEditingChange?.(false);
+  }
+
+  async function save() {
+    setSaving(true);
+    const ok = await onSave(draft);
+    setSaving(false);
+    if (ok) {
+      setEditing(false);
+      onEditingChange?.(false);
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      cancel();
+    }
+  }
+
+  if (!editing) {
+    const shown = kind === 'select' ? (options?.find((option) => option.value === value)?.label ?? String(value)) : value;
+    const empty = Array.isArray(shown) ? shown.length === 0 : !shown || (kind === 'select' && value === 'unknown');
+    return (
+      <div className="flex items-start justify-between gap-3 rounded-md px-1 py-1.5" data-field={id}>
+        <div className="min-w-0 flex-1">
+          <p className={labelClass}>{label}</p>
+          {empty ? (
+            <p className="mt-0.5 text-sm italic text-muted">{t('common.notCaptured')}</p>
+          ) : Array.isArray(shown) ? (
+            <ul className="mt-0.5 list-disc ps-5 text-sm">
+              {shown.map((item) => (
+                <li key={item} dir="auto">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-0.5 whitespace-pre-wrap text-sm" dir="auto">
+              {shown}
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          className="rounded-md px-2 py-1 text-sm font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+          onClick={start}
+          disabled={disabled}
+          aria-label={t('common.editLabel', { field: label })}
+        >
+          {t('common.edit')}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2 rounded-md border border-primary/40 bg-accent/40 p-3" onKeyDown={onKeyDown} data-field={id}>
+      {kind === 'list' ? (
+        <ListEditor id={`${id}-new`} label={label} items={draft as string[]} onChange={setDraft} disabled={saving} />
+      ) : (
+        <>
+          <label htmlFor={id} className={labelClass}>
+            {label}
+          </label>
+          {kind === 'textarea' ? (
+            <textarea id={id} rows={3} dir="auto" className={inputClass} value={draft as string} onChange={(event) => setDraft(event.target.value)} disabled={saving} autoFocus />
+          ) : kind === 'select' ? (
+            <select id={id} className={inputClass} value={draft as string} onChange={(event) => setDraft(event.target.value)} disabled={saving} autoFocus>
+              {(options ?? []).map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input id={id} dir="auto" className={inputClass} value={draft as string} onChange={(event) => setDraft(event.target.value)} disabled={saving} autoFocus />
+          )}
+        </>
+      )}
+      <div className="flex gap-2">
+        <button type="button" className={primaryButtonClass} onClick={save} disabled={saving}>
+          {saving ? t('problem.saving') : t('common.save')}
+        </button>
+        <button type="button" className={secondaryButtonClass} onClick={cancel} disabled={saving}>
+          {t('common.cancel')}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -11,7 +11,7 @@
 # Priority: P0
 # Scheduled Date: Tue 1 Dec – Sun 6 Dec 2026 (Days 1–6) · includes Friday 4 Dec half day (~4 h at
 #   own time, no meetings)
-# Status: In progress — 1.1.2 and 1.2.1 done; 1.2.4 core routers and 5.1.1 module routers pending
+# Status: In progress — core, data and discovery routers mounted; 5.1.1 wmw router joins with PR #5
 #
 # Purpose: FastAPI application factory: mounts the core routers (projects, files, events,
 #   approvals) and the three module routers (discovery, data, wmw), CORS, error handlers, request
@@ -82,8 +82,8 @@
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
 
-"""FastAPI application factory: CORS, request ids, ApiError handlers, database startup, /health
-and the core routers (projects, files, events, approvals); 5.1.1 adds the module routers.
+"""FastAPI application factory: CORS, request ids, ApiError handlers, database startup, /health,
+the core routers (projects, files, events, approvals) and the module routers (data, discovery).
 There is no auth middleware by design.
 """
 
@@ -99,6 +99,8 @@ from pydantic import BaseModel
 from app.core import db
 from app.core.config import get_settings
 from app.core.errors import REQUEST_ID_HEADER, register_error_handlers, unhandled_error
+from app.modules.data.router import router as data_router
+from app.modules.discovery.router import router as discovery_router
 from app.routers import approvals, events, files, projects
 
 
@@ -158,6 +160,8 @@ def create_app() -> FastAPI:
     app.include_router(files.router)
     app.include_router(events.router)
     app.include_router(approvals.router)
+    app.include_router(data_router, prefix="/api")  # its paths leave the /api prefix to the app
+    app.include_router(discovery_router)
     return app
 
 

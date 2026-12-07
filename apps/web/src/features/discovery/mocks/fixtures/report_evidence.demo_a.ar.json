@@ -1,0 +1,420 @@
+{
+  "projectId": "proj_demo_a",
+  "locale": "ar",
+  "items": [
+    {
+      "id": "project.organization",
+      "kind": "problem",
+      "label": "الجهة",
+      "value": "Makkah Health Cluster",
+      "source": "بيانات المشروع"
+    },
+    {
+      "id": "project.name",
+      "kind": "problem",
+      "label": "المشروع",
+      "value": "Hajj ER staffing 1446",
+      "source": "بيانات المشروع"
+    },
+    {
+      "id": "problem.version",
+      "kind": "problem",
+      "label": "نسخة تعريف المشكلة المعتمدة",
+      "value": "1",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.approvedAt",
+      "kind": "problem",
+      "label": "تاريخ اعتماد تعريف المشكلة",
+      "value": "2026-12-01",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.businessObjective",
+      "kind": "problem",
+      "label": "الهدف من العمل",
+      "value": "نريد لوحة متابعة لإدارة أقسام الطوارئ خلال الحج",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.decisionToImprove",
+      "kind": "problem",
+      "label": "القرار المراد تحسينه",
+      "value": "عدد الممرضين والأطباء في كل وردية طوارئ لكل مستشفى",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.decisionMaker",
+      "kind": "problem",
+      "label": "صاحب القرار",
+      "value": "يتخذ القرار مدير العمليات في تجمع مكة الصحي",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.currentProcess",
+      "kind": "problem",
+      "label": "الطريقة الحالية",
+      "value": "يرسل كل مستشفى أعداد زيارات الموسم الماضي بالبريد، ثم يعد فريق العمليات جدول الورديات في إكسل قبل الحج بأسبوعين",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.decisionFrequency",
+      "kind": "problem",
+      "label": "تكرار القرار",
+      "value": "تُحدَّد الجداول يوميًا للأيام الأربعة عشر القادمة خلال موسم الحج",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.targetVariable",
+      "kind": "problem",
+      "label": "المتغير المستهدف",
+      "value": "عدد زيارات الطوارئ لكل مستشفى في كل وردية قبل ١٤ يومًا",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.potentialAiTask",
+      "kind": "problem",
+      "label": "مهمة الذكاء الاصطناعي المحتملة",
+      "value": "التنبؤ",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.painPoints",
+      "kind": "problem",
+      "label": "نقاط الألم",
+      "value": "بعض المستشفيات تزدحم في أيام الذروة بينما غيرها هادئ; ولا نعرف ذلك إلا في اليوم نفسه",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.successCriteria",
+      "kind": "problem",
+      "label": "معايير النجاح",
+      "value": "خطأ توقع منخفض يكفي لتخطيط الورديات; ورديات مزدحمة أقل من الموسم الماضي; جداول جاهزة قبل ١٤ يومًا",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.constraints",
+      "kind": "problem",
+      "label": "القيود",
+      "value": "بيانات المرضى لا تخرج من الوزارة; يجب أن يعمل الحل مع ملفات إكسل الحالية; النتائج مطلوبة قبل الأول من ذي الحجة",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.stakeholders",
+      "kind": "problem",
+      "label": "أصحاب المصلحة",
+      "value": "مديرو أقسام الطوارئ; مشرفو التمريض; فريق عمليات التجمع الصحي",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "problem.businessImpact",
+      "kind": "problem",
+      "label": "الأثر على العمل",
+      "value": "ازدحام الطوارئ يعني انتظارًا أطول وإرهاقًا للكوادر في أكثر أسابيع السنة ضغطًا",
+      "source": "تعريف المشكلة، النسخة 1"
+    },
+    {
+      "id": "data.source",
+      "kind": "data",
+      "label": "البيانات المستخدمة",
+      "value": "بيانات بديلة اصطناعية (إلى أن تُربط وحدة البيانات)",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.rows",
+      "kind": "data",
+      "label": "عدد الصفوف",
+      "value": "10,579",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.columns",
+      "kind": "data",
+      "label": "عدد الأعمدة",
+      "value": "7",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.missing",
+      "kind": "data",
+      "label": "الخلايا الناقصة في أعمدة النمذجة",
+      "value": "0.0%",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.dateRange",
+      "kind": "data",
+      "label": "الفترة الزمنية",
+      "value": "2019-08-31 – 2024-07-06",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.span",
+      "kind": "data",
+      "label": "عدد أيام السجل",
+      "value": "1,772",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.seasons",
+      "kind": "data",
+      "label": "مواسم الحج المغطاة",
+      "value": "1441, 1442, 1443, 1444, 1445",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.target",
+      "kind": "data",
+      "label": "عمود المتغير المستهدف",
+      "value": "er_visits",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "data.horizon",
+      "kind": "data",
+      "label": "مدى التنبؤ بالأيام",
+      "value": "14",
+      "source": "ملف البيانات الذي قاسته وحدة الاكتشاف"
+    },
+    {
+      "id": "feasibility.decision",
+      "kind": "feasibility",
+      "label": "قرار الجدوى",
+      "value": "نمضي",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "feasibility.task",
+      "kind": "feasibility",
+      "label": "المهمة المقترحة",
+      "value": "التنبؤ",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "feasibility.recommended",
+      "kind": "feasibility",
+      "label": "النهج الموصى به",
+      "value": "AutoGluon Tabular: متوسط الخطأ المطلق 21.15 مقابل 27.08 للخط الأساسي الموسمي البسيط (أقل بنسبة 22%).",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "feasibility.ruleAlternative",
+      "kind": "feasibility",
+      "label": "البديل القائم على القواعد",
+      "value": "خطط بقيمة اليوم الهجري نفسه من العام الماضي.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "criterion.data_available",
+      "kind": "feasibility",
+      "label": "توفر البيانات",
+      "value": "ناجح. عدد الصفوف 10,579 وعدد الأعمدة 7.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "criterion.target_defined",
+      "kind": "feasibility",
+      "label": "تحديد المتغير المستهدف",
+      "value": "ناجح. المتغير المستهدف هو العمود er_visits.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "criterion.history_sufficient",
+      "kind": "feasibility",
+      "label": "كفاية السجل التاريخي",
+      "value": "ناجح. طول السجل بالأيام 1,772 (من 2019-08-31 إلى 2024-07-06)، وعدد مواسم الحج المغطاة 5.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "criterion.features_relevant",
+      "kind": "feasibility",
+      "label": "أعمدة مدخلة مفيدة",
+      "value": "ناجح. عدد الأعمدة المدخلة 5 (hijri_date, region, hospital_id, hospital, staff_on_shift)، ونسبة الخلايا الناقصة 0.0%. تضاف تلقائيًا خصائص التقويم الهجري (يوم ذي الحجة، رمضان) والقيم السابقة.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "criterion.business_fit",
+      "kind": "feasibility",
+      "label": "الملاءمة للعمل",
+      "value": "ناجح. القرار المطلوب تحسينه ومن يتخذه وكم مرة يُتخذ كلها محددة، فلمخرجات النموذج مكان واضح.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "criterion.rule_alternative",
+      "kind": "feasibility",
+      "label": "بديل بقاعدة بسيطة",
+      "value": "تنبيه. استخدام قيمة اليوم الهجري نفسه في العام الماضي قاعدة معقولة، ويجب أن يتفوق عليها النموذج بوضوح ليستحق البناء.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "limitation.1",
+      "kind": "feasibility",
+      "label": "قيد",
+      "value": "هذه النتائج مبنية على بيانات بديلة اصطناعية إلى أن تربط وحدة البيانات بيانات العميل المنظفة.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "limitation.2",
+      "kind": "feasibility",
+      "label": "قيد",
+      "value": "تتنبأ طليعة بعدد المرضى لا بعدد الموظفين. تحويل الزيارات إلى أعداد موظفين يحتاج قواعد التوظيف لدى العميل (مثل عدد المرضى لكل ممرض في المناوبة).",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "limitation.3",
+      "kind": "feasibility",
+      "label": "قيد",
+      "value": "في البيانات صف واحد لكل hospital_id في اليوم، لذا التوقعات يومية وليست لكل مناوبة.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "limitation.4",
+      "kind": "feasibility",
+      "label": "قيد",
+      "value": "فترة الاختبار: من 2024-01-09 إلى 2024-07-06 (عدد الصفوف 1,066). كل توقع يستخدم بيانات مضى عليها 14 يومًا على الأقل.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "limitation.5",
+      "kind": "feasibility",
+      "label": "قيد",
+      "value": "يعاد تدريب Prophet مرة كل 28 يومًا، لذا تستخدم بعض توقعاته بيانات أقدم من 14 يومًا.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "nextStep.1",
+      "kind": "feasibility",
+      "label": "خطوة تالية",
+      "value": "اتفق مع العميل على قاعدة التوظيف (عدد المرضى لكل ممرض في المناوبة) قبل تحويل التوقعات إلى جداول مناوبات.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "nextStep.2",
+      "kind": "feasibility",
+      "label": "خطوة تالية",
+      "value": "راجع توقعات موسم الحج الماضي مع شخصين يعرفان العمل جيدًا قبل الاعتماد عليها.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "nextStep.3",
+      "kind": "feasibility",
+      "label": "خطوة تالية",
+      "value": "أعد هذا التقييم على بيانات العميل المنظفة بعد ربط وحدة البيانات.",
+      "source": "تقييم الجدوى"
+    },
+    {
+      "id": "model.naive_seasonal.mae",
+      "kind": "model",
+      "label": "الموسمي البسيط",
+      "value": "MAE 27.08",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.naive_seasonal.mape",
+      "kind": "model",
+      "label": "الموسمي البسيط",
+      "value": "MAPE 9.58%",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.linear_regression.mae",
+      "kind": "model",
+      "label": "انحدار خطي",
+      "value": "MAE 23.82 (-3.26)",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.linear_regression.mape",
+      "kind": "model",
+      "label": "انحدار خطي",
+      "value": "MAPE 8.07% (-1.50)",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.gradient_boosting.mae",
+      "kind": "model",
+      "label": "التعزيز المتدرج",
+      "value": "MAE 22.13 (-4.95)",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.gradient_boosting.mape",
+      "kind": "model",
+      "label": "التعزيز المتدرج",
+      "value": "MAPE 7.37% (-2.20)",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.xgboost.mae",
+      "kind": "model",
+      "label": "XGBoost",
+      "value": "MAE 21.37 (-5.71)",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.xgboost.mape",
+      "kind": "model",
+      "label": "XGBoost",
+      "value": "MAPE 7.12% (-2.46)",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.autogluon.mae",
+      "kind": "model",
+      "label": "AutoGluon",
+      "value": "MAE 21.15 (-5.93)",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.autogluon.mape",
+      "kind": "model",
+      "label": "AutoGluon",
+      "value": "MAPE 6.98% (-2.59)",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.lstm.mae",
+      "kind": "model",
+      "label": "LSTM",
+      "value": "MAE 21.46 (-5.62)",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.lstm.mape",
+      "kind": "model",
+      "label": "LSTM",
+      "value": "MAPE 7.08% (-2.49)",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.prophet.mae",
+      "kind": "model",
+      "label": "Prophet",
+      "value": "MAE 24.43 (-2.65)",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.prophet.mape",
+      "kind": "model",
+      "label": "Prophet",
+      "value": "MAPE 7.69% (-1.89)",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    },
+    {
+      "id": "model.improvement",
+      "kind": "model",
+      "label": "أفضل نموذج مقارنة بالخط الأساسي البسيط",
+      "value": "AutoGluon: 22%",
+      "source": "تقييم النماذج على فترة اختبار مرتبة زمنيًا"
+    }
+  ],
+  "grounding": {
+    "passed": true,
+    "numbersChecked": 75,
+    "groundedCount": 75,
+    "ungrounded": [],
+    "unknownRefs": [],
+    "sectionsWithoutEvidence": []
+  }
+}

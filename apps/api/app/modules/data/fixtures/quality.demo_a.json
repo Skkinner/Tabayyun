@@ -1,0 +1,182 @@
+{
+  "datasetId": "ds_er_visits",
+  "score": 91.0,
+  "dimensionScores": {
+    "completeness": 98.8,
+    "validity": 87.6,
+    "consistency": 72.8,
+    "uniqueness": 98.8,
+    "timeliness": 100.0
+  },
+  "weights": {
+    "completeness": 0.25,
+    "validity": 0.25,
+    "consistency": 0.2,
+    "uniqueness": 0.15,
+    "timeliness": 0.15
+  },
+  "rows": 3412,
+  "columns": 9,
+  "missingCells": 361,
+  "duplicateRows": 42,
+  "invalidValues": 1687,
+  "issues": [
+    {
+      "id": "iss_01",
+      "datasetId": "ds_er_visits",
+      "column": "visit_date",
+      "type": "mixed_calendar",
+      "severity": "high",
+      "dimension": "validity",
+      "affectedRows": 1111,
+      "examples": [
+        "1441/12/01",
+        "22/7/2020",
+        "1441/12/02"
+      ],
+      "recommendedFix": "Convert Hijri and day-first dates to ISO (Umm al-Qura).",
+      "origin": "simulated"
+    },
+    {
+      "id": "iss_02",
+      "datasetId": "ds_er_visits",
+      "column": "er_visits",
+      "type": "arabic_indic_digits",
+      "severity": "medium",
+      "dimension": "validity",
+      "affectedRows": 455,
+      "examples": [
+        "٢٠٢٠-٠٧-٢٢",
+        "٢٠٢٠-٠٧-٢٣",
+        "٢٠٢٠-٠٧-٢٤"
+      ],
+      "recommendedFix": "Convert Arabic-Indic digits to Western digits.",
+      "origin": "simulated"
+    },
+    {
+      "id": "iss_03",
+      "datasetId": "ds_er_visits",
+      "column": "region",
+      "type": "region_name_variant",
+      "severity": "medium",
+      "dimension": "consistency",
+      "affectedRows": 1239,
+      "examples": [
+        "مكه المكرمه",
+        "مكة المكرمة",
+        "مكة"
+      ],
+      "recommendedFix": "Map region spellings to the 13 official regions.",
+      "origin": "simulated"
+    },
+    {
+      "id": "iss_04",
+      "datasetId": "ds_er_visits",
+      "column": "hospital",
+      "type": "hospital_name_variant",
+      "severity": "high",
+      "dimension": "consistency",
+      "affectedRows": 1199,
+      "examples": [
+        "KAH - Makkah",
+        "مستشفى الملك عبدالعزيز",
+        "KFH - Makkah"
+      ],
+      "recommendedFix": "Map hospital names to hospital_id from the directory.",
+      "origin": "simulated"
+    },
+    {
+      "id": "iss_05",
+      "datasetId": "ds_er_visits",
+      "column": "hospital",
+      "type": "arabic_normalization",
+      "severity": "low",
+      "dimension": "consistency",
+      "affectedRows": 344,
+      "examples": [
+        "مستشفي الملك عبدالعزيز",
+        "مستشفى الولاده والأطفال بمكه",
+        "مستشفى جبل الرحمه"
+      ],
+      "recommendedFix": "Normalize أ/إ/ا, ة/ه, ى/ي before matching.",
+      "origin": "simulated"
+    },
+    {
+      "id": "iss_06",
+      "datasetId": "ds_er_visits",
+      "column": null,
+      "type": "aggregate_row",
+      "severity": "critical",
+      "dimension": "validity",
+      "affectedRows": 10,
+      "examples": [
+        "الإجمالي",
+        "Total",
+        "المجموع"
+      ],
+      "recommendedFix": "Remove total rows (المجموع / Total / الإجمالي).",
+      "origin": "simulated"
+    },
+    {
+      "id": "iss_07",
+      "datasetId": "ds_er_visits",
+      "column": "staff_on_shift",
+      "type": "missing_as_text",
+      "severity": "high",
+      "dimension": "completeness",
+      "affectedRows": 306,
+      "examples": [
+        "لا يوجد",
+        "-",
+        "N/A"
+      ],
+      "recommendedFix": "Convert '-', 'لا يوجد', 'N/A' to null; ask about 0.",
+      "origin": "simulated"
+    },
+    {
+      "id": "iss_08",
+      "datasetId": "ds_er_visits",
+      "column": "supervisor_name",
+      "type": "pii",
+      "severity": "critical",
+      "dimension": "validity",
+      "affectedRows": 3360,
+      "examples": [
+        "•••"
+      ],
+      "recommendedFix": "Mask names and mobile numbers before any LLM call.",
+      "origin": "simulated"
+    },
+    {
+      "id": "iss_09",
+      "datasetId": "ds_er_visits",
+      "column": null,
+      "type": "duplicate",
+      "severity": "medium",
+      "dimension": "uniqueness",
+      "affectedRows": 42,
+      "examples": [
+        "(whole row)"
+      ],
+      "recommendedFix": "Remove exact duplicate rows.",
+      "origin": "simulated"
+    },
+    {
+      "id": "iss_10",
+      "datasetId": "ds_er_visits",
+      "column": "er_visits",
+      "type": "type_mismatch",
+      "severity": "low",
+      "dimension": "validity",
+      "affectedRows": 95,
+      "examples": [
+        "1,243",
+        "1,302",
+        "1,515"
+      ],
+      "recommendedFix": "Remove thousands separators and % signs before casting to numbers.",
+      "origin": "simulated"
+    }
+  ],
+  "origin": "simulated"
+}

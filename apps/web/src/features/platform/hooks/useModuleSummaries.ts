@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/hooks/useModuleSummaries.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec)
  *
  * Purpose: useModuleSummaries — React hook: Load ModuleSummary for discovery, data and wmw
  *   (dashboard tiles).
@@ -62,3 +61,71 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ModuleSummary } from "@/contracts/agents";
+import type { ApiError, ApiResponse, DataOrigin } from "@/contracts/common";
+import { SUMMARY_MODULES, type SummaryModule, getHoursSaved, getModuleSummary } from "../services/summaries.service";
+
+export interface Tile<T> {
+  status: "loading" | "success" | "error";
+  data?: T;
+  origin?: DataOrigin;
+  error?: ApiError;
+}
+
+export interface ModuleSummariesState {
+  modules: Record<SummaryModule, Tile<ModuleSummary>>;
+  hoursSaved: Tile<number | null>;
+  reload: () => void;
+}
+
+export interface SummaryLoaders {
+  summary?: (module: SummaryModule) => Promise<ApiResponse<ModuleSummary>>;
+  hoursSaved?: () => Promise<ApiResponse<number | null>>;
+}
+
+const loading = { status: "loading" } as const;
+const initial = () => ({
+  modules: { discovery: loading, data: loading, wmw: loading } as Record<SummaryModule, Tile<ModuleSummary>>,
+  hoursSaved: loading as Tile<number | null>,
+});
+
+function toTile<T>(res: ApiResponse<T>): Tile<T> {
+  return res.ok ? { status: "success", data: res.data, origin: res.origin } : { status: "error", error: res };
+}
+
+/**
+ * ModuleSummary for discovery, data and wmw, loaded independently: one failing endpoint marks only
+ * its own tile as unavailable ("—"); the others still render.
+ */
+export function useModuleSummaries(loaders: SummaryLoaders = {}): ModuleSummariesState {
+  const summary = loaders.summary ?? getModuleSummary;
+  const hours = loaders.hoursSaved ?? getHoursSaved;
+  const [state, setState] = useState(initial);
+  const generation = useRef(0);
+
+  const reload = useCallback(() => {
+    const gen = ++generation.current;
+    setState(initial());
+    for (const m of SUMMARY_MODULES) {
+      void summary(m).then((res) => {
+        if (gen === generation.current) setState((s) => ({ ...s, modules: { ...s.modules, [m]: toTile(res) } }));
+      });
+    }
+    void hours().then((res) => {
+      if (gen === generation.current) setState((s) => ({ ...s, hoursSaved: toTile(res) }));
+    });
+  }, [summary, hours]);
+
+  useEffect(() => {
+    reload();
+    return () => {
+      generation.current += 1;
+    };
+  }, [reload]);
+
+  return { ...state, reload };
+}

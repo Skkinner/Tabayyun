@@ -1,0 +1,940 @@
+{
+  "datasetId": "ds_er_visits",
+  "operations": [
+    {
+      "id": "op_01",
+      "issueId": "iss_06",
+      "title": "Remove total rows (المجموع / Total / الإجمالي).",
+      "rule": "drop_aggregate_row",
+      "kind": "deterministic",
+      "affectedCells": 10,
+      "decision": "pending",
+      "code": "run('drop_aggregate_row')"
+    },
+    {
+      "id": "op_02",
+      "issueId": "iss_09",
+      "title": "Remove exact duplicate rows.",
+      "rule": "drop_duplicate",
+      "kind": "deterministic",
+      "affectedCells": 42,
+      "decision": "pending",
+      "code": "run('drop_duplicate')"
+    },
+    {
+      "id": "op_03",
+      "issueId": "iss_07",
+      "title": "Convert '-', 'لا يوجد', 'N/A' to null; ask about 0.",
+      "rule": "text_to_null",
+      "kind": "deterministic",
+      "affectedCells": 274,
+      "decision": "pending",
+      "code": "run('text_to_null', ['admitted', 'staff_on_shift'])"
+    },
+    {
+      "id": "op_04",
+      "issueId": "iss_07",
+      "title": "Convert '-', 'لا يوجد', 'N/A' to null; ask about 0.",
+      "rule": "text_to_null",
+      "kind": "ambiguous",
+      "affectedCells": 37,
+      "decision": "pending",
+      "question": "Does 0 in staff_on_shift mean 'missing' (empty) or a real zero? Approve = empty.",
+      "code": "edit('text_to_null', [...37 cells])"
+    },
+    {
+      "id": "op_05",
+      "issueId": "iss_02",
+      "title": "Convert Arabic-Indic digits to Western digits.",
+      "rule": "normalize_digits",
+      "kind": "deterministic",
+      "affectedCells": 566,
+      "decision": "pending",
+      "code": "run('normalize_digits', ['visit_date', 'er_visits'])"
+    },
+    {
+      "id": "op_06",
+      "issueId": "iss_01",
+      "title": "Convert Hijri and day-first dates to ISO (Umm al-Qura).",
+      "rule": "convert_hijri",
+      "kind": "deterministic",
+      "affectedCells": 1111,
+      "decision": "pending",
+      "code": "run('convert_hijri', ['visit_date'])"
+    },
+    {
+      "id": "op_07",
+      "issueId": "iss_03",
+      "title": "Map region spellings to the 13 official regions.",
+      "rule": "map_region",
+      "kind": "deterministic",
+      "affectedCells": 1239,
+      "decision": "pending",
+      "code": "run('map_region', ['region'])"
+    },
+    {
+      "id": "op_08",
+      "issueId": "iss_04",
+      "title": "Map hospital names to hospital_id from the directory.",
+      "rule": "map_hospital",
+      "kind": "deterministic",
+      "affectedCells": 2776,
+      "decision": "pending",
+      "code": "run('map_hospital', ['hospital'])"
+    },
+    {
+      "id": "op_09",
+      "issueId": "iss_04",
+      "title": "Map hospital names to hospital_id from the directory.",
+      "rule": "map_hospital",
+      "kind": "ambiguous",
+      "affectedCells": 584,
+      "decision": "pending",
+      "question": "584 values in hospital match with 70–90% confidence: 'KAH - Makkah' → 'H-0117', 'KFH - Makkah' → 'H-0134', 'MCH - Makkah' → 'H-0202', 'EAH - Makkah' → 'H-0236' …. Approve these matches?",
+      "code": "edit('map_hospital', [...584 cells])"
+    },
+    {
+      "id": "op_10",
+      "issueId": "iss_08",
+      "title": "Mask names and mobile numbers before any LLM call.",
+      "rule": "mask_pii",
+      "kind": "deterministic",
+      "affectedCells": 6720,
+      "decision": "pending",
+      "code": "run('mask_pii', ['supervisor_name', 'supervisor_mobile'])"
+    }
+  ],
+  "changes": [
+    {
+      "row": 508,
+      "column": "*",
+      "before": "الإجمالي",
+      "after": null,
+      "operationId": "op_01"
+    },
+    {
+      "row": 681,
+      "column": "*",
+      "before": "الإجمالي",
+      "after": null,
+      "operationId": "op_01"
+    },
+    {
+      "row": 1193,
+      "column": "*",
+      "before": "الإجمالي",
+      "after": null,
+      "operationId": "op_01"
+    },
+    {
+      "row": 1365,
+      "column": "*",
+      "before": "الإجمالي",
+      "after": null,
+      "operationId": "op_01"
+    },
+    {
+      "row": 1872,
+      "column": "*",
+      "before": "Total",
+      "after": null,
+      "operationId": "op_01"
+    },
+    {
+      "row": 2041,
+      "column": "*",
+      "before": "الإجمالي",
+      "after": null,
+      "operationId": "op_01"
+    },
+    {
+      "row": 2555,
+      "column": "*",
+      "before": "المجموع",
+      "after": null,
+      "operationId": "op_01"
+    },
+    {
+      "row": 2728,
+      "column": "*",
+      "before": "Total",
+      "after": null,
+      "operationId": "op_01"
+    },
+    {
+      "row": 3241,
+      "column": "*",
+      "before": "Total",
+      "after": null,
+      "operationId": "op_01"
+    },
+    {
+      "row": 3412,
+      "column": "*",
+      "before": "Total",
+      "after": null,
+      "operationId": "op_01"
+    },
+    {
+      "row": 100,
+      "column": "*",
+      "before": "duplicate of row 99",
+      "after": null,
+      "operationId": "op_02"
+    },
+    {
+      "row": 373,
+      "column": "*",
+      "before": "duplicate of row 372",
+      "after": null,
+      "operationId": "op_02"
+    },
+    {
+      "row": 444,
+      "column": "*",
+      "before": "duplicate of row 443",
+      "after": null,
+      "operationId": "op_02"
+    },
+    {
+      "row": 579,
+      "column": "*",
+      "before": "duplicate of row 578",
+      "after": null,
+      "operationId": "op_02"
+    },
+    {
+      "row": 590,
+      "column": "*",
+      "before": "duplicate of row 589",
+      "after": null,
+      "operationId": "op_02"
+    },
+    {
+      "row": 630,
+      "column": "*",
+      "before": "duplicate of row 629",
+      "after": null,
+      "operationId": "op_02"
+    },
+    {
+      "row": 665,
+      "column": "*",
+      "before": "duplicate of row 664",
+      "after": null,
+      "operationId": "op_02"
+    },
+    {
+      "row": 805,
+      "column": "*",
+      "before": "duplicate of row 804",
+      "after": null,
+      "operationId": "op_02"
+    },
+    {
+      "row": 1036,
+      "column": "*",
+      "before": "duplicate of row 1035",
+      "after": null,
+      "operationId": "op_02"
+    },
+    {
+      "row": 1066,
+      "column": "*",
+      "before": "duplicate of row 1065",
+      "after": null,
+      "operationId": "op_02"
+    },
+    {
+      "row": 1113,
+      "column": "*",
+      "before": "duplicate of row 1112",
+      "after": null,
+      "operationId": "op_02"
+    },
+    {
+      "row": 1158,
+      "column": "*",
+      "before": "duplicate of row 1157",
+      "after": null,
+      "operationId": "op_02"
+    },
+    {
+      "row": 21,
+      "column": "admitted",
+      "before": "لا يوجد",
+      "after": null,
+      "operationId": "op_03"
+    },
+    {
+      "row": 40,
+      "column": "admitted",
+      "before": "-",
+      "after": null,
+      "operationId": "op_03"
+    },
+    {
+      "row": 75,
+      "column": "admitted",
+      "before": "N/A",
+      "after": null,
+      "operationId": "op_03"
+    },
+    {
+      "row": 99,
+      "column": "admitted",
+      "before": "-",
+      "after": null,
+      "operationId": "op_03"
+    },
+    {
+      "row": 101,
+      "column": "admitted",
+      "before": "N/A",
+      "after": null,
+      "operationId": "op_03"
+    },
+    {
+      "row": 113,
+      "column": "admitted",
+      "before": "لا يوجد",
+      "after": null,
+      "operationId": "op_03"
+    },
+    {
+      "row": 120,
+      "column": "admitted",
+      "before": "N/A",
+      "after": null,
+      "operationId": "op_03"
+    },
+    {
+      "row": 128,
+      "column": "admitted",
+      "before": "-",
+      "after": null,
+      "operationId": "op_03"
+    },
+    {
+      "row": 148,
+      "column": "admitted",
+      "before": "لا يوجد",
+      "after": null,
+      "operationId": "op_03"
+    },
+    {
+      "row": 158,
+      "column": "admitted",
+      "before": "لا يوجد",
+      "after": null,
+      "operationId": "op_03"
+    },
+    {
+      "row": 207,
+      "column": "admitted",
+      "before": "-",
+      "after": null,
+      "operationId": "op_03"
+    },
+    {
+      "row": 243,
+      "column": "admitted",
+      "before": "-",
+      "after": null,
+      "operationId": "op_03"
+    },
+    {
+      "row": 8,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_04"
+    },
+    {
+      "row": 173,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_04"
+    },
+    {
+      "row": 175,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_04"
+    },
+    {
+      "row": 286,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_04"
+    },
+    {
+      "row": 501,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_04"
+    },
+    {
+      "row": 504,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_04"
+    },
+    {
+      "row": 517,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_04"
+    },
+    {
+      "row": 635,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_04"
+    },
+    {
+      "row": 668,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_04"
+    },
+    {
+      "row": 884,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_04"
+    },
+    {
+      "row": 1083,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_04"
+    },
+    {
+      "row": 1159,
+      "column": "staff_on_shift",
+      "before": "0",
+      "after": null,
+      "operationId": "op_04"
+    },
+    {
+      "row": 29,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٢",
+      "after": "2020-07-22",
+      "operationId": "op_05"
+    },
+    {
+      "row": 58,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٣",
+      "after": "2020-07-23",
+      "operationId": "op_05"
+    },
+    {
+      "row": 103,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٤",
+      "after": "2020-07-24",
+      "operationId": "op_05"
+    },
+    {
+      "row": 124,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٥",
+      "after": "2020-07-25",
+      "operationId": "op_05"
+    },
+    {
+      "row": 137,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٥",
+      "after": "2020-07-25",
+      "operationId": "op_05"
+    },
+    {
+      "row": 150,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٦",
+      "after": "2020-07-26",
+      "operationId": "op_05"
+    },
+    {
+      "row": 191,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٧",
+      "after": "2020-07-27",
+      "operationId": "op_05"
+    },
+    {
+      "row": 199,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٧",
+      "after": "2020-07-27",
+      "operationId": "op_05"
+    },
+    {
+      "row": 202,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٧",
+      "after": "2020-07-27",
+      "operationId": "op_05"
+    },
+    {
+      "row": 203,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٧",
+      "after": "2020-07-27",
+      "operationId": "op_05"
+    },
+    {
+      "row": 231,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٨",
+      "after": "2020-07-28",
+      "operationId": "op_05"
+    },
+    {
+      "row": 278,
+      "column": "visit_date",
+      "before": "٢٠٢٠-٠٧-٢٩",
+      "after": "2020-07-29",
+      "operationId": "op_05"
+    },
+    {
+      "row": 1,
+      "column": "visit_date",
+      "before": "1441/12/01",
+      "after": "2020-07-22",
+      "operationId": "op_06"
+    },
+    {
+      "row": 3,
+      "column": "visit_date",
+      "before": "22/7/2020",
+      "after": "2020-07-22",
+      "operationId": "op_06"
+    },
+    {
+      "row": 9,
+      "column": "visit_date",
+      "before": "1441/12/01",
+      "after": "2020-07-22",
+      "operationId": "op_06"
+    },
+    {
+      "row": 12,
+      "column": "visit_date",
+      "before": "22/7/2020",
+      "after": "2020-07-22",
+      "operationId": "op_06"
+    },
+    {
+      "row": 13,
+      "column": "visit_date",
+      "before": "1441/12/01",
+      "after": "2020-07-22",
+      "operationId": "op_06"
+    },
+    {
+      "row": 15,
+      "column": "visit_date",
+      "before": "1441/12/01",
+      "after": "2020-07-22",
+      "operationId": "op_06"
+    },
+    {
+      "row": 18,
+      "column": "visit_date",
+      "before": "1441/12/01",
+      "after": "2020-07-22",
+      "operationId": "op_06"
+    },
+    {
+      "row": 19,
+      "column": "visit_date",
+      "before": "1441/12/01",
+      "after": "2020-07-22",
+      "operationId": "op_06"
+    },
+    {
+      "row": 22,
+      "column": "visit_date",
+      "before": "1441/12/01",
+      "after": "2020-07-22",
+      "operationId": "op_06"
+    },
+    {
+      "row": 23,
+      "column": "visit_date",
+      "before": "1441/12/01",
+      "after": "2020-07-22",
+      "operationId": "op_06"
+    },
+    {
+      "row": 27,
+      "column": "visit_date",
+      "before": "1441/12/01",
+      "after": "2020-07-22",
+      "operationId": "op_06"
+    },
+    {
+      "row": 35,
+      "column": "visit_date",
+      "before": "22/7/2020",
+      "after": "2020-07-22",
+      "operationId": "op_06"
+    },
+    {
+      "row": 1,
+      "column": "region",
+      "before": "مكه المكرمه",
+      "after": "Makkah",
+      "operationId": "op_07"
+    },
+    {
+      "row": 3,
+      "column": "region",
+      "before": "مكة المكرمة",
+      "after": "Makkah",
+      "operationId": "op_07"
+    },
+    {
+      "row": 4,
+      "column": "region",
+      "before": "مكه المكرمه",
+      "after": "Makkah",
+      "operationId": "op_07"
+    },
+    {
+      "row": 8,
+      "column": "region",
+      "before": "مكة",
+      "after": "Makkah",
+      "operationId": "op_07"
+    },
+    {
+      "row": 11,
+      "column": "region",
+      "before": "Mecca",
+      "after": "Makkah",
+      "operationId": "op_07"
+    },
+    {
+      "row": 12,
+      "column": "region",
+      "before": "Makka",
+      "after": "Makkah",
+      "operationId": "op_07"
+    },
+    {
+      "row": 14,
+      "column": "region",
+      "before": "مكة",
+      "after": "Makkah",
+      "operationId": "op_07"
+    },
+    {
+      "row": 17,
+      "column": "region",
+      "before": "مكة المكرمة",
+      "after": "Makkah",
+      "operationId": "op_07"
+    },
+    {
+      "row": 20,
+      "column": "region",
+      "before": "Mecca",
+      "after": "Makkah",
+      "operationId": "op_07"
+    },
+    {
+      "row": 21,
+      "column": "region",
+      "before": "مكة",
+      "after": "Makkah",
+      "operationId": "op_07"
+    },
+    {
+      "row": 23,
+      "column": "region",
+      "before": "Makka",
+      "after": "Makkah",
+      "operationId": "op_07"
+    },
+    {
+      "row": 26,
+      "column": "region",
+      "before": "Mecca",
+      "after": "Makkah",
+      "operationId": "op_07"
+    },
+    {
+      "row": 2,
+      "column": "hospital",
+      "before": "مستشفى الملك عبدالعزيز",
+      "after": "H-0117",
+      "operationId": "op_08"
+    },
+    {
+      "row": 3,
+      "column": "hospital",
+      "before": "مستشفي الملك عبدالعزيز",
+      "after": "H-0117",
+      "operationId": "op_08"
+    },
+    {
+      "row": 6,
+      "column": "hospital",
+      "before": "مستشفى الملك فيصل",
+      "after": "H-0134",
+      "operationId": "op_08"
+    },
+    {
+      "row": 7,
+      "column": "hospital",
+      "before": "Al Noor Specialist Hospital",
+      "after": "H-0151",
+      "operationId": "op_08"
+    },
+    {
+      "row": 8,
+      "column": "hospital",
+      "before": "Al Noor Specialist Hospital",
+      "after": "H-0151",
+      "operationId": "op_08"
+    },
+    {
+      "row": 9,
+      "column": "hospital",
+      "before": "Al Noor Specialist Hospital",
+      "after": "H-0151",
+      "operationId": "op_08"
+    },
+    {
+      "row": 10,
+      "column": "hospital",
+      "before": "Ajyad Emergency Hospital",
+      "after": "H-0168",
+      "operationId": "op_08"
+    },
+    {
+      "row": 11,
+      "column": "hospital",
+      "before": "مستشفى أجياد للطوارئ",
+      "after": "H-0168",
+      "operationId": "op_08"
+    },
+    {
+      "row": 12,
+      "column": "hospital",
+      "before": "Ajyad Emergency Hospital",
+      "after": "H-0168",
+      "operationId": "op_08"
+    },
+    {
+      "row": 13,
+      "column": "hospital",
+      "before": "مستشفى حراء العام",
+      "after": "H-0185",
+      "operationId": "op_08"
+    },
+    {
+      "row": 14,
+      "column": "hospital",
+      "before": "Hera General Hospital",
+      "after": "H-0185",
+      "operationId": "op_08"
+    },
+    {
+      "row": 15,
+      "column": "hospital",
+      "before": "Hera General Hospital",
+      "after": "H-0185",
+      "operationId": "op_08"
+    },
+    {
+      "row": 1,
+      "column": "hospital",
+      "before": "KAH - Makkah",
+      "after": "H-0117",
+      "operationId": "op_09"
+    },
+    {
+      "row": 4,
+      "column": "hospital",
+      "before": "KFH - Makkah",
+      "after": "H-0134",
+      "operationId": "op_09"
+    },
+    {
+      "row": 5,
+      "column": "hospital",
+      "before": "KFH - Makkah",
+      "after": "H-0134",
+      "operationId": "op_09"
+    },
+    {
+      "row": 17,
+      "column": "hospital",
+      "before": "MCH - Makkah",
+      "after": "H-0202",
+      "operationId": "op_09"
+    },
+    {
+      "row": 24,
+      "column": "hospital",
+      "before": "EAH - Makkah",
+      "after": "H-0236",
+      "operationId": "op_09"
+    },
+    {
+      "row": 29,
+      "column": "hospital",
+      "before": "MWH - Makkah",
+      "after": "H-0270",
+      "operationId": "op_09"
+    },
+    {
+      "row": 30,
+      "column": "hospital",
+      "before": "MWH - Makkah",
+      "after": "H-0270",
+      "operationId": "op_09"
+    },
+    {
+      "row": 32,
+      "column": "hospital",
+      "before": "MEJ - Makkah",
+      "after": "H-0287",
+      "operationId": "op_09"
+    },
+    {
+      "row": 35,
+      "column": "hospital",
+      "before": "MSH - Makkah",
+      "after": "H-0304",
+      "operationId": "op_09"
+    },
+    {
+      "row": 42,
+      "column": "hospital",
+      "before": "KFH - Makkah",
+      "after": "H-0134",
+      "operationId": "op_09"
+    },
+    {
+      "row": 45,
+      "column": "hospital",
+      "before": "NSH - Makkah",
+      "after": "H-0151",
+      "operationId": "op_09"
+    },
+    {
+      "row": 48,
+      "column": "hospital",
+      "before": "AEH - Makkah",
+      "after": "H-0168",
+      "operationId": "op_09"
+    },
+    {
+      "row": 1,
+      "column": "supervisor_name",
+      "before": "•••",
+      "after": "[MASKED]",
+      "operationId": "op_10"
+    },
+    {
+      "row": 2,
+      "column": "supervisor_name",
+      "before": "•••",
+      "after": "[MASKED]",
+      "operationId": "op_10"
+    },
+    {
+      "row": 3,
+      "column": "supervisor_name",
+      "before": "•••",
+      "after": "[MASKED]",
+      "operationId": "op_10"
+    },
+    {
+      "row": 4,
+      "column": "supervisor_name",
+      "before": "•••",
+      "after": "[MASKED]",
+      "operationId": "op_10"
+    },
+    {
+      "row": 5,
+      "column": "supervisor_name",
+      "before": "•••",
+      "after": "[MASKED]",
+      "operationId": "op_10"
+    },
+    {
+      "row": 6,
+      "column": "supervisor_name",
+      "before": "•••",
+      "after": "[MASKED]",
+      "operationId": "op_10"
+    },
+    {
+      "row": 7,
+      "column": "supervisor_name",
+      "before": "•••",
+      "after": "[MASKED]",
+      "operationId": "op_10"
+    },
+    {
+      "row": 8,
+      "column": "supervisor_name",
+      "before": "•••",
+      "after": "[MASKED]",
+      "operationId": "op_10"
+    },
+    {
+      "row": 9,
+      "column": "supervisor_name",
+      "before": "•••",
+      "after": "[MASKED]",
+      "operationId": "op_10"
+    },
+    {
+      "row": 10,
+      "column": "supervisor_name",
+      "before": "•••",
+      "after": "[MASKED]",
+      "operationId": "op_10"
+    },
+    {
+      "row": 11,
+      "column": "supervisor_name",
+      "before": "•••",
+      "after": "[MASKED]",
+      "operationId": "op_10"
+    },
+    {
+      "row": 12,
+      "column": "supervisor_name",
+      "before": "•••",
+      "after": "[MASKED]",
+      "operationId": "op_10"
+    }
+  ],
+  "qualityBefore": 91.0,
+  "qualityAfter": 99.8,
+  "script": "\"\"\"Generated by the Tali'a cleaning engine (WBS 3.4.1).\n\nDataset: ds_er_visits. Approved operations only; rejected and pending ones are listed\nas comments. Run from apps/api:  python cleaning_script.py <input> <output>\n\"\"\"\nimport sys\n\nimport pandas as pd\n\nfrom app.modules.data.rules import registry\nfrom app.modules.data.rules.types import Change, apply_changes\n\nIN = sys.argv[1] if len(sys.argv) > 1 else 'er_visits_raw.csv'\nOUT = sys.argv[2] if len(sys.argv) > 2 else 'cleaned.csv'\n\nif IN.lower().endswith((\".xlsx\", \".xls\")):\n    df = pd.read_excel(IN, dtype=str, keep_default_na=False)\nelse:\n    df = pd.read_csv(IN, dtype=str, keep_default_na=False, encoding=\"utf-8-sig\")\ndf.index = range(1, len(df) + 1)   # row 1 = first data row\n\n\ndef run(rule_id, columns=None):\n    global df\n    rule = registry.get_rule(rule_id)\n    cols = None if rule.scope == \"row\" else [c for c in columns if c in df.columns]\n    df = apply_changes(df, registry.run_rule(rule, df, cols))\n\n\ndef edit(rule_id, cells):\n    global df\n    df = apply_changes(df, [Change(r, c, None, after, rule_id) for r, c, after in cells if r in df.index])\n\n\n# op_01 · drop_aggregate_row · deterministic · Remove total rows (المجموع / Total / الإجمالي).\nrun('drop_aggregate_row')\n\n# op_02 · drop_duplicate · deterministic · Remove exact duplicate rows.\nrun('drop_duplicate')\n\n# op_03 · text_to_null · deterministic · Convert '-', 'لا يوجد', 'N/A' to null; ask about 0.\nrun('text_to_null', ['admitted', 'staff_on_shift'])\n\n# op_04 · text_to_null · ambiguous · Convert '-', 'لا يوجد', 'N/A' to null; ask about 0.\nedit('text_to_null', [\n    (8, 'staff_on_shift', None),\n    (173, 'staff_on_shift', None),\n    (175, 'staff_on_shift', None),\n    (286, 'staff_on_shift', None),\n    (501, 'staff_on_shift', None),\n    (504, 'staff_on_shift', None),\n    (517, 'staff_on_shift', None),\n    (635, 'staff_on_shift', None),\n    (668, 'staff_on_shift', None),\n    (884, 'staff_on_shift', None),\n    (1083, 'staff_on_shift', None),\n    (1159, 'staff_on_shift', None),\n    (1205, 'staff_on_shift', None),\n    (1220, 'staff_on_shift', None),\n    (1226, 'staff_on_shift', None),\n    (1281, 'staff_on_shift', None),\n    (1296, 'staff_on_shift', None),\n    (1300, 'staff_on_shift', None),\n    (1352, 'staff_on_shift', None),\n    (1520, 'staff_on_shift', None),\n    (1747, 'staff_on_shift', None),\n    (1804, 'staff_on_shift', None),\n    (1947, 'staff_on_shift', None),\n    (2070, 'staff_on_shift', None),\n    (2087, 'staff_on_shift', None),\n    (2091, 'staff_on_shift', None),\n    (2229, 'staff_on_shift', None),\n    (2485, 'staff_on_shift', None),\n    (2600, 'staff_on_shift', None),\n    (2709, 'staff_on_shift', None),\n    (2769, 'staff_on_shift', None),\n    (2823, 'staff_on_shift', None),\n    (2969, 'staff_on_shift', None),\n    (3075, 'staff_on_shift', None),\n    (3085, 'staff_on_shift', None),\n    (3231, 'staff_on_shift', None),\n    (3310, 'staff_on_shift', None),\n])\n\n# op_05 · normalize_digits · deterministic · Convert Arabic-Indic digits to Western digits.\nrun('normalize_digits', ['visit_date', 'er_visits'])\n\n# op_06 · convert_hijri · deterministic · Convert Hijri and day-first dates to ISO (Umm al-Qura).\nrun('convert_hijri', ['visit_date'])\n\n# op_07 · map_region · deterministic · Map region spellings to the 13 official regions.\nrun('map_region', ['region'])\n\n# op_08 · map_hospital · deterministic · Map hospital names to hospital_id from the directory.\nrun('map_hospital', ['hospital'])\n\n# op_09 · map_hospital · ambiguous · Map hospital names to hospital_id from the directory.\nedit('map_hospital', [\n    (1, 'hospital', 'H-0117'),\n    (4, 'hospital', 'H-0134'),\n    (5, 'hospital', 'H-0134'),\n    (17, 'hospital', 'H-0202'),\n    (24, 'hospital', 'H-0236'),\n    (29, 'hospital', 'H-0270'),\n    (30, 'hospital', 'H-0270'),\n    (32, 'hospital', 'H-0287'),\n    (35, 'hospital', 'H-0304'),\n    (42, 'hospital', 'H-0134'),\n    (45, 'hospital', 'H-0151'),\n    (48, 'hospital', 'H-0168'),\n    (51, 'hospital', 'H-0185'),\n    (54, 'hospital', 'H-0202'),\n    (67, 'hospital', 'H-0287'),\n    (82, 'hospital', 'H-0168'),\n    (84, 'hospital', 'H-0168'),\n    (87, 'hospital', 'H-0185'),\n    (91, 'hospital', 'H-0219'),\n    (111, 'hospital', 'H-0117'),\n    (113, 'hospital', 'H-0134'),\n    (120, 'hospital', 'H-0168'),\n    (124, 'hospital', 'H-0185'),\n    (132, 'hospital', 'H-0236'),\n    (144, 'hospital', 'H-0304'),\n    (145, 'hospital', 'H-0304'),\n    (146, 'hospital', 'H-0117'),\n    (151, 'hospital', 'H-0134'),\n    (162, 'hospital', 'H-0202'),\n    (164, 'hospital', 'H-0219'),\n    (165, 'hospital', 'H-0219'),\n    (167, 'hospital', 'H-0236'),\n    (168, 'hospital', 'H-0236'),\n    (171, 'hospital', 'H-0253'),\n    (176, 'hospital', 'H-0287'),\n    (185, 'hospital', 'H-0134'),\n    (188, 'hospital', 'H-0151'),\n    (193, 'hospital', 'H-0168'),\n    (203, 'hospital', 'H-0236'),\n    (218, 'hospital', 'H-0117'),\n    (221, 'hospital', 'H-0134'),\n    (224, 'hospital', 'H-0151'),\n    (229, 'hospital', 'H-0168'),\n    (234, 'hospital', 'H-0202'),\n    (241, 'hospital', 'H-0236'),\n    (247, 'hospital', 'H-0270'),\n    (251, 'hospital', 'H-0304'),\n    (253, 'hospital', 'H-0304'),\n    (265, 'hospital', 'H-0168'),\n    (275, 'hospital', 'H-0236'),\n    (280, 'hospital', 'H-0253'),\n    (295, 'hospital', 'H-0134'),\n    (305, 'hospital', 'H-0202'),\n    (311, 'hospital', 'H-0236'),\n    (313, 'hospital', 'H-0236'),\n    (314, 'hospital', 'H-0253'),\n    (315, 'hospital', 'H-0253'),\n    (319, 'hospital', 'H-0270'),\n    (327, 'hospital', 'H-0117'),\n    (332, 'hospital', 'H-0151'),\n    (336, 'hospital', 'H-0168'),\n    (339, 'hospital', 'H-0185'),\n    (359, 'hospital', 'H-0304'),\n    (362, 'hospital', 'H-0117'),\n    (364, 'hospital', 'H-0117'),\n    (367, 'hospital', 'H-0134'),\n    (369, 'hospital', 'H-0151'),\n    (392, 'hospital', 'H-0270'),\n    (399, 'hospital', 'H-0117'),\n    (400, 'hospital', 'H-0117'),\n    (407, 'hospital', 'H-0151'),\n    (415, 'hospital', 'H-0202'),\n    (416, 'hospital', 'H-0202'),\n    (423, 'hospital', 'H-0253'),\n    (425, 'hospital', 'H-0253'),\n    (430, 'hospital', 'H-0287'),\n    (447, 'hospital', 'H-0168'),\n    (448, 'hospital', 'H-0185'),\n    (452, 'hospital', 'H-0202'),\n    (459, 'hospital', 'H-0236'),\n    (460, 'hospital', 'H-0253'),\n    (471, 'hospital', 'H-0304'),\n    (478, 'hospital', 'H-0151'),\n    (480, 'hospital', 'H-0151'),\n    (497, 'hospital', 'H-0253'),\n    (511, 'hospital', 'H-0389'),\n    (513, 'hospital', 'H-0406'),\n    (514, 'hospital', 'H-0406'),\n    (523, 'hospital', 'H-0389'),\n    (524, 'hospital', 'H-0406'),\n    (532, 'hospital', 'H-0440'),\n    (535, 'hospital', 'H-0389'),\n    (538, 'hospital', 'H-0406'),\n    (545, 'hospital', 'H-0389'),\n    (548, 'hospital', 'H-0406'),\n    (557, 'hospital', 'H-0389'),\n    (561, 'hospital', 'H-0406'),\n    (565, 'hospital', 'H-0423'),\n    (580, 'hospital', 'H-0440'),\n    (582, 'hospital', 'H-0389'),\n    (591, 'hospital', 'H-0423'),\n    (607, 'hospital', 'H-0389'),\n    (616, 'hospital', 'H-0440'),\n    (623, 'hospital', 'H-0406'),\n    (631, 'hospital', 'H-0440'),\n    (645, 'hospital', 'H-0389'),\n    (651, 'hospital', 'H-0423'),\n    (653, 'hospital', 'H-0440'),\n    (656, 'hospital', 'H-0389'),\n    (657, 'hospital', 'H-0389'),\n    (678, 'hospital', 'H-0440'),\n    (685, 'hospital', 'H-0134'),\n    (694, 'hospital', 'H-0185'),\n    (698, 'hospital', 'H-0202'),\n    (704, 'hospital', 'H-0236'),\n    (705, 'hospital', 'H-0236'),\n    (709, 'hospital', 'H-0270'),\n    (716, 'hospital', 'H-0304'),\n    (728, 'hospital', 'H-0168'),\n    (740, 'hospital', 'H-0236'),\n    (754, 'hospital', 'H-0117'),\n    (762, 'hospital', 'H-0151'),\n    (769, 'hospital', 'H-0202'),\n    (779, 'hospital', 'H-0253'),\n    (785, 'hospital', 'H-0287'),\n    (790, 'hospital', 'H-0117'),\n    (793, 'hospital', 'H-0134'),\n    (795, 'hospital', 'H-0134'),\n    (798, 'hospital', 'H-0151'),\n    (800, 'hospital', 'H-0168'),\n    (804, 'hospital', 'H-0185'),\n    (809, 'hospital', 'H-0219'),\n    (816, 'hospital', 'H-0253'),\n    (825, 'hospital', 'H-0304'),\n    (832, 'hospital', 'H-0134'),\n    (840, 'hospital', 'H-0185'),\n    (844, 'hospital', 'H-0202'),\n    (847, 'hospital', 'H-0219'),\n    (860, 'hospital', 'H-0304'),\n    (862, 'hospital', 'H-0304'),\n    (865, 'hospital', 'H-0117'),\n    (866, 'hospital', 'H-0134'),\n    (871, 'hospital', 'H-0151'),\n    (878, 'hospital', 'H-0202'),\n    (891, 'hospital', 'H-0270'),\n    (901, 'hospital', 'H-0117'),\n    (902, 'hospital', 'H-0134'),\n    (904, 'hospital', 'H-0134'),\n    (906, 'hospital', 'H-0151'),\n    (911, 'hospital', 'H-0185'),\n    (912, 'hospital', 'H-0185'),\n    (914, 'hospital', 'H-0202'),\n    (916, 'hospital', 'H-0202'),\n    (924, 'hospital', 'H-0253'),\n    (927, 'hospital', 'H-0270'),\n    (934, 'hospital', 'H-0304'),\n    (946, 'hospital', 'H-0168'),\n    (952, 'hospital', 'H-0202'),\n    (956, 'hospital', 'H-0236'),\n    (961, 'hospital', 'H-0253'),\n    (962, 'hospital', 'H-0270'),\n    (963, 'hospital', 'H-0270'),\n    (966, 'hospital', 'H-0287'),\n    (967, 'hospital', 'H-0287'),\n    (981, 'hospital', 'H-0168'),\n    (994, 'hospital', 'H-0236'),\n    (1005, 'hospital', 'H-0304'),\n    (1007, 'hospital', 'H-0117'),\n    (1011, 'hospital', 'H-0134'),\n    (1029, 'hospital', 'H-0236'),\n    (1030, 'hospital', 'H-0236'),\n    (1031, 'hospital', 'H-0253'),\n    (1034, 'hospital', 'H-0270'),\n    (1037, 'hospital', 'H-0270'),\n    (1055, 'hospital', 'H-0168'),\n    (1057, 'hospital', 'H-0185'),\n    (1059, 'hospital', 'H-0202'),\n    (1063, 'hospital', 'H-0219'),\n    (1068, 'hospital', 'H-0236'),\n    (1070, 'hospital', 'H-0253'),\n    (1071, 'hospital', 'H-0253'),\n    (1086, 'hospital', 'H-0134'),\n    (1087, 'hospital', 'H-0151'),\n    (1089, 'hospital', 'H-0151'),\n    (1099, 'hospital', 'H-0219'),\n    (1107, 'hospital', 'H-0253'),\n    (1134, 'hospital', 'H-0202'),\n    (1136, 'hospital', 'H-0219'),\n    (1138, 'hospital', 'H-0219'),\n    (1148, 'hospital', 'H-0287'),\n    (1162, 'hospital', 'H-0151'),\n    (1169, 'hospital', 'H-0185'),\n    (1170, 'hospital', 'H-0185'),\n    (1171, 'hospital', 'H-0202'),\n    (1178, 'hospital', 'H-0236'),\n    (1194, 'hospital', 'H-0389'),\n    (1196, 'hospital', 'H-0389'),\n    (1204, 'hospital', 'H-0440'),\n    (1208, 'hospital', 'H-0389'),\n    (1215, 'hospital', 'H-0440'),\n    (1218, 'hospital', 'H-0440'),\n    (1224, 'hospital', 'H-0406'),\n    (1229, 'hospital', 'H-0440'),\n    (1234, 'hospital', 'H-0406'),\n    (1254, 'hospital', 'H-0440'),\n    (1258, 'hospital', 'H-0406'),\n    (1259, 'hospital', 'H-0406'),\n    (1261, 'hospital', 'H-0423'),\n    (1265, 'hospital', 'H-0440'),\n    (1267, 'hospital', 'H-0389'),\n    (1269, 'hospital', 'H-0389'),\n    (1272, 'hospital', 'H-0406'),\n    (1276, 'hospital', 'H-0440'),\n    (1281, 'hospital', 'H-0389'),\n    (1288, 'hospital', 'H-0440'),\n    (1291, 'hospital', 'H-0389'),\n    (1300, 'hospital', 'H-0423'),\n    (1302, 'hospital', 'H-0440'),\n    (1304, 'hospital', 'H-0389'),\n    (1307, 'hospital', 'H-0406'),\n    (1309, 'hospital', 'H-0406'),\n    (1320, 'hospital', 'H-0406'),\n    (1323, 'hospital', 'H-0423'),\n    (1327, 'hospital', 'H-0440'),\n    (1329, 'hospital', 'H-0389'),\n    (1339, 'hospital', 'H-0440'),\n    (1348, 'hospital', 'H-0423'),\n    (1349, 'hospital', 'H-0423'),\n    (1352, 'hospital', 'H-0440'),\n    (1354, 'hospital', 'H-0389'),\n    (1355, 'hospital', 'H-0389'),\n    (1359, 'hospital', 'H-0423'),\n    (1360, 'hospital', 'H-0423'),\n    (1372, 'hospital', 'H-0151'),\n    (1378, 'hospital', 'H-0185'),\n    (1382, 'hospital', 'H-0202'),\n    (1387, 'hospital', 'H-0236'),\n    (1388, 'hospital', 'H-0236'),\n    (1389, 'hospital', 'H-0236'),\n    (1390, 'hospital', 'H-0253'),\n    (1393, 'hospital', 'H-0270'),\n    (1398, 'hospital', 'H-0287'),\n    (1399, 'hospital', 'H-0304'),\n    (1414, 'hospital', 'H-0185'),\n    (1430, 'hospital', 'H-0270'),\n    (1436, 'hospital', 'H-0304'),\n    (1439, 'hospital', 'H-0117'),\n    (1441, 'hospital', 'H-0134'),\n    (1442, 'hospital', 'H-0134'),\n    (1443, 'hospital', 'H-0134'),\n    (1473, 'hospital', 'H-0304'),\n    (1474, 'hospital', 'H-0117'),\n    (1479, 'hospital', 'H-0134'),\n    (1481, 'hospital', 'H-0151'),\n    (1483, 'hospital', 'H-0168'),\n    (1486, 'hospital', 'H-0185'),\n    (1489, 'hospital', 'H-0202'),\n    (1493, 'hospital', 'H-0219'),\n    (1496, 'hospital', 'H-0236'),\n    (1499, 'hospital', 'H-0253'),\n    (1501, 'hospital', 'H-0270'),\n    (1506, 'hospital', 'H-0287'),\n    (1507, 'hospital', 'H-0304'),\n    (1509, 'hospital', 'H-0304'),\n    (1516, 'hospital', 'H-0151'),\n    (1531, 'hospital', 'H-0236'),\n    (1534, 'hospital', 'H-0253'),\n    (1535, 'hospital', 'H-0253'),\n    (1536, 'hospital', 'H-0253'),\n    (1545, 'hospital', 'H-0304'),\n    (1555, 'hospital', 'H-0168'),\n    (1556, 'hospital', 'H-0168'),\n    (1563, 'hospital', 'H-0202'),\n    (1579, 'hospital', 'H-0304'),\n    (1581, 'hospital', 'H-0304'),\n    (1586, 'hospital', 'H-0134'),\n    (1597, 'hospital', 'H-0202'),\n    (1598, 'hospital', 'H-0202'),\n    (1605, 'hospital', 'H-0236'),\n    (1608, 'hospital', 'H-0253'),\n    (1609, 'hospital', 'H-0270'),\n    (1611, 'hospital', 'H-0270'),\n    (1612, 'hospital', 'H-0287'),\n    (1614, 'hospital', 'H-0287'),\n    (1623, 'hospital', 'H-0134'),\n    (1637, 'hospital', 'H-0219'),\n    (1646, 'hospital', 'H-0270'),\n    (1650, 'hospital', 'H-0287'),\n    (1653, 'hospital', 'H-0304'),\n    (1658, 'hospital', 'H-0134'),\n    (1666, 'hospital', 'H-0168'),\n    (1668, 'hospital', 'H-0185'),\n    (1677, 'hospital', 'H-0236'),\n    (1679, 'hospital', 'H-0253'),\n    (1680, 'hospital', 'H-0253'),\n    (1684, 'hospital', 'H-0270'),\n    (1686, 'hospital', 'H-0287'),\n    (1689, 'hospital', 'H-0304'),\n    (1691, 'hospital', 'H-0117'),\n    (1697, 'hospital', 'H-0151'),\n    (1703, 'hospital', 'H-0185'),\n    (1710, 'hospital', 'H-0219'),\n    (1715, 'hospital', 'H-0253'),\n    (1736, 'hospital', 'H-0168'),\n    (1741, 'hospital', 'H-0185'),\n    (1743, 'hospital', 'H-0202'),\n    (1744, 'hospital', 'H-0202'),\n    (1745, 'hospital', 'H-0219'),\n    (1762, 'hospital', 'H-0304'),\n    (1769, 'hospital', 'H-0151'),\n    (1772, 'hospital', 'H-0168'),\n    (1773, 'hospital', 'H-0168'),\n    (1778, 'hospital', 'H-0202'),\n    (1783, 'hospital', 'H-0219'),\n    (1786, 'hospital', 'H-0236'),\n    (1788, 'hospital', 'H-0253'),\n    (1798, 'hospital', 'H-0304'),\n    (1805, 'hospital', 'H-0151'),\n    (1810, 'hospital', 'H-0168'),\n    (1815, 'hospital', 'H-0202'),\n    (1827, 'hospital', 'H-0270'),\n    (1831, 'hospital', 'H-0287'),\n    (1832, 'hospital', 'H-0287'),\n    (1852, 'hospital', 'H-0202'),\n    (1855, 'hospital', 'H-0219'),\n    (1862, 'hospital', 'H-0253'),\n    (1863, 'hospital', 'H-0270'),\n    (1865, 'hospital', 'H-0270'),\n    (1867, 'hospital', 'H-0287'),\n    (1868, 'hospital', 'H-0287'),\n    (1870, 'hospital', 'H-0304'),\n    (1875, 'hospital', 'H-0389'),\n    (1880, 'hospital', 'H-0423'),\n    (1884, 'hospital', 'H-0440'),\n    (1887, 'hospital', 'H-0389'),\n    (1888, 'hospital', 'H-0406'),\n    (1892, 'hospital', 'H-0423'),\n    (1893, 'hospital', 'H-0423'),\n    (1894, 'hospital', 'H-0440'),\n    (1896, 'hospital', 'H-0440'),\n    (1902, 'hospital', 'H-0406'),\n    (1905, 'hospital', 'H-0423'),\n    (1911, 'hospital', 'H-0389'),\n    (1914, 'hospital', 'H-0406'),\n    (1915, 'hospital', 'H-0423'),\n    (1919, 'hospital', 'H-0440'),\n    (1921, 'hospital', 'H-0389'),\n    (1924, 'hospital', 'H-0406'),\n    (1927, 'hospital', 'H-0423'),\n    (1928, 'hospital', 'H-0423'),\n    (1933, 'hospital', 'H-0389'),\n    (1934, 'hospital', 'H-0389'),\n    (1935, 'hospital', 'H-0389'),\n    (1937, 'hospital', 'H-0406'),\n    (1943, 'hospital', 'H-0440'),\n    (1969, 'hospital', 'H-0389'),\n    (1975, 'hospital', 'H-0423'),\n    (1980, 'hospital', 'H-0440'),\n    (1985, 'hospital', 'H-0406'),\n    (1992, 'hospital', 'H-0440'),\n    (2016, 'hospital', 'H-0440'),\n    (2018, 'hospital', 'H-0389'),\n    (2022, 'hospital', 'H-0406'),\n    (2026, 'hospital', 'H-0440'),\n    (2034, 'hospital', 'H-0406'),\n    (2064, 'hospital', 'H-0236'),\n    (2068, 'hospital', 'H-0253'),\n    (2072, 'hospital', 'H-0287'),\n    (2082, 'hospital', 'H-0134'),\n    (2093, 'hospital', 'H-0202'),\n    (2099, 'hospital', 'H-0236'),\n    (2103, 'hospital', 'H-0253'),\n    (2106, 'hospital', 'H-0270'),\n    (2108, 'hospital', 'H-0270'),\n    (2112, 'hospital', 'H-0304'),\n    (2118, 'hospital', 'H-0134'),\n    (2136, 'hospital', 'H-0219'),\n    (2145, 'hospital', 'H-0270'),\n    (2146, 'hospital', 'H-0287'),\n    (2148, 'hospital', 'H-0287'),\n    (2150, 'hospital', 'H-0304'),\n    (2157, 'hospital', 'H-0134'),\n    (2173, 'hospital', 'H-0236'),\n    (2199, 'hospital', 'H-0168'),\n    (2200, 'hospital', 'H-0168'),\n    (2204, 'hospital', 'H-0202'),\n    (2205, 'hospital', 'H-0202'),\n    (2208, 'hospital', 'H-0219'),\n    (2214, 'hospital', 'H-0253'),\n    (2218, 'hospital', 'H-0270'),\n    (2224, 'hospital', 'H-0304'),\n    (2225, 'hospital', 'H-0117'),\n    (2233, 'hospital', 'H-0151'),\n    (2259, 'hospital', 'H-0304'),\n    (2260, 'hospital', 'H-0304'),\n    (2263, 'hospital', 'H-0117'),\n    (2267, 'hospital', 'H-0151'),\n    (2269, 'hospital', 'H-0151'),\n    (2277, 'hospital', 'H-0202'),\n    (2281, 'hospital', 'H-0219'),\n    (2311, 'hospital', 'H-0168'),\n    (2313, 'hospital', 'H-0185'),\n    (2319, 'hospital', 'H-0219'),\n    (2324, 'hospital', 'H-0253'),\n    (2327, 'hospital', 'H-0270'),\n    (2331, 'hospital', 'H-0287'),\n    (2339, 'hospital', 'H-0134'),\n    (2343, 'hospital', 'H-0151'),\n    (2346, 'hospital', 'H-0168'),\n    (2351, 'hospital', 'H-0202'),\n    (2352, 'hospital', 'H-0202'),\n    (2354, 'hospital', 'H-0219'),\n    (2360, 'hospital', 'H-0253'),\n    (2363, 'hospital', 'H-0270'),\n    (2364, 'hospital', 'H-0270'),\n    (2377, 'hospital', 'H-0134'),\n    (2387, 'hospital', 'H-0202'),\n    (2388, 'hospital', 'H-0202'),\n    (2393, 'hospital', 'H-0236'),\n    (2396, 'hospital', 'H-0253'),\n    (2398, 'hospital', 'H-0253'),\n    (2413, 'hospital', 'H-0134'),\n    (2418, 'hospital', 'H-0168'),\n    (2421, 'hospital', 'H-0185'),\n    (2427, 'hospital', 'H-0219'),\n    (2429, 'hospital', 'H-0219'),\n    (2455, 'hospital', 'H-0168'),\n    (2463, 'hospital', 'H-0202'),\n    (2473, 'hospital', 'H-0270'),\n    (2476, 'hospital', 'H-0287'),\n    (2483, 'hospital', 'H-0117'),\n    (2484, 'hospital', 'H-0117'),\n    (2487, 'hospital', 'H-0134'),\n    (2490, 'hospital', 'H-0151'),\n    (2491, 'hospital', 'H-0168'),\n    (2494, 'hospital', 'H-0185'),\n    (2496, 'hospital', 'H-0185'),\n    (2510, 'hospital', 'H-0270'),\n    (2512, 'hospital', 'H-0270'),\n    (2517, 'hospital', 'H-0304'),\n    (2525, 'hospital', 'H-0151'),\n    (2534, 'hospital', 'H-0202'),\n    (2551, 'hospital', 'H-0287'),\n    (2556, 'hospital', 'H-0389'),\n    (2557, 'hospital', 'H-0389'),\n    (2558, 'hospital', 'H-0389'),\n    (2560, 'hospital', 'H-0406'),\n    (2564, 'hospital', 'H-0423'),\n    (2565, 'hospital', 'H-0440'),\n    (2567, 'hospital', 'H-0440'),\n    (2569, 'hospital', 'H-0389'),\n    (2581, 'hospital', 'H-0389'),\n    (2584, 'hospital', 'H-0406'),\n    (2591, 'hospital', 'H-0440'),\n    (2602, 'hospital', 'H-0440'),\n    (2608, 'hospital', 'H-0389'),\n    (2609, 'hospital', 'H-0406'),\n    (2625, 'hospital', 'H-0423'),\n    (2633, 'hospital', 'H-0389'),\n    (2634, 'hospital', 'H-0406'),\n    (2640, 'hospital', 'H-0440'),\n    (2642, 'hospital', 'H-0440'),\n    (2651, 'hospital', 'H-0423'),\n    (2659, 'hospital', 'H-0406'),\n    (2676, 'hospital', 'H-0423'),\n    (2689, 'hospital', 'H-0440'),\n    (2693, 'hospital', 'H-0389'),\n    (2698, 'hospital', 'H-0423'),\n    (2699, 'hospital', 'H-0423'),\n    (2700, 'hospital', 'H-0423'),\n    (2703, 'hospital', 'H-0440'),\n    (2706, 'hospital', 'H-0389'),\n    (2718, 'hospital', 'H-0389'),\n    (2719, 'hospital', 'H-0406'),\n    (2723, 'hospital', 'H-0423'),\n    (2727, 'hospital', 'H-0440'),\n    (2731, 'hospital', 'H-0117'),\n    (2739, 'hospital', 'H-0168'),\n    (2751, 'hospital', 'H-0236'),\n    (2755, 'hospital', 'H-0253'),\n    (2773, 'hospital', 'H-0151'),\n    (2777, 'hospital', 'H-0185'),\n    (2797, 'hospital', 'H-0287'),\n    (2801, 'hospital', 'H-0117'),\n    (2804, 'hospital', 'H-0134'),\n    (2812, 'hospital', 'H-0168'),\n    (2820, 'hospital', 'H-0219'),\n    (2821, 'hospital', 'H-0219'),\n    (2832, 'hospital', 'H-0287'),\n    (2834, 'hospital', 'H-0287'),\n    (2839, 'hospital', 'H-0117'),\n    (2844, 'hospital', 'H-0151'),\n    (2854, 'hospital', 'H-0202'),\n    (2860, 'hospital', 'H-0236'),\n    (2861, 'hospital', 'H-0236'),\n    (2863, 'hospital', 'H-0253'),\n    (2865, 'hospital', 'H-0270'),\n    (2873, 'hospital', 'H-0304'),\n    (2875, 'hospital', 'H-0117'),\n    (2879, 'hospital', 'H-0134'),\n    (2884, 'hospital', 'H-0168'),\n    (2885, 'hospital', 'H-0168'),\n    (2887, 'hospital', 'H-0185'),\n    (2896, 'hospital', 'H-0236'),\n    (2897, 'hospital', 'H-0236'),\n    (2901, 'hospital', 'H-0270'),\n    (2904, 'hospital', 'H-0287'),\n    (2908, 'hospital', 'H-0304'),\n    (2911, 'hospital', 'H-0117'),\n    (2914, 'hospital', 'H-0134'),\n    (2919, 'hospital', 'H-0168'),\n    (2920, 'hospital', 'H-0168'),\n    (2933, 'hospital', 'H-0236'),\n    (2935, 'hospital', 'H-0253'),\n    (2941, 'hospital', 'H-0287'),\n    (2954, 'hospital', 'H-0151'),\n    (2984, 'hospital', 'H-0117'),\n    (2988, 'hospital', 'H-0134'),\n    (2994, 'hospital', 'H-0168'),\n    (2998, 'hospital', 'H-0202'),\n    (3003, 'hospital', 'H-0219'),\n    (3006, 'hospital', 'H-0236'),\n    (3013, 'hospital', 'H-0270'),\n    (3014, 'hospital', 'H-0287'),\n    (3016, 'hospital', 'H-0287'),\n    (3019, 'hospital', 'H-0304'),\n    (3020, 'hospital', 'H-0117'),\n    (3024, 'hospital', 'H-0134'),\n    (3025, 'hospital', 'H-0134'),\n    (3031, 'hospital', 'H-0168'),\n    (3032, 'hospital', 'H-0185'),\n    (3036, 'hospital', 'H-0202'),\n    (3040, 'hospital', 'H-0219'),\n    (3047, 'hospital', 'H-0253'),\n    (3048, 'hospital', 'H-0270'),\n    (3052, 'hospital', 'H-0287'),\n    (3074, 'hospital', 'H-0202'),\n    (3077, 'hospital', 'H-0219'),\n    (3081, 'hospital', 'H-0236'),\n    (3083, 'hospital', 'H-0253'),\n    (3088, 'hospital', 'H-0287'),\n    (3093, 'hospital', 'H-0304'),\n    (3102, 'hospital', 'H-0151'),\n    (3114, 'hospital', 'H-0219'),\n    (3116, 'hospital', 'H-0236'),\n    (3121, 'hospital', 'H-0270'),\n    (3127, 'hospital', 'H-0287'),\n    (3139, 'hospital', 'H-0151'),\n    (3161, 'hospital', 'H-0287'),\n    (3162, 'hospital', 'H-0287'),\n    (3168, 'hospital', 'H-0117'),\n    (3183, 'hospital', 'H-0202'),\n    (3184, 'hospital', 'H-0202'),\n    (3193, 'hospital', 'H-0253'),\n    (3205, 'hospital', 'H-0117'),\n    (3214, 'hospital', 'H-0168'),\n    (3217, 'hospital', 'H-0185'),\n    (3231, 'hospital', 'H-0270'),\n    (3233, 'hospital', 'H-0270'),\n    (3239, 'hospital', 'H-0304'),\n    (3247, 'hospital', 'H-0406'),\n    (3249, 'hospital', 'H-0423'),\n    (3264, 'hospital', 'H-0440'),\n    (3267, 'hospital', 'H-0389'),\n    (3282, 'hospital', 'H-0406'),\n    (3284, 'hospital', 'H-0423'),\n    (3288, 'hospital', 'H-0440'),\n    (3304, 'hospital', 'H-0389'),\n    (3330, 'hospital', 'H-0406'),\n    (3333, 'hospital', 'H-0423'),\n    (3340, 'hospital', 'H-0389'),\n    (3347, 'hospital', 'H-0423'),\n    (3348, 'hospital', 'H-0440'),\n    (3354, 'hospital', 'H-0406'),\n    (3362, 'hospital', 'H-0440'),\n    (3367, 'hospital', 'H-0406'),\n    (3370, 'hospital', 'H-0423'),\n    (3373, 'hospital', 'H-0440'),\n    (3379, 'hospital', 'H-0406'),\n    (3386, 'hospital', 'H-0440'),\n    (3393, 'hospital', 'H-0406'),\n    (3396, 'hospital', 'H-0423'),\n    (3400, 'hospital', 'H-0389'),\n    (3410, 'hospital', 'H-0440'),\n])\n\n# op_10 · mask_pii · deterministic · Mask names and mobile numbers before any LLM call.\nrun('mask_pii', ['supervisor_name', 'supervisor_mobile'])\n\ndf.to_csv(OUT, index=False, encoding=\"utf-8-sig\")\nprint(f\"{len(df)} rows written to {OUT}\")\n",
+  "history": [],
+  "origin": "simulated"
+}

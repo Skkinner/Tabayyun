@@ -1,0 +1,50 @@
+{
+  "projectId": "proj_demo_c",
+  "decision": "no_go",
+  "criteria": [
+    {
+      "key": "data_available",
+      "status": "warn",
+      "note": "عدد الصفوف 380 وعدد الأعمدة 8: تكفي للبدء لكنها قليلة."
+    },
+    {
+      "key": "target_defined",
+      "status": "fail",
+      "note": "لا يوجد عمود في البيانات يطابق المتغير المستهدف «Whether a permit will be delayed or not, yes or no». يجب تسجيله قبل أن يتعلمه أي نموذج."
+    },
+    {
+      "key": "history_sufficient",
+      "status": "fail",
+      "note": "طول السجل بالأيام 120 فقط؛ نحتاج 12 شهرًا على الأقل للحكم على أي نموذج بإنصاف."
+    },
+    {
+      "key": "features_relevant",
+      "status": "pass",
+      "note": "عدد الأعمدة المدخلة 6 (district, building_type, floors, engineering_office, civil_defense_approval, …)، ونسبة الخلايا الناقصة 0.0%."
+    },
+    {
+      "key": "business_fit",
+      "status": "pass",
+      "note": "القرار المطلوب تحسينه ومن يتخذه وكم مرة يُتخذ كلها محددة، فلمخرجات النموذج مكان واضح."
+    },
+    {
+      "key": "rule_alternative",
+      "status": "fail",
+      "note": "عندما تكون قيمة civil_defense_approval «no» تكون قيمة status «on_hold» في 100% من الصفوف (عددها 119). قاعدة بسيطة تفسر ذلك دون ذكاء اصطناعي."
+    }
+  ],
+  "suggestedTask": "rule_based",
+  "recommendedBaseline": "لا حاجة لنموذج: البديل القائم على قاعدة يكفي.",
+  "ruleAlternative": "ضع علامة على كل سجل تكون فيه قيمة civil_defense_approval «no» فور وصوله وتصرف فيه مباشرة، مثل إبلاغ المتقدم بما ينقصه.",
+  "evaluations": [],
+  "limitations": [
+    "هذه النتائج مبنية على بيانات بديلة اصطناعية إلى أن تربط وحدة البيانات بيانات العميل المنظفة."
+  ],
+  "nextSteps": [
+    "طبق القاعدة الآن واحسب عدد الحالات التي تلتقطها كل أسبوع.",
+    "اتفق مع صاحب القرار على المتغير المستهدف «Whether a permit will be delayed or not, yes or no» وابدأ تسجيله في عمود خاص به.",
+    "اجمع سجلات 12 شهرًا على الأقل (موسمي حج للتوقعات الموسمية) ثم أعد هذا التقييم.",
+    "أعد هذا التقييم على بيانات العميل المنظفة بعد ربط وحدة البيانات."
+  ],
+  "origin": "simulated"
+}

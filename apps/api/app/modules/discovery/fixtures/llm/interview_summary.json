@@ -1,0 +1,14 @@
+{
+  "description": "Recorded Claude summary for the Demo A interview (route discovery/interview_summary).",
+  "responses": [
+    {
+      "reply": "Thank you. You need to forecast ER visits per hospital per shift 14 days ahead so the operations director can plan rosters. Please review and approve the problem statement before we look at the data.",
+      "summary": "The Makkah health cluster operations director sets ER rosters every day for the next 14 days during Hajj. The team needs the number of ER visits per hospital per shift in advance.",
+      "assumptions": [
+        "Last season's counts are available for every hospital."
+      ],
+      "initial_recommendation": "Compare a naive seasonal baseline with a simple model before building anything else.",
+      "potential_ai_task": "forecasting"
+    }
+  ]
+}

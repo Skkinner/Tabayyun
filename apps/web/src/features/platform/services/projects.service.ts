@@ -1,7 +1,6 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * TALI'A (طليعة) — implementation brief (kept for reference).
+ * Brief derived from talia-full-stack-plan-wbs.html (single source of truth).
  *
  * File: apps/web/src/features/platform/services/projects.service.ts
  * Module: Platform & Core (shared)
@@ -10,7 +9,7 @@
  * WBS Task ID: 1.3.4 Dashboard and projects page on the real API (P0, 3.5 h)
  * Priority: P0
  * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Status: Implemented — WBS 1.3.4 (Sat 5 Dec)
  *
  * Purpose: projects.service: Platform projects service selecting mock or API adapter.
  *
@@ -61,3 +60,73 @@
  *   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
  *   modules plug in through their own routers, features and public APIs.
  */
+
+import type { ApiResponse } from "@/contracts/common";
+import type { Project } from "@/contracts/project";
+import { ApiRequestError, dataSource } from "@/lib/api";
+import {
+  type ListOptions,
+  type PlatformProjectRepository,
+  getProjectRepository,
+  projectsApi,
+} from "@/lib/project-repository";
+
+/** What the dashboard and /projects do with projects. Every method resolves to an envelope. */
+export interface ProjectsService {
+  list(options?: ListOptions): Promise<ApiResponse<Project[]>>;
+  rename(id: string, name: string): Promise<ApiResponse<Project>>;
+  archive(id: string): Promise<ApiResponse<Project>>;
+  restore(id: string): Promise<ApiResponse<Project>>;
+  remove(id: string): Promise<ApiResponse<Project>>;
+}
+
+/** Live service: the projects API (data persists in PostgreSQL). */
+export const apiProjectsService: ProjectsService = {
+  list: (options) => projectsApi.list(options),
+  rename: (id, name) => projectsApi.update(id, { name }),
+  archive: (id) => projectsApi.archive(id),
+  restore: (id) => projectsApi.restore(id),
+  remove: (id) => projectsApi.remove(id),
+};
+
+let mockRequest = 0;
+
+/** Wraps an in-memory call in the same envelope as the API, with origin "simulated". */
+async function simulated<T>(run: () => Promise<T>): Promise<ApiResponse<T>> {
+  mockRequest += 1;
+  const requestId = `mock-${mockRequest}`;
+  try {
+    return { ok: true, data: await run(), origin: "simulated", requestId };
+  } catch (e) {
+    if (e instanceof ApiRequestError) return { ...e.response, requestId };
+    return { ok: false, error: { code: "UNKNOWN", message: String(e), details: { retryable: true } }, requestId };
+  }
+}
+
+/** MOCK mode: the seeded in-memory repository (6 projects across statuses). */
+export function mockProjectsService(repo: () => PlatformProjectRepository): ProjectsService {
+  return {
+    list: (options) => simulated(() => repo().list(options)),
+    rename: (id, name) => simulated(() => repo().update(id, { name })),
+    archive: (id) =>
+      simulated(async () => {
+        await repo().archive(id);
+        const p = await repo().get(id);
+        return p as Project;
+      }),
+    restore: (id) => simulated(() => repo().restore(id)),
+    remove: (id) =>
+      simulated(async () => {
+        const p = await repo().get(id);
+        await repo().remove(id);
+        return p as Project;
+      }),
+  };
+}
+
+const mockService = mockProjectsService(getProjectRepository);
+
+/** The service for the platform data-source switch (NEXT_PUBLIC_DATA_SOURCE_PLATFORM). */
+export function getProjectsService(): ProjectsService {
+  return dataSource("platform") === "api" ? apiProjectsService : mockService;
+}
