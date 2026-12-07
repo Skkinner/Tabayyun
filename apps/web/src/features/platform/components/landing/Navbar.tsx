@@ -94,7 +94,7 @@ export function Navbar({ className }: NavbarProps) {
   const locale = useLocale();
 
   return (
-    <header className={cn("sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur", className)}>
+    <header className={cn("sticky top-0 z-30 border-b border-border bg-surface", className)}>
       <a
         href="#content"
         className="sr-only rounded-md bg-surface px-4 py-2 text-sm font-medium text-text focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60]"
@@ -102,7 +102,8 @@ export function Navbar({ className }: NavbarProps) {
         {t("shell.skipToContent")}
       </a>
       <div className="mx-auto flex h-20 max-w-content items-center gap-8 px-4 tablet:px-6">
-        <Link href="/" aria-label={t("landing.nav.home")} className="shrink-0 rounded-md">
+        <Link href="/" className="shrink-0 rounded-md">
+          <span className="sr-only">{t("app.name")}</span>
           {/* Latin lockup in English, Arabic lockup in Arabic; the reversed lockup on Ink (dark).
               Below 768 px only the symbol, so the actions keep their room. */}
           <span className="hidden tablet:contents">

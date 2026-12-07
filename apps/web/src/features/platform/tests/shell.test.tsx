@@ -290,6 +290,13 @@ describe("Sidebar branding (Tabayyun)", () => {
   });
 });
 
+describe("Header style", () => {
+  it("uses no glass (backdrop blur)", () => {
+    renderShell();
+    expect(screen.getByRole("banner").className).not.toMatch(/backdrop-blur/);
+  });
+});
+
 describe("AppShell mobile sheet", () => {
   it("opens as a modal, traps focus, closes on Escape and returns focus", async () => {
     renderShell();

@@ -19,7 +19,7 @@ export interface ChatPanelProps {
 function bubbleClass(message: InterviewMessage): string {
   if (message.role === 'user') return 'ms-auto max-w-[85%] rounded-se-sm bg-primary text-primary-foreground';
   if (message.kind === 'clarification') return 'min-w-0 rounded-ss-sm border border-warning/60 border-s-4 bg-warning/10 text-text';
-  if (message.kind === 'summary') return 'min-w-0 rounded-ss-sm border border-primary/40 bg-accent text-accent-foreground';
+  if (message.kind === 'summary') return 'min-w-0 rounded-ss-sm border border-primary/40 bg-primary/5 text-text';
   return 'min-w-0 rounded-ss-sm bg-accent text-accent-foreground';
 }
 

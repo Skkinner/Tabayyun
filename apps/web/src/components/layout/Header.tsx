@@ -105,7 +105,7 @@ export function Header({ onOpenMenu, menuOpen, slot, onOpenActivity, className }
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 flex h-header items-center gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur-sm tablet:px-6 desktop:px-8",
+        "sticky top-0 z-30 flex h-header items-center gap-3 border-b border-border bg-surface px-4 tablet:px-6 desktop:px-8",
         className,
       )}
     >

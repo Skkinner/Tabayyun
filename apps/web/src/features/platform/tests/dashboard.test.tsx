@@ -184,6 +184,17 @@ describe("dashboard in MOCK mode", () => {
 
 // ── API mode (fake HTTP backend) ──────────────────────────────────────────────
 
+describe("dashboard layout keeps reading order", () => {
+  beforeEach(() => setDataSources({ platform: "mock" }));
+
+  it("renders Projects, Recent activity, Pending reviews, Workflows in that DOM order", async () => {
+    renderIn("en", <DashboardPage />);
+    await screen.findByRole("link", { name: "Continue Hajj emergency department planning" });
+    const ids = Array.from(document.querySelectorAll('h2[id^="dash-"]')).map((h) => h.id);
+    expect(ids).toEqual(["dash-projects", "dash-activity", "dash-reviews", "dash-workflows"]);
+  });
+});
+
 describe("dashboard on the API", () => {
   beforeEach(() => setDataSources({ platform: "api" }));
 

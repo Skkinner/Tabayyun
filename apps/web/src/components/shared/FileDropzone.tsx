@@ -251,7 +251,7 @@ export function FileDropzone({
         aria-disabled={inactive || undefined}
         className={cn(
           "flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-border bg-surface px-6 py-8 text-center transition-colors hover:border-muted/50",
-          dragging && "border-primary bg-accent/50",
+          dragging && "border-primary bg-primary/5",
           inactive && "opacity-60",
         )}
       >

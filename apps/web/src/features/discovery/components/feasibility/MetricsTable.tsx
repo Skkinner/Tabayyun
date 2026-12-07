@@ -53,7 +53,7 @@ export function MetricsTable({ evaluations }: MetricsTableProps) {
                   <span className="inline-flex flex-wrap items-center gap-2">
                     {t(`model.${row.model}`)}
                     {row.isBaseline ? <span className={`${chipClass} border-primary/30 bg-primary/10 text-primary`}>{t('baseline')}</span> : null}
-                    {row.isBest ? <span className={`${chipClass} border-primary/40 bg-accent text-accent-foreground`}>{t('best')}</span> : null}
+                    {row.isBest ? <span className={`${chipClass} border-primary/30 bg-primary/10 text-primary`}>{t('best')}</span> : null}
                     {row.illustrative ? (
                       <span className={`${chipClass} border-warning/50 text-warning`}>{t('illustrative')}</span>
                     ) : (

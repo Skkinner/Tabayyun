@@ -56,7 +56,7 @@ export function InterviewScreen({ projectId }: { projectId: string }) {
           reviewHref={`/projects/${projectId}/problem`}
         />
       </div>
-      {finished ? <p className="mb-4 rounded-md border-s-4 border-primary bg-accent px-3 py-2 text-sm">{t('interview.finishedNote')}</p> : null}
+      {finished ? <p className="mb-4 rounded-md border-s-4 border-primary bg-primary/5 px-3 py-2 text-sm">{t('interview.finishedNote')}</p> : null}
       {interview.status === 'loading' && !hasConversation ? (
         <div className="grid gap-4 laptop:grid-cols-5">
           <div className="laptop:col-span-3">

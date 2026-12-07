@@ -228,37 +228,37 @@ export default function DashboardPage() {
             }}
           />
 
-          <div className="grid grid-cols-12 items-start gap-6">
-            <div className="col-span-12 grid grid-cols-12 gap-6 laptop:col-span-8">
-              <Tile index={4}>
-                <ProjectList
-                  projects={projects.data}
-                  loading={projects.status === "loading"}
-                  error={projects.error}
-                  onRetry={projects.reload}
-                  origin={projects.origin}
-                />
-              </Tile>
-              <Tile index={6} className="tablet:col-span-6">
-                <PendingReviews
-                  approvals={approvals.data}
-                  loading={approvals.status === "loading"}
-                  error={approvals.error}
-                  onRetry={approvals.reload}
-                  origin={approvals.origin}
-                />
-              </Tile>
-              <Tile index={7} className="tablet:col-span-6">
-                <WorkflowsTile
-                  summary={wmw.data}
-                  loading={wmw.status === "loading"}
-                  unavailable={wmw.status === "error"}
-                  origin={wmw.origin}
-                />
-              </Tile>
-            </div>
-            <Tile index={5} className="laptop:col-span-4">
+          {/* DOM order = reading and tab order (Projects, Activity, Reviews, Workflows). From 1024 px the
+              activity column spans both rows; the second row is 1fr so it absorbs the activity height. */}
+          <div className="grid grid-cols-12 items-start gap-6 laptop:grid-rows-[auto_1fr]">
+            <Tile index={4} className="laptop:col-span-8">
+              <ProjectList
+                projects={projects.data}
+                loading={projects.status === "loading"}
+                error={projects.error}
+                onRetry={projects.reload}
+                origin={projects.origin}
+              />
+            </Tile>
+            <Tile index={5} className="laptop:col-span-4 laptop:row-span-2">
               <RecentActivity events={activity.events} status={activity.status} />
+            </Tile>
+            <Tile index={6} className="tablet:col-span-6 laptop:col-span-4">
+              <PendingReviews
+                approvals={approvals.data}
+                loading={approvals.status === "loading"}
+                error={approvals.error}
+                onRetry={approvals.reload}
+                origin={approvals.origin}
+              />
+            </Tile>
+            <Tile index={7} className="tablet:col-span-6 laptop:col-span-4">
+              <WorkflowsTile
+                summary={wmw.data}
+                loading={wmw.status === "loading"}
+                unavailable={wmw.status === "error"}
+                origin={wmw.origin}
+              />
             </Tile>
           </div>
         </div>

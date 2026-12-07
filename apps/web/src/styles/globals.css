@@ -117,7 +117,8 @@
   }
 
   /* Mosaic-style lift for every bordered surface (cards, panels, inputs). */
-  .border.bg-surface {
+  /* :where() keeps specificity at zero, so shadow-* and ring-* utilities still win. */
+  :where(.border.bg-surface) {
     box-shadow: var(--shadow-card);
   }
 

@@ -24,7 +24,7 @@ export function SuggestedAnswers({ suggestions, onPick, disabled }: SuggestedAns
             type="button"
             disabled={disabled}
             onClick={() => onPick(suggestion)}
-            className="rounded-lg border border-dashed border-primary/50 bg-background px-3 py-2 text-start text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+            className="rounded-lg border border-dashed border-primary/50 bg-background px-3 py-2 text-start text-sm hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
             aria-label={`${t('useSuggestion')}: ${suggestion}`}
             dir="auto"
           >
