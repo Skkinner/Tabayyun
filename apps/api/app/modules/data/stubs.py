@@ -138,7 +138,51 @@ def decide(request_id: str, decision: str) -> ApprovalRequest | None:
 SUPERSEDED = "Superseded: the step ran again with a new plan."
 
 
-def close_open_requests(project_id: str, handler_key: str, **match: object) -> int:
+LIVE = ("pending", "approved", "rejected")   # a request that still counts (not closed as superseded)
+
+
+def adopt_requests(project_id: str, handler_key: str, id_field: str, **match: object) -> dict[str, tuple]:
+    """This module's live requests for one session, by `context[id_field]` (operation or match id):
+    {id: (request_id, status, context)}, the newest per id.
+
+    Review fix (restart): a session planned again reuses its open questions, and sees answers given
+    in the approvals list while the session was not in memory, instead of opening new questions.
+    Adopted core requests are registered here so later decisions still reach core.
+    """
+    found: dict[str, tuple] = {}
+    for rid, req in _APPROVALS.items():   # in-memory fallback (module tests), oldest first
+        if (req.project_id == project_id and req.context.get("on_decide") == handler_key
+                and all(req.context.get(k) == v for k, v in match.items())):
+            status = "pending" if req.decision is None else (
+                "approved" if req.decision in ("approved", "accepted") else "rejected")
+            found[str(req.context.get(id_field))] = (rid, status, req.context)
+    try:
+        from sqlmodel import Session, select
+
+        from app.core.db import ApprovalRequestRow, get_engine
+
+        with Session(get_engine()) as s:
+            rows = s.exec(select(ApprovalRequestRow).where(
+                ApprovalRequestRow.project_id == project_id,
+                ApprovalRequestRow.handler_key == handler_key,
+                ApprovalRequestRow.status.in_(LIVE))   # type: ignore[attr-defined]
+                .order_by(ApprovalRequestRow.created_at)).all()
+            for row in rows:
+                ctx = dict(row.context or {})
+                if all(ctx.get(k) == v for k, v in match.items()):
+                    found[str(ctx.get(id_field))] = (row.id, row.status, ctx)
+                    if row.id not in _APPROVALS:
+                        decision = None if row.status == "pending" else row.status
+                        _APPROVALS[row.id] = ApprovalRequest(
+                            row.id, project_id, row.question, [o.get("value", "") for o in row.options],
+                            decision=decision, context=dict(ctx, on_decide=handler_key), in_core=True)
+    except Exception as exc:  # noqa: BLE001 — no database (module tests): memory only
+        log.debug("core approvals not read: %s", type(exc).__name__)
+    return found
+
+
+def close_open_requests(project_id: str, handler_key: str, keep: frozenset[str] = frozenset(),
+                        **match: object) -> int:
     """Close this module's pending approval requests for one session before it is planned again
     (review item 3: running matching again left the old requests pending, 48 for 16 questions).
 
@@ -148,7 +192,7 @@ def close_open_requests(project_id: str, handler_key: str, **match: object) -> i
     """
     closed = 0
     for rid, req in list(_APPROVALS.items()):
-        if (req.project_id == project_id and req.decision is None
+        if (rid not in keep and req.project_id == project_id and req.decision is None
                 and req.context.get("on_decide") == handler_key
                 and all(req.context.get(k) == v for k, v in match.items())):
             del _APPROVALS[rid]
@@ -165,7 +209,7 @@ def close_open_requests(project_id: str, handler_key: str, **match: object) -> i
                 ApprovalRequestRow.handler_key == handler_key)).all()
             for row in rows:
                 ctx = row.context or {}
-                if all(ctx.get(k) == v for k, v in match.items()):
+                if row.id not in keep and all(ctx.get(k) == v for k, v in match.items()):
                     row.status, row.answer, row.decided_at = "answered", SUPERSEDED, utcnow()
                     s.add(row)
                     closed += 1

@@ -243,3 +243,17 @@ Follow-up in this module:
   sample of changes, the count) with `cleaning.questions.*` messages, instead of the API's English text.
 - Tests: `tests/test_final_fixes.py`, `tests/test_public.py` (real database through the `core_db`
   fixture in `tests/conftest.py`), and web `cleaning.test.ts`, `sources.test.tsx`.
+
+## After an API restart (Mon 7 Dec, after PR #11)
+
+- **Hand-over without opening a page**: `public.get_clean_dataset` / `get_summary` look for the
+  project's saved cleaning session (newest first) when nothing is in memory, plan it again with its
+  saved decisions, and the saved integration (unless skipped) too. Report and feasibility see the
+  project's own cleaned data right after a restart.
+- **Answers given in the approvals list survive**: a session planned again reuses its live approval
+  requests (same operation, or same file value and reference record for matching) instead of
+  opening new ones, and applies an answer given while it was not in memory (unless the page decided
+  that operation itself). So the answer is kept and the question does not come back. Requests of
+  operations or values that no longer exist are still closed as superseded.
+- Saved state is read from `STORAGE_DIR/data-sessions` each time (the setting is honoured in tests).
+- Tests: `tests/test_restart.py` (memory and real core).
