@@ -89,8 +89,8 @@ import { Sidebar } from "./Sidebar";
  * against ModuleShell render in the full shell with zero changes.
  */
 export interface AppShellProps {
-  /** Page heading, already translated. */
-  title: string;
+  /** Page heading, already translated. Leave out when the page renders its own h1. */
+  title?: string;
   /** Optional one-line description under the heading. */
   description?: string;
   breadcrumbs?: Breadcrumb[];
@@ -189,17 +189,19 @@ export function AppShell({
         >
           {breadcrumbs && <Breadcrumbs items={breadcrumbs} className="mb-4" />}
 
-          <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h1 className="text-display">{title}</h1>
-              {description && <p className="mt-1 text-muted">{description}</p>}
-            </div>
-            {actions && (
-              <div role="group" aria-label={t("actions")} className="flex flex-wrap items-center gap-2">
-                {actions}
+          {title && (
+            <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className="text-display">{title}</h1>
+                {description && <p className="mt-1 text-muted">{description}</p>}
               </div>
-            )}
-          </div>
+              {actions && (
+                <div role="group" aria-label={t("actions")} className="flex flex-wrap items-center gap-2">
+                  {actions}
+                </div>
+              )}
+            </div>
+          )}
 
           {children}
         </main>

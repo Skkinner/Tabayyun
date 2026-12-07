@@ -51,3 +51,9 @@ def test_discovery_module_works_on_a_core_project(client):
     feasibility = client.get(f"/api/projects/{project_id}/feasibility")
     assert feasibility.status_code == 422
     assert feasibility.json()["error"]["code"] == "VALIDATION"
+
+
+def test_watch_me_work_answers_with_its_demo(client):
+    workflows = client.get("/api/workflows").json()
+    assert workflows["ok"] and any(item["id"] == "wf_demo_b" for item in workflows["data"])
+    assert client.get("/api/wmw/summary").json()["data"]["module"] == "wmw"
