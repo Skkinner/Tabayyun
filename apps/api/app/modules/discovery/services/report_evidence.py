@@ -310,15 +310,17 @@ def add_data_module(bundle, summary):
         rows = pick(summary, "rows")
         if rows is not None:
             bundle.add("quality.rows", "quality", say(locale, "label.qualityRows"), whole(rows), source)
+    computed = pick(summary, "origin") == "computed"
     pending = pick(summary, "operationsPending", "operations_pending")
-    if pick(summary, "cleaning", "cleaningResult", "cleaning_result") is None and pending is not None:
+    full_cleaning = pick(summary, "cleaning", "cleaningResult", "cleaning_result")
+    if computed and full_cleaning is None and pending is not None:
         bundle.cleaning = "summary" if pending > 0 else "summary_done"
         source = say(locale, "source.cleaning")
         label = say(locale, "label.pendingOperations")
         bundle.add("cleaning.pending", "cleaning", label, whole(pending), source)
     matched = pick(summary, "matchedCount", "matched_count")
     full_integration = pick(summary, "integration", "integrationResult", "integration_result")
-    if full_integration is None and matched is not None:
+    if computed and full_integration is None and matched is not None:
         bundle.integration = "summary" if matched > 0 else "summary_none"
         source = say(locale, "source.integration")
         bundle.add("integration.matched", "integration", say(locale, "label.matched"), whole(matched), source)

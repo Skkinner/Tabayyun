@@ -31,8 +31,14 @@ SECTION_GUIDE = {
         "Data-quality score from the Data module if present; otherwise say it is not connected and give the "
         "measured profile."
     ),
-    "cleaning": "Cleaning results from the Data module if present; otherwise say they are not connected yet.",
-    "integration": "Integration results if present; say if it was skipped or not connected.",
+    "cleaning": (
+        "Cleaning results from the Data module if present; otherwise say no cleaning was done for this "
+        "project."
+    ),
+    "integration": (
+        "Integration results if present (matched counts are different names, not records); say if it was "
+        "skipped or if no integration was done for this project."
+    ),
     "feasibility": "The decision, the suggested task and every readiness check with its status.",
     "evaluation": "Each model against the naive baseline on the holdout; name the best model.",
     "risks": "Limitations, the stand-in data caveat and anything the client still has to provide.",

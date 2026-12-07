@@ -65,7 +65,7 @@
     {
       "key": "cleaning",
       "title": "Cleaning",
-      "body": "Cleaning results are not connected yet. Once the Data module is connected, this section lists the approved cleaning operations and the quality score before and after.",
+      "body": "No cleaning was done for this project in the Data module.",
       "evidenceRefs": [
         "data.source"
       ]
@@ -73,7 +73,7 @@
     {
       "key": "integration",
       "title": "Integration",
-      "body": "Integration results are not connected yet; the assessment used a single dataset.",
+      "body": "No integration was done for this project in the Data module; the assessment used a single dataset.",
       "evidenceRefs": [
         "data.source"
       ]
