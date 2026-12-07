@@ -41,12 +41,12 @@ export function UploadZone({ onFiles, disabled = false }: { onFiles: (files: Fil
         setDragging(false);
         if (!disabled) pick(e.dataTransfer.files);
       }}
-      className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-10 text-center focus-visible:outline focus-visible:outline-2 ${
+      className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed bg-surface p-10 text-center focus-visible:outline focus-visible:outline-2 ${
         dragging ? "border-primary bg-primary/5" : "border-border"
       }`}
     >
       <p className="font-medium">{t("dropHint")}</p>
-      <p className="text-xs text-muted-foreground">{t("limits")}</p>
+      <p className="text-xs text-muted">{t("limits")}</p>
       <input
         ref={input}
         type="file"

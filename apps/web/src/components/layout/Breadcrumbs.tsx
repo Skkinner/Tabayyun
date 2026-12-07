@@ -105,11 +105,11 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
           return (
             <li key={`${crumb.label}-${i}`} className="flex items-center gap-1">
               {crumb.href && !last ? (
-                <Link href={crumb.href} className="rounded-sm hover:text-text hover:underline">
+                <Link href={crumb.href} className="rounded-md transition-colors hover:text-text">
                   {crumb.label}
                 </Link>
               ) : (
-                <span aria-current={last ? "page" : undefined} className={cn(last && "text-text")}>
+                <span aria-current={last ? "page" : undefined} className={cn(last && "font-medium text-text")}>
                   {crumb.label}
                 </span>
               )}

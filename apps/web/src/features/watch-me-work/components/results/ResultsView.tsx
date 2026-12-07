@@ -143,7 +143,7 @@ export function ResultsView({ workflowId }: { workflowId: string }) {
           )}
 
           {next.length > 0 && (
-            <section aria-labelledby="wmw-next-title" className="flex flex-col gap-2 rounded-xl border border-border p-4">
+            <section aria-labelledby="wmw-next-title" className="flex flex-col gap-2 rounded-lg border bg-surface border-border p-4">
               <h2 id="wmw-next-title" className="flex items-center gap-2 font-semibold">
                 <Lightbulb aria-hidden className="size-5 text-accent-foreground" /> {tr('next.title')}
               </h2>
@@ -177,7 +177,7 @@ export function ResultsView({ workflowId }: { workflowId: string }) {
             )}
           </div>
 
-          <Link href="/automations" className="self-start rounded-lg border border-border px-4 py-2.5 text-sm font-semibold hover:border-primary">
+          <Link href="/automations" className="self-start rounded-lg border bg-surface border-border px-4 py-2.5 text-sm font-semibold hover:border-primary">
             {tr('backToWorkspace')}
           </Link>
         </>

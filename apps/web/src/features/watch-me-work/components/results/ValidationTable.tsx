@@ -10,7 +10,7 @@ export function ValidationTable({ run }: { run: AutomationTestResult }) {
   const matched = Math.max(0, run.rowsCompared - run.mismatches);
   const pct = run.rowsCompared ? (matched / run.rowsCompared) * 100 : 0;
   return (
-    <section aria-labelledby="wmw-validation-title" className="flex flex-col gap-2 rounded-xl border border-border p-4">
+    <section aria-labelledby="wmw-validation-title" className="flex flex-col gap-2 rounded-lg border bg-surface border-border p-4">
       <h2 id="wmw-validation-title" className="font-semibold">
         {t('title')}
       </h2>

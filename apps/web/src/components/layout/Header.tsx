@@ -96,7 +96,7 @@ export interface HeaderProps {
 }
 
 const iconButton =
-  "inline-flex size-9 shrink-0 items-center justify-center rounded-sm text-muted hover:bg-accent hover:text-text";
+  "inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-accent hover:text-text";
 
 /** 64 px context bar: menu (mobile), context slot, then activity, theme and language at the end. */
 export function Header({ onOpenMenu, menuOpen, slot, onOpenActivity, className }: HeaderProps) {
@@ -105,7 +105,7 @@ export function Header({ onOpenMenu, menuOpen, slot, onOpenActivity, className }
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 flex h-header items-center gap-3 border-b border-border bg-surface px-4 tablet:px-6",
+        "sticky top-0 z-30 flex h-header items-center gap-3 border-b border-border bg-surface px-4 tablet:px-6 desktop:px-8",
         className,
       )}
     >
@@ -123,7 +123,7 @@ export function Header({ onOpenMenu, menuOpen, slot, onOpenActivity, className }
       )}
       <Link
         href="/dashboard"
-        className="rounded-sm font-display text-lg font-extrabold text-primary tablet:hidden"
+        className="rounded-md text-lg font-bold tracking-tight text-text tablet:hidden"
       >
         {t("app.name")}
       </Link>

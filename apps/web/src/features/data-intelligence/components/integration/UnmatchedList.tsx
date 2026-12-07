@@ -14,15 +14,15 @@ export function UnmatchedList({ matches }: { matches: DatasetMatch[] }) {
     <section className="space-y-2">
       <h2 className="font-semibold">{t("unmatchedTitle", { count: rows.length })}</h2>
       {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("noUnmatched")}</p>
+        <p className="text-sm text-muted">{t("noUnmatched")}</p>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">{t("unmatchedNote")}</p>
-          <ul className="divide-y rounded-lg border text-sm">
+          <p className="text-sm text-muted">{t("unmatchedNote")}</p>
+          <ul className="divide-y rounded-lg border bg-surface text-sm">
             {rows.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-3 p-2">
                 <span dir="auto">{m.leftValue}</span>
-                <span className="tabular-nums text-xs text-muted-foreground">
+                <span className="tabular-nums text-xs text-muted">
                   {t("bestScore")} {percent(m.confidence)}
                 </span>
               </li>

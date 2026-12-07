@@ -153,6 +153,20 @@ describe.each(["en", "ar"] as const)("Landing page (%s)", (locale) => {
   });
 });
 
+describe("Landing branding keeps accessible names", () => {
+  it("names the logo link with the app name", () => {
+    renderLanding("en");
+    const banner = screen.getByRole("banner");
+    const home = within(banner).getAllByRole("link").find((a) => a.getAttribute("href") === "/")!;
+    expect(home).toHaveAccessibleName(catalogs.en.app.name);
+  });
+
+  it("uses no glass (backdrop blur) on the navbar", () => {
+    renderLanding("en");
+    expect(screen.getByRole("banner").className).not.toMatch(/backdrop-blur/);
+  });
+});
+
 describe("Landing translations", () => {
   it("has a full Arabic version of every English landing string", () => {
     expect(keys(ar.landing).sort()).toEqual(keys(en.landing).sort());

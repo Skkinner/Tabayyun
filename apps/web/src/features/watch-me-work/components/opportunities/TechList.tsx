@@ -10,7 +10,7 @@ export interface TechListProps {
 export function TechList({ opportunity: o }: TechListProps) {
   const t = useTranslations('wmw.opportunities.tech');
   return (
-    <section aria-labelledby="wmw-tech-title" className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <section aria-labelledby="wmw-tech-title" className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
       <h2 id="wmw-tech-title" className="font-semibold">
         {t('title')}
       </h2>

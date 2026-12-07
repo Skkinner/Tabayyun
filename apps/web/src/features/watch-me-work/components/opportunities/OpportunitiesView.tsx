@@ -195,7 +195,7 @@ export function OpportunitiesView({ workflowId }: { workflowId: string }) {
           )}
 
           {notFeasible && (
-            <section role="status" className="flex flex-col gap-2 rounded-xl border border-error bg-error/10 p-4">
+            <section role="status" className="flex flex-col gap-2 rounded-lg border border-error bg-error/10 p-4">
               <h2 className="flex items-center gap-2 font-semibold">
                 <Ban aria-hidden className="size-5 text-error" /> {to('notFeasible.title')}
               </h2>
@@ -217,7 +217,7 @@ export function OpportunitiesView({ workflowId }: { workflowId: string }) {
             <RiskList risks={selected.risks} />
           </div>
 
-          <footer className="flex flex-col gap-3 rounded-xl border border-border p-4">
+          <footer className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
             {frequencyChanged && <p className="text-sm text-muted">{to('frequencyWillSave')}</p>}
             {error && (
               <p role="alert" className="text-sm text-error">

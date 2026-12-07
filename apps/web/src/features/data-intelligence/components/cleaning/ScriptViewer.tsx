@@ -29,10 +29,10 @@ export function ScriptViewer({ script, datasetId }: { script: string; datasetId:
           </button>
         </div>
       </div>
-      <pre dir="ltr" className="max-h-96 overflow-auto rounded-lg bg-muted p-3 text-xs leading-relaxed">
+      <pre dir="ltr" className="max-h-96 overflow-auto rounded-lg border border-sidebar-foreground/10 bg-sidebar p-4 font-mono text-xs leading-relaxed text-sidebar-foreground">
         <code>{script}</code>
       </pre>
-      <p className="text-xs text-muted-foreground">{t("scriptNote")}</p>
+      <p className="text-xs text-muted">{t("scriptNote")}</p>
     </section>
   );
 }

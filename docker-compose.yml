@@ -101,8 +101,15 @@ services:
       DATABASE_URL: postgresql+psycopg://talia:talia@db:5432/talia
       STORAGE_DIR: /data/storage
       CORS_ORIGINS: '["http://localhost:3000"]'
+      # Watch Me Work: its database and files live on the storage volume.
+      WMW_DB_URL: sqlite:////data/storage/wmw.db
+      WMW_STORAGE_DIR: /data/storage/wmw-files
+      # The API container never controls Docker, so script tests are simulated (and labelled so).
+      WMW_SANDBOX: "off"
+      SANDBOX_ALLOWLIST: /etc/talia/allowlist.txt
     volumes:
       - storage:/data/storage
+      - ./sandbox/allowlist.txt:/etc/talia/allowlist.txt:ro
     ports:
       - "8000:8000"
     depends_on:
@@ -113,6 +120,7 @@ services:
       interval: 10s
       timeout: 3s
       retries: 5
+      start_period: 60s # the AI packages take a while to import
 
   web:
     build:
@@ -121,8 +129,6 @@ services:
       args:
         NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
         NEXT_PUBLIC_DATA_SOURCE: api
-        # Watch Me Work stays on mock until its router is mounted (PR #5).
-        NEXT_PUBLIC_DATA_SOURCE_WMW: mock
     ports:
       - "3000:3000"
     depends_on:

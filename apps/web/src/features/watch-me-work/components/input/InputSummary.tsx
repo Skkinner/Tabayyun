@@ -39,7 +39,7 @@ export function InputSummary({ draft }: InputSummaryProps) {
   };
 
   return (
-    <section aria-labelledby="wmw-input-summary" className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <section aria-labelledby="wmw-input-summary" className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
       <h3 id="wmw-input-summary" className="text-sm font-semibold">
         {t('title')} {combo && <span className="ms-1 rounded-full bg-muted/15 px-2 py-0.5 text-xs" dir="ltr">{combo}</span>}
       </h3>

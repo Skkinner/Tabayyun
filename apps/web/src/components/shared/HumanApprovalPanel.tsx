@@ -173,7 +173,7 @@ export function HumanApprovalPanel({
     <section
       aria-labelledby={`${answerId}-q`}
       className={cn(
-        "flex flex-col gap-3 rounded-md border bg-surface p-4",
+        "flex flex-col gap-3 rounded-lg border bg-surface p-5",
         decided ? "border-border" : "border-warning",
         className,
       )}

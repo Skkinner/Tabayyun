@@ -8,12 +8,12 @@ import { previewColumns } from "./integration-utils";
 export function MergedPreview({ rows }: { rows: IntegrationResult["mergedPreview"] }) {
   const t = useTranslations("data.integration");
   const cols = previewColumns(rows);
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{t("noPreview")}</p>;
+  if (rows.length === 0) return <p className="text-sm text-muted">{t("noPreview")}</p>;
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <div className="overflow-x-auto rounded-lg border bg-surface">
       <table className="w-full text-sm">
         <caption className="sr-only">{t("previewTitle")}</caption>
-        <thead className="bg-muted/50">
+        <thead className="bg-background text-xs uppercase tracking-wide text-muted">
           <tr>
             {cols.map((c) => (
               <th key={c} scope="col" className={`whitespace-nowrap p-2 text-start font-mono ${c.startsWith("ref_") ? "text-primary" : ""}`} dir="ltr">

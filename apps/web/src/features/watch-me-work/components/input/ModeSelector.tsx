@@ -3,7 +3,7 @@
  * ModeSelector — Text / Screenshots / Video toggles, any non-empty combination (C1–C7).
  * WBS 4.3.1. Owner: Member 4.
  */
-import { FileText, Images, Video } from 'lucide-react';
+import { Check, FileText, Images, Video } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { InputMode } from '@/contracts/watch-me-work';
 import { MODES } from '../../services/inputDraft';
@@ -24,7 +24,7 @@ export function ModeSelector({ value, onChange }: ModeSelectorProps) {
     <fieldset className="flex flex-col gap-2">
       <legend className="text-sm font-semibold">{t('modes.legend')}</legend>
       <p className="text-xs text-muted">{t('modes.hint')}</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-1 gap-3 tablet:max-w-xl tablet:grid-cols-3">
         {MODES.map((m) => {
           const Icon = ICONS[m];
           const on = value.includes(m);
@@ -34,12 +34,18 @@ export function ModeSelector({ value, onChange }: ModeSelectorProps) {
               type="button"
               aria-pressed={on}
               onClick={() => toggle(m)}
-              className={`flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                on ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:border-primary'
+              className={`relative flex items-center gap-3 rounded-lg border bg-surface p-3 text-start text-sm font-semibold transition-[border-color,box-shadow,transform] duration-150 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                on ? 'border-primary ring-2 ring-primary' : 'border-border hover:border-muted/50'
               }`}
             >
-              <Icon aria-hidden className="size-4" />
+              <span
+                aria-hidden
+                className={`flex size-9 shrink-0 items-center justify-center rounded-md ${on ? 'bg-primary text-primary-foreground' : 'bg-text/5 text-text'}`}
+              >
+                <Icon className="size-4" />
+              </span>
               {t(`modes.${m}`)}
+              {on && <Check aria-hidden className="ms-auto size-4 text-primary" />}
             </button>
           );
         })}

@@ -28,12 +28,12 @@ export function weakest(rows: UnseenRow[]): UnseenRow[] {
 export function BenchTable({ results }: { results: BenchResults }) {
   const t = useTranslations("data.bench");
   const tq = useTranslations("data.quality");
-  if (results.status !== "ok") return <p className="text-sm text-muted-foreground">{t("notRun")}</p>;
+  if (results.status !== "ok") return <p className="text-sm text-muted">{t("notRun")}</p>;
   const rows = results.rows as BenchRow[];
   const unseen = weakest((results.unseen ?? []) as UnseenRow[]);
   const m = results.matching;
   const head = (keys: string[]) => (
-    <thead className="bg-muted/50">
+    <thead className="bg-background text-xs uppercase tracking-wide text-muted">
       <tr>
         {keys.map((k, i) => (
           <th key={k} scope="col" className={`p-2 ${i < 1 ? "text-start" : "text-end"}`}>{t(`cols.${k}`)}</th>
@@ -45,11 +45,11 @@ export function BenchTable({ results }: { results: BenchResults }) {
     <section className="space-y-4">
       <div>
         <h2 className="font-semibold">{t("title")}</h2>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           {t("subtitle", { seeds: (results.seeds ?? [results.seed]).join(", ") })}
         </p>
       </div>
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-lg border bg-surface">
         <table className="w-full text-sm">
           {head(["type", "injected", "precision", "recall", "repair", "noRulesRecall", "noRulesRepair"])}
           <tbody>
@@ -60,8 +60,8 @@ export function BenchTable({ results }: { results: BenchResults }) {
                 <td className="p-2 text-end tabular-nums">{pct(r.precision)}</td>
                 <td className="p-2 text-end tabular-nums">{pct(r.recall)}</td>
                 <td className="p-2 text-end tabular-nums font-medium">{pct(r.repair)}</td>
-                <td className="p-2 text-end tabular-nums text-muted-foreground">{pct(r.noRulesRecall)}</td>
-                <td className="p-2 text-end tabular-nums text-muted-foreground">{pct(r.noRulesRepair)}</td>
+                <td className="p-2 text-end tabular-nums text-muted">{pct(r.noRulesRecall)}</td>
+                <td className="p-2 text-end tabular-nums text-muted">{pct(r.noRulesRepair)}</td>
               </tr>
             ))}
           </tbody>
@@ -79,15 +79,15 @@ export function BenchTable({ results }: { results: BenchResults }) {
       )}
 
       {unseen.length > 0 && (
-        <div className="space-y-2 rounded-lg border border-amber-300 p-4">
+        <div className="space-y-2 rounded-lg border bg-surface border-warning/50 p-4">
           <h3 className="text-sm font-semibold">{t("unseenTitle")}</h3>
-          <p className="text-xs text-muted-foreground">{t("unseenNote")}</p>
+          <p className="text-xs text-muted">{t("unseenNote")}</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               {head(["type", "injected", "recall", "repair"])}
               <tbody>
                 {unseen.map((r) => (
-                  <tr key={r.errorType} className={`border-t ${r.repair.mean < 0.5 ? "bg-red-50 text-red-900" : ""}`}>
+                  <tr key={r.errorType} className={`border-t ${r.repair.mean < 0.5 ? "bg-error/5 text-error" : ""}`}>
                     <td className="p-2">{tq(`types.${r.errorType}`)}</td>
                     <td className="p-2 text-end tabular-nums">{r.injected}</td>
                     <td className="p-2 text-end tabular-nums">{pct(r.recall)}</td>
@@ -100,7 +100,7 @@ export function BenchTable({ results }: { results: BenchResults }) {
         </div>
       )}
       {(results.notRun ?? []).length > 0 && (
-        <ul className="list-inside list-disc text-xs text-muted-foreground">
+        <ul className="list-inside list-disc text-xs text-muted">
           {(results.notRun ?? []).map((n) => (
             <li key={n.name}>{t("notRunItem", { name: n.name, reason: n.reason })}</li>
           ))}

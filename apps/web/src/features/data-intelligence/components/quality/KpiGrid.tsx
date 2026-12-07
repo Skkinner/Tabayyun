@@ -13,8 +13,8 @@ export function KpiGrid({ report }: { report: QualityReport }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
       {KPIS.map((k) => (
-        <div key={k} className="rounded-lg border p-3">
-          <dt className="text-xs text-muted-foreground">{t(k)}</dt>
+        <div key={k} className="rounded-lg border bg-surface p-3">
+          <dt className="text-xs text-muted">{t(k)}</dt>
           <dd className="text-xl font-semibold">{formatNumber(report[k], locale)}</dd>
         </div>
       ))}

@@ -57,9 +57,9 @@ export default function QualityPage({
 
   return (
     <DataPageShell projectId={id} page="quality" description={t("subtitle")} actions={actions}>
-      {state.status === "loading" && <p className="text-sm text-muted-foreground" aria-busy="true">{t("loading")}</p>}
+      {state.status === "loading" && <p className="text-sm text-muted" aria-busy="true">{t("loading")}</p>}
       {state.status === "error" && (
-        <div role="alert" className="space-y-2 text-sm text-destructive">
+        <div role="alert" className="space-y-2 text-sm text-error">
           <p>{t(state.code === "NOT_FOUND" ? "notFound" : "error")}</p>
           {state.code !== "NOT_FOUND" && (
             <button type="button" onClick={state.reload} className="underline">{t("retry")}</button>
@@ -73,7 +73,7 @@ export default function QualityPage({
           <DimensionBars report={state.report} />
 
           {state.eda && (
-            <div className="grid gap-6 rounded-lg border p-5 lg:grid-cols-2">
+            <div className="grid gap-6 rounded-lg border bg-surface p-5 lg:grid-cols-2">
               <BarList title={t("missingTitle")} bars={missingBars(state.eda, state.report.rows)} />
               {Object.keys(state.eda.categories).length > 0 && (
                 <div className="space-y-2">

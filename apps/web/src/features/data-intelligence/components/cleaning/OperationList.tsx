@@ -10,9 +10,9 @@ import { formatNumber } from "../quality/quality-utils";
 import { type Decision, canUndo, orderOperations, questionParams } from "./cleaning-utils";
 
 const TONE: Record<Decision, string> = {
-  pending: "bg-muted text-muted-foreground",
-  approved: "bg-emerald-100 text-emerald-900",
-  rejected: "bg-red-100 text-red-900",
+  pending: "bg-text/5 text-muted",
+  approved: "bg-success/10 text-success",
+  rejected: "bg-error/10 text-error",
 };
 
 export function OperationList({
@@ -35,24 +35,24 @@ export function OperationList({
       {orderOperations(result.operations).map((op: CleaningOperation) => (
         <li
           key={op.id}
-          className={`space-y-2 rounded-lg border p-3 ${selected === op.id ? "border-primary" : ""} ${op.kind === "ambiguous" ? "bg-amber-50/40" : ""}`}
+          className={`space-y-2 rounded-lg border p-3 ${selected === op.id ? "border-primary" : ""} ${op.kind === "ambiguous" ? "bg-warning/5" : "bg-surface"}`}
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <button type="button" className="text-start" aria-pressed={selected === op.id} onClick={() => onSelect(op.id)}>
               <span className="block text-sm font-medium">{t(`rules.${op.rule}`)}</span>
-              <span className="block text-xs text-muted-foreground">
+              <span className="block text-xs text-muted">
                 <code dir="ltr">{op.rule}</code> · {t("cells", { count: formatNumber(op.affectedCells, locale) })}
               </span>
             </button>
             <div className="flex items-center gap-1.5">
-              <span className={`rounded px-2 py-0.5 text-xs ${op.kind === "ambiguous" ? "bg-amber-100 text-amber-900" : "bg-sky-100 text-sky-900"}`}>
+              <span className={`rounded px-2 py-0.5 text-xs ${op.kind === "ambiguous" ? "bg-warning/10 text-warning" : "bg-info/10 text-info"}`}>
                 {t(`kind.${op.kind}`)}
               </span>
               <span className={`rounded px-2 py-0.5 text-xs ${TONE[op.decision]}`}>{t(`decision.${op.decision}`)}</span>
             </div>
           </div>
           {op.question && (
-            <p className="rounded bg-amber-100/60 p-2 text-xs" dir="auto">
+            <p className="rounded bg-warning/10 p-2 text-xs" dir="auto">
               {(() => {
                 const q = questionParams(op, result.changes);
                 return q ? t(`questions.${q.key}`, { columns: q.columns, sample: q.sample, count: q.count }) : op.question;

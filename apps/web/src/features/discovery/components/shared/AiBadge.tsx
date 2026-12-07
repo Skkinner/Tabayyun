@@ -7,7 +7,7 @@ import { chipClass } from './styles';
 export function AiBadge({ origin }: { origin: DiscoveryOrigin | undefined }) {
   const t = useTranslations('discovery.badges');
   if (origin === 'ai') {
-    return <span className={`${chipClass} border-primary/40 bg-accent text-accent-foreground`}>{t('ai')}</span>;
+    return <span className={`${chipClass} border-primary/30 bg-primary/10 text-primary`}>{t('ai')}</span>;
   }
   if (origin === 'simulated') {
     return <span className={`${chipClass} border-transparent bg-warning/15 font-semibold text-warning`}>{t('simulated')}</span>;

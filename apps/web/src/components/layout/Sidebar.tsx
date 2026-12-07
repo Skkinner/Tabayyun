@@ -82,6 +82,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { FolderKanban, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Settings, Workflow } from "lucide-react";
+import { BrandLogo } from "@/components/brand";
 import { cn } from "@/lib/utils";
 
 /** Primary navigation. No login/account entries by design. */
@@ -114,6 +115,11 @@ export interface SidebarProps {
   className?: string;
 }
 
+const groups = [
+  { key: "workspace", items: ["dashboard", "projects"] },
+  { key: "automate", items: ["automations"] },
+] as const;
+
 export function Sidebar({ variant = "auto", onNavigate, onToggleCollapse, className }: SidebarProps) {
   const t = useTranslations("platform");
   const pathname = usePathname();
@@ -125,7 +131,36 @@ export function Sidebar({ variant = "auto", onNavigate, onToggleCollapse, classN
   );
   const rail = variant === "collapsed" || variant === "auto";
   const ToggleIcon = variant === "collapsed" ? PanelLeftOpen : PanelLeftClose;
-  const focus = "focus-visible:outline-accent";
+  const focus = "focus-visible:outline-verdigris";
+
+  function item(key: (typeof navItems)[number]["key"]) {
+    const { href, icon: Icon } = navItems.find((n) => n.key === key)!;
+    const active = isActivePath(pathname, href);
+    const name = t(`nav.${key}`);
+    return (
+      <li key={key}>
+        <Link
+          href={href}
+          onClick={onNavigate}
+          aria-current={active ? "page" : undefined}
+          title={rail ? name : undefined}
+          className={cn(
+            "relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors duration-150",
+            rail && variant === "collapsed" && "justify-center",
+            variant === "auto" && "justify-center laptop:justify-start",
+            active
+              ? "bg-sidebar-foreground/10 text-sidebar-foreground"
+              : "text-sidebar-foreground/70 hover:bg-sidebar-foreground/5 hover:text-sidebar-foreground",
+            focus,
+          )}
+        >
+          {active && <span aria-hidden className="absolute inset-y-2 start-0 w-1 rounded-full bg-verdigris" />}
+          <Icon aria-hidden className={cn("size-5 shrink-0", active && "text-verdigris")} />
+          <span className={label}>{name}</span>
+        </Link>
+      </li>
+    );
+  }
 
   return (
     <div className={cn("flex h-full flex-col bg-sidebar text-sidebar-foreground", className)}>
@@ -133,47 +168,34 @@ export function Sidebar({ variant = "auto", onNavigate, onToggleCollapse, classN
         <Link
           href="/dashboard"
           onClick={onNavigate}
-          className={cn("flex items-center gap-2 rounded-sm font-display text-lg font-extrabold", focus)}
+          className={cn(
+            "flex items-center gap-2.5 rounded-md text-lg font-bold tracking-tight",
+            variant === "collapsed" && "mx-auto",
+            variant === "auto" && "mx-auto laptop:mx-0",
+            focus,
+          )}
         >
-          <span
-            aria-hidden
-            className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-accent text-accent-foreground"
-          >
-            {t("app.name").charAt(0)}
-          </span>
+          <BrandLogo variant="symbol" tone="reversed" size={32} clearSpace={false} decorative priority />
           <span className={label}>{t("app.name")}</span>
         </Link>
       </div>
 
-      <nav aria-label={t("shell.primaryNav")} className="flex-1 overflow-y-auto px-3 py-2">
-        <ul className="flex flex-col gap-1">
-          {navItems.map(({ key, href, icon: Icon }) => {
-            const active = isActivePath(pathname, href);
-            const name = t(`nav.${key}`);
-            return (
-              <li key={key}>
-                <Link
-                  href={href}
-                  onClick={onNavigate}
-                  aria-current={active ? "page" : undefined}
-                  title={rail ? name : undefined}
-                  className={cn(
-                    "flex h-10 items-center gap-3 rounded-sm px-2.5 text-sm font-medium transition-colors",
-                    rail && variant === "collapsed" && "justify-center",
-                    variant === "auto" && "justify-center laptop:justify-start",
-                    active
-                      ? "bg-accent text-accent-foreground"
-                      : "text-sidebar-foreground/80 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground",
-                    focus,
-                  )}
-                >
-                  <Icon aria-hidden className="size-5 shrink-0" />
-                  <span className={label}>{name}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      <nav aria-label={t("shell.primaryNav")} className="flex flex-1 flex-col overflow-y-auto px-3 py-4">
+        {groups.map((group) => (
+          <div key={group.key} className="mb-5">
+            <p
+              className={cn(
+                "mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/50",
+                variant === "collapsed" && "sr-only",
+                variant === "auto" && "sr-only laptop:not-sr-only",
+              )}
+            >
+              {t(`nav.groups.${group.key}`)}
+            </p>
+            <ul className="flex flex-col gap-1">{group.items.map(item)}</ul>
+          </div>
+        ))}
+        <ul className="mt-auto flex flex-col gap-1 border-t border-sidebar-foreground/10 pt-3">{item("settings")}</ul>
       </nav>
 
       {onToggleCollapse && variant !== "sheet" && (
@@ -184,7 +206,7 @@ export function Sidebar({ variant = "auto", onNavigate, onToggleCollapse, classN
             aria-label={t(variant === "collapsed" ? "shell.expandSidebar" : "shell.collapseSidebar")}
             aria-expanded={variant !== "collapsed"}
             className={cn(
-              "flex size-10 items-center justify-center rounded-sm text-sidebar-foreground/80 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground",
+              "flex size-10 items-center justify-center rounded-md text-sidebar-foreground/70 transition-colors hover:bg-sidebar-foreground/5 hover:text-sidebar-foreground",
               focus,
             )}
           >

@@ -19,7 +19,7 @@ export function PrivacyNotice({ acknowledged, onChange, showError }: PrivacyNoti
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={`flex flex-col gap-2 rounded-xl border px-4 py-3 ${showError && !acknowledged ? 'border-error' : 'border-warning/50 bg-warning/5'}`}
+      className={`flex flex-col gap-2 rounded-lg border px-4 py-3 ${showError && !acknowledged ? 'border-error' : 'border-warning/50 bg-warning/5'}`}
     >
       <h3 id={`${id}-title`} className="flex items-center gap-2 text-sm font-semibold">
         <ShieldAlert aria-hidden className="size-4 text-warning" /> {t('title')}

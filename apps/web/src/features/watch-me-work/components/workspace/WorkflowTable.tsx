@@ -29,7 +29,7 @@ export interface WorkflowTableProps {
 export function WorkflowTable({ workflows }: WorkflowTableProps) {
   const t = useTranslations('wmw');
   return (
-    <div className="overflow-x-auto rounded-xl border border-border">
+    <div className="overflow-x-auto rounded-lg border bg-surface border-border">
       <table className="w-full min-w-[720px] border-collapse text-sm">
         <thead className="bg-muted/15 text-xs text-muted">
           <tr>

@@ -50,7 +50,7 @@ export interface InputStudioProps {
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
       <header>
         <h2 id={id} className="text-base font-semibold">
           {title}
@@ -95,7 +95,7 @@ export function InputStudio({ initial, submitting = false, submitError, onSubmit
         <button
           type="button"
           onClick={() => patch({ modes: Array.from(new Set<InputMode>([...draft.modes, 'text'])), text: DEMO_B_TEXT })}
-          className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:border-primary"
+          className="rounded-lg border bg-surface border-border px-3 py-1.5 text-xs font-medium hover:border-primary"
         >
           {t('prefill')}
         </button>

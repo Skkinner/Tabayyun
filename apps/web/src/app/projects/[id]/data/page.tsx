@@ -18,7 +18,7 @@ export default function DataSourcesPage({ params }: { params: Promise<{ id: stri
       aria-disabled={!canStart}
       tabIndex={canStart ? 0 : -1}
       className={`rounded-md px-4 py-2 text-sm font-medium ${
-        canStart ? "bg-primary text-primary-foreground" : "pointer-events-none bg-muted text-muted-foreground"
+        canStart ? "bg-primary text-primary-foreground" : "pointer-events-none bg-text/5 text-muted"
       }`}
     >
       {t("sources.start")}
@@ -31,7 +31,7 @@ export default function DataSourcesPage({ params }: { params: Promise<{ id: stri
         <UploadZone onFiles={addFiles} />
 
         {items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("sources.empty")}</p>
+          <p className="text-sm text-muted">{t("sources.empty")}</p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {items.map((it) => (
@@ -56,7 +56,7 @@ export default function DataSourcesPage({ params }: { params: Promise<{ id: stri
           </section>
         )}
 
-        {!canStart && items.length > 0 && <p className="text-xs text-muted-foreground">{t("sources.startHint")}</p>}
+        {!canStart && items.length > 0 && <p className="text-xs text-muted">{t("sources.startHint")}</p>}
       </div>
     </DataPageShell>
   );

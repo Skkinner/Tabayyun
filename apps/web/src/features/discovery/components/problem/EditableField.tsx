@@ -77,7 +77,7 @@ export function EditableField({ id, label, kind, value, options, disabled, onSav
         </div>
         <button
           type="button"
-          className="rounded-md px-2 py-1 text-sm font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+          className="rounded-md px-2 py-1 text-sm font-medium text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
           onClick={start}
           disabled={disabled}
           aria-label={t('common.editLabel', { field: label })}
@@ -89,7 +89,7 @@ export function EditableField({ id, label, kind, value, options, disabled, onSav
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-primary/40 bg-accent/40 p-3" onKeyDown={onKeyDown} data-field={id}>
+    <div className="flex flex-col gap-2 rounded-md border border-primary/40 bg-primary/5 p-3" onKeyDown={onKeyDown} data-field={id}>
       {kind === 'list' ? (
         <ListEditor id={`${id}-new`} label={label} items={draft as string[]} onChange={setDraft} disabled={saving} />
       ) : (

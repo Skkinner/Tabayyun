@@ -203,7 +203,7 @@ export function LabView({ workflowId }: { workflowId: string }) {
         <>
           <SandboxBanner simulated={simulated} />
           {stale && (
-            <div role="status" className="flex flex-col gap-3 rounded-xl border border-warning bg-warning/10 px-4 py-3 text-sm">
+            <div role="status" className="flex flex-col gap-3 rounded-lg border border-warning bg-warning/10 px-4 py-3 text-sm">
               <p>
                 <span className="font-semibold">{tl(`stale.${stale}.title`)}</span> {tl(`stale.${stale}.body`)}
               </p>
@@ -222,7 +222,7 @@ export function LabView({ workflowId }: { workflowId: string }) {
 
           <div className="grid gap-4 laptop:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <CodeViewer script={view.script} />
-            <aside className="flex flex-col gap-4 rounded-xl border border-border p-4">
+            <aside className="flex flex-col gap-4 rounded-lg border bg-surface border-border p-4">
               <LibraryList libraries={view.script.libraries} />
               <InputFilePicker samples={view.samples} inputHref={inputHref} />
               <RunButton
@@ -243,7 +243,7 @@ export function LabView({ workflowId }: { workflowId: string }) {
             )}
           </div>
 
-          <footer className="flex flex-col gap-3 rounded-xl border border-border p-4">
+          <footer className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
             {decision ? (
               <p role="status" className={`text-sm font-semibold ${decision.decision === 'approved' ? 'text-success' : 'text-error'}`}>
                 {decision.decision === 'approved' ? tl('decision.approvedAlready') : tl('decision.rejectedAlready')}

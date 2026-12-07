@@ -58,7 +58,7 @@ export function SavingsCalculator({ draft, errors, onChange, onReset, changed }:
   const t = useTranslations('wmw.opportunities.calculator');
   const id = useId();
   return (
-    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={`${id}-title`} className="font-semibold">
           {t('title')}

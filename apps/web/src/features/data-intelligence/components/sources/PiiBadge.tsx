@@ -5,6 +5,6 @@ import type { Dataset } from "@/contracts/data";
 
 export function PiiBadge({ status }: { status: Dataset["piiStatus"] }) {
   const t = useTranslations("data.sources.pii");
-  const tone = status === "found" ? "bg-amber-100 text-amber-900" : "bg-muted text-muted-foreground";
+  const tone = status === "found" ? "bg-warning/10 text-warning" : "bg-text/5 text-muted";
   return <span className={`rounded px-2 py-0.5 text-xs ${tone}`}>{t(status)}</span>;
 }

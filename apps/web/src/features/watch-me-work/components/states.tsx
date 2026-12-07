@@ -20,7 +20,7 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
 
 export function EmptyState({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border px-6 py-12 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-6 py-12 text-center">
       <h2 className="text-lg font-semibold">{title}</h2>
       {body && <p className="max-w-md text-sm text-muted">{body}</p>}
       {action && <div className="mt-2">{action}</div>}
@@ -41,7 +41,7 @@ export function useErrorText(): (code: ErrorCode, message?: string | null) => st
 export function ErrorState({ code, onRetry }: { code: ErrorCode; onRetry?: () => void }) {
   const t = useTranslations('wmw');
   return (
-    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error px-4 py-3">
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-surface border-error px-4 py-3">
       <p className="text-sm text-error">{t(`errors.${code}`)}</p>
       {onRetry && (
         <button type="button" onClick={onRetry} className="rounded-md border border-border px-3 py-1 text-sm hover:border-primary">

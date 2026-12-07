@@ -20,7 +20,7 @@ export function ConflictWarning({ conflicts, confirmed, onConfirm }: ConflictWar
     <section
       role="alert"
       aria-labelledby="wmw-conflict-title"
-      className="flex flex-col gap-2 rounded-xl border border-warning bg-warning/10 p-4"
+      className="flex flex-col gap-2 rounded-lg border border-warning bg-warning/10 p-4"
     >
       <h2 id="wmw-conflict-title" className="flex items-center gap-2 font-semibold">
         <AlertTriangle aria-hidden className="size-5 text-warning" /> {t('title')}

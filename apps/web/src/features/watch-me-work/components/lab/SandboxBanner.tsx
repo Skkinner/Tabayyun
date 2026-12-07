@@ -12,7 +12,7 @@ export function SandboxBanner({ simulated }: { simulated: boolean }) {
   return (
     <p
       role="note"
-      className={`flex items-start gap-2 rounded-xl border px-4 py-3 text-sm ${
+      className={`flex items-start gap-2 rounded-lg border px-4 py-3 text-sm ${
         simulated ? 'border-warning bg-warning/10' : 'border-success bg-success/10'
       }`}
     >

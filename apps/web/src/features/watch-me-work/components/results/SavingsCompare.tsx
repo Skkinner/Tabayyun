@@ -11,7 +11,7 @@ export function SavingsCompare({ numbers: n }: { numbers: ResultNumbers }) {
   const locale = useLocale();
   const fmt = new Intl.NumberFormat(locale === 'ar' ? 'ar-SA-u-nu-latn' : 'en', { maximumFractionDigits: 2 });
   return (
-    <section aria-labelledby="wmw-savings-compare" className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <section aria-labelledby="wmw-savings-compare" className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
       <h2 id="wmw-savings-compare" className="font-semibold">
         {t('title')}
       </h2>

@@ -40,7 +40,7 @@ export function SavingsChart({ estimate, reductionPct }: SavingsChartProps) {
           <div
             key={k.key}
             data-testid={`kpi-${k.key}`}
-            className={`rounded-xl border px-4 py-3 ${k.key === 'weekly' ? 'border-primary' : 'border-border'}`}
+            className={`rounded-lg border px-4 py-3 ${k.key === 'weekly' ? 'border-primary' : 'border-border'}`}
           >
             <dt className="text-xs text-muted">{t(`period.${k.key}`)}</dt>
             <dd className="text-2xl font-bold tabular-nums">{h(k.manual)}</dd>

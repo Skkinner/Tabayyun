@@ -6,7 +6,7 @@ import { chipClass } from '../shared/styles';
 
 export const STATUS_STYLE: Record<ProblemStatement['status'], string> = {
   draft: 'border-border bg-background text-muted',
-  approved: 'border-primary/50 bg-accent text-accent-foreground',
+  approved: 'border-primary/30 bg-primary/10 text-primary',
   needs_review: 'border-warning/60 bg-warning/10 text-warning',
 };
 

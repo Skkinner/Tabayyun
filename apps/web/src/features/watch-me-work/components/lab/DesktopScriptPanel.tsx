@@ -35,7 +35,7 @@ export function DesktopScriptPanel({ workflowId }: { workflowId: string }) {
   };
 
   return (
-    <section aria-labelledby="wmw-desktop-title" className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <section aria-labelledby="wmw-desktop-title" className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
       <h2 id="wmw-desktop-title" className="flex items-center gap-2 font-semibold">
         <Monitor aria-hidden className="size-4" /> {t('title')}
       </h2>
@@ -69,7 +69,7 @@ export function DesktopScriptPanel({ workflowId }: { workflowId: string }) {
           </button>
           <details className="text-sm">
             <summary className="cursor-pointer text-primary">{t('preview')}</summary>
-            <pre dir="ltr" tabIndex={0} className="mt-2 max-h-72 overflow-auto rounded-lg border border-border bg-muted/10 p-3 text-start font-mono text-xs leading-5">
+            <pre dir="ltr" tabIndex={0} className="mt-2 max-h-72 overflow-auto rounded-lg border border-sidebar-foreground/10 bg-sidebar p-4 text-start font-mono text-xs leading-5 text-sidebar-foreground">
               <code>{script.code}</code>
             </pre>
           </details>

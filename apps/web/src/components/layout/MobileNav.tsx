@@ -81,7 +81,7 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
           type="button"
           onClick={onClose}
           aria-label={t("closeMenu")}
-          className="absolute end-3 top-3 z-10 inline-flex size-10 items-center justify-center rounded-sm text-sidebar-foreground/80 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground focus-visible:outline-accent"
+          className="absolute end-3 top-3 z-10 inline-flex size-10 items-center justify-center rounded-md text-sidebar-foreground/70 transition-colors hover:bg-sidebar-foreground/5 hover:text-sidebar-foreground focus-visible:outline-verdigris"
         >
           <X aria-hidden className="size-5" />
         </button>

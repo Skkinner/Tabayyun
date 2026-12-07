@@ -43,7 +43,7 @@ export function VideoInput({ value, rejected, onFile, onDuration, onRemove }: Vi
   return (
     <div className="flex flex-col gap-3">
       {value ? (
-        <div className="flex flex-col gap-2 rounded-xl border border-border p-3">
+        <div className="flex flex-col gap-2 rounded-lg border bg-surface border-border p-3">
           {value.previewUrl && !cantPlay ? (
             <video
               dir="ltr"

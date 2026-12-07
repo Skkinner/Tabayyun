@@ -5,10 +5,10 @@ import { useTranslations } from "next-intl";
 import type { Dataset } from "@/contracts/data";
 
 export const OCR_TONE: Record<Dataset["ocrStatus"], string> = {
-  not_required: "bg-muted text-muted-foreground",
-  pending: "bg-sky-100 text-sky-900",
-  done: "bg-emerald-100 text-emerald-900",
-  failed: "bg-red-100 text-red-900",
+  not_required: "bg-text/5 text-muted",
+  pending: "bg-info/10 text-info",
+  done: "bg-success/10 text-success",
+  failed: "bg-error/10 text-error",
 };
 
 export function showsOcr(status: Dataset["ocrStatus"], kind?: Dataset["kind"]): boolean {

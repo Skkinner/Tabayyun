@@ -140,7 +140,7 @@ export function ReportPreview({ projectId }: { projectId: string }) {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`${chipClass} ${data.status === 'approved' ? 'border-primary/40 bg-accent text-accent-foreground' : 'border-border bg-background text-muted'}`}>
+                <span className={`${chipClass} ${data.status === 'approved' ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border bg-background text-muted'}`}>
                   {rt(data.status === 'approved' ? 'report.status.approved' : 'report.status.draft')}
                 </span>
                 <AiBadge origin={data.origin} />

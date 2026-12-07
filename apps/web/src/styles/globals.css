@@ -68,6 +68,19 @@
 @tailwind utilities;
 
 @layer base {
+  /* One family for EN and AR (brand guide §6). */
+  :root {
+    --font-sans: var(--font-arabic);
+    --font-display: var(--font-arabic);
+  }
+
+  /* Bare `border` utilities use the brand border token in both themes (not Tailwind's grey). */
+  *,
+  ::before,
+  ::after {
+    border-color: rgb(var(--color-border));
+  }
+
   html {
     background-color: rgb(var(--color-background));
     color: rgb(var(--color-text));
@@ -86,12 +99,13 @@
     line-height: 28px;
   }
 
-  /* Display EN: Bricolage Grotesque 32/40 800 */
+  /* Display EN: IBM Plex Sans Arabic 32/40 700 */
   .text-display {
     font-family: var(--font-display), var(--font-sans), sans-serif;
     font-size: 32px;
     line-height: 40px;
-    font-weight: 800;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
   /* Heading AR: IBM Plex Sans Arabic 28/40 700 */
@@ -100,6 +114,16 @@
     font-size: 28px;
     line-height: 40px;
     font-weight: 700;
+  }
+
+  /* Mosaic-style lift for every bordered surface (cards, panels, inputs). */
+  /* :where() keeps specificity at zero, so shadow-* and ring-* utilities still win. */
+  :where(.border.bg-surface) {
+    box-shadow: var(--shadow-card);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 
   code,
@@ -139,4 +163,31 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/*
+ * Theme-only content (e.g. the colour vs reversed logo). Same selectors as tokens.css, so the
+ * explicit theme cookie and the OS preference both work (Tailwind's dark: covers only the cookie).
+ */
+[data-theme="dark"] .theme-light-only,
+:root:not([data-theme="dark"]) .theme-dark-only {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-light-only {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .theme-dark-only {
+    display: inline-flex;
+  }
+}
+
+/*
+ * A table's sr-only text (absolute) must stay inside its horizontal scroll container, or it widens
+ * the page on narrow screens.
+ */
+:where(.overflow-x-auto, .overflow-auto):has(> table) {
+  position: relative;
 }

@@ -94,7 +94,7 @@ export function RecentActivity({ events, status }: RecentActivityProps) {
   const loading = status === "connecting" && events.length === 0;
 
   return (
-    <section aria-labelledby="dash-activity" className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4">
+    <section aria-labelledby="dash-activity" className="flex h-full flex-col gap-4 rounded-lg border border-border bg-surface p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 id="dash-activity" className="text-lg font-semibold">{t("dashboard.activity.title")}</h2>
         {status === "open" && (
@@ -109,9 +109,9 @@ export function RecentActivity({ events, status }: RecentActivityProps) {
       ) : events.length === 0 ? (
         <p className="py-4 text-sm text-muted">{t("dashboard.activity.empty")}</p>
       ) : (
-        <ol aria-live="polite" className="flex flex-col divide-y divide-border">
+        <ol aria-live="polite" className="ms-1 flex flex-col gap-5 border-s border-border ps-5">
           {events.map((e) => (
-            <li key={e.id} className="py-3 first:pt-0 last:pb-0">
+            <li key={e.id}>
               <AgentEventItem event={e} />
             </li>
           ))}

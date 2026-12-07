@@ -245,7 +245,7 @@ export function DataTable<T extends RowData>({
       <tr
         key={row.id}
         aria-selected={selectable ? row.getIsSelected() : undefined}
-        className={cn("border-b border-border last:border-b-0", row.getIsSelected() && "bg-accent/50")}
+        className={cn("border-b border-border transition-colors last:border-b-0 hover:bg-text/5", row.getIsSelected() && "bg-accent/50")}
       >
         {selectable && (
           <td className="w-10 px-3 py-2">
@@ -283,12 +283,12 @@ export function DataTable<T extends RowData>({
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div
-        className="overflow-auto rounded-md border border-border bg-surface"
+        className="overflow-auto rounded-lg border border-border bg-surface"
         style={maxHeight ? { maxHeight } : undefined}
       >
         <table className="w-full border-collapse text-[13.5px]" aria-busy={loading || undefined}>
           <caption className="sr-only">{caption}</caption>
-          <thead className="sticky top-0 z-10 bg-surface">
+          <thead className="sticky top-0 z-10 bg-background">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id} className="border-b border-border">
                 {selectable && (
@@ -317,7 +317,7 @@ export function DataTable<T extends RowData>({
                         canSort ? (sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none") : undefined
                       }
                       className={cn(
-                        "whitespace-nowrap px-3 py-2 font-semibold text-muted",
+                        "whitespace-nowrap px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted",
                         numeric ? "text-right" : "text-start",
                       )}
                     >

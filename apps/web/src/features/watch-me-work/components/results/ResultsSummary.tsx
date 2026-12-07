@@ -18,7 +18,7 @@ export function ResultsSummary({ workflow, opportunity, run, scriptVersion }: Re
   return (
     <section
       aria-labelledby="wmw-results-summary"
-      className={`flex flex-col gap-2 rounded-xl border p-4 ${approved ? 'border-success bg-success/10' : 'border-error bg-error/10'}`}
+      className={`flex flex-col gap-2 rounded-lg border p-4 ${approved ? 'border-success bg-success/10' : 'border-error bg-error/10'}`}
     >
       <h2 id="wmw-results-summary" className="flex flex-wrap items-center gap-2 text-lg font-semibold">
         {approved ? <CheckCircle2 aria-hidden className="size-5 text-success" /> : <XCircle aria-hidden className="size-5 text-error" />}

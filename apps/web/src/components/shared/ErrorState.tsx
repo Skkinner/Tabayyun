@@ -136,7 +136,7 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        "flex gap-3 rounded-md border border-error/40 bg-error/5",
+        "flex gap-3 rounded-lg border border-error/40 bg-error/5",
         variant === "page" ? "flex-col items-center px-6 py-12 text-center" : "items-start px-4 py-3",
         className,
       )}

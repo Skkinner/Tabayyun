@@ -22,7 +22,7 @@ export function ProblemApprovalGate({ problem, missingMandatory, editing, approv
 
   if (problem.status === 'approved') {
     return (
-      <section className="flex flex-col gap-3 rounded-[10px] border border-primary/40 bg-accent p-4 text-sm" aria-labelledby="approval-title">
+      <section className="flex flex-col gap-3 rounded-lg border border-primary/40 bg-primary/5 p-4 text-sm" aria-labelledby="approval-title">
         <h2 id="approval-title" className="font-semibold">
           {t('problem.status.approved')}
         </h2>

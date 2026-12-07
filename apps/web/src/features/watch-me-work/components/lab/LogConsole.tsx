@@ -26,7 +26,7 @@ export function LogConsole({ logs, running }: { logs: AutomationTestResult['logs
         dir="ltr"
         aria-live="polite"
         tabIndex={0}
-        className="flex max-h-72 min-h-24 flex-col gap-0.5 overflow-auto rounded-xl border border-border bg-muted/10 p-3 text-start font-mono text-xs"
+        className="flex max-h-72 min-h-24 flex-col gap-0.5 overflow-auto rounded-lg border border-border bg-background p-3 text-start font-mono text-xs"
       >
         {logs.map((l, i) => (
           <li key={`${l.at}-${i}`} className={LEVEL_CLS[l.level]}>

@@ -22,7 +22,7 @@ export function SupportingFiles({ items, rejected, onFiles, onRemove }: Supporti
       {items.length > 0 && (
         <ul className="flex flex-col gap-1">
           {items.map((f) => (
-            <li key={f.key} className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm">
+            <li key={f.key} className="flex items-center gap-2 rounded-lg border bg-surface border-border px-3 py-1.5 text-sm">
               <Paperclip aria-hidden className="size-4 text-muted" />
               <span dir="auto" className="truncate">
                 {f.name}

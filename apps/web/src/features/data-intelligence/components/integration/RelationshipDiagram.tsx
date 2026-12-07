@@ -22,9 +22,9 @@ export function RelationshipDiagram({ left, right, keys }: { left: Dataset; righ
   const y = (i: number) => HEAD_H + i * ROW_H + ROW_H / 2 + 6;
   const box = (x: number, title: string, cols: string[], keyed: Set<string>) => (
     <g>
-      <rect x={x} y={6} width={BOX_W} height={HEAD_H + cols.length * ROW_H} rx={8} className="fill-background stroke-border" />
-      <rect x={x} y={6} width={BOX_W} height={HEAD_H - 4} rx={8} className="fill-muted" />
-      <text x={x + BOX_W / 2} y={6 + 18} textAnchor="middle" direction="ltr" className="fill-foreground text-[12px] font-semibold">
+      <rect x={x} y={6} width={BOX_W} height={HEAD_H + cols.length * ROW_H} rx={8} className="fill-surface stroke-border" />
+      <rect x={x} y={6} width={BOX_W} height={HEAD_H - 4} rx={8} className="fill-sidebar" />
+      <text x={x + BOX_W / 2} y={6 + 18} textAnchor="middle" direction="ltr" className="fill-sidebar-foreground text-[12px] font-semibold">
         {title}
       </text>
       {cols.map((c, i) => (
@@ -54,7 +54,7 @@ export function RelationshipDiagram({ left, right, keys }: { left: Dataset; righ
             <path
               key={`${k.left}-${k.right}`}
               d={`M ${x1} ${y(li)} C ${x1 + 80} ${y(li)}, ${x2 - 80} ${y(ri)}, ${x2} ${y(ri)}`}
-              className={`fill-none ${k.reason === "api" ? "stroke-primary" : "stroke-amber-400"}`}
+              className={`fill-none ${k.reason === "api" ? "stroke-primary" : "stroke-warning"}`}
               strokeWidth={k.reason === "api" ? 2.5 : 1.5}
               strokeDasharray={k.reason === "api" ? undefined : "5 4"}
             />
@@ -63,7 +63,7 @@ export function RelationshipDiagram({ left, right, keys }: { left: Dataset; righ
         {box(10, left.name, lcols, new Set(keys.map((k) => k.left)))}
         {box(RIGHT_X, right.name, rcols, new Set(keys.map((k) => k.right)))}
       </svg>
-      <figcaption className="text-xs text-muted-foreground">{t("diagramNote")}</figcaption>
+      <figcaption className="text-xs text-muted">{t("diagramNote")}</figcaption>
     </figure>
   );
 }

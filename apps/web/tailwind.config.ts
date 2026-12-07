@@ -92,6 +92,8 @@ const config: Config = {
         info: token("info"),
         sidebar: { DEFAULT: token("sidebar"), foreground: token("on-sidebar") },
         ring: token("primary"),
+        copper: token("copper"),
+        verdigris: token("verdigris"),
       },
       spacing: {
         "sidebar": "var(--layout-sidebar)",
@@ -109,6 +111,7 @@ const config: Config = {
       },
       boxShadow: {
         overlay: "var(--shadow-overlay)",
+        card: "var(--shadow-card)",
       },
       fontFamily: {
         display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],

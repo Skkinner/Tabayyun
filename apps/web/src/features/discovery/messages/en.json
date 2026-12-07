@@ -50,7 +50,7 @@
   "newProject": {
     "eyebrow": "AI Project Discovery",
     "title": "Create an AI project",
-    "description": "Describe the client's request in their own words. Tali'a will interview you to find the real need behind it.",
+    "description": "Describe the client's request in their own words. Tabayyun will interview you to find the real need behind it.",
     "name": "Project name",
     "organization": "Organization",
     "industry": "Industry",
@@ -242,7 +242,7 @@
     "rewrite": "Write again",
     "writing": "Writing the report in English and Arabic. This can take a minute.",
     "needsReportTitle": "No report yet",
-    "needsReportBody": "Tali'a writes the report in English and Arabic from the approved problem statement, the data profile and the feasibility results, then checks every number against those inputs.",
+    "needsReportBody": "Tabayyun writes the report in English and Arabic from the approved problem statement, the data profile and the feasibility results, then checks every number against those inputs.",
     "needsApprovalTitle": "Approve the problem statement first",
     "needsApprovalBody": "The report is written from the approved problem statement.",
     "goToProblem": "Go to the problem statement",

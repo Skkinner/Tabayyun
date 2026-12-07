@@ -34,7 +34,7 @@ export function SegmentedControl({ name, labelledBy, value, options, onChange, d
           className={cn(
             "relative inline-flex cursor-pointer items-center gap-2 rounded-sm px-4 py-1.5 text-sm",
             "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary",
-            value === option ? "bg-surface font-medium text-text shadow-sm" : "text-muted hover:text-text",
+            value === option ? "bg-accent font-medium text-accent-foreground shadow-sm" : "text-muted hover:text-text",
             disabled && "cursor-not-allowed opacity-60",
           )}
         >

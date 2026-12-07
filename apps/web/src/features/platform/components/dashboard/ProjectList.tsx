@@ -151,7 +151,7 @@ export function ProjectList({ projects, loading, error, onRetry, origin, limit =
   }
 
   return (
-    <section aria-labelledby="dash-projects" className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4">
+    <section aria-labelledby="dash-projects" className="flex h-full flex-col gap-4 rounded-lg border border-border bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h2 id="dash-projects" className="text-lg font-semibold">{t("dashboard.projects.title")}</h2>

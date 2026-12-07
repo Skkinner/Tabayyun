@@ -44,12 +44,12 @@ export function CodeViewer({ script }: { script: AutomationScript }) {
         dir="ltr"
         tabIndex={0}
         aria-label={t('label', { name: script.entryPoint })}
-        className="max-h-[28rem] overflow-auto rounded-xl border border-border bg-muted/10 p-3 text-start font-mono text-xs leading-5"
+        className="max-h-[28rem] overflow-auto rounded-lg border border-sidebar-foreground/10 bg-sidebar p-4 text-start font-mono text-xs leading-5 text-sidebar-foreground"
       >
         <code>
           {lines.map((line, i) => (
             <span key={i} className="block">
-              <span aria-hidden className="me-3 inline-block w-8 select-none text-end text-muted">
+              <span aria-hidden className="me-3 inline-block w-8 select-none text-end text-sidebar-foreground/40">
                 {i + 1}
               </span>
               {line || ' '}
