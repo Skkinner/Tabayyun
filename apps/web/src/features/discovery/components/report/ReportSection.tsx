@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandDivider } from '@/components/brand';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { DiagnosticReport } from '@/contracts/feasibility';
@@ -43,8 +44,9 @@ export function ReportSection({ section, evidence, sourcesLabel }: ReportSection
       id={sectionAnchor(section.key)}
       aria-labelledby={headingId}
       data-section={section.key}
-      className="report-section scroll-mt-24 border-t border-border pt-4 first:border-t-0 first:pt-0"
+      className="report-section group/section scroll-mt-24"
     >
+      <BrandDivider className="report-divider mb-5 group-first/section:hidden" />
       <h2 id={headingId} className="mb-2 text-base font-semibold text-text">
         {section.title}
       </h2>

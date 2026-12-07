@@ -17,10 +17,28 @@ exports[`Report components (snapshots) > renders a missing evidence id in the er
 exports[`Report components (snapshots) > renders an Arabic section with evidence chips 1`] = `
 <section
   aria-labelledby="report-section-quality-title"
-  class="report-section scroll-mt-24 border-t border-border pt-4 first:border-t-0 first:pt-0"
+  class="report-section group/section scroll-mt-24"
   data-section="quality"
   id="report-section-quality"
 >
+  <div
+    aria-hidden="true"
+    class="flex items-center gap-2 report-divider mb-5 group-first/section:hidden"
+  >
+    <span
+      class="h-1 flex-1 -skew-x-[40deg] rounded-[1px] bg-text"
+    />
+    <span
+      class="flex gap-1"
+    >
+      <span
+        class="size-2 rotate-45 bg-copper"
+      />
+      <span
+        class="size-2 rotate-45 bg-copper"
+      />
+    </span>
+  </div>
   <h2
     class="mb-2 text-base font-semibold text-text"
     id="report-section-quality-title"
@@ -181,10 +199,28 @@ exports[`Report components (snapshots) > renders an Arabic section with evidence
 exports[`Report components (snapshots) > renders an English section with evidence chips 1`] = `
 <section
   aria-labelledby="report-section-evaluation-title"
-  class="report-section scroll-mt-24 border-t border-border pt-4 first:border-t-0 first:pt-0"
+  class="report-section group/section scroll-mt-24"
   data-section="evaluation"
   id="report-section-evaluation"
 >
+  <div
+    aria-hidden="true"
+    class="flex items-center gap-2 report-divider mb-5 group-first/section:hidden"
+  >
+    <span
+      class="h-1 flex-1 -skew-x-[40deg] rounded-[1px] bg-text"
+    />
+    <span
+      class="flex gap-1"
+    >
+      <span
+        class="size-2 rotate-45 bg-copper"
+      />
+      <span
+        class="size-2 rotate-45 bg-copper"
+      />
+    </span>
+  </div>
   <h2
     class="mb-2 text-base font-semibold text-text"
     id="report-section-evaluation-title"

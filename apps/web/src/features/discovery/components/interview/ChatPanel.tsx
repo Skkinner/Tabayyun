@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, type FormEvent, type KeyboardEvent } from 'react';
 import type { InterviewMessage } from '@/contracts/discovery';
+import { BrandLogo } from '@/components/brand';
 import { AiBadge } from '../shared/AiBadge';
 import { cardClass, inputClass, primaryButtonClass } from '../shared/styles';
 
@@ -16,10 +17,10 @@ export interface ChatPanelProps {
 }
 
 function bubbleClass(message: InterviewMessage): string {
-  if (message.role === 'user') return 'ms-auto bg-primary text-primary-foreground';
-  if (message.kind === 'clarification') return 'me-auto border border-warning/60 border-s-4 bg-warning/10 text-text';
-  if (message.kind === 'summary') return 'me-auto border border-primary/40 bg-accent text-text';
-  return 'me-auto border border-border bg-surface text-text';
+  if (message.role === 'user') return 'ms-auto max-w-[85%] rounded-se-sm bg-primary text-primary-foreground';
+  if (message.kind === 'clarification') return 'min-w-0 rounded-ss-sm border border-warning/60 border-s-4 bg-warning/10 text-text';
+  if (message.kind === 'summary') return 'min-w-0 rounded-ss-sm border border-primary/40 bg-accent text-accent-foreground';
+  return 'min-w-0 rounded-ss-sm bg-accent text-accent-foreground';
 }
 
 export function ChatPanel({ messages, thinking, disabled, draft, onDraftChange, onSubmit }: ChatPanelProps) {
@@ -47,21 +48,30 @@ export function ChatPanel({ messages, thinking, disabled, draft, onDraftChange, 
   return (
     <section className={`${cardClass} flex min-h-[24rem] flex-col p-0 tablet:p-0`} aria-label={t('logLabel')}>
       <div ref={logRef} role="log" aria-live="polite" aria-label={t('logLabel')} className="flex max-h-[60vh] min-h-72 flex-1 flex-col gap-3 overflow-y-auto p-4">
-        {messages.map((message) => (
-          <article key={message.id} className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${bubbleClass(message)}`}>
-            <header className="mb-1 flex flex-wrap items-center gap-2 text-xs font-semibold opacity-80">
-              <span>{message.role === 'agent' ? t('agentName') : t('you')}</span>
-              {message.kind === 'clarification' ? <span>· {t('clarification')}</span> : null}
-              {message.kind === 'summary' ? <span>· {t('summary')}</span> : null}
-              {message.role === 'agent' ? <AiBadge origin={message.origin} /> : null}
-            </header>
-            <p className="whitespace-pre-wrap" dir="auto">
-              {message.text}
-            </p>
-          </article>
-        ))}
+        {messages.map((message) => {
+          const bubble = (
+            <article key={message.id} className={`rounded-lg px-3.5 py-2.5 text-sm leading-relaxed duration-300 animate-in fade-in slide-in-from-bottom-1 ${bubbleClass(message)}`}>
+              <header className="mb-1 flex flex-wrap items-center gap-2 text-xs font-semibold opacity-80">
+                <span>{message.role === 'agent' ? t('agentName') : t('you')}</span>
+                {message.kind === 'clarification' ? <span>· {t('clarification')}</span> : null}
+                {message.kind === 'summary' ? <span>· {t('summary')}</span> : null}
+                {message.role === 'agent' ? <AiBadge origin={message.origin} /> : null}
+              </header>
+              <p className="whitespace-pre-wrap" dir="auto">
+                {message.text}
+              </p>
+            </article>
+          );
+          if (message.role !== 'agent') return bubble;
+          return (
+            <div key={message.id} className="me-auto flex max-w-[85%] items-start gap-2">
+              <BrandLogo variant="symbol" tone="reversed" size={32} clearSpace={false} decorative className="rounded-full bg-sidebar" />
+              {bubble}
+            </div>
+          );
+        })}
         {thinking ? (
-          <div className="me-auto max-w-[85%] rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-muted" role="status">
+          <div className="me-auto max-w-[85%] rounded-lg rounded-ss-sm border border-border bg-surface px-3.5 py-2.5 text-sm text-muted" role="status">
             <span className="me-2 inline-block h-2 w-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" aria-hidden="true" />
             {t('thinking')}
           </div>

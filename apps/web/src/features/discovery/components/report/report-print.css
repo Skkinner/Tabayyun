@@ -14,6 +14,16 @@
     display: none !important;
   }
 
+  /* The app shell around the report: no sidebar, no offset, and white (also in dark theme). */
+  body:has([data-report-root]) aside:not([data-report-root] aside) {
+    display: none !important;
+  }
+
+  body:has([data-report-root]) div:has([data-report-root]) {
+    background: #fff !important;
+    margin: 0 !important;
+  }
+
   body:has([data-report-root]) main {
     max-width: none !important;
     margin: 0 !important;
@@ -59,6 +69,20 @@
 
   [data-report-root] .report-section li {
     break-inside: avoid;
+  }
+
+  /* Brand divider between sections: Ink line, Copper dots, printed even with backgrounds off. */
+  [data-report-root] .report-divider span {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  [data-report-root] .report-article .report-divider > span:first-child {
+    background-color: #17191c !important;
+  }
+
+  [data-report-root] .report-article .report-divider span span {
+    background-color: #c0733f !important;
   }
 
   [data-report-root] .report-sources {

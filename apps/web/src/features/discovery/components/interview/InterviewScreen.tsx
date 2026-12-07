@@ -75,7 +75,7 @@ export function InterviewScreen({ projectId }: { projectId: string }) {
             <SuggestedAnswers suggestions={suggestions} onPick={pick} disabled={sending} />
             {interview.status === 'error' ? <ErrorBlock message={t(errorKey(interview.error))} onRetry={interview.actions.retry} /> : null}
           </div>
-          <div className="flex flex-col gap-3 laptop:col-span-2">
+          <div className="flex flex-col gap-3 laptop:sticky laptop:top-20 laptop:col-span-2">
             <LiveProblemPanel problem={problem} highlighted={highlighted} />
             <MissingInfoList items={problem?.missingInformation ?? []} />
           </div>
