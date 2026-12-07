@@ -109,6 +109,11 @@
     font-weight: 700;
   }
 
+  /* Mosaic-style lift for every bordered surface (cards, panels, inputs). */
+  .border.bg-surface {
+    box-shadow: var(--shadow-card);
+  }
+
   .tabular {
     font-variant-numeric: tabular-nums;
   }

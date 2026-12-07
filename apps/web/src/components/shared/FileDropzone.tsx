@@ -250,7 +250,7 @@ export function FileDropzone({
         }}
         aria-disabled={inactive || undefined}
         className={cn(
-          "flex flex-col items-center gap-2 rounded-md border-2 border-dashed border-border bg-surface px-6 py-8 text-center transition-colors",
+          "flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-border bg-surface px-6 py-8 text-center transition-colors hover:border-muted/50",
           dragging && "border-primary bg-accent/50",
           inactive && "opacity-60",
         )}
@@ -298,7 +298,7 @@ export function FileDropzone({
       {value.length > 0 && (
         <ul className="flex flex-col gap-2">
           {value.map((item) => (
-            <li key={item.id} className="flex flex-col gap-2 rounded-sm border border-border bg-surface px-3 py-2">
+            <li key={item.id} className="flex flex-col gap-2 rounded-md border border-border bg-surface px-3 py-2">
               <div className="flex items-center gap-3">
                 <FileText aria-hidden className="size-4 shrink-0 text-muted" />
                 <span className="min-w-0 flex-1 truncate text-sm" dir="auto">

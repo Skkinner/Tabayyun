@@ -88,6 +88,8 @@
   /* Brand graphics (additive). Copper: dots, graphics, text >= 18pt only. Verdigris: on Ink only. */
   --color-copper: 192 115 63;        /* #C0733F */
   --color-verdigris: 60 198 176;     /* #3CC6B0 */
+  /* Brand pattern (guide §7) that follows the theme. */
+  --brand-pattern: url(/brand/pattern-light.png);
 
   /* 4-px spacing scale */
   --space-1: 4px;
@@ -139,6 +141,7 @@
   --color-verdigris: 60 198 176;
   --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.5);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --brand-pattern: url(/brand/pattern-dark.png);
   color-scheme: dark;
 }
 
@@ -164,6 +167,7 @@
     --color-verdigris: 60 198 176;
     --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.5);
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+    --brand-pattern: url(/brand/pattern-dark.png);
     color-scheme: dark;
   }
 }

@@ -108,7 +108,7 @@ function pillState(stage: DiscoveryStage, state: StageState, current: DiscoveryS
 }
 
 const pillClass: Record<PillState, string> = {
-  done: "border-primary/30 bg-accent text-accent-foreground hover:bg-accent/70",
+  done: "border-border bg-surface text-text before:size-1.5 before:shrink-0 before:rotate-45 before:bg-copper hover:border-muted/50",
   current: "border-primary bg-primary text-primary-foreground",
   upcoming: "border-border bg-surface text-muted",
   needsReview: "border-warning/50 bg-warning/10 text-warning hover:bg-warning/15",
@@ -157,7 +157,8 @@ export function Stepper({ stages, current, hrefFor, order = discoveryStages, cla
             state === "current" && "[&>span:first-of-type]:text-primary-foreground/80",
           );
           return (
-            <li key={stage} className="shrink-0">
+            <li key={stage} className="flex shrink-0 items-center gap-1.5">
+              {i > 0 && <span aria-hidden className="h-px w-3 bg-border tablet:w-5" />}
               {clickable ? (
                 <Link href={hrefFor(stage)} className={pill}>
                   {content}

@@ -93,7 +93,7 @@ export function SimulatedBanner({ simulated, className }: SimulatedBannerProps) 
     <div
       role="note"
       className={cn(
-        "flex items-start gap-3 rounded-md border border-dashed border-muted/60 bg-surface px-4 py-3 text-sm",
+        "flex items-start gap-3 rounded-lg border border-dashed border-border px-4 py-3 text-sm",
         className,
       )}
     >

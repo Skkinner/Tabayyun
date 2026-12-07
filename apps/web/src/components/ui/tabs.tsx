@@ -108,7 +108,7 @@ const listVariants = cva("inline-flex max-w-full items-center overflow-x-auto", 
   variants: {
     variant: {
       line: "gap-4 border-b border-border",
-      pill: "gap-1 rounded-sm border border-border bg-background p-1",
+      pill: "gap-1 rounded-lg border border-border bg-background p-1",
     },
   },
   defaultVariants: { variant: "line" },
@@ -130,7 +130,7 @@ export const tabsTriggerVariants = cva(
       variant: {
         // Underline the active tab; -mb-px lets it sit on the list border.
         line: "-mb-px border-b-2 border-transparent px-1 pb-2 pt-1 data-[state=active]:border-primary data-[state=active]:text-text",
-        pill: "rounded-sm px-3 py-1.5 data-[state=active]:bg-surface data-[state=active]:text-text",
+        pill: "rounded-md px-3 py-1.5 transition-colors data-[state=active]:bg-surface data-[state=active]:text-text data-[state=active]:shadow-card",
       },
     },
     defaultVariants: { variant: "line" },
@@ -150,7 +150,7 @@ export const TabsContent = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
 >(({ className, ...props }, ref) => (
-  <TabsPrimitive.Content ref={ref} className={cn("mt-4 rounded-sm", className)} {...props} />
+  <TabsPrimitive.Content ref={ref} className={cn("mt-4 rounded-md", className)} {...props} />
 ));
 TabsContent.displayName = "TabsContent";
 

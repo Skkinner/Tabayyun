@@ -155,7 +155,7 @@ export function AgentActivityDrawer({ open, onOpenChange, scope = {}, streamOpti
           </div>
           <SheetClose
             aria-label={t("activity.close")}
-            className="flex size-9 shrink-0 items-center justify-center rounded-sm text-muted hover:bg-accent hover:text-text"
+            className="flex size-9 shrink-0 items-center justify-center rounded-md text-muted hover:bg-accent hover:text-text"
           >
             <X aria-hidden className="size-5" />
           </SheetClose>
@@ -169,7 +169,7 @@ export function AgentActivityDrawer({ open, onOpenChange, scope = {}, streamOpti
             id={`${id}-agent`}
             value={agent}
             onChange={(e) => setAgent(e.target.value as AgentName | "all")}
-            className="h-9 min-w-0 flex-1 rounded-sm border border-border bg-surface px-2 text-sm text-text"
+            className="h-9 min-w-0 flex-1 rounded-md border border-border bg-surface px-2 text-sm text-text"
           >
             <option value="all">{t("activity.allAgents")}</option>
             {AGENTS.map((a) => (
