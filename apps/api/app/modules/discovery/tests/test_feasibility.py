@@ -10,7 +10,7 @@ from app.modules.discovery.core_bridge import AppError
 from app.modules.discovery.ml import features
 from app.modules.discovery.schemas import FeasibilityResult
 from app.modules.discovery.services import data_profile, feasibility
-from app.modules.discovery.tests.fakes import recorded_gateway
+from app.modules.discovery.tests.fakes import recorded_gateway, store_core_project
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 KEYS = [
@@ -389,3 +389,20 @@ def test_hajj_windows_are_measured_against_last_year_with_the_season_note(monkey
     maes = {item["model"]: item["value"] for item in result["evaluations"] if item["metric"] == "MAE"}
     assert maes["naive_seasonal"] is not None and maes["linear_regression"] is not None
     assert result["decision"] == "go"
+
+
+def test_demo_c_is_still_no_go_after_a_restart():
+    project_id = approved_project("C")
+    store_core_project(project_id, "C")
+    stubs.PROJECTS.clear()
+    result = feasibility.assess(project_id, refresh=True)
+    assert result["decision"] == "no_go"
+
+
+def test_demo_a_data_is_found_after_a_restart():
+    project_id = approved_project("A")
+    store_core_project(project_id, "A")
+    stubs.PROJECTS.clear()
+    project = core_bridge.get_project(project_id)
+    dataset = data_bridge.load_dataset(project_id, project["demo"])
+    assert dataset is not None and dataset.source == "stand_in"

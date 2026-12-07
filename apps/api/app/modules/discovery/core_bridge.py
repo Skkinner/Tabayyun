@@ -3,6 +3,7 @@ import uuid
 
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
+from sqlmodel import Session
 
 from app.core.llm import complete_structured as core_complete_structured
 from app.core.prompts.registry import get_prompt as core_get_prompt
@@ -31,6 +32,11 @@ try:
     from app.core.db import get_engine as core_get_engine
 except ImportError:
     core_get_engine = None
+
+try:
+    from app.core.db import ProjectRow as CoreProjectRow
+except ImportError:
+    CoreProjectRow = None
 
 try:
     from app.core.config import get_settings as core_get_settings
@@ -205,8 +211,43 @@ def use_engine(engine):
     _engine["value"] = engine
 
 
+def project_from_row(row):
+    return {
+        "id": row.id,
+        "name": row.name,
+        "organization": row.organization,
+        "industry": row.industry,
+        "initialProblem": row.initial_problem,
+        "desiredOutcome": row.desired_outcome,
+        "notes": row.notes,
+        "status": row.status,
+        "currentStage": row.current_stage,
+        "stages": row.stages,
+        "demo": row.demo,
+    }
+
+
+def stored_project(project_id):
+    if CoreProjectRow is None:
+        return None
+    try:
+        with Session(get_engine()) as session:
+            row = session.get(CoreProjectRow, project_id)
+            if row is None:
+                return None
+            return project_from_row(row)
+    except Exception:
+        return None
+
+
 def get_project(project_id):
-    return stubs.get_project(project_id)
+    remembered = stubs.get_project(project_id)
+    stored = stored_project(project_id)
+    if stored is None:
+        return remembered
+    project = dict(remembered or {})
+    project.update(stored)
+    return project
 
 
 def remember_project(project):

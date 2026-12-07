@@ -31,8 +31,14 @@ SECTION_GUIDE = {
         "Data-quality score from the Data module if present; otherwise say it is not connected and give the "
         "measured profile."
     ),
-    "cleaning": "Cleaning results from the Data module if present; otherwise say they are not connected yet.",
-    "integration": "Integration results if present; say if it was skipped or not connected.",
+    "cleaning": (
+        "Cleaning results from the Data module if present; otherwise say no cleaning was done for this "
+        "project."
+    ),
+    "integration": (
+        "Integration results if present (matched counts are different names, not records); say if it was "
+        "skipped or if no integration was done for this project."
+    ),
     "feasibility": "The decision, the suggested task and every readiness check with its status.",
     "evaluation": "Each model against the naive baseline on the holdout; name the best model.",
     "risks": "Limitations, the stand-in data caveat and anything the client still has to provide.",
@@ -200,7 +206,12 @@ def write_quality(bundle):
 
 def write_cleaning(bundle):
     writer = Writer(bundle)
-    if bundle.cleaning:
+    if bundle.cleaning == "summary":
+        writer.say("cleaning.summary", pending=writer.use("cleaning.pending"))
+    elif bundle.cleaning == "summary_done":
+        writer.use("cleaning.pending")
+        writer.say("cleaning.summary_done")
+    elif bundle.cleaning:
         writer.say(
             "cleaning.result",
             before=writer.use("cleaning.before"),
@@ -221,6 +232,11 @@ def write_integration(bundle):
     if bundle.integration == "skipped":
         writer.use("integration.status")
         writer.say("integration.skipped")
+    elif bundle.integration == "summary":
+        writer.say("integration.summary", matched=writer.use("integration.matched"))
+    elif bundle.integration == "summary_none":
+        writer.use("integration.matched")
+        writer.say("integration.summary_none")
     elif bundle.integration == "done":
         writer.say(
             "integration.result",

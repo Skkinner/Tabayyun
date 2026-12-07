@@ -249,6 +249,66 @@ def test_flat_data_module_summary_gives_the_quality_score(client, monkeypatch):
     assert evidence["grounding"]["passed"] is True
 
 
+def flat_summary(pending, matched):
+    return {
+        "projectId": "proj_demo_a",
+        "qualityScore": 91.4,
+        "rows": 3360,
+        "issues": [],
+        "operationsPending": pending,
+        "matchedCount": matched,
+        "origin": "computed",
+    }
+
+
+def test_cleaning_and_integration_come_from_the_data_module_summary(client, monkeypatch):
+    monkeypatch.setattr(data_bridge, "data_get_summary", lambda project_id: flat_summary(3, 46))
+    assessed_project("A")
+    report = client.post("/api/projects/proj_demo_a/report?locale=en").json()["data"]
+    cleaning = report["sections"][4]["body"]
+    integration = report["sections"][5]["body"]
+    assert "3 cleaning operations are still waiting for a decision" in cleaning
+    assert "46 different names were matched to the reference list" in integration
+    arabic = client.post("/api/projects/proj_demo_a/report?locale=ar").json()["data"]
+    assert "بانتظار قرار" in arabic["sections"][4]["body"]
+    assert "الأسماء المختلفة" in arabic["sections"][5]["body"]
+    evidence = client.get("/api/projects/proj_demo_a/report/evidence?locale=en").json()["data"]
+    assert evidence["grounding"]["passed"] is True
+
+
+def test_finished_cleaning_and_no_matches_are_reported_plainly(client, monkeypatch):
+    monkeypatch.setattr(data_bridge, "data_get_summary", lambda project_id: flat_summary(0, 0))
+    assessed_project("A")
+    report = client.post("/api/projects/proj_demo_a/report?locale=en").json()["data"]
+    assert "every cleaning operation has a decision" in report["sections"][4]["body"]
+    assert "No names were matched" in report["sections"][5]["body"]
+
+
+def test_sample_numbers_from_the_data_module_are_not_reported_as_real(client, monkeypatch):
+    sample = dict(flat_summary(10, 70), origin="simulated")
+    monkeypatch.setattr(data_bridge, "data_get_summary", lambda project_id: sample)
+    assessed_project("A")
+    report = client.post("/api/projects/proj_demo_a/report?locale=en").json()["data"]
+    cleaning = report["sections"][4]["body"]
+    integration = report["sections"][5]["body"]
+    assert "10" not in cleaning and "70" not in integration
+    assert "No cleaning was done for this project" in cleaning
+    assert "No integration was done for this project" in integration
+    evidence = client.get("/api/projects/proj_demo_a/report/evidence?locale=en").json()["data"]
+    ids = [item["id"] for item in evidence["items"]]
+    assert "cleaning.pending" not in ids and "integration.matched" not in ids
+
+
+def test_demo_c_says_no_cleaning_or_integration_was_done(client):
+    assessed_project("C")
+    report = client.post("/api/projects/proj_demo_c/report?locale=en").json()["data"]
+    assert "No cleaning was done for this project" in report["sections"][4]["body"]
+    assert "No integration was done for this project" in report["sections"][5]["body"]
+    arabic = client.post("/api/projects/proj_demo_c/report?locale=ar").json()["data"]
+    assert "لم يُنفَّذ أي تنظيف" in arabic["sections"][4]["body"]
+    assert "لم يُنفَّذ أي ربط" in arabic["sections"][5]["body"]
+
+
 def test_governance_passages_are_cited_with_their_page(client, monkeypatch):
     snippet = Snippet(
         text="Health data may be shared only with entities licensed under the policy, article 7.",

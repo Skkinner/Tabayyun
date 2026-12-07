@@ -84,8 +84,9 @@ TEXT = {
         "label.operations": "Approved cleaning operations",
         "label.changedCells": "Cells changed by cleaning",
         "label.integrationSkipped": "Integration",
-        "label.matched": "Matched records",
-        "label.unmatched": "Unmatched records",
+        "label.matched": "Different names matched to the reference list",
+        "label.pendingOperations": "Cleaning operations waiting for a decision",
+        "label.unmatched": "Names not matched to the reference list",
         "label.joinKeys": "Join keys",
         "label.governance": "Governance excerpt",
         "value.standIn": "Synthetic stand-in dataset (until the Data module is connected)",
@@ -123,19 +124,30 @@ TEXT = {
         ),
         "quality.dimensions": "Score per dimension: {dimensions}.",
         "quality.issues": "{issues} quality issues were found, {serious} of them high or critical.",
-        "cleaning.not_connected": (
-            "Cleaning results are not connected yet. Once the Data module is connected, this section lists "
-            "the approved cleaning operations and the quality score before and after."
-        ),
+        "cleaning.not_connected": "No cleaning was done for this project in the Data module.",
         "cleaning.result": (
             "The quality score moved from {before} to {after} after {operations} approved cleaning "
             "operations that changed {cells} cells."
         ),
         "integration.not_connected": (
-            "Integration results are not connected yet; the assessment used a single dataset."
+            "No integration was done for this project in the Data module; the assessment used a single "
+            "dataset."
         ),
         "integration.skipped": "Integration was skipped because the project uses one dataset.",
-        "integration.result": "{matched} records matched and {unmatched} did not match, joined on {keys}.",
+        "cleaning.summary": (
+            "The Data module's cleaning step has run; {pending} cleaning operations are still waiting for a "
+            "decision."
+        ),
+        "cleaning.summary_done": (
+            "The Data module's cleaning step has run and every cleaning operation has a decision."
+        ),
+        "integration.summary": (
+            "{matched} different names were matched to the reference list in the Data module."
+        ),
+        "integration.summary_none": (
+            "No names were matched to a reference list, so the assessment used a single dataset."
+        ),
+        "integration.result": "{matched} names matched and {unmatched} did not match, joined on {keys}.",
         "feasibility.decision": "Decision: {decision}. Suggested task: {task}.",
         "feasibility.criterion": "- {criterion} ({status}): {note}",
         "feasibility.rule": "Rule-based alternative: {rule}",
@@ -239,8 +251,9 @@ TEXT = {
         "label.operations": "عمليات التنظيف المعتمدة",
         "label.changedCells": "الخلايا التي غيّرها التنظيف",
         "label.integrationSkipped": "الربط",
-        "label.matched": "السجلات المتطابقة",
-        "label.unmatched": "السجلات غير المتطابقة",
+        "label.matched": "الأسماء المختلفة المطابقة للقائمة المرجعية",
+        "label.pendingOperations": "عمليات التنظيف بانتظار قرار",
+        "label.unmatched": "الأسماء غير المطابقة للقائمة المرجعية",
         "label.joinKeys": "مفاتيح الربط",
         "label.governance": "مقتطف من وثائق الحوكمة",
         "value.standIn": "بيانات بديلة اصطناعية (إلى أن تُربط وحدة البيانات)",
@@ -276,18 +289,25 @@ TEXT = {
         ),
         "quality.dimensions": "الدرجة لكل بُعد: {dimensions}.",
         "quality.issues": "عدد مشكلات الجودة المكتشفة: {issues}، منها عالية أو حرجة: {serious}.",
-        "cleaning.not_connected": (
-            "نتائج التنظيف غير مربوطة بعد. عند ربط وحدة البيانات يعرض هذا القسم عمليات التنظيف المعتمدة "
-            "ودرجة الجودة قبلها وبعدها."
-        ),
+        "cleaning.not_connected": "لم يُنفَّذ أي تنظيف لهذا المشروع في وحدة البيانات.",
         "cleaning.result": (
             "تغيّرت درجة الجودة من {before} إلى {after} بعد عمليات تنظيف معتمدة عددها {operations} غيّرت "
             "{cells} خلية."
         ),
-        "integration.not_connected": "نتائج الربط غير مربوطة بعد، واستخدم التقييم مجموعة بيانات واحدة.",
+        "integration.not_connected": (
+            "لم يُنفَّذ أي ربط لهذا المشروع في وحدة البيانات، واستخدم التقييم مجموعة بيانات واحدة."
+        ),
         "integration.skipped": "لم يُنفَّذ الربط لأن المشروع يستخدم مجموعة بيانات واحدة.",
+        "cleaning.summary": (
+            "نُفِّذت خطوة التنظيف في وحدة البيانات، وما زالت {pending} من عمليات التنظيف بانتظار قرار."
+        ),
+        "cleaning.summary_done": "نُفِّذت خطوة التنظيف في وحدة البيانات، واتُّخذ قرار في كل عمليات التنظيف.",
+        "integration.summary": "طوبق {matched} من الأسماء المختلفة مع القائمة المرجعية في وحدة البيانات.",
+        "integration.summary_none": (
+            "لم تُطابَق أي أسماء مع قائمة مرجعية، لذا استخدم التقييم مجموعة بيانات واحدة."
+        ),
         "integration.result": (
-            "السجلات المتطابقة: {matched}، وغير المتطابقة: {unmatched}، عبر المفاتيح: {keys}."
+            "الأسماء المتطابقة: {matched}، وغير المتطابقة: {unmatched}، عبر المفاتيح: {keys}."
         ),
         "feasibility.decision": "القرار: {decision}. المهمة المقترحة: {task}.",
         "feasibility.criterion": "- {criterion} ({status}): {note}",
