@@ -67,7 +67,8 @@ ARG EXTRAS="--extra modules"
 
 FROM python:3.12-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
-ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+# No uv cache in the layer: with the modules extra it would store ~2.5 GB of packages twice.
+ENV UV_COMPILE_BYTECODE=1 UV_NO_CACHE=1 UV_PYTHON_DOWNLOADS=never
 ARG EXTRAS
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
@@ -79,6 +80,8 @@ COPY data ./data
 COPY bench/results.json ./bench/results.json
 
 FROM python:3.12-slim AS runtime
+# System libraries OpenCV (cv2) needs; the slim image has none of them.
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libxcb1 && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --uid 1000 talia
 WORKDIR /app
 COPY --from=build --chown=talia:talia /app /app
