@@ -77,7 +77,7 @@ Keep every existing token name. New values:
 | border | #DDD3C2 | #383B40 |
 | warning / error / success | #7A5B00 / #B3261E / #1F7A3D | #E8B84A / #F28B82 / #7BD39A |
 | info (semantic only) | #1D5FA0 (kept) | #8CBEF0 (kept) |
-| sidebar / on-sidebar | Ink #17191C / Paper | #0B0C0E / Paper |
+| sidebar / on-sidebar | Ink #17191C / Paper | Ink #17191C / Paper (separated by a border-e) |
 
 Light values follow the WBS document's own theme. Dark mode is my call on a literal reading of the
 guide ("Verdigris: digital accent on Ink only"): page background and surfaces are exactly Ink, so

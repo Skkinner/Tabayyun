@@ -61,7 +61,7 @@ All commands run from `apps/web` unless stated. "Gate" means: `pnpm typecheck &&
 
 - [ ] **Step 1: Write the failing test** `tokens.test.ts`. It reads `tokens.css` as text and parses each `--color-*: R G B` inside `:root`, `[data-theme="dark"]` and the `prefers-color-scheme` block:
   - `light['--color-background'] === '246 241 232'`, `light['--color-primary'] === '154 84 40'`, `light['--color-text'] === '23 25 28'`, `light['--color-surface'] === '255 255 255'`, `light['--color-accent'] === '233 220 198'`, `light['--color-sidebar'] === '23 25 28'`.
-  - `dark['--color-primary'] === '60 198 176'`, `dark['--color-background'] === '23 25 28'`, `dark['--color-surface'] === '23 25 28'`, `dark['--color-primary-dark'] === '246 241 232'`.
+  - `dark['--color-primary'] === '60 198 176'`, `dark['--color-background'] === '23 25 28'`, `dark['--color-surface'] === '23 25 28'`, `dark['--color-primary-dark'] === '246 241 232'`, `dark['--color-sidebar'] === '23 25 28'`.
   - The media-query dark block deep-equals the `[data-theme="dark"]` block.
   - The set of token names in each block equals the set before this task: hard-code the 16 current names.
   - `--color-copper` and `--color-verdigris` exist in `:root`.
@@ -108,7 +108,7 @@ All commands run from `apps/web` unless stated. "Gate" means: `pnpm typecheck &&
 
 - [ ] **Step 1: Write the failing test:** it globs every `messages/**/*.json` and `features/*/messages/*.json` under `src`, and asserts no value contains `Tali'a`, `Talia` or `طليعة`. It also asserts `platform.app.name` is `"Tabayyun"` in EN and `"تبيُّن"` in AR.
 - [ ] **Step 2:** Run it. Expected: FAIL, listing about 15 EN and 15 AR strings.
-- [ ] **Step 3:** EN: replace the name, and rephrase only where "Tabayyun" needs no article change. AR: replace and fix agreement to masculine, and drop or replace attached letters. Use «تبيُّن» as a masculine subject (يحاور، يفحص، يكتب، يتنبأ). For example, «تحاور طليعة فريقك» → «يحاور تبيُّن فريقك», «لطليعة» → «لـ تبيُّن» → better «الصفحة الرئيسية لتبيُّن», and «ستفحصها «طليعة»» → «سيفحصها تبيُّن». Change no other words. Keep a list of every AR string with its before and after for the PR.
+- [ ] **Step 3:** EN: replace the name, and rephrase only where "Tabayyun" needs no article change. AR: replace and fix agreement to masculine, and drop or replace attached letters. Use «تبيُّن» as a masculine subject (يحاور، يفحص، يكتب، يتنبأ). For example, «تحاور طليعة فريقك» → «يحاور تبيُّن فريقك», «الصفحة الرئيسية لطليعة» → «الصفحة الرئيسية لتبيُّن», and «ستفحصها «طليعة»» → «سيفحصها تبيُّن». Change no other words. Keep a list of every AR string with its before and after for the PR.
 - [ ] **Step 4:** Update `dashboard.test.tsx:239`. Run the new test and the gate. Expected: PASS.
 - [ ] **Step 5:** Commit `style(ui): rename product to Tabayyun in UI strings`.
 
@@ -158,7 +158,7 @@ All commands run from `apps/web` unless stated. "Gate" means: `pnpm typecheck &&
 
 - [ ] **Step 1: Landing.**
   - **Navbar.** White surface with `BrandLogo variant="latin"` in EN and `variant="horizontal"` in AR (read the locale with `useLocale`), size 160.
-  - **Hero.** Section `bg-[#17191C]` (the `sidebar` token) with the reversed horizontal logo at 200 and the headline in Paper. The tagline uses `text-copper` (large text on Ink is allowed). `BrandPattern tone="dark"` fills the end-side 40%, never behind the text. The CTA uses `bg-verdigris text-[#17191C]` in both themes (on Ink).
+  - **Hero.** Section `bg-sidebar text-sidebar-foreground` (Ink in both themes) with the reversed horizontal logo at 200 and the headline in Paper. The tagline uses `text-copper` (large text on Ink is allowed). `BrandPattern tone="dark"` fills the end-side 40%, never behind the text. The CTA uses `bg-verdigris text-[#17191C]` in both themes (on Ink).
   - **Feature blocks.** Cards.
   - **HowItWorks.** A horizontal baseline (`h-0.5 bg-text`) with five numbered diamond stops, vertical at < 768 px.
   - **Saudi rules.** A table card.
@@ -202,7 +202,7 @@ All commands run from `apps/web` unless stated. "Gate" means: `pnpm typecheck &&
 
 - [ ] **Step 1: Workspace.** Cards. In the input studio, the mode toggles become selectable cards with `aria-pressed` kept, a `ring-2 ring-primary` selected state and the privacy notice in warning style.
 - [ ] **Step 2: Analysis.** The step list is a vertical baseline with diamond markers. Certainty is shown as both a marker style and text: observed = filled, inferred = outline plus "Inferred" text, confirmed = filled plus a check icon. The repetition badge has a count.
-- [ ] **Step 3: Lab and results.** Code and logs use `bg-[#17191C] text-[#F6F1E8]` mono, LTR. Measured and estimated values stay in separate labelled cards.
+- [ ] **Step 3: Lab and results.** Code and logs use `bg-sidebar text-sidebar-foreground` mono, LTR. Measured and estimated values stay in separate labelled cards.
 - [ ] **Step 4:** Run the gate (input-combos, input-studio, annotations, analysis, analysis-media, lab and results tests). Expected: PASS.
 - [ ] **Step 5:** Commit `style(ui): Watch Me Work pages redesign`.
 
