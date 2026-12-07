@@ -95,7 +95,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-primary text-primary-foreground shadow-card hover:bg-primary/90",
-        secondary: "border border-border bg-surface text-text shadow-card hover:border-muted/50 hover:bg-background",
+        secondary: "border border-border bg-surface text-text shadow-card hover:border-muted/50 hover:bg-text/5",
         ghost: "text-text hover:bg-text/5",
         destructive: "bg-error text-surface hover:bg-error/90",
         link: "text-primary underline-offset-4 hover:underline",

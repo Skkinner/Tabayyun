@@ -245,7 +245,7 @@ export function DataTable<T extends RowData>({
       <tr
         key={row.id}
         aria-selected={selectable ? row.getIsSelected() : undefined}
-        className={cn("border-b border-border transition-colors last:border-b-0 hover:bg-background/60", row.getIsSelected() && "bg-accent/50")}
+        className={cn("border-b border-border transition-colors last:border-b-0 hover:bg-text/5", row.getIsSelected() && "bg-accent/50")}
       >
         {selectable && (
           <td className="w-10 px-3 py-2">

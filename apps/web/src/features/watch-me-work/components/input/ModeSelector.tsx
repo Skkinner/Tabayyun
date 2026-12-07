@@ -24,7 +24,7 @@ export function ModeSelector({ value, onChange }: ModeSelectorProps) {
     <fieldset className="flex flex-col gap-2">
       <legend className="text-sm font-semibold">{t('modes.legend')}</legend>
       <p className="text-xs text-muted">{t('modes.hint')}</p>
-      <div className="grid grid-cols-1 gap-3 mobile:grid-cols-3 tablet:max-w-xl">
+      <div className="grid grid-cols-1 gap-3 tablet:max-w-xl tablet:grid-cols-3">
         {MODES.map((m) => {
           const Icon = ICONS[m];
           const on = value.includes(m);

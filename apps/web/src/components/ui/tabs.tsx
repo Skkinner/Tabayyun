@@ -130,7 +130,7 @@ export const tabsTriggerVariants = cva(
       variant: {
         // Underline the active tab; -mb-px lets it sit on the list border.
         line: "-mb-px border-b-2 border-transparent px-1 pb-2 pt-1 data-[state=active]:border-primary data-[state=active]:text-text",
-        pill: "rounded-md px-3 py-1.5 transition-colors data-[state=active]:bg-surface data-[state=active]:text-text data-[state=active]:shadow-card",
+        pill: "rounded-md px-3 py-1.5 transition-colors data-[state=active]:bg-accent data-[state=active]:text-accent-foreground data-[state=active]:shadow-card",
       },
     },
     defaultVariants: { variant: "line" },

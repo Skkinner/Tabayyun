@@ -20,7 +20,7 @@ function bubbleClass(message: InterviewMessage): string {
   if (message.role === 'user') return 'ms-auto max-w-[85%] rounded-se-sm bg-primary text-primary-foreground';
   if (message.kind === 'clarification') return 'min-w-0 rounded-ss-sm border border-warning/60 border-s-4 bg-warning/10 text-text';
   if (message.kind === 'summary') return 'min-w-0 rounded-ss-sm border border-primary/40 bg-primary/5 text-text';
-  return 'min-w-0 rounded-ss-sm bg-accent text-accent-foreground';
+  return 'min-w-0 rounded-ss-sm border border-border bg-surface text-text';
 }
 
 export function ChatPanel({ messages, thinking, disabled, draft, onDraftChange, onSubmit }: ChatPanelProps) {
@@ -51,7 +51,7 @@ export function ChatPanel({ messages, thinking, disabled, draft, onDraftChange, 
         {messages.map((message) => {
           const bubble = (
             <article key={message.id} className={`rounded-lg px-3.5 py-2.5 text-sm leading-relaxed duration-300 animate-in fade-in slide-in-from-bottom-1 ${bubbleClass(message)}`}>
-              <header className="mb-1 flex flex-wrap items-center gap-2 text-xs font-semibold opacity-80">
+              <header className="mb-1 flex flex-wrap items-center gap-2 text-xs font-semibold">
                 <span>{message.role === 'agent' ? t('agentName') : t('you')}</span>
                 {message.kind === 'clarification' ? <span>· {t('clarification')}</span> : null}
                 {message.kind === 'summary' ? <span>· {t('summary')}</span> : null}
