@@ -1,0 +1,18 @@
+{
+  "code": "\"\"\"Copy invoice number, date and total from the open PDF viewer into Excel (generated, desktop).\"\"\"\n\nimport re\nimport time\n\nimport pyautogui\nimport pyperclip\n\npyautogui.FAILSAFE = True  # move the mouse into a screen corner to stop\npyautogui.PAUSE = 0.3\n\nNUMBER = re.compile(r\"Invoice Number:\\s*(\\S+)\")\nDATE = re.compile(r\"Invoice Date:\\s*([0-9/]+)\")\nTOTAL = re.compile(r\"^(?:Total \\(SAR\\)|Amount Due)\\s*([0-9,.]+)\", re.M)\n\nanswer = pyautogui.confirm(\n    text=(\n        \"Open the first invoice in the PDF viewer and put the cursor on the first empty row of \"\n        \"the Excel sheet (column A). Then click the PDF viewer and press Start.\\n\\n\"\n        \"Move the mouse into a screen corner at any time to stop.\"\n    ),\n    title=\"Invoice routine\",\n    buttons=[\"Start\", \"Cancel\"],\n)\nif answer != \"Start\":\n    print(\"Cancelled: nothing was changed\")\n    raise SystemExit(0)\n\ncount_text = pyautogui.prompt(text=\"How many invoices?\", title=\"Invoice routine\", default=\"10\")\nif not count_text or not count_text.strip().isdigit():\n    print(\"Stopped: no number of invoices given\")\n    raise SystemExit(0)\ncount = int(count_text.strip())\n\ndone = 0\nfor item in range(1, count + 1):\n    pyperclip.copy(\"\")\n    pyautogui.hotkey(\"ctrl\", \"a\")\n    pyautogui.hotkey(\"ctrl\", \"c\")\n    time.sleep(0.5)\n    text = pyperclip.paste()\n    number, date, total = NUMBER.search(text), DATE.search(text), TOTAL.search(text)\n    if not (number and date and total):\n        print(f\"Item {item}: fields not found, stopped so you can check this invoice\")\n        break\n    pyautogui.hotkey(\"alt\", \"tab\")\n    time.sleep(0.8)\n    pyautogui.write(number.group(1))\n    pyautogui.press(\"tab\")\n    pyautogui.write(date.group(1))\n    pyautogui.press(\"tab\")\n    pyautogui.write(total.group(1).replace(\",\", \"\"))\n    pyautogui.press(\"enter\")\n    pyautogui.press(\"home\")\n    pyautogui.hotkey(\"alt\", \"tab\")\n    time.sleep(0.8)\n    pyautogui.press(\"right\")  # next file in the PDF viewer\n    time.sleep(1.0)\n    done += 1\n    print(f\"Item {item}: done\")\n\nprint(f\"Finished {done} items\")\n",
+  "libraries": [
+    "pyautogui",
+    "pyperclip",
+    "re",
+    "time"
+  ],
+  "entryPoint": "invoice_routine_desktop.py",
+  "inputs": [
+    "PDF viewer with the invoices open",
+    "Excel sheet, cursor on the first empty row"
+  ],
+  "outputs": [
+    "One Excel row per invoice: number, date, total"
+  ],
+  "notes": "Copies the PDF text through the clipboard and types the three fields into Excel; stops on an invoice whose fields are not found."
+}

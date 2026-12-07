@@ -1,84 +1,99 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/analysis/EvidencePanel.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.4.3 Workflow analysis UI (P0, 4.5 h); 4.4.4 UI element detection: OmniParser
- *   (YOLO) (P0, 3.5 h)
- * Priority: P0
- * Scheduled Date: Wed 2 Dec – Sat 5 Dec 2026 (Days 2–5) · includes Friday 4 Dec half day (~4 h at
- *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: EvidencePanel — Evidence panel adapting to the combination (text / screens / video /
- *   unified for C4–C7), with OmniParser boxes on screenshots and keyframes. Used on
- *   /automations/[id]/analysis (Workflow analysis).
- *
- * Responsibilities:
- *   - Evidence panel adapting to the combination (text / screens / video / unified for C4–C7),
- *     with OmniParser boxes on screenshots and keyframes.
- *   - Page context (P15): Show the extracted workflow with its evidence and let the user correct
- *     it.
- *
- * Implementation Steps:
- *   1. Define EvidencePanelProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Evidence panel adapting to the combination (text / screens / video / unified for
- *      C4–C7), with OmniParser boxes on screenshots and keyframes.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function EvidencePanel(props: EvidencePanelProps)
- *
- * Dependencies:
- *   - [WBS 4.4.3 depends on] 4.4.1, 4.4.2 (fixtures until then)
- *   - [WBS 4.4.4 depends on] 4.4.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.4.3] Inferred steps need confirmation; edits saved through the API.
- *   - [WBS 4.4.4] Buttons and fields detected on Demo B screenshots; step accuracy compared with
- *     and without detector.
- *   - [Page spec P15] Layout adapts per combo; every step shows evidence and certainty; conflicts
- *     need confirmation.
- *
- * Testing Instructions:
- *   - [WBS 4.4.3] 7 combo render tests.
- *   - [WBS 4.4.4] pytest on sample screenshot.
- *   - Component test for EvidencePanel: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * EvidencePanel — why the agent believes the selected step: the sentence from the description,
+ * the screenshot, and/or the moment in the recording. Adapts to whatever sources the step has
+ * (C1–C7). WBS 4.4.3. Owner: Member 4.
  */
+import { FileText, Image as ImageIcon, Video } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import type { WorkflowEvidence, WorkflowInput, WorkflowStep } from '@/contracts/watch-me-work';
+import { clock } from '../../services/stepsEdit';
+
+export interface EvidencePanelProps {
+  step: WorkflowStep | null;
+  input: WorkflowInput | null;
+  screenshotUrl(id: string): string | null;
+}
+
+function Shot({ ev, input, url }: { ev: WorkflowEvidence; input: WorkflowInput | null; url: string | null }) {
+  const t = useTranslations('wmw.analysis.evidence');
+  const [broken, setBroken] = useState(false);
+  const meta = input?.screenshots?.find((s) => s.id === ev.ref);
+  const name = meta?.fileName ?? ev.ref;
+  return (
+    <figure className="flex flex-col gap-1">
+      {url && !broken ? (
+        // eslint-disable-next-line @next/next/no-img-element -- private API image, not a static asset
+        <img
+          src={url}
+          alt={t('screenshotAlt', { name })}
+          onError={() => setBroken(true)}
+          className="max-h-72 w-full rounded-lg border border-border bg-background object-contain"
+        />
+      ) : (
+        <div className="flex h-28 items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-muted/10 text-sm text-muted">
+          <ImageIcon aria-hidden className="size-5" /> {t('noPreview')}
+        </div>
+      )}
+      <figcaption dir="auto" className="text-xs text-muted">
+        {name}
+        {meta?.description ? ` · ${meta.description}` : ''}
+      </figcaption>
+    </figure>
+  );
+}
+
+export function EvidencePanel({ step, input, screenshotUrl }: EvidencePanelProps) {
+  const t = useTranslations('wmw.analysis.evidence');
+  return (
+    <aside aria-labelledby="wmw-evidence-title" className="flex flex-col gap-3 rounded-xl border border-border p-4">
+      <h2 id="wmw-evidence-title" className="font-semibold">
+        {t('title')}
+      </h2>
+      {!step ? (
+        <p className="text-sm text-muted">{t('pick')}</p>
+      ) : (
+        <>
+          <p dir="auto" className="text-sm">
+            <span className="font-semibold">
+              {step.order}. {step.description || t('untitled')}
+            </span>{' '}
+            <span className="text-muted">· {step.application || '—'}</span>
+          </p>
+          <p className="text-xs text-muted">
+            {t(`certainty.${step.certainty}`)} · {t('confidence', { pct: Math.round(step.confidence * 100) })}
+          </p>
+          {step.evidence.length === 0 && <p className="text-sm text-muted">{t('none')}</p>}
+          <ul className="flex flex-col gap-3">
+            {step.evidence.map((ev, i) => (
+              <li key={`${ev.source}-${ev.ref}-${i}`} className="flex flex-col gap-1.5">
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+                  {ev.source === 'text' && <FileText aria-hidden className="size-4" />}
+                  {ev.source === 'screenshots' && <ImageIcon aria-hidden className="size-4" />}
+                  {ev.source === 'video' && <Video aria-hidden className="size-4" />}
+                  {t(`source.${ev.source}`)}
+                </p>
+                {ev.source === 'text' && (
+                  <blockquote dir="auto" className="border-s-4 border-primary ps-3 text-sm">
+                    {ev.excerpt ?? ev.ref}
+                  </blockquote>
+                )}
+                {ev.source === 'screenshots' && <Shot ev={ev} input={input} url={screenshotUrl(ev.ref)} />}
+                {ev.source === 'video' && (
+                  <p className="text-sm">
+                    <span dir="ltr" className="rounded bg-muted/15 px-1.5 py-0.5 font-mono">
+                      {ev.startSec != null ? clock(ev.startSec) : ev.ref.replace(/^t=/, '')}
+                      {ev.endSec != null ? `–${clock(ev.endSec)}` : ''}
+                    </span>{' '}
+                    <span className="text-muted">{t('videoDeleted')}</span>
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </aside>
+  );
+}

@@ -1,78 +1,93 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/input/TextDescriptionInput.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.3.1 Input studio UI (P0, 5.5 h)
- * Priority: P0
- * Scheduled Date: Wed 2 Dec – Thu 3 Dec 2026 (Days 2–3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: TextDescriptionInput — Task name*, description* (≥ 40 chars), tools, input files/info,
- *   expected output, frequency*, manual duration*. Used on /automations/[id]/input (Watch Me Work
- *   input studio).
- *
- * Responsibilities:
- *   - Task name*, description* (≥ 40 chars), tools, input files/info, expected output, frequency*,
- *     manual duration*.
- *   - Page context (P14): Collect any combination of text, screenshots and video for one task.
- *
- * Implementation Steps:
- *   1. Define TextDescriptionInputProps using types from contracts/watch-me-work.ts; do not
- *      redefine contract types locally.
- *   2. Render: Task name*, description* (≥ 40 chars), tools, input files/info, expected output,
- *      frequency*, manual duration*.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function TextDescriptionInput(props: TextDescriptionInputProps)
- *
- * Dependencies:
- *   - [WBS 4.3.1 depends on] 4.2.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.3.1] All 7 combinations can be submitted; invalid files rejected with reason; object
- *     URLs revoked.
- *   - [Page spec P14] Any combination allowed; Analyze rules; validation; summary accurate;
- *     privacy acknowledged.
- *
- * Testing Instructions:
- *   - [WBS 4.3.1] Validation + combo tests.
- *   - Component test for TextDescriptionInput: renders with fixture data in EN and AR; key
- *     interactions fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * TextDescriptionInput — description (≥ 40 chars), tools, inputs, expected output.
+ * WBS 4.3.1. Owner: Member 4. Frequency and manual duration live in the studio (they apply to
+ * every mode).
  */
+import { useId } from 'react';
+import { useTranslations } from 'next-intl';
+import { MIN_TEXT_CHARS } from '../../services/savings';
+import type { TextDraft } from '../../services/inputDraft';
+import { TagInput } from '../new/TagInput';
+
+export interface TextDescriptionInputProps {
+  value: TextDraft;
+  onChange(next: TextDraft): void;
+  /** Show the "too short" message (after the first Analyze attempt or on blur). */
+  showErrors?: boolean;
+}
+
+export const fieldCls =
+  'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
+export function TextDescriptionInput({ value, onChange, showErrors }: TextDescriptionInputProps) {
+  const t = useTranslations('wmw.input.text');
+  const id = useId();
+  const n = value.description.trim().length;
+  const short = showErrors && n < MIN_TEXT_CHARS;
+  const set = <K extends keyof TextDraft>(k: K, v: TextDraft[K]) => onChange({ ...value, [k]: v });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${id}-desc`} className="text-sm font-semibold">
+          {t('description')}
+        </label>
+        <textarea
+          id={`${id}-desc`}
+          rows={5}
+          dir="auto"
+          maxLength={4000}
+          className={`${fieldCls} ${short ? 'border-error' : ''}`}
+          placeholder={t('descriptionPlaceholder')}
+          value={value.description}
+          onChange={(e) => set('description', e.target.value)}
+          aria-invalid={short || undefined}
+          aria-describedby={`${id}-count`}
+        />
+        <small id={`${id}-count`} className={`text-xs ${short ? 'text-error' : 'text-muted'}`} role={short ? 'alert' : undefined}>
+          {n < MIN_TEXT_CHARS ? t('minChars', { count: n, min: MIN_TEXT_CHARS }) : t('chars', { count: n })}
+        </small>
+      </div>
+
+      <TagInput
+        label={t('tools')}
+        hint={t('toolsHint')}
+        placeholder={t('toolsPlaceholder')}
+        value={value.tools}
+        onChange={(tools) => set('tools', tools)}
+      />
+
+      <div className="grid gap-4 tablet:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-in`} className="text-sm font-semibold">
+            {t('inputs')}
+          </label>
+          <input
+            id={`${id}-in`}
+            dir="auto"
+            maxLength={500}
+            className={fieldCls}
+            placeholder={t('inputsPlaceholder')}
+            value={value.inputs}
+            onChange={(e) => set('inputs', e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-out`} className="text-sm font-semibold">
+            {t('expectedOutput')}
+          </label>
+          <input
+            id={`${id}-out`}
+            dir="auto"
+            maxLength={500}
+            className={fieldCls}
+            placeholder={t('expectedOutputPlaceholder')}
+            value={value.expectedOutput}
+            onChange={(e) => set('expectedOutput', e.target.value)}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

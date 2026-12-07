@@ -1,0 +1,253 @@
+{
+  "video": [
+    {
+      "id": "r01_invoice_entry",
+      "labelledSteps": 30,
+      "segments": 30,
+      "boundaryPrecision": 1.0,
+      "boundaryRecall": 1.0,
+      "boundaryF1": 1.0,
+      "loopExpected": "6\u00d75",
+      "loopFound": "6\u00d75",
+      "loopCorrect": true,
+      "secondsPerRepetitionError": 0.0,
+      "runtimeSec": 1.95
+    },
+    {
+      "id": "r02_leave_requests",
+      "labelledSteps": 25,
+      "segments": 25,
+      "boundaryPrecision": 1.0,
+      "boundaryRecall": 1.0,
+      "boundaryF1": 1.0,
+      "loopExpected": "4\u00d76",
+      "loopFound": "4\u00d76",
+      "loopCorrect": true,
+      "secondsPerRepetitionError": 0.0,
+      "runtimeSec": 1.39
+    },
+    {
+      "id": "r03_web_form",
+      "labelledSteps": 20,
+      "segments": 20,
+      "boundaryPrecision": 1.0,
+      "boundaryRecall": 1.0,
+      "boundaryF1": 1.0,
+      "loopExpected": "5\u00d74",
+      "loopFound": "5\u00d74",
+      "loopCorrect": true,
+      "secondsPerRepetitionError": 0.0,
+      "runtimeSec": 1.2
+    },
+    {
+      "id": "r04_two_step",
+      "labelledSteps": 24,
+      "segments": 24,
+      "boundaryPrecision": 1.0,
+      "boundaryRecall": 1.0,
+      "boundaryF1": 1.0,
+      "loopExpected": "2\u00d712",
+      "loopFound": "2\u00d712",
+      "loopCorrect": true,
+      "secondsPerRepetitionError": 0.0,
+      "runtimeSec": 0.91
+    },
+    {
+      "id": "r05_long_loop",
+      "labelledSteps": 24,
+      "segments": 24,
+      "boundaryPrecision": 1.0,
+      "boundaryRecall": 1.0,
+      "boundaryF1": 1.0,
+      "loopExpected": "8\u00d73",
+      "loopFound": "8\u00d73",
+      "loopCorrect": true,
+      "secondsPerRepetitionError": 0.0,
+      "runtimeSec": 1.91
+    },
+    {
+      "id": "r06_menus",
+      "labelledSteps": 18,
+      "segments": 18,
+      "boundaryPrecision": 1.0,
+      "boundaryRecall": 1.0,
+      "boundaryF1": 1.0,
+      "loopExpected": "3\u00d76",
+      "loopFound": "3\u00d76",
+      "loopCorrect": true,
+      "secondsPerRepetitionError": 0.0,
+      "runtimeSec": 1.19
+    },
+    {
+      "id": "r07_uneven",
+      "labelledSteps": 20,
+      "segments": 20,
+      "boundaryPrecision": 1.0,
+      "boundaryRecall": 1.0,
+      "boundaryF1": 1.0,
+      "loopExpected": "4\u00d75",
+      "loopFound": "4\u00d75",
+      "loopCorrect": true,
+      "secondsPerRepetitionError": 0.019,
+      "runtimeSec": 1.01
+    },
+    {
+      "id": "r08_partial_tail",
+      "labelledSteps": 18,
+      "segments": 18,
+      "boundaryPrecision": 1.0,
+      "boundaryRecall": 1.0,
+      "boundaryF1": 1.0,
+      "loopExpected": "3\u00d75",
+      "loopFound": "3\u00d75",
+      "loopCorrect": true,
+      "secondsPerRepetitionError": 0.0,
+      "runtimeSec": 1.05
+    },
+    {
+      "id": "r09_noisy",
+      "labelledSteps": 18,
+      "segments": 18,
+      "boundaryPrecision": 1.0,
+      "boundaryRecall": 1.0,
+      "boundaryF1": 1.0,
+      "loopExpected": "3\u00d76",
+      "loopFound": "3\u00d76",
+      "loopCorrect": true,
+      "secondsPerRepetitionError": 0.0,
+      "runtimeSec": 1.31
+    },
+    {
+      "id": "r10_no_loop",
+      "labelledSteps": 6,
+      "segments": 6,
+      "boundaryPrecision": 1.0,
+      "boundaryRecall": 1.0,
+      "boundaryF1": 1.0,
+      "loopExpected": null,
+      "loopFound": null,
+      "loopCorrect": true,
+      "secondsPerRepetitionError": null,
+      "runtimeSec": 0.45
+    },
+    {
+      "id": "demo_b_recording",
+      "labelledSteps": 66,
+      "segments": 66,
+      "boundaryPrecision": 1.0,
+      "boundaryRecall": 1.0,
+      "boundaryF1": 1.0,
+      "loopExpected": "6\u00d711",
+      "loopFound": "6\u00d711",
+      "loopCorrect": true,
+      "secondsPerRepetitionError": 0.0,
+      "runtimeSec": 16.5
+    }
+  ],
+  "analysis": {
+    "mode": "mock",
+    "rows": [
+      {
+        "combination": "C1",
+        "status": "analyzed",
+        "predictedSteps": 6,
+        "labelledSteps": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "inOrder": 1.0,
+        "promptVersion": "wmw/analysis.v1"
+      },
+      {
+        "combination": "C2",
+        "status": "analyzed",
+        "predictedSteps": 6,
+        "labelledSteps": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "inOrder": 1.0,
+        "promptVersion": "wmw/analysis.v1"
+      },
+      {
+        "combination": "C3",
+        "status": "analyzed",
+        "predictedSteps": 6,
+        "labelledSteps": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "inOrder": 1.0,
+        "promptVersion": "wmw/analysis.v1"
+      },
+      {
+        "combination": "C4",
+        "status": "analyzed",
+        "predictedSteps": 6,
+        "labelledSteps": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "inOrder": 1.0,
+        "promptVersion": "wmw/analysis.v1"
+      },
+      {
+        "combination": "C5",
+        "status": "analyzed",
+        "predictedSteps": 6,
+        "labelledSteps": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "inOrder": 1.0,
+        "promptVersion": "wmw/analysis.v1"
+      },
+      {
+        "combination": "C6",
+        "status": "analyzed",
+        "predictedSteps": 6,
+        "labelledSteps": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "inOrder": 1.0,
+        "promptVersion": "wmw/analysis.v1"
+      },
+      {
+        "combination": "C7",
+        "status": "analyzed",
+        "predictedSteps": 6,
+        "labelledSteps": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "inOrder": 1.0,
+        "promptVersion": "wmw/analysis.v1"
+      }
+    ]
+  },
+  "script": {
+    "ran": true,
+    "task": "Demo B: 10 invoice PDFs \u2192 Excel",
+    "versions": [
+      {
+        "version": 1,
+        "status": "passed",
+        "rowsCompared": 10,
+        "mismatches": 1,
+        "automatedSec": 4.27,
+        "error": null
+      },
+      {
+        "version": 2,
+        "status": "passed",
+        "rowsCompared": 10,
+        "mismatches": 0,
+        "automatedSec": 2.73,
+        "error": null
+      }
+    ],
+    "successFirstTry": true,
+    "successAfterRepair": true
+  }
+}

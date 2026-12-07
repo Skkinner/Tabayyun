@@ -1,73 +1,33 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/workspace/WorkspaceKpis.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.2.1 Workspace and create workflow (front + back) (P0, 2.5 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: WorkspaceKpis — MetricCards: workflows, hours saved / week (est.), approved
- *   automations. Used on /automations (Watch Me Work workspace).
- *
- * Responsibilities:
- *   - MetricCards: workflows, hours saved / week (est.), approved automations.
- *   - Page context (P13): See all workflows and their automation status.
- *
- * Implementation Steps:
- *   1. Define WorkspaceKpisProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: MetricCards: workflows, hours saved / week (est.), approved automations.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function WorkspaceKpis(props: WorkspaceKpisProps)
- *
- * Dependencies:
- *   - [WBS 4.2.1 depends on] 1.1.3
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.2.1] Workflows persist in DB; validation AR/EN.
- *   - [Page spec P13] Status, category, savings, progress shown; empty state.
- *
- * Testing Instructions:
- *   - [WBS 4.2.1] API + UI tests.
- *   - Component test for WorkspaceKpis: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
- */
+'use client';
+/** WorkspaceKpis — workflows, estimated hours saved per week, approved automations. Owner: M4. */
+import { useLocale, useTranslations } from 'next-intl';
+import type { Workflow } from '@/contracts/watch-me-work';
+import { estimateWeeklyHours } from '../../services/savings';
+
+export interface WorkspaceKpisProps {
+  workflows: Workflow[];
+}
+
+export function WorkspaceKpis({ workflows }: WorkspaceKpisProps) {
+  const t = useTranslations('wmw.workspace');
+  const locale = useLocale();
+  const fmt = new Intl.NumberFormat(locale === 'ar' ? 'ar-SA-u-nu-latn' : 'en', { maximumFractionDigits: 1 });
+  const hours = workflows
+    .filter((w) => w.status !== 'not_feasible' && w.status !== 'rejected')
+    .reduce((sum, w) => sum + (estimateWeeklyHours(w) ?? 0), 0);
+  const items = [
+    { label: t('kpiWorkflows'), value: fmt.format(workflows.length) },
+    { label: t('kpiHoursSaved'), value: hours ? `≈ ${fmt.format(hours)}` : '—' },
+    { label: t('kpiApproved'), value: fmt.format(workflows.filter((w) => w.status === 'approved').length) },
+  ];
+  return (
+    <dl className="grid gap-3 tablet:grid-cols-3">
+      {items.map((k) => (
+        <div key={k.label} className="rounded-xl border border-border bg-card px-4 py-3">
+          <dd className="text-2xl font-bold tabular-nums">{k.value}</dd>
+          <dt className="mt-1 text-xs text-muted">{k.label}</dt>
+        </div>
+      ))}
+    </dl>
+  );
+}

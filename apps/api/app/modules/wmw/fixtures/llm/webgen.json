@@ -1,0 +1,16 @@
+{
+  "code": "\"\"\"Fill the demo order form from /in/orders.csv in dry run (generated, v1).\n\nNever clicks \"Submit order\". Before every row it checks the page is the order form; on any\nother page it saves /out/unexpected.png and stops.\n\"\"\"\n\nimport csv\nfrom pathlib import Path\n\nfrom playwright.sync_api import sync_playwright\n\nFORM = \"http://127.0.0.1:8080/form\"\nEXPECTED_TITLE = \"New customer order\"\nFIELDS = [\n    (\"customer\", \"Customer name\"),\n    (\"email\", \"Email\"),\n    (\"product\", \"Product\"),\n    (\"quantity\", \"Quantity\"),\n    (\"delivery_date\", \"Delivery date\"),\n    (\"notes\", \"Notes\"),\n]\n\nwith Path(\"/in/orders.csv\").open(encoding=\"utf-8-sig\", newline=\"\") as f:\n    rows = list(csv.DictReader(f))\n\nfilled = []\nstopped = False\nwith sync_playwright() as p:\n    browser = p.chromium.launch()\n    page = browser.new_page()\n    for number, row in enumerate(rows, start=1):\n        page.goto(FORM)\n        heading = page.locator(\"h1\").first.inner_text().strip()\n        if heading != EXPECTED_TITLE:\n            page.screenshot(path=\"/out/unexpected.png\", full_page=True)\n            print(f\"UNEXPECTED PAGE before row {number}: '{heading}' (expected '{EXPECTED_TITLE}'). Stopped.\")\n            stopped = True\n            break\n        for column, label in FIELDS:\n            field = page.get_by_label(label, exact=True)\n            value = row[column].strip()\n            if column == \"product\":\n                field.select_option(label=value)\n            else:\n                field.fill(value)\n        read_back = {column: page.get_by_label(label, exact=True).input_value() for column, label in FIELDS}\n        filled.append(read_back)\n        print(f\"Row {number}: filled for {row['customer'].strip()} (dry run, not submitted)\")\n    browser.close()\n\nwith Path(\"/out/filled.csv\").open(\"w\", encoding=\"utf-8\", newline=\"\") as f:\n    writer = csv.DictWriter(f, fieldnames=[c for c, _ in FIELDS])\n    writer.writeheader()\n    writer.writerows(filled)\nprint(f\"Wrote /out/filled.csv ({len(filled)} rows)\")\nif stopped:\n    raise SystemExit(2)\n",
+  "libraries": [
+    "playwright",
+    "csv",
+    "pathlib"
+  ],
+  "entryPoint": "fill_order_form.py",
+  "inputs": [
+    "/in/orders.csv"
+  ],
+  "outputs": [
+    "/out/filled.csv"
+  ],
+  "notes": "Fills the order form once per CSV row by label, reads the values back into /out/filled.csv and never presses Submit order. Stops with /out/unexpected.png on any page that is not the order form."
+}

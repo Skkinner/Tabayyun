@@ -1,73 +1,93 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/new/TagInput.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.2.1 Workspace and create workflow (front + back) (P0, 2.5 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: TagInput — Tag input for applications/tools (e.g. Outlook, Adobe Reader, Excel). Used
- *   on /automations/new (Create workflow).
- *
- * Responsibilities:
- *   - Tag input for applications/tools (e.g. Outlook, Adobe Reader, Excel).
- *   - Page context (P14a): Capture basic task information before choosing inputs.
- *
- * Implementation Steps:
- *   1. Define TagInputProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Tag input for applications/tools (e.g. Outlook, Adobe Reader, Excel).
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function TagInput(props: TagInputProps)
- *
- * Dependencies:
- *   - [WBS 4.2.1 depends on] 1.1.3
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.2.1] Workflows persist in DB; validation AR/EN.
- *   - [Page spec P14a] Validation; workflow persisted.
- *
- * Testing Instructions:
- *   - [WBS 4.2.1] API + UI tests.
- *   - Component test for TagInput: renders with fixture data in EN and AR; key interactions fire
- *     callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * TagInput — applications/tools used in the task (Outlook, Adobe Reader, Excel). Owner: M4.
+ * Enter or comma (Latin or Arabic) adds a tag; Backspace on an empty field removes the last.
  */
+import { useId, useState, type KeyboardEvent } from 'react';
+import { useTranslations } from 'next-intl';
+
+export interface TagInputProps {
+  label: string;
+  hint?: string;
+  placeholder?: string;
+  value: string[];
+  onChange(next: string[]): void;
+  max?: number;
+  error?: string;
+}
+
+export function TagInput({ label, hint, placeholder, value, onChange, max = 12, error }: TagInputProps) {
+  const t = useTranslations('wmw.new');
+  const id = useId();
+  const [draft, setDraft] = useState('');
+
+  const add = (raw: string) => {
+    const tag = raw.replace(/[,،]/g, ' ').trim().replace(/\s+/g, ' ');
+    if (!tag || value.length >= max) return;
+    if (value.some((v) => v.toLowerCase() === tag.toLowerCase())) return;
+    onChange([...value, tag]);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ',' || e.key === '،') {
+      e.preventDefault();
+      add(draft);
+      setDraft('');
+    } else if (e.key === 'Backspace' && !draft && value.length) {
+      onChange(value.slice(0, -1));
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-semibold">
+        {label}
+      </label>
+      <div
+        className={`flex min-h-10 flex-wrap items-center gap-1.5 rounded-lg border bg-background px-2 py-1.5 focus-within:ring-2 focus-within:ring-ring ${
+          error ? 'border-error' : 'border-border'
+        }`}
+      >
+        <ul className="contents" aria-label={label}>
+          {value.map((tag) => (
+            <li key={tag} className="flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-sm text-accent-foreground">
+              <span dir="auto">{tag}</span>
+              <button
+                type="button"
+                className="rounded-full px-1 leading-none hover:bg-background/60 focus-visible:outline focus-visible:outline-2"
+                aria-label={t('removeTag', { tag })}
+                onClick={() => onChange(value.filter((v) => v !== tag))}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+        <input
+          id={id}
+          className="min-w-32 flex-1 bg-transparent px-1 py-1 text-sm outline-none"
+          value={draft}
+          placeholder={value.length ? undefined : placeholder}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={onKeyDown}
+          onBlur={() => {
+            add(draft);
+            setDraft('');
+          }}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={`${id}-hint${error ? ` ${id}-err` : ''}`}
+        />
+      </div>
+      {hint && (
+        <small id={`${id}-hint`} className="text-xs text-muted">
+          {hint}
+        </small>
+      )}
+      {error && (
+        <small id={`${id}-err`} className="text-xs text-error" role="alert">
+          {error}
+        </small>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,130 @@
+{
+  "workflowId": "wf_demo_b",
+  "combination": "C1",
+  "status": "analyzed",
+  "steps": [
+    {
+      "id": "step-1",
+      "order": 1,
+      "description": "Open next invoice PDF attachment",
+      "application": "Outlook",
+      "input": "Email with PDF invoice",
+      "output": "Invoice open in Adobe Reader",
+      "evidence": [
+        {
+          "source": "text",
+          "ref": "span-2",
+          "excerpt": "manually copies the invoice date, invoice number, and total amount into Excel"
+        }
+      ],
+      "confidence": 0.8,
+      "certainty": "observed",
+      "repeated": false,
+      "estimatedSeconds": 4.2
+    },
+    {
+      "id": "step-2",
+      "order": 2,
+      "description": "Copy invoice number",
+      "application": "Adobe Reader",
+      "input": "Invoice PDF",
+      "output": "Invoice number on clipboard",
+      "evidence": [
+        {
+          "source": "text",
+          "ref": "span-1",
+          "excerpt": "manually copies the invoice date, invoice number, and total amount into Excel"
+        }
+      ],
+      "confidence": 0.8,
+      "certainty": "observed",
+      "repeated": false,
+      "estimatedSeconds": 4.2
+    },
+    {
+      "id": "step-3",
+      "order": 3,
+      "description": "Paste invoice number into column B",
+      "application": "Excel",
+      "input": "Invoice number",
+      "output": "Column B filled",
+      "evidence": [
+        {
+          "source": "text",
+          "ref": "inferred",
+          "excerpt": "Inferred from the surrounding steps"
+        }
+      ],
+      "confidence": 0.55,
+      "certainty": "inferred",
+      "repeated": false,
+      "estimatedSeconds": 4.2
+    },
+    {
+      "id": "step-4",
+      "order": 4,
+      "description": "Copy invoice date (Hijri)",
+      "application": "Adobe Reader",
+      "input": "Invoice PDF",
+      "output": "Invoice date on clipboard",
+      "evidence": [
+        {
+          "source": "text",
+          "ref": "span-1",
+          "excerpt": "manually copies the invoice date, invoice number, and total amount into Excel"
+        }
+      ],
+      "confidence": 0.8,
+      "certainty": "observed",
+      "repeated": false,
+      "estimatedSeconds": 4.2
+    },
+    {
+      "id": "step-5",
+      "order": 5,
+      "description": "Copy total and paste into column D",
+      "application": "Excel",
+      "input": "Invoice total",
+      "output": "Column D filled",
+      "evidence": [
+        {
+          "source": "text",
+          "ref": "span-1",
+          "excerpt": "manually copies the invoice date, invoice number, and total amount into Excel"
+        }
+      ],
+      "confidence": 0.8,
+      "certainty": "observed",
+      "repeated": false,
+      "estimatedSeconds": 4.2
+    },
+    {
+      "id": "step-6",
+      "order": 6,
+      "description": "Save and close the PDF",
+      "application": "Adobe Reader",
+      "input": "Invoice PDF",
+      "output": "PDF closed",
+      "evidence": [
+        {
+          "source": "text",
+          "ref": "inferred",
+          "excerpt": "Inferred from the surrounding steps"
+        }
+      ],
+      "confidence": 0.55,
+      "certainty": "inferred",
+      "repeated": false,
+      "estimatedSeconds": 4.2
+    }
+  ],
+  "clarificationQuestions": [
+    "Which Excel columns receive the invoice number, date and total?",
+    "Are invoice dates written in Hijri, Gregorian or both?",
+    "Do you save the PDF somewhere after copying the values?"
+  ],
+  "conflicts": [],
+  "repetitions": [],
+  "promptVersion": "wmw/analysis.v1",
+  "origin": "simulated"
+}

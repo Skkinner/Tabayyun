@@ -1,0 +1,46 @@
+{
+  "dataset": "VideoGUI/VideoGUI-Mid-Plan",
+  "selection": "3-10 actions, first sub-task per task, random.Random(545).sample(·, 10)",
+  "tasks": [
+    {
+      "id": "AE_6#0",
+      "app": "AE"
+    },
+    {
+      "id": "AI3#0",
+      "app": "StableDiffusion"
+    },
+    {
+      "id": "AI6#0",
+      "app": "StableDiffusion"
+    },
+    {
+      "id": "PPT_13#0",
+      "app": "PPT"
+    },
+    {
+      "id": "PPT_17#0",
+      "app": "PPT"
+    },
+    {
+      "id": "PS_10#0",
+      "app": "PS"
+    },
+    {
+      "id": "PS_15#1",
+      "app": "PS"
+    },
+    {
+      "id": "RW_1#0",
+      "app": "Runway"
+    },
+    {
+      "id": "WEB_1#0",
+      "app": "Web"
+    },
+    {
+      "id": "YT_1#0",
+      "app": "YouTube"
+    }
+  ]
+}

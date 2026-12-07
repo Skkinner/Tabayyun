@@ -1,52 +1,61 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/wmw/tests/test_opportunities.py
-# Module: Watch Me Work
-# Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
-# Branch: feature/watch-me-work
-# WBS Task ID: 4.5.1 Opportunities and time-saving calculator (P0, 2.5 h)
-# Priority: P0
-# Scheduled Date: Sat 5 Dec – Sun 6 Dec 2026 (Days 5–6)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Watch Me Work test placeholder: Calculator 4.17 h; not-feasible path.
-#
-# Responsibilities:
-#   - Calculator 4.17 h; not-feasible path.
-#
-# Implementation Steps:
-#   1. Write pytest tests; container tests marked docker.
-#   2. Run in CI where Docker is available.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - [WBS 4.5.1 depends on] 4.4.1
-#
-# Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
-#   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
-#   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
-#   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
-#   to Compose on D3.
-#
-# Edge Cases:
-#   - CI without Docker → skip container tests with a clear reason.
-#
-# Acceptance Criteria:
-#   - [WBS 4.5.1] Formula unit-tested (Demo B 4.17 h); estimates labeled until tested.
-#
-# Testing Instructions:
-#   - [WBS 4.5.1] Calculator tests.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
-#   dependency on Discovery or Data at any point (section 25); it must not import their internals.
-#   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
-#   integration requests; sandbox/** changes need an M1 security review.
+"""WBS 4.5.1 — time-saving calculator (Demo B = 4.17 h/week)."""
+
+import pytest
+
+from app.modules.wmw.services.opportunities import (
+    compute_savings,
+    detect_input_conflicts,
+    is_worth_automating,
+)
+
+
+def test_demo_b_weekly_hours():
+    est = compute_savings(25, 120, 5, 100)
+    assert est.weeklyManualHours == 4.17
+    assert est.dailyManualHours == 0.83
+    assert est.annualManualHours == round(25 * 120 * 5 / 3600 * 52, 2)
+    assert est.isEstimate is True
+
+
+def test_reduction_pct_applies_to_savings_only():
+    est = compute_savings(25, 120, 5, 80)
+    assert est.weeklyManualHours == 4.17
+    assert est.weeklySavingsHours == round(25 * 120 * 5 / 3600 * 0.8, 2)
+
+
+@pytest.mark.parametrize(
+    "args",
+    [(0, 120, 5, 100), (25, 0, 5, 100), (25, 120, 0, 100), (25, 120, 8, 100), (25, 120, 5, 120)],
+)
+def test_invalid_inputs(args):
+    with pytest.raises(ValueError):
+        compute_savings(*args)
+
+
+def test_conflict_when_video_duration_differs():
+    # Text says 25 s per invoice; recording shows one loop every ~45 s.
+    c = detect_input_conflicts(text_seconds_per_run=25, observed_seconds_per_repetition=45)
+    assert len(c) == 1 and c[0].field == "manualSecondsPerRun"
+
+
+def test_no_conflict_within_tolerance():
+    # Demo B: 11 loops in 5 min ≈ 27 s, close to the stated 25 s.
+    assert detect_input_conflicts(text_seconds_per_run=25, observed_seconds_per_repetition=300 / 11) == []
+    assert detect_input_conflicts(text_seconds_per_run=None, observed_seconds_per_repetition=27) == []
+
+
+def test_c7_frequency_needs_confirmation():
+    c = detect_input_conflicts(
+        text_seconds_per_run=25,
+        observed_seconds_per_repetition=27.5,
+        text_frequency_per_day=120,
+        observed_repeats=11,
+        recording_minutes=5,
+    )
+    assert [x.field for x in c] == ["frequencyPerDay"]
+    assert "120" in c[0].message and "11" in c[0].message
+
+
+def test_not_feasible_when_saving_is_tiny():
+    assert is_worth_automating(compute_savings(25, 120, 5, 100))
+    assert not is_worth_automating(compute_savings(10, 2, 5, 100))

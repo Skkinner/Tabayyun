@@ -1,0 +1,143 @@
+{
+  "invoices": [
+    {
+      "invoice_number": "INV-1001",
+      "supplier": "Rawabi Office Supplies Co.",
+      "hijri_date": "1446/05/01",
+      "invoice_date": "2024-11-03",
+      "subtotal": 1762.5,
+      "vat": 264.38,
+      "total": 2026.88,
+      "total_label": "Total"
+    },
+    {
+      "invoice_number": "INV-1002",
+      "supplier": "Najd Printing Est.",
+      "hijri_date": "1446/05/03",
+      "invoice_date": "2024-11-05",
+      "subtotal": 3675.0,
+      "vat": 551.25,
+      "total": 4226.25,
+      "total_label": "Total"
+    },
+    {
+      "invoice_number": "INV-1003",
+      "supplier": "Al-Waha Cleaning Services",
+      "hijri_date": "1446/05/05",
+      "invoice_date": "2024-11-07",
+      "subtotal": 3375.0,
+      "vat": 506.25,
+      "total": 3881.25,
+      "total_label": "Total"
+    },
+    {
+      "invoice_number": "INV-1004",
+      "supplier": "Tihama IT Solutions",
+      "hijri_date": "1446/05/07",
+      "invoice_date": "2024-11-09",
+      "subtotal": 3300.0,
+      "vat": 495.0,
+      "total": 3795.0,
+      "total_label": "Total"
+    },
+    {
+      "invoice_number": "INV-1005",
+      "supplier": "Asir Catering Co.",
+      "hijri_date": "1446/05/09",
+      "invoice_date": "2024-11-11",
+      "subtotal": 3225.0,
+      "vat": 483.75,
+      "total": 3708.75,
+      "total_label": "Total"
+    },
+    {
+      "invoice_number": "INV-1006",
+      "supplier": "Qassim Medical Supplies",
+      "hijri_date": "1446/05/11",
+      "invoice_date": "2024-11-13",
+      "subtotal": 2100.0,
+      "vat": 315.0,
+      "total": 2415.0,
+      "total_label": "Total"
+    },
+    {
+      "invoice_number": "INV-1007",
+      "supplier": "Jazan Logistics Est.",
+      "hijri_date": "1446/05/13",
+      "invoice_date": "2024-11-15",
+      "subtotal": 4125.0,
+      "vat": 618.75,
+      "total": 4743.75,
+      "total_label": "Amount Due"
+    },
+    {
+      "invoice_number": "INV-1008",
+      "supplier": "Hail Maintenance Co.",
+      "hijri_date": "1446/05/15",
+      "invoice_date": "2024-11-17",
+      "subtotal": 2887.5,
+      "vat": 433.12,
+      "total": 3320.62,
+      "total_label": "Total"
+    },
+    {
+      "invoice_number": "INV-1009",
+      "supplier": "Tabuk Stationery Est.",
+      "hijri_date": "1446/05/17",
+      "invoice_date": "2024-11-19",
+      "subtotal": 3787.5,
+      "vat": 568.12,
+      "total": 4355.62,
+      "total_label": "Total"
+    },
+    {
+      "invoice_number": "INV-1010",
+      "supplier": "Sharqiya Water Co.",
+      "hijri_date": "1446/05/19",
+      "invoice_date": "2024-11-21",
+      "subtotal": 3112.5,
+      "vat": 466.88,
+      "total": 3579.38,
+      "total_label": "Total"
+    }
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "application": "Outlook",
+      "description": "Open next invoice PDF attachment"
+    },
+    {
+      "order": 2,
+      "application": "Adobe Reader",
+      "description": "Copy invoice number"
+    },
+    {
+      "order": 3,
+      "application": "Excel",
+      "description": "Paste invoice number into column B"
+    },
+    {
+      "order": 4,
+      "application": "Adobe Reader",
+      "description": "Copy invoice date (Hijri)"
+    },
+    {
+      "order": 5,
+      "application": "Excel",
+      "description": "Copy total and paste into column D"
+    },
+    {
+      "order": 6,
+      "application": "Adobe Reader",
+      "description": "Save and close the PDF"
+    }
+  ],
+  "inferredSteps": [
+    4,
+    6
+  ],
+  "frequencyPerDay": 120,
+  "secondsPerRun": 25,
+  "workingDaysPerWeek": 5
+}

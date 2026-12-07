@@ -1,0 +1,77 @@
+{
+  "dataset": "osunlp/Mind2Web",
+  "split": "data/train/train_0.json",
+  "selection": "form flows (>=2 TYPE/SELECT, 4-12 actions), random.Random(545).sample(·, 10)",
+  "tasks": [
+    {
+      "id": "15a0ffe5-8462-4a8e-8938-91b05a40756f",
+      "website": "instacart",
+      "domain": "Shopping",
+      "task": "Add a new address to the account. The address is 2983 Marietta Street,  APT 2. Business name is Buck.",
+      "actions": 6
+    },
+    {
+      "id": "17fffbee-e41b-46e4-ab75-675b263ca7b7",
+      "website": "newegg",
+      "domain": "Shopping",
+      "task": "Find the cheapest power supply unit with at least 600W power output.",
+      "actions": 5
+    },
+    {
+      "id": "2fc63250-ac9a-4cd4-a29d-6460f0652fa3",
+      "website": "newegg",
+      "domain": "Shopping",
+      "task": "Find a wireless keyboard and mouse combo under $100.",
+      "actions": 5
+    },
+    {
+      "id": "51221157-cb79-407e-95c8-b2c730e95e01",
+      "website": "eventbrite",
+      "domain": "Entertainment",
+      "task": "Find a music party in Ohio and follow its organizer",
+      "actions": 8
+    },
+    {
+      "id": "55631305-2957-4343-b4f7-73aa68acba47",
+      "website": "ticketcenter",
+      "domain": "Entertainment",
+      "task": "Buy two tickets for the Boston Red Sox vs. New York Yankees game on August 18th, with a total cost of no more than $200.",
+      "actions": 10
+    },
+    {
+      "id": "9cd20dc6-d2a5-4e8f-9252-549f2c51413c",
+      "website": "tesla",
+      "domain": "Shopping",
+      "task": "View inventory of Tesla Model S that are blue and new with 19\" wheels within 50 miles of zip code 60602.",
+      "actions": 6
+    },
+    {
+      "id": "a11022ab-f733-4295-a2f2-0da19cccc1b4",
+      "website": "sixflags",
+      "domain": "Travel",
+      "task": "Sign up for emails using the name Dick Smith and the email smith@gmail.com, select Six Flags Magic Mountain as the Park of Preference,",
+      "actions": 5
+    },
+    {
+      "id": "ce34bc61-e3d2-40c8-b02b-b149efc4b115",
+      "website": "enterprise",
+      "domain": "Travel",
+      "task": "Find a mini van at Brooklyn City from April 5th to April 8th for a 22 year old renter.",
+      "actions": 11
+    },
+    {
+      "id": "e12f51f6-c8c5-4a68-9586-d77927bca79c",
+      "website": "tesla",
+      "domain": "Shopping",
+      "task": "Add a Tesla Shop Gift Card for April May with the email april.may@gmail.com to my cart",
+      "actions": 6
+    },
+    {
+      "id": "e2142cde-5bec-46ee-8d17-9b6ee52a66e8",
+      "website": "tesla",
+      "domain": "Shopping",
+      "task": "Show me the inventory of the Tesla Model S within 200 miles from 10001",
+      "actions": 4
+    }
+  ]
+}

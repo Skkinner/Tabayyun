@@ -1,53 +1,76 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/wmw/tests/test_repetition.py
-# Module: Watch Me Work
-# Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
-# Branch: feature/watch-me-work
-# WBS Task ID: 4.4.2 Video pipeline and repetition detection (P0, 4 h)
-# Priority: P0
-# Scheduled Date: Thu 3 Dec 2026 (Day 3)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Watch Me Work test placeholder: Repeated signatures detected.
-#
-# Responsibilities:
-#   - Repeated signatures detected.
-#
-# Implementation Steps:
-#   1. Write pytest tests; container tests marked docker.
-#   2. Run in CI where Docker is available.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - [WBS 4.4.2 depends on] 4.4.1
-#
-# Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
-#   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
-#   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
-#   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
-#   to Compose on D3.
-#
-# Edge Cases:
-#   - CI without Docker → skip container tests with a clear reason.
-#
-# Acceptance Criteria:
-#   - [WBS 4.4.2] Demo B recording finds the 6-step loop and its repeat count (± 1); runs < 2 min
-#     for a 5-min video.
-#
-# Testing Instructions:
-#   - [WBS 4.4.2] pytest with the sample video.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
-#   dependency on Discovery or Data at any point (section 25); it must not import their internals.
-#   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
-#   integration requests; sandbox/** changes need an M1 security review.
+"""WBS 4.4.2 — repeated step signatures are detected (Demo B: 6-step loop × 11)."""
+
+from app.modules.wmw.services.repetition import detect_repetitions, step_signature
+
+LOOP = [
+    ("Outlook", "Open next invoice PDF"),
+    ("Adobe Reader", "Copy invoice number"),
+    ("Excel", "Paste into column B"),
+    ("Adobe Reader", "Copy invoice date"),
+    ("Excel", "Copy total, paste into column D"),
+    ("Adobe Reader", "Save and close PDF"),
+]
+
+
+def make_steps(loops=11, seconds_per_loop=27.0, prefix=(), tail=0):
+    steps, order, t = [], 0, 0.0
+    for app, desc in prefix:
+        steps.append(
+            {"id": f"s{order}", "order": order, "application": app, "description": desc, "evidence": []}
+        )
+        order += 1
+    for k in range(loops + (1 if tail else 0)):
+        for j, (app, desc) in enumerate(LOOP):
+            if k == loops and j >= tail:
+                break
+            steps.append(
+                {
+                    "id": f"s{order}",
+                    "order": order,
+                    "application": app,
+                    # Iteration-specific detail must not break the signature.
+                    "description": f"{desc} #{1000 + k}",
+                    "evidence": [{"source": "video", "ref": f"t={t:.0f}", "startSec": t}],
+                }
+            )
+            order += 1
+            t += seconds_per_loop / len(LOOP)
+    return steps
+
+
+def test_signature_ignores_numbers_and_case():
+    a = {"application": "Excel", "description": "Paste invoice 4411 into column B"}
+    b = {"application": "excel", "description": "paste INVOICE 9 into column B."}
+    assert step_signature(a) == step_signature(b)
+
+
+def test_demo_b_loop_found():
+    steps, groups = detect_repetitions(make_steps())
+    assert len(groups) == 1
+    g = groups[0]
+    assert g.loopLength == 6
+    assert abs(g.repeatCount - 11) <= 1
+    assert g.secondsPerRepetition == 27.0
+    assert all(s["repeated"] and s["repetitionGroup"] == g.id for s in steps)
+
+
+def test_partial_last_loop_and_prefix():
+    prefix = [("Outlook", "Open inbox"), ("Excel", "Open tracker workbook")]
+    steps, groups = detect_repetitions(make_steps(loops=4, prefix=prefix, tail=3))
+    g = groups[0]
+    assert (g.startIndex, g.loopLength, g.repeatCount, g.partialTail) == (2, 6, 4, 3)
+    assert not steps[0]["repeated"] and not steps[1]["repeated"]
+    assert steps[-1]["repeated"]
+
+
+def test_no_repetition():
+    steps = make_steps(loops=1)
+    out, groups = detect_repetitions(steps)
+    assert groups == []
+    assert not any(s["repeated"] for s in out)
+
+
+def test_input_not_mutated():
+    steps = make_steps(loops=3)
+    detect_repetitions(steps)
+    assert "repeated" not in steps[0]

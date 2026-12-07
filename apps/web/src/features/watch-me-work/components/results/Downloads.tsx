@@ -1,73 +1,43 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/results/Downloads.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.6.2 Automation lab and results UI (P0, 3 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec – Sun 6 Dec 2026 (Days 5–6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: Downloads — Download script and results. Used on /automations/[id]/results (Automation
- *   results).
- *
- * Responsibilities:
- *   - Download script and results.
- *   - Page context (P18): Summarize what was automated, how well, and what to do next.
- *
- * Implementation Steps:
- *   1. Define DownloadsProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Download script and results.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function Downloads(props: DownloadsProps)
- *
- * Dependencies:
- *   - [WBS 4.6.2 depends on] 4.6.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.6.2] Measured duration shown separately from estimate.
- *   - [Page spec P18] Estimated vs measured (simulated) shown; approval history; recommendations.
- *
- * Testing Instructions:
- *   - [WBS 4.6.2] Component tests.
- *   - Component test for Downloads: renders with fixture data in EN and AR; key interactions fire
- *     callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
- */
+'use client';
+/** Downloads — the approved script (.py) and a results record (.json), built in the browser. WBS 4.6.2. Owner: Member 4. */
+import { Download, FileJson } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import type { AutomationScript } from '@/contracts/watch-me-work';
+import { downloadScript } from '../lab/CodeViewer';
+
+export function downloadText(fileName: string, text: string, type = 'application/json;charset=utf-8'): void {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export interface DownloadsProps {
+  script: AutomationScript;
+  report: () => string;
+  workflowId: string;
+}
+
+export function Downloads({ script, report, workflowId }: DownloadsProps) {
+  const t = useTranslations('wmw.results.downloads');
+  const btn = 'flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-semibold hover:border-primary';
+  return (
+    <section aria-labelledby="wmw-downloads-title" className="flex flex-col gap-2 rounded-xl border border-border p-4">
+      <h2 id="wmw-downloads-title" className="font-semibold">
+        {t('title')}
+      </h2>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className={btn} onClick={() => downloadScript(script)}>
+          <Download aria-hidden className="size-4" /> {t('script', { name: script.entryPoint })}
+        </button>
+        <button type="button" className={btn} onClick={() => downloadText(`${workflowId}-results.json`, report())}>
+          <FileJson aria-hidden className="size-4" /> {t('results')}
+        </button>
+      </div>
+    </section>
+  );
+}

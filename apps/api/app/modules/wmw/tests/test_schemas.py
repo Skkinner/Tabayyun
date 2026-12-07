@@ -1,52 +1,74 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/wmw/tests/test_schemas.py
-# Module: Watch Me Work
-# Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
-# Branch: feature/watch-me-work
-# WBS Task ID: 4.1.2 Routes, router and schemas skeleton (P0, 1 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec 2026 (Day 1)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Watch Me Work test placeholder: Fixtures validate against wmw Pydantic models.
-#
-# Responsibilities:
-#   - Fixtures validate against wmw Pydantic models.
-#
-# Implementation Steps:
-#   1. Write pytest tests; container tests marked docker.
-#   2. Run in CI where Docker is available.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - [WBS 4.1.2 depends on] 1.1.2
-#
-# Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
-#   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
-#   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
-#   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
-#   to Compose on D3.
-#
-# Edge Cases:
-#   - CI without Docker → skip container tests with a clear reason.
-#
-# Acceptance Criteria:
-#   - [WBS 4.1.2] Routes reachable; OpenAPI shows endpoints.
-#
-# Testing Instructions:
-#   - [WBS 4.1.2] Smoke tests.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
-#   dependency on Discovery or Data at any point (section 25); it must not import their internals.
-#   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
-#   integration requests; sandbox/** changes need an M1 security review.
+"""WBS 4.1.1/4.1.2 — every fixture validates against the Pydantic mirror, and the frontend
+mocks are byte-identical copies of the backend fixtures."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from app.modules.wmw.schemas import (
+    AnalysisResult,
+    AutomationOpportunity,
+    AutomationScript,
+    AutomationTestResult,
+    ModuleSummary,
+    Workflow,
+    WorkflowStep,
+)
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+WEB_MOCKS = Path(__file__).resolve().parents[5] / "web" / "src" / "features" / "watch-me-work" / "mocks"
+COMBOS = ["text", "screens", "video", "text-screens", "text-video", "screens-video", "all"]
+
+
+def load(name):
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("combo", COMBOS + ["insufficient"])
+def test_analysis_fixtures_valid(combo):
+    r = AnalysisResult.model_validate(load(f"analysis.{combo}.json"))
+    assert r.origin == "simulated"
+    if combo == "insufficient":
+        assert r.status == "needs_info" and not r.steps and r.clarification_questions
+    else:
+        assert r.status == "analyzed" and len(r.steps) == 6
+        assert all(s.evidence for s in r.steps), "every step has evidence"
+
+
+def test_combination_ids_and_specifics():
+    ids = [load(f"analysis.{c}.json")["combination"] for c in COMBOS]
+    assert ids == ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
+    assert load("analysis.all.json")["conflicts"], "C7 carries the conflict warning"
+    for c in ("video", "text-video", "screens-video", "all"):
+        rep = load(f"analysis.{c}.json")["repetitions"][0]
+        assert (rep["loopLength"], rep["repeatCount"]) == (6, 11)
+    # Screenshot-only: no screenshot shows the date or the closing step.
+    certs = [s["certainty"] for s in load("analysis.screens.json")["steps"]]
+    assert certs[3] == certs[5] == "inferred"
+
+
+def test_other_fixtures_valid():
+    for w in load("workflows.json"):
+        Workflow.model_validate(w)
+    AutomationOpportunity.model_validate(load("opportunity.demo_b.json"))
+    AutomationScript.model_validate(load("script.demo_b.json"))
+    assert AutomationTestResult.model_validate(load("test-run.failed.json")).status == "failed"
+    assert AutomationTestResult.model_validate(load("test-run.passed.json")).status == "passed"
+    ModuleSummary.model_validate(load("summary.json"))
+
+
+def test_camel_case_round_trip():
+    raw = load("analysis.all.json")["steps"][0]
+    step = WorkflowStep.model_validate(raw)
+    assert step.estimated_seconds == raw["estimatedSeconds"]
+    assert step.dump() == raw
+
+
+def test_web_mocks_match_backend_fixtures():
+    names = sorted(p.name for p in FIXTURES.glob("*.json"))
+    assert names, "no fixtures found"
+    for n in names:
+        assert (WEB_MOCKS / n).read_bytes() == (FIXTURES / n).read_bytes(), (
+            f"{n} out of sync: run build_fixtures.py"
+        )

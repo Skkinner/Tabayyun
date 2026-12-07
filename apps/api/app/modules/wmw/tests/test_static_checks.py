@@ -1,54 +1,107 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/wmw/tests/test_static_checks.py
-# Module: Watch Me Work
-# Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
-# Branch: feature/watch-me-work
-# WBS Task ID: 4.6.1 Script generation and Docker sandbox runner (P0, 4.5 h)
-# Priority: P0
-# Scheduled Date: Wed 2 Dec – Sun 6 Dec 2026 (Days 2–6) · includes Friday 4 Dec half day (~4 h at
-#   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Watch Me Work test placeholder: Forbidden imports rejected before running.
-#
-# Responsibilities:
-#   - Forbidden imports rejected before running.
-#
-# Implementation Steps:
-#   1. Write pytest tests; container tests marked docker.
-#   2. Run in CI where Docker is available.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - [WBS 4.6.1 depends on] 4.4.1
-#
-# Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
-#   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
-#   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
-#   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
-#   to Compose on D3.
-#
-# Edge Cases:
-#   - CI without Docker → skip container tests with a clear reason.
-#
-# Acceptance Criteria:
-#   - [WBS 4.6.1] Demo B script processes 10 invoices with ≥ 9/10 rows matching; forbidden imports
-#     rejected before running; never runs in the browser or the API process.
-#
-# Testing Instructions:
-#   - [WBS 4.6.1] pytest with stub script + real container run.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
-#   dependency on Discovery or Data at any point (section 25); it must not import their internals.
-#   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
-#   integration requests; sandbox/** changes need an M1 security review.
+"""WBS 4.6.1 — forbidden code is rejected before it reaches the sandbox."""
+
+import pytest
+
+from app.modules.wmw.services.static_checks import check_script, load_allowlist
+
+DEMO_B_SCRIPT = """
+from pathlib import Path
+import pdfplumber
+import pandas as pd
+
+rows = []
+for pdf in sorted(Path("/in").glob("*.pdf")):
+    with pdfplumber.open(pdf) as doc:
+        text = doc.pages[0].extract_text()
+    rows.append({"file": pdf.name, "text": text})
+pd.DataFrame(rows).to_excel(Path("/out") / "invoices.xlsx", index=False)
+"""
+
+
+def rules(code, profile="files"):
+    return [v.rule for v in check_script(code, profile)]
+
+
+def test_allowlist_profiles():
+    al = load_allowlist()
+    assert {"pdfplumber", "openpyxl", "pandas", "pathlib"} <= al["files"]
+    assert "playwright" not in al["files"]
+    assert "playwright" in al["web"]
+    assert "pyautogui" not in al["web"]
+
+
+def test_demo_b_style_script_passes():
+    assert check_script(DEMO_B_SCRIPT) == []
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "import os",
+        "import subprocess",
+        "import socket",
+        "import urllib.request",
+        "from os import system",
+        "import importlib",
+        "import pyautogui",
+        "from . import x",
+        "import sys",
+    ],
+)
+def test_forbidden_imports(code):
+    assert "import" in rules(code)
+
+
+def test_playwright_only_in_web_profile():
+    code = "from playwright.sync_api import sync_playwright"
+    assert "import" in rules(code, "files")
+    assert check_script(code, "web") == []
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "eval('1+1')",
+        "exec('x=1')",
+        "__import__('os')",
+        "compile('x', 'f', 'exec')",
+        "getattr(object, 'x')",
+        "globals()",
+    ],
+)
+def test_forbidden_calls(code):
+    assert "call" in rules(code)
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "().__class__.__bases__[0].__subclasses__()",
+        "f = lambda: 0\nf.__globals__",
+        "__builtins__",
+    ],
+)
+def test_escape_attributes(code):
+    assert "attribute" in rules(code)
+
+
+@pytest.mark.parametrize(
+    "path,ok",
+    [
+        ("/in/a.pdf", True),
+        ("/out/result.xlsx", True),
+        ("result.xlsx", True),
+        ("/etc/passwd", False),
+        ("/in/../etc/passwd", False),
+        ("../secret", False),
+        ("/input/x", False),
+    ],
+)
+def test_literal_paths(path, ok):
+    for call in (f"open({path!r})", f"from pathlib import Path\nPath({path!r})"):
+        assert ("path" not in rules(call)) is ok, call
+
+
+def test_syntax_error_reported():
+    v = check_script("def broken(:\n  pass")
+    assert len(v) == 1 and v[0].rule == "syntax"

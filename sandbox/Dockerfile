@@ -1,59 +1,32 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+# Tali'a sandbox image for generated automation scripts (WBS 4.6.1).
+# Owner: Member 4 · security review: Member 1.
 #
-# File: sandbox/Dockerfile
-# Module: Watch Me Work
-# Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
-# Branch: feature/watch-me-work
-# WBS Task ID: 4.6.1 Script generation and Docker sandbox runner (P0, 4.5 h)
-# Priority: P0
-# Scheduled Date: Wed 2 Dec – Sun 6 Dec 2026 (Days 2–6) · includes Friday 4 Dec half day (~4 h at
-#   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+# Isolation is enforced by the runner (apps/api/app/modules/wmw/services/sandbox.py), not here:
+#   docker run --rm --network none --memory 512m --cpus 1 --pids-limit 64 \
+#     --read-only --tmpfs /tmp:size=64m --cap-drop ALL --security-opt no-new-privileges \
+#     -v <inputs>:/in:ro -v <outdir>:/out -v <script>:/work/script.py:ro talia-sandbox
+# and killed after 30 s.
 #
-# Purpose: Sandbox image for generated scripts: python:3.12-slim + allow-listed libs (pdfplumber,
-#   openpyxl, pandas) + Chromium for Playwright (or a separate web image), non-root, no network at
-#   runtime (enforced by the runner).
-#
-# Responsibilities:
-#   - Install exactly the packages in allowlist.txt.
-#   - Non-root user; /in read-only and /out writable mount points.
-#   - No secrets, no package manager usable at runtime.
-#
-# Implementation Steps:
-#   1. Write the Dockerfile.
-#   2. Build locally (M4) and in CI.
-#   3. Security review by M1 (PR).
-#   4. M1 adds the image to Compose (D3).
-#
-# Required Technologies:
-#   - Docker
-#   - python:3.12-slim
-#
-# Expected Interfaces:
-#   - Image name configured in settings (SANDBOX_IMAGE).
-#
-# Dependencies:
-#   - [WBS 4.6.1 depends on] 4.4.1
-#
-# Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
-#   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
-#   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
-#   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
-#   to Compose on D3.
-#
-# Edge Cases:
-#   - Chromium size — consider splitting into sandbox/web image.
-#
-# Acceptance Criteria:
-#   - [WBS 4.6.1] Demo B script processes 10 invoices with ≥ 9/10 rows matching; forbidden imports
-#     rejected before running; never runs in the browser or the API process.
-#
-# Testing Instructions:
-#   - [WBS 4.6.1] pytest with stub script + real container run.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned by Member 4; every change requires an M1 security review (PR review by
-#   M1, section 15).
+# Third-party packages must match sandbox/allowlist.txt. Chromium for Playwright (web profile)
+# lives in a separate image under sandbox/web/ to keep this one small.
+
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    MPLCONFIGDIR=/tmp \
+    HOME=/tmp
+
+RUN pip install "pdfplumber==0.11.*" "openpyxl==3.1.*" "pandas==2.2.*" \
+    # no package manager at runtime
+    && pip uninstall -y pip setuptools wheel \
+    && rm -rf /root/.cache \
+    && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin runner \
+    && mkdir -p /in /out /work \
+    && chown runner:runner /out
+
+USER runner
+WORKDIR /out
+
+ENTRYPOINT ["python", "-I", "/work/script.py"]
