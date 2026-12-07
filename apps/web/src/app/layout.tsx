@@ -90,8 +90,9 @@ import { fontVariables } from "@/styles/fonts";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Tali'a | طليعة",
+  title: "Tabayyun | تبيُّن",
   description: "The first week of every AI project, done by an agent.",
+  icons: { icon: "/brand/favicon-32.png", apple: "/brand/apple-touch-icon.png" },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
