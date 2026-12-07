@@ -54,7 +54,7 @@ export function RelationshipDiagram({ left, right, keys }: { left: Dataset; righ
             <path
               key={`${k.left}-${k.right}`}
               d={`M ${x1} ${y(li)} C ${x1 + 80} ${y(li)}, ${x2 - 80} ${y(ri)}, ${x2} ${y(ri)}`}
-              className={`fill-none ${k.reason === "api" ? "stroke-primary" : "stroke-amber-400"}`}
+              className={`fill-none ${k.reason === "api" ? "stroke-primary" : "stroke-warning"}`}
               strokeWidth={k.reason === "api" ? 2.5 : 1.5}
               strokeDasharray={k.reason === "api" ? undefined : "5 4"}
             />
@@ -63,7 +63,7 @@ export function RelationshipDiagram({ left, right, keys }: { left: Dataset; righ
         {box(10, left.name, lcols, new Set(keys.map((k) => k.left)))}
         {box(RIGHT_X, right.name, rcols, new Set(keys.map((k) => k.right)))}
       </svg>
-      <figcaption className="text-xs text-muted-foreground">{t("diagramNote")}</figcaption>
+      <figcaption className="text-xs text-muted">{t("diagramNote")}</figcaption>
     </figure>
   );
 }

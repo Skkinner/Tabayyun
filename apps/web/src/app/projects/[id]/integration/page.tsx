@@ -90,10 +90,10 @@ export default function IntegrationPage({
         />
 
         {leftDs && rightDs && (
-          <section className="space-y-3 rounded-lg border p-4">
+          <section className="space-y-3 rounded-lg border bg-surface p-4">
             <h2 className="font-semibold">{t("keysTitle")}</h2>
             {keys.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("noKeys")}</p>
+              <p className="text-sm text-muted">{t("noKeys")}</p>
             ) : (
               <ul className="flex flex-wrap gap-2 text-sm">
                 {keys.map((k) => (
@@ -117,10 +117,10 @@ export default function IntegrationPage({
           />
         )}
 
-        {state.status === "idle" && <p className="text-sm text-muted-foreground">{t("pickTwo")}</p>}
-        {state.status === "loading" && <p className="text-sm text-muted-foreground" aria-busy="true">{t("loading")}</p>}
+        {state.status === "idle" && <p className="text-sm text-muted">{t("pickTwo")}</p>}
+        {state.status === "loading" && <p className="text-sm text-muted" aria-busy="true">{t("loading")}</p>}
         {state.status === "error" && (
-          <div role="alert" className="space-y-2 text-sm text-destructive">
+          <div role="alert" className="space-y-2 text-sm text-error">
             <p>{t(state.code === "NOT_FOUND" ? "notFound" : state.code === "VALIDATION" ? "mappingInvalid" : "error")}</p>
             {state.code === "NOT_FOUND" ? (
               <button type="button" onClick={skip} className="underline">{t("skip")}</button>
@@ -131,7 +131,7 @@ export default function IntegrationPage({
         )}
 
         {ready && ready.result.skipped && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-surface p-4 text-sm">
             <p>{t("skipped")}</p>
             <button type="button" onClick={undoSkip} className="rounded-md border px-3 py-1.5 font-medium">
               {t("undoSkip")}
@@ -145,19 +145,19 @@ export default function IntegrationPage({
             <>
               <dl className="grid grid-cols-3 gap-3">
                 {(["matched", "review", "unmatched"] as const).map((k) => (
-                  <div key={k} className="rounded-lg border p-3">
-                    <dt className="text-xs text-muted-foreground">{t(`counts.${k}`)}</dt>
+                  <div key={k} className="rounded-lg border bg-surface p-3">
+                    <dt className="text-xs text-muted">{t(`counts.${k}`)}</dt>
                     <dd className="text-xl font-semibold">{c[k]}</dd>
                   </div>
                 ))}
               </dl>
-              {!allowed && <p className="text-sm text-amber-700" aria-live="polite">{t("decideFirst")}</p>}
-              {ready.saveError && <p role="alert" className="text-sm text-destructive">{t("saveError")}</p>}
+              {!allowed && <p className="text-sm text-warning" aria-live="polite">{t("decideFirst")}</p>}
+              {ready.saveError && <p role="alert" className="text-sm text-error">{t("saveError")}</p>}
               <MatchReview matches={ready.result.matches} onDecide={decide} disabled={ready.saving} />
               <section className="space-y-2">
                 <h2 className="font-semibold">{t("previewTitle")}</h2>
                 <MergedPreview rows={ready.result.mergedPreview} />
-                <p className="text-xs text-muted-foreground">{t("previewNote")}</p>
+                <p className="text-xs text-muted">{t("previewNote")}</p>
               </section>
             </>
           );

@@ -7,9 +7,9 @@ import type { Dataset } from "@/contracts/data";
 export function SchemaTable({ dataset }: { dataset: Dataset }) {
   const t = useTranslations("data.sources");
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <div className="overflow-x-auto rounded-lg border bg-surface">
       <table className="w-full text-sm">
-        <thead className="bg-muted/50">
+        <thead className="bg-background text-xs uppercase tracking-wide text-muted">
           <tr>
             <th className="p-2 text-start">{t("column")}</th>
             <th className="p-2 text-start">{t("type")}</th>

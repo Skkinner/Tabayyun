@@ -29,7 +29,7 @@ function ColumnSelect({
   const chosen = columns.find((c) => c.name === value);
   return (
     <div className="min-w-0 flex-1 space-y-1">
-      <label htmlFor={id} className="block text-xs text-muted-foreground">
+      <label htmlFor={id} className="block text-xs text-muted">
         {label} · <span dir="auto">{dataset.name}</span>
       </label>
       <select
@@ -47,7 +47,7 @@ function ColumnSelect({
         ))}
       </select>
       {chosen && chosen.sample.length > 0 && (
-        <p className="truncate text-xs text-muted-foreground" dir="auto">
+        <p className="truncate text-xs text-muted" dir="auto">
           {t("mappingSample")}: {chosen.sample.slice(0, 3).join(" · ")}
         </p>
       )}
@@ -79,10 +79,10 @@ export function ColumnMapping({
 
   const changed = !current || pair.left !== current.left || pair.right !== current.right;
   return (
-    <section className="space-y-3 rounded-lg border p-4" aria-labelledby="column-mapping-title">
+    <section className="space-y-3 rounded-lg border bg-surface p-4" aria-labelledby="column-mapping-title">
       <div>
         <h2 id="column-mapping-title" className="font-semibold">{t("mappingTitle")}</h2>
-        <p className="text-sm text-muted-foreground">{t("mappingNote")}</p>
+        <p className="text-sm text-muted">{t("mappingNote")}</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <ColumnSelect
@@ -93,7 +93,7 @@ export function ColumnMapping({
           onChange={(v) => setPair((p) => ({ ...p, left: v }))}
           disabled={disabled}
         />
-        <span aria-hidden="true" className="pb-2 text-muted-foreground">↔</span>
+        <span aria-hidden="true" className="pb-2 text-muted">↔</span>
         <ColumnSelect
           id="map-right"
           label={t("rightSource")}
@@ -111,7 +111,7 @@ export function ColumnMapping({
           {t("mappingApply")}
         </button>
       </div>
-      {changed && current && <p className="text-xs text-amber-700">{t("mappingWarning")}</p>}
+      {changed && current && <p className="text-xs text-warning">{t("mappingWarning")}</p>}
     </section>
   );
 }

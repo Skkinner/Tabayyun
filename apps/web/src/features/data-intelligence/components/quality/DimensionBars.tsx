@@ -9,7 +9,7 @@ export function DimensionBars({ report }: { report: QualityReport }) {
   const t = useTranslations("data.quality");
   const locale = useLocale();
   return (
-    <section className="space-y-2 rounded-lg border p-5">
+    <section className="space-y-2 rounded-lg border bg-surface p-5">
       <h2 className="font-semibold">{t("dimensionsTitle")}</h2>
       <ul className="space-y-2">
         {formulaTerms(report).map((term) => (
@@ -21,12 +21,12 @@ export function DimensionBars({ report }: { report: QualityReport }) {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={term.score}
-              className="h-2.5 rounded-full bg-muted"
+              className="h-1.5 rounded-full bg-border/60"
             >
               <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, term.score)}%` }} />
             </span>
             <span className="tabular-nums">{formatNumber(term.score, locale)}</span>
-            <span className="tabular-nums text-muted-foreground">{Math.round(term.weight * 100)}%</span>
+            <span className="tabular-nums text-muted">{Math.round(term.weight * 100)}%</span>
           </li>
         ))}
       </ul>

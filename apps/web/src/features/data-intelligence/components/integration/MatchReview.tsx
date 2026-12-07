@@ -9,11 +9,11 @@ import { UnmatchedList } from "./UnmatchedList";
 import { type MatchDecision, groupMatches, percent } from "./integration-utils";
 
 const TONE: Record<DatasetMatch["status"], string> = {
-  auto: "bg-emerald-100 text-emerald-900",
-  accepted: "bg-emerald-100 text-emerald-900",
-  needs_review: "bg-amber-100 text-amber-900",
-  rejected: "bg-red-100 text-red-900",
-  unmatched: "bg-muted text-muted-foreground",
+  auto: "bg-success/10 text-success",
+  accepted: "bg-success/10 text-success",
+  needs_review: "bg-warning/10 text-warning",
+  rejected: "bg-error/10 text-error",
+  unmatched: "bg-text/5 text-muted",
 };
 
 function Row({ m, children }: { m: DatasetMatch; children?: ReactNode }) {
@@ -22,7 +22,7 @@ function Row({ m, children }: { m: DatasetMatch; children?: ReactNode }) {
     <tr className="border-t align-top">
       <td className="p-2" dir="auto">{m.leftValue}</td>
       <td className="p-2" dir="auto">
-        {m.rightValue ?? "—"} {m.rightKey && <code dir="ltr" className="text-xs text-muted-foreground">({m.rightKey})</code>}
+        {m.rightValue ?? "—"} {m.rightKey && <code dir="ltr" className="text-xs text-muted">({m.rightKey})</code>}
       </td>
       <td className="p-2 tabular-nums">{percent(m.confidence)}</td>
       <td className="p-2 text-xs">{t(`method.${m.method}`)}</td>
@@ -37,9 +37,9 @@ function Row({ m, children }: { m: DatasetMatch; children?: ReactNode }) {
 function Table({ rows, render }: { rows: DatasetMatch[]; render?: (m: DatasetMatch) => ReactNode }) {
   const t = useTranslations("data.integration");
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <div className="overflow-x-auto rounded-lg border bg-surface">
       <table className="w-full text-sm">
-        <thead className="bg-muted/50">
+        <thead className="bg-background text-xs uppercase tracking-wide text-muted">
           <tr>
             <th scope="col" className="p-2 text-start">{t("leftValue")}</th>
             <th scope="col" className="p-2 text-start">{t("rightValue")}</th>
@@ -96,7 +96,7 @@ export function MatchReview({
             </div>
           )}
         </div>
-        {g.review.length === 0 ? <p className="text-sm text-muted-foreground">{t("noReview")}</p> : <Table rows={g.review} render={buttons} />}
+        {g.review.length === 0 ? <p className="text-sm text-muted">{t("noReview")}</p> : <Table rows={g.review} render={buttons} />}
       </section>
 
       {g.decided.length > 0 && (

@@ -13,10 +13,10 @@ export function BarList({ bars, title, unit = "" }: { bars: Bar[]; title: string
         {bars.map((b) => (
           <li key={b.label} className="grid grid-cols-[minmax(6rem,12rem)_1fr_auto] items-center gap-2 text-sm">
             <span className="truncate" dir="auto" title={b.label}>{b.label}</span>
-            <span className="h-2.5 rounded-full bg-muted" aria-hidden="true">
+            <span className="h-1.5 rounded-full bg-border/60" aria-hidden="true">
               <span className="block h-full rounded-full bg-primary" style={{ width: `${b.percent}%` }} />
             </span>
-            <span className="tabular-nums text-muted-foreground">
+            <span className="tabular-nums text-muted">
               {formatNumber(b.value, locale)}
               {unit}
             </span>

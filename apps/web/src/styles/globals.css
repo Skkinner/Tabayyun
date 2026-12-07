@@ -74,6 +74,13 @@
     --font-display: var(--font-arabic);
   }
 
+  /* Bare `border` utilities use the brand border token in both themes (not Tailwind's grey). */
+  *,
+  ::before,
+  ::after {
+    border-color: rgb(var(--color-border));
+  }
+
   html {
     background-color: rgb(var(--color-background));
     color: rgb(var(--color-text));

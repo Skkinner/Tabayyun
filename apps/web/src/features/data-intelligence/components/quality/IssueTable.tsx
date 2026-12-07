@@ -11,10 +11,10 @@ import { SEVERITIES, type SeverityFilter, countBySeverity, filterIssues, formatN
 const WHOLE_ROW = "(whole row)";
 
 const TONE: Record<DataQualityIssue["severity"], string> = {
-  critical: "bg-red-100 text-red-900",
-  high: "bg-amber-100 text-amber-900",
-  medium: "bg-sky-100 text-sky-900",
-  low: "bg-muted text-muted-foreground",
+  critical: "bg-error/10 text-error",
+  high: "bg-warning/10 text-warning",
+  medium: "bg-info/10 text-info",
+  low: "bg-text/5 text-muted",
 };
 
 export function IssueTable({ issues }: { issues: DataQualityIssue[] }) {
@@ -45,11 +45,11 @@ export function IssueTable({ issues }: { issues: DataQualityIssue[] }) {
         </div>
       </div>
       {shown.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("noIssues")}</p>
+        <p className="text-sm text-muted">{t("noIssues")}</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto rounded-lg border bg-surface">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50">
+            <thead className="bg-background text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th scope="col" className="p-2 text-start">{t("issue")}</th>
                 <th scope="col" className="p-2 text-start">{t("severityLabel")}</th>

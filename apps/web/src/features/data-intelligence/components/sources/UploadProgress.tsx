@@ -19,14 +19,14 @@ export function UploadProgress({ percent, fileName }: { percent?: number; fileNa
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={value}
-        className="h-2 w-full overflow-hidden rounded-full bg-muted"
+        className="h-2 w-full overflow-hidden rounded-full bg-border/60"
       >
         <div
           className={`h-full rounded-full bg-primary transition-[width] ${value === undefined ? "w-1/3 animate-pulse" : ""}`}
           style={value === undefined ? undefined : { width: `${value}%` }}
         />
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         {value === undefined ? t("uploading") : t("progress", { percent: value })}
       </p>
     </div>

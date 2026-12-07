@@ -52,9 +52,9 @@ export default function CleaningPage({
 
   return (
     <DataPageShell projectId={id} page="cleaning" description={t("subtitle")} actions={actions}>
-      {state.status === "loading" && <p className="text-sm text-muted-foreground" aria-busy="true">{t("loading")}</p>}
+      {state.status === "loading" && <p className="text-sm text-muted" aria-busy="true">{t("loading")}</p>}
       {state.status === "error" && (
-        <div role="alert" className="space-y-2 text-sm text-destructive">
+        <div role="alert" className="space-y-2 text-sm text-error">
           <p>{t(state.code === "NOT_FOUND" ? "notFound" : "error")}</p>
           {state.code !== "NOT_FOUND" && (
             <button type="button" onClick={reload} className="underline">{t("retry")}</button>
@@ -82,7 +82,7 @@ export default function CleaningPage({
                 {t("approveAll", { count: bulk.length })}
               </button>
             </div>
-            {saveError && <p role="alert" className="text-sm text-destructive">{t("saveError")}</p>}
+            {saveError && <p role="alert" className="text-sm text-error">{t("saveError")}</p>}
 
             <div className="grid gap-6 lg:grid-cols-[minmax(18rem,26rem)_1fr]">
               <section className="space-y-2">
@@ -115,7 +115,7 @@ export default function CleaningPage({
                   </div>
                 </div>
                 <DiffTable result={result} view={view} operationId={selected} />
-                <p className="text-xs text-muted-foreground">{t("diffNote")}</p>
+                <p className="text-xs text-muted">{t("diffNote")}</p>
               </section>
             </div>
 

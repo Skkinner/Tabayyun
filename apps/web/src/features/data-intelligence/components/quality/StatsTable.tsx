@@ -11,9 +11,9 @@ export function StatsTable({ eda }: { eda: EdaStats }) {
   return (
     <section className="space-y-2">
       <h2 className="font-semibold">{t("statsTitle")}</h2>
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-lg border bg-surface">
         <table className="w-full text-sm">
-          <thead className="bg-muted/50">
+          <thead className="bg-background text-xs uppercase tracking-wide text-muted">
             <tr>
               <th scope="col" className="p-2 text-start">{t("column")}</th>
               {STAT_KEYS.map((k) => (
@@ -33,7 +33,7 @@ export function StatsTable({ eda }: { eda: EdaStats }) {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-muted-foreground">{t("statsNote")}</p>
+      <p className="text-xs text-muted">{t("statsNote")}</p>
     </section>
   );
 }

@@ -10,17 +10,17 @@ export function ScoreCard({ report }: { report: QualityReport }) {
   const locale = useLocale();
   const terms = formulaTerms(report);
   return (
-    <section className="space-y-3 rounded-lg border p-5" aria-labelledby="quality-score">
+    <section className="space-y-3 rounded-lg border bg-surface p-5" aria-labelledby="quality-score">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="quality-score" className="text-sm text-muted-foreground">{t("score")}</h2>
-          <p className="text-5xl font-bold text-primary" dir="ltr">
+          <h2 id="quality-score" className="text-sm text-muted">{t("score")}</h2>
+          <p className="tabular text-5xl font-bold tracking-tight text-primary" dir="ltr">
             {formatNumber(report.score, locale)}
-            <span className="text-lg font-normal text-muted-foreground"> / 100</span>
+            <span className="text-lg font-normal text-muted"> / 100</span>
           </p>
         </div>
         {report.origin === "simulated" && (
-          <span className="rounded bg-muted px-2 py-0.5 text-xs">{t("simulated")}</span>
+          <span className="rounded-full border border-dashed border-border px-2 py-0.5 text-xs text-muted">{t("simulated")}</span>
         )}
       </div>
       <p className="text-sm" dir="ltr">
@@ -35,7 +35,7 @@ export function ScoreCard({ report }: { report: QualityReport }) {
         {" = "}
         <strong>{formatNumber(report.score, "en")}</strong>
       </p>
-      <p className="text-xs text-muted-foreground">{t("formulaNote")}</p>
+      <p className="text-xs text-muted">{t("formulaNote")}</p>
     </section>
   );
 }

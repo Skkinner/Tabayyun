@@ -19,13 +19,13 @@ export function FilePreview({ dataset }: { dataset: Dataset }) {
   const t = useTranslations("data.sources");
   const rows = previewRows(dataset);
   const cols = dataset.schema.columns;
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{t("previewEmpty")}</p>;
+  if (rows.length === 0) return <p className="text-sm text-muted">{t("previewEmpty")}</p>;
   return (
     <div className="space-y-1">
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-lg border bg-surface">
         <table className="w-full text-sm">
           <caption className="sr-only">{t("previewCaption", { file: dataset.fileName })}</caption>
-          <thead className="bg-muted/50">
+          <thead className="bg-background text-xs uppercase tracking-wide text-muted">
             <tr>
               {cols.map((c) => (
                 <th key={c.name} scope="col" className="whitespace-nowrap p-2 text-start font-mono" dir="ltr">
@@ -47,7 +47,7 @@ export function FilePreview({ dataset }: { dataset: Dataset }) {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         {t("previewNote", { shown: rows.length, rows: dataset.rowCount })}
       </p>
     </div>

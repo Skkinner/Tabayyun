@@ -18,7 +18,7 @@ export function SourcePicker({
   const usable = datasets.filter((d) => d.uploadStatus === "uploaded");
   const select = (side: "left" | "right", value: string) => (
     <label className="flex flex-col gap-1 text-sm">
-      <span className="text-muted-foreground">{t(side === "left" ? "leftSource" : "rightSource")}</span>
+      <span className="text-muted">{t(side === "left" ? "leftSource" : "rightSource")}</span>
       <select
         value={value}
         onChange={(e) => onChange(side, e.target.value)}
