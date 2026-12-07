@@ -32,7 +32,11 @@
     "dashboard": "لوحة التحكم",
     "projects": "المشاريع",
     "automations": "راقبني أعمل",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "groups": {
+      "workspace": "مساحة العمل",
+      "automate": "الأتمتة"
+    }
   },
   "landing": {
     "headline": "الأسبوع الأول من كل مشروع ذكاء اصطناعي، ينجزه وكيل ذكي.",

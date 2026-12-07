@@ -89,6 +89,7 @@ import { useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 import { X } from "lucide-react";
 import type { AgentEvent, AgentName } from "@/contracts/agents";
+import { BrandLogo } from "@/components/brand";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { errorStateProps } from "@/lib/api";
 import type { ActivityScope } from "@/lib/routes";
@@ -142,6 +143,7 @@ export function AgentActivityDrawer({ open, onOpenChange, scope = {}, streamOpti
         <div className="flex items-start gap-3 border-b border-border px-5 py-4">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex items-center gap-2">
+              <BrandLogo variant="symbol" tone="reversed" size={32} clearSpace={false} decorative className="rounded-md bg-sidebar" />
               <SheetTitle className="text-lg font-semibold">{t("activity.title")}</SheetTitle>
               {status === "open" ? (
                 <StatusBadge variant="success">{t("activity.live")}</StatusBadge>
@@ -190,7 +192,7 @@ export function AgentActivityDrawer({ open, onOpenChange, scope = {}, streamOpti
             </p>
           ) : null}
           {/* Always mounted so screen readers announce events that arrive while the drawer is open. */}
-          <ol aria-live="polite" aria-label={t("activity.title")} className="flex flex-col gap-4">
+          <ol aria-live="polite" aria-label={t("activity.title")} className="ms-1 flex flex-col gap-5 border-s border-border ps-5">
             {!loading &&
               visible.map((e) => (
                 <li key={e.id}>

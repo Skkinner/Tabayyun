@@ -110,7 +110,7 @@ export function LanguageSwitch() {
         setLocalePreference(next);
         startTransition(() => router.refresh());
       }}
-      className="rounded-sm border border-border px-3 py-1 text-sm hover:bg-accent disabled:opacity-60"
+      className="h-9 rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-accent disabled:opacity-60"
     >
       {t("switchTo")}
     </button>

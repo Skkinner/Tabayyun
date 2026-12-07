@@ -164,14 +164,14 @@ export function AppShell({
     <div className="min-h-dvh bg-background">
       <a
         href="#content"
-        className="sr-only rounded-sm bg-surface px-4 py-2 text-sm font-medium text-text shadow-overlay focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60]"
+        className="sr-only rounded-md bg-surface px-4 py-2 text-sm font-medium text-text shadow-overlay focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60]"
       >
         {t("skipToContent")}
       </a>
 
       <aside
         className={cn(
-          "fixed inset-y-0 start-0 z-40 hidden tablet:block",
+          "fixed inset-y-0 start-0 z-40 hidden border-e border-sidebar-foreground/10 tablet:block",
           collapsed ? "w-rail" : "w-rail laptop:w-sidebar",
         )}
       >
@@ -185,21 +185,28 @@ export function AppShell({
         <main
           id="content"
           tabIndex={-1}
-          className={cn("mx-auto w-full max-w-content flex-1 px-4 py-6 focus:outline-none tablet:px-6 tablet:py-8", className)}
+          className={cn("mx-auto w-full max-w-content flex-1 px-4 py-6 duration-300 animate-in fade-in slide-in-from-bottom-1 focus:outline-none tablet:px-6 tablet:py-8 desktop:px-8", className)}
         >
           {breadcrumbs && <Breadcrumbs items={breadcrumbs} className="mb-4" />}
 
           {title && (
-            <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0">
-                <h1 className="text-display">{title}</h1>
-                {description && <p className="mt-1 text-muted">{description}</p>}
-              </div>
-              {actions && (
-                <div role="group" aria-label={t("actions")} className="flex flex-wrap items-center gap-2">
-                  {actions}
+            <div className="mb-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="min-w-0">
+                  <h1 className="text-display">{title}</h1>
+                  {description && <p className="mt-1.5 max-w-prose text-muted">{description}</p>}
                 </div>
-              )}
+                {actions && (
+                  <div role="group" aria-label={t("actions")} className="flex flex-wrap items-center gap-2">
+                    {actions}
+                  </div>
+                )}
+              </div>
+              <div aria-hidden className="mt-5 flex items-center gap-1.5">
+                <span className="h-px flex-1 bg-border" />
+                <span className="size-1.5 rotate-45 bg-copper" />
+                <span className="size-1.5 rotate-45 bg-copper" />
+              </div>
             </div>
           )}
 

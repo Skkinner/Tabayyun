@@ -120,7 +120,7 @@ export function ThemeSwitch({ className }: ThemeSwitchProps) {
       aria-label={`${t("label")}: ${t(theme)}`}
       title={`${t("label")}: ${t(theme)}`}
       className={cn(
-        "inline-flex size-9 items-center justify-center rounded-sm text-muted hover:bg-accent hover:text-text",
+        "inline-flex size-9 items-center justify-center rounded-md text-muted transition-colors hover:bg-accent hover:text-text",
         className,
       )}
     >

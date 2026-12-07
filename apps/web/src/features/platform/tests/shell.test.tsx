@@ -70,7 +70,7 @@ import { AppShell, sidebarCollapsedKey } from "@/components/layout/AppShell";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { ModuleShell } from "@/components/layout/ModuleShell";
-import { isActivePath } from "@/components/layout/Sidebar";
+import { isActivePath, Sidebar } from "@/components/layout/Sidebar";
 import { dirOf, localeCookie, resolveLocale } from "@/i18n/config";
 import { themeCookie } from "@/lib/theme";
 import ar from "@/messages/platform/ar.json";
@@ -232,7 +232,7 @@ describe("AppShell navigation", () => {
     }
     expect(order.slice(0, 7)).toEqual([
       en.shell.skipToContent,
-      en.app.name.charAt(0) + en.app.name,
+      en.app.name,
       en.nav.dashboard,
       en.nav.projects,
       en.nav.automations,
@@ -261,6 +261,32 @@ describe("AppShell navigation", () => {
     unmount();
     renderShell();
     expect(await screen.findByRole("button", { name: en.shell.expandSidebar })).toBeInTheDocument();
+  });
+});
+
+describe("Sidebar branding (Tabayyun)", () => {
+  it.each(["en", "ar"] as const)("groups the sections under Workspace and Automate in %s", (locale) => {
+    nav.pathname = "/dashboard";
+    renderIn(locale, <Sidebar variant="sheet" />);
+    const m = messagesOf(locale);
+    expect(screen.getByText(m.nav.groups.workspace)).toBeInTheDocument();
+    expect(screen.getByText(m.nav.groups.automate)).toBeInTheDocument();
+  });
+
+  it("shows the reversed brand symbol", () => {
+    nav.pathname = "/dashboard";
+    const { container } = renderIn("en", <Sidebar variant="sheet" />);
+    const logo = container.querySelector<HTMLImageElement>('img[src*="symbol-reversed"]');
+    expect(logo).not.toBeNull();
+  });
+
+  it("marks the active item with the Verdigris indicator", () => {
+    nav.pathname = "/projects/prj_1";
+    renderIn("en", <Sidebar variant="sheet" />);
+    const active = screen.getByRole("link", { name: en.nav.projects });
+    expect(active.querySelector(".bg-verdigris")).not.toBeNull();
+    const other = screen.getByRole("link", { name: en.nav.dashboard });
+    expect(other.querySelector(".bg-verdigris")).toBeNull();
   });
 });
 

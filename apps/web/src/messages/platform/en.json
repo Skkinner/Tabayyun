@@ -32,7 +32,11 @@
     "dashboard": "Dashboard",
     "projects": "Projects",
     "automations": "Watch Me Work",
-    "settings": "Settings"
+    "settings": "Settings",
+    "groups": {
+      "workspace": "Workspace",
+      "automate": "Automate"
+    }
   },
   "landing": {
     "headline": "The first week of every AI project, done by an agent.",
