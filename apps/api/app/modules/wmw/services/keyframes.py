@@ -3,8 +3,10 @@
 The recording itself is deleted once its steps are extracted (privacy promise on the input
 page). The analysis page still needs to show *where* in the recording each step came from, so
 the key moments found by the video pipeline (at most 30, one loop when there is one) are kept
-as small JPEG thumbnails, like the screenshots the user already chose to share. They go with
-the workflow when it is deleted and are replaced when a new recording is analysed.
+as small, fully blurred JPEG thumbnails (WBS 4.3.2: only blurred keyframes may be kept after the
+recording is deleted). The blur is strong enough that text such as IDs, phone numbers or names
+can't be read; the thumbnail only shows the screen's layout. They go with the workflow when it
+is deleted and are replaced when a new recording is analysed.
 
 Scanning is OpenCV only (no model call), so it runs in mock and live mode alike; the scan is
 cached in services/video.py, so the live analysis graph does not read the recording twice.
@@ -25,6 +27,7 @@ log = logging.getLogger(__name__)
 
 THUMB_WIDTH = 320  # px; enough to recognise the screen, small enough to keep
 JPEG_QUALITY = 80
+BLUR_WIDTH = 24  # px; the image is shrunk to this width and back, which removes every glyph
 
 
 class KeyframeRow(SQLModel, table=True):
@@ -45,7 +48,11 @@ class KeyframeInfo(CamelModel):
 
 
 def thumbnail(image: bytes) -> bytes:
-    """Any OpenCV-readable image → JPEG at most THUMB_WIDTH wide (aspect kept)."""
+    """Any OpenCV-readable image → blurred JPEG at most THUMB_WIDTH wide (aspect kept).
+
+    The whole image is blurred (personal data can be anywhere on screen): shrinking to
+    BLUR_WIDTH px keeps only the layout's colours, the Gaussian blur hides the pixel blocks.
+    """
     import cv2  # "modules" extra, like services/video.py
     import numpy as np
 
@@ -55,10 +62,19 @@ def thumbnail(image: bytes) -> bytes:
     h, w = frame.shape[:2]
     if w > THUMB_WIDTH:
         frame = cv2.resize(frame, (THUMB_WIDTH, round(h * THUMB_WIDTH / w)), interpolation=cv2.INTER_AREA)
+    frame = _blur(cv2, frame)
     ok, jpg = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY])
     if not ok:
         raise ValueError("could not encode the thumbnail")
     return jpg.tobytes()
+
+
+def _blur(cv2, frame):
+    h, w = frame.shape[:2]
+    small_w = min(BLUR_WIDTH, w)
+    small = cv2.resize(frame, (small_w, max(1, round(h * small_w / w))), interpolation=cv2.INTER_AREA)
+    frame = cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR)
+    return cv2.GaussianBlur(frame, (0, 0), sigmaX=max(2.0, w / 80))
 
 
 def _rows(session: Session, workflow_id: str) -> list[KeyframeRow]:

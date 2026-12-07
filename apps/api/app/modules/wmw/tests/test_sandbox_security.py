@@ -49,6 +49,7 @@ def test_command_has_isolation_flags(tmp_path):
 # ------------------------------------------------------------------ real containers
 
 
+@needs_docker
 def test_network_is_blocked(tmp_path):
     code = (
         "import urllib.request\n"
@@ -63,12 +64,14 @@ def test_network_is_blocked(tmp_path):
     assert "blocked" in r.stdout and "NETWORK OPEN" not in r.stdout
 
 
+@needs_docker
 def test_infinite_loop_is_killed(tmp_path):
     r = sandbox.execute("while True:\n    pass\n", tmp_path, config=sandbox.SandboxConfig(timeout_sec=3))
     assert r.status == "timeout"
     assert r.duration_sec < 3 + sandbox.STARTUP_GRACE_SEC
 
 
+@needs_docker
 def test_inputs_read_only_and_root_filesystem_read_only(tmp_path):
     (tmp_path / "a.txt").write_text("x")
     code = (
@@ -90,6 +93,7 @@ def test_inputs_read_only_and_root_filesystem_read_only(tmp_path):
     assert not (tmp_path / "new.txt").exists()
 
 
+@needs_docker
 def test_runs_as_non_root_without_pip(tmp_path):
     code = "import os, importlib.util\nprint(os.getuid(), importlib.util.find_spec('pip') is None)\n"
     r = sandbox.run_container(code, tmp_path)

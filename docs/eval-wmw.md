@@ -137,6 +137,7 @@ measure the live script generator; more tasks come from the OmniACT subset (WBS 
 | Forbidden import rejected before running (os, subprocess, socket, urllib, importlib, sys, pyautogui in the files profile, relative imports) | pass |
 | Forbidden calls (eval, exec, `__import__`, compile, getattr, globals) and escape attributes (`__subclasses__`, `__globals__`, `__builtins__`) | pass |
 | Paths outside `/in` and `/out` rejected | pass |
+| Memory limit (a 900 MB allocation never succeeds under the 512 MB cap) | pass |
 | Inputs and root filesystem read-only | pass |
 | Runs as non-root, pip not available | pass |
 | Isolation flags present (memory and swap 512 MB, 1 CPU, read-only root, cap-drop ALL, no-new-privileges, `--pull never`; only `/out` writable) | pass |

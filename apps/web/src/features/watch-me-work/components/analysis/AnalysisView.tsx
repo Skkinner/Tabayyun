@@ -9,7 +9,7 @@
 import { FileText, Image as ImageIcon, Video } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { ErrorCode } from '@/contracts/common';
 import type { Workflow, WorkflowInput, WorkflowStep } from '@/contracts/watch-me-work';
@@ -26,6 +26,10 @@ import { ScreenshotSequence } from './ScreenshotSequence';
 import { VideoPlayer, type Seek } from './VideoPlayer';
 import { VideoTimeline } from './VideoTimeline';
 import { WorkflowEditor } from './WorkflowEditor';
+
+/** Waiting for an analysis already running: poll every 1.5 s for up to 5 minutes. */
+export const WAIT_POLL_MS = 1500;
+const WAIT_POLLS = 200;
 
 type Load =
   | { state: 'loading' }
@@ -75,12 +79,31 @@ export function AnalysisView({ workflowId }: { workflowId: string }) {
     setConflictOk(false);
   }, []);
 
+  // Each load gets a number; a newer load (or leaving the page) stops an older one's polling.
+  const loadNo = useRef(0);
+  useEffect(() => () => void (loadNo.current += 1), []);
+
   const fetchAll = useCallback(async () => {
+    const mine = ++loadNo.current;
     setLoad({ state: 'loading' });
     setNotice(null);
     const svc = await getWmwService();
     setService(svc);
-    const [w, inp, a] = await Promise.all([svc.getWorkflow(workflowId), svc.getInputs(workflowId), svc.getAnalysis(workflowId)]);
+    const loadAll = () => Promise.all([svc.getWorkflow(workflowId), svc.getInputs(workflowId), svc.getAnalysis(workflowId)]);
+    let [w, inp, a] = await loadAll();
+    if (w.ok && w.data.status === 'analyzing') {
+      // Another analysis is running (e.g. the page was refreshed during it): wait for it rather
+      // than show the old steps or start a second one.
+      setLoad({ state: 'analyzing', since: Date.now() });
+      for (let i = 0; i < WAIT_POLLS && w.ok && w.data.status === 'analyzing'; i++) {
+        await new Promise((r) => setTimeout(r, WAIT_POLL_MS));
+        if (mine !== loadNo.current) return;
+        w = await svc.getWorkflow(workflowId);
+      }
+      if (w.ok && w.data.status === 'analyzing') return setLoad({ state: 'error', code: 'UNKNOWN' });
+      [w, inp, a] = await loadAll();
+    }
+    if (mine !== loadNo.current) return;
     if (!w.ok) return setLoad({ state: 'error', code: w.error.code });
     const input = inp.ok ? inp.data : null;
     // input_ready = the inputs were saved after the stored analysis (or there is none yet): run

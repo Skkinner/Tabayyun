@@ -180,6 +180,23 @@ def test_manual_time_covers_the_whole_sample_batch(session, demo, monkeypatch):
     assert seen["manual"] == pytest.approx(per_item * items)
 
 
+def test_manual_time_counts_rows_in_tables_not_files(tmp_path):
+    """One CSV with 8 orders is 8 items; a PDF is 1; an Excel sheet counts its data rows."""
+    openpyxl = pytest.importorskip("openpyxl")
+    rows = "\n".join(f"ORD-{i},Item {i},{i}" for i in range(8))
+    (tmp_path / "orders.csv").write_text("order,item,qty\n" + rows + "\n\n", encoding="utf-8")
+    (tmp_path / "invoice.pdf").write_bytes(b"%PDF-1.4")
+    wb = openpyxl.Workbook()
+    wb.active.append(["a", "b"])
+    for i in range(3):
+        wb.active.append([i, i])
+    wb.save(tmp_path / "sheet.xlsx")
+    (tmp_path / "broken.csv").write_bytes(b"")
+    names = ["orders.csv", "invoice.pdf", "sheet.xlsx", "broken.csv"]
+    samples = scripts.Samples(tmp_path, None, None, names, "")
+    assert scripts.item_count(samples) == 8 + 1 + 3 + 1
+
+
 # ------------------------------------------------------------------ sample inputs
 
 

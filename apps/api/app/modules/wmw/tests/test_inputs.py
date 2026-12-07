@@ -246,6 +246,34 @@ def test_recording_deleted_after_analysis(client, tmp_path):
     assert client.get(f"/api/workflows/{wid}/inputs").json()["data"]["video"]["durationSec"] == 302
 
 
+def test_recording_deleted_after_an_api_restart(client):
+    """The file list is memory only; after a restart the recording is found on disk by its id."""
+    wid = new_workflow(client)
+    m = meta(modes=["text", "video"], video={"durationSec": 302})
+    upload(client, wid, m, [("video", ("r.mp4", MP4))])
+    (path,) = [f.path for f in stubs._FILES.values() if f.mime_type.startswith("video/")]
+    stubs._FILES.clear()  # what a restart does
+
+    assert client.post(f"/api/workflows/{wid}/analyze").json()["data"]["status"] == "analyzed"
+    assert not path.exists()
+
+
+def test_screenshot_served_after_an_api_restart(client):
+    wid = new_workflow(client)
+    m = meta(modes=["screenshots"], text=None, screenshots=[{}])
+    upload(client, wid, m, [("screenshots", ("a.png", PNG))])
+    sid = client.get(f"/api/workflows/{wid}/inputs").json()["data"]["screenshots"][0]["id"]
+    stubs._FILES.clear()
+    r = client.get(f"/api/workflows/{wid}/screenshots/{sid}")
+    assert r.status_code == 200 and r.content == PNG
+
+
+def test_stored_file_lookup_stays_inside_the_storage_folder():
+    for bad in ["../x", "file_../../etc", "file_ABCDEF0123", "*", "file_0123456789/.."]:
+        assert stubs._on_disk(bad) is None
+        stubs.delete(bad)  # never raises, never touches anything
+
+
 def test_recording_kept_when_more_information_is_needed(client):
     wid = new_workflow(client)
     m = meta(modes=["screenshots"], text=None, screenshots=[{}])

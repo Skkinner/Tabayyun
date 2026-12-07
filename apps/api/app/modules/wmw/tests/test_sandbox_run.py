@@ -49,6 +49,7 @@ def test_docker_missing_is_sandbox_failed(tmp_path):
 # ------------------------------------------------------------------ real containers
 
 
+@needs_docker
 def test_demo_b_script_matches_expected_excel():
     """Acceptance: the Demo B script processes the 10 invoices with ≥ 9/10 rows matching."""
     pytest.importorskip("pandas")
@@ -66,6 +67,7 @@ def test_demo_b_script_matches_expected_excel():
     assert res.automated_duration_sec < 30
 
 
+@needs_docker
 def test_script_error_is_reported(tmp_path):
     r = sandbox.execute("raise ValueError('bad invoice')\n", tmp_path)
     assert r.status == "failed" and r.exit_code == 1

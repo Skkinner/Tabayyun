@@ -386,6 +386,9 @@ def delete_recording(session: Session, workflow_id: str, *, reason: str = "steps
         return False
     fid = row.files["video"]
     stubs.delete(fid)
+    from . import video as video_service  # the scan cache holds frames of the recording
+
+    video_service.clear_scan_cache()
     files = {k: v for k, v in row.files.items() if k != "video"}
     files["videoDeletedAt"] = now_iso()
     row.files = files

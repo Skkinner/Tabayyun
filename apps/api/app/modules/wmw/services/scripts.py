@@ -17,6 +17,7 @@ bundled synthetic invoices (apps/api/data/demo_b) when nothing was uploaded.
 
 from __future__ import annotations
 
+import csv
 import os
 import shutil
 import tempfile
@@ -138,6 +139,37 @@ def sample_names(session: Session, workflow_id: str) -> list[str]:
     return []
 
 
+def _rows_in(path: Path) -> int:
+    """Data rows in one table file (header excluded); 1 for any other file (one invoice, one PDF)."""
+    suffix = path.suffix.lower()
+    try:
+        if suffix == ".csv":
+            with path.open(newline="", encoding="utf-8-sig", errors="replace") as fh:
+                rows = [r for r in csv.reader(fh) if any(c.strip() for c in r)]
+            return max(1, len(rows) - 1)
+        if suffix in {".xlsx", ".xlsm"}:
+            import openpyxl
+
+            wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+            try:
+                ws = wb.worksheets[0]
+                rows = [r for r in ws.iter_rows(values_only=True) if any(v not in (None, "") for v in r)]
+            finally:
+                wb.close()
+            return max(1, len(rows) - 1)
+    except Exception:  # noqa: BLE001 — an unreadable table still counts as one item
+        return 1
+    return 1
+
+
+def item_count(samples: Samples) -> int:
+    """Items the run processes: one per document, one per data row in a CSV or Excel file.
+
+    manual_seconds is per item, so one CSV with 8 orders is 8 items, not 1 file.
+    """
+    return max(1, sum(_rows_in(samples.input_dir / n) for n in samples.names))
+
+
 def samples_for(session: Session, workflow_id: str) -> Samples:
     """Copy the workflow's sample files into a fresh folder that is mounted read-only at /in."""
     supporting: dict[str, str] = inputs_service.files_of(session, workflow_id).get("supporting", {})
@@ -206,7 +238,7 @@ def run_test(session: Session, script_id: str, *, repair=None) -> AutomationTest
     samples = samples_for(session, workflow_id)
     # The run processes the whole sample batch, so compare with doing every file by hand
     # (manual_seconds is per item: one invoice, one row).
-    manual = manual_seconds(session, workflow_id) * max(1, len(samples.names))
+    manual = manual_seconds(session, workflow_id) * item_count(samples)
     try:
         result = _run_once(script, samples, manual)
         _record_run(session, script.id, result)

@@ -54,7 +54,8 @@ export function VideoInput({ value, rejected, onFile, onDuration, onRemove }: Vi
               className="max-h-80 w-full rounded-lg bg-black"
               onLoadedMetadata={(e) => {
                 const d = e.currentTarget.duration;
-                if (Number.isFinite(d)) onDuration(d);
+                // Recorded WebM often reports Infinity: 0 = unknown, the server reads the length.
+                onDuration(Number.isFinite(d) ? d : 0);
               }}
               onError={() => void handleError()}
             />

@@ -9,6 +9,7 @@ import pytest
 cv2 = pytest.importorskip("cv2")
 np = pytest.importorskip("numpy")
 
+from app.modules.wmw import stubs  # noqa: E402
 from app.modules.wmw.services import keyframes, video  # noqa: E402
 
 from .test_inputs import TEXT, meta, new_workflow, upload  # noqa: E402
@@ -39,9 +40,32 @@ def test_thumbnail_is_a_small_jpeg():
     assert img.shape[1] == keyframes.THUMB_WIDTH and img.shape[0] == 180
 
 
+def test_thumbnail_is_blurred_so_personal_data_cannot_be_read():
+    """WBS 4.3.2: only blurred keyframes are kept. An ID and a phone number must not survive."""
+    page = np.full((720, 1280, 3), 255, np.uint8)
+    for i, text in enumerate(["National ID 1098765432", "Phone 0551234567", "Invoice INV-2026-0042"]):
+        cv2.putText(page, text, (60, 160 + 160 * i), cv2.FONT_HERSHEY_SIMPLEX, 2.2, (0, 0, 0), 5)
+    png = cv2.imencode(".png", page)[1].tobytes()
+    thumb = cv2.imdecode(np.frombuffer(keyframes.thumbnail(png), np.uint8), cv2.IMREAD_GRAYSCALE)
+    small = cv2.resize(page, thumb.shape[::-1], interpolation=cv2.INTER_AREA)
+    sharp = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+
+    def edges(img):
+        return cv2.Laplacian(img, cv2.CV_64F).var()
+
+    assert edges(thumb) < edges(sharp) / 100, (edges(thumb), edges(sharp))
+    # No black glyph strokes are left, only a soft grey band where the text was.
+    assert thumb.min() > 150, thumb.min()
+
+
 def test_scan_is_cached_per_file(tmp_path):
     path = write_video(tmp_path / "r.mp4", routine(2))
     assert video.scan_video(path) is video.scan_video(path)
+
+
+def test_scan_cache_cleared_when_the_recording_is_deleted(client, recording):
+    _analyze_with_video(client, recording)
+    assert video._SCAN_CACHE == {}
 
 
 def test_keyframes_survive_the_deleted_recording(client, recording):
@@ -56,6 +80,11 @@ def test_keyframes_survive_the_deleted_recording(client, recording):
     assert img.status_code == 200 and img.headers["content-type"] == "image/jpeg"
     assert img.content[:2] == JPEG
     assert client.get(f"/api/workflows/{wid}/keyframes/99").status_code == 404
+    assert img.headers["cache-control"] == "no-store"
+
+    # An API restart forgets the in-memory file list; the thumbnails are found on disk.
+    stubs._FILES.clear()
+    assert client.get(f"/api/workflows/{wid}/keyframes/0").content == img.content
 
     # The recording is gone, the thumbnails stay through a re-analysis.
     assert client.post(f"/api/workflows/{wid}/analyze").json()["ok"]

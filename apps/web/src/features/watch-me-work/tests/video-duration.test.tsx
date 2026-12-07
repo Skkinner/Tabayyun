@@ -89,6 +89,14 @@ describe('VideoInput when the browser cannot play the recording', () => {
     await waitFor(() => expect(onDuration).toHaveBeenCalledWith(0));
   });
 
+  it('does not block Analyze when a recorded WebM reports an Infinity duration', () => {
+    const onDuration = wrap(draft(new File(['x'], 'rec.webm', { type: 'video/webm' })));
+    const video = screen.getByLabelText(en.input.video.preview);
+    Object.defineProperty(video, 'duration', { value: Infinity });
+    fireEvent.loadedMetadata(video);
+    expect(onDuration).toHaveBeenCalledWith(0);
+  });
+
   it('shows "read on the server" for an unknown (0) duration', () => {
     wrap({ ...draft(mp4(0, 1, 1)), durationSec: 0 });
     expect(screen.getByText(en.input.video.durationUnknown)).toBeTruthy();

@@ -272,6 +272,11 @@ _SCAN_CACHE: dict[tuple, VideoScan] = {}
 _SCAN_CACHE_SIZE = 2
 
 
+def clear_scan_cache() -> None:
+    """Forget cached scans (they hold frames of the recording); called when a recording is deleted."""
+    _SCAN_CACHE.clear()
+
+
 def scan_video(
     path: str | Path,
     *,

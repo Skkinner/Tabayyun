@@ -172,6 +172,21 @@ describe('AnalysisView with a recording and screenshots', () => {
     expect(screen.getByRole('button', { name: 'Screenshot 3 · steps 3' }).getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('waits for an analysis already running instead of starting another one', async () => {
+    await svc.saveInputs(input());
+    await svc.analyze('wf_weekly_report');
+    const real = svc.getWorkflow.bind(svc);
+    const getWorkflow = vi.spyOn(svc, 'getWorkflow').mockImplementationOnce(async (id) => {
+      const w = await real(id);
+      return w.ok ? { ...w, data: { ...w.data, status: 'analyzing' as const } } : w;
+    });
+    const analyze = vi.spyOn(svc, 'analyze');
+    wrap(<AnalysisView workflowId="wf_weekly_report" />);
+    expect(await screen.findByRole('heading', { name: A.recording.title }, WAIT)).toBeTruthy();
+    expect(getWorkflow.mock.calls.length).toBeGreaterThanOrEqual(2);
+    expect(analyze).not.toHaveBeenCalled();
+  });
+
   it('says the recording was deleted after a reload', async () => {
     await svc.saveInputs(input());
     wrap(<AnalysisView workflowId="wf_weekly_report" />);

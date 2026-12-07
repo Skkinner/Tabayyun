@@ -312,7 +312,8 @@ def keyframe_image(workflow_id: str, index: int, session: Session = SessionDep):
     return Response(
         keyframes_service.image(session, workflow_id, index),
         media_type="image/jpeg",
-        headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"},
+        # Index-based URLs: a new recording reuses them, so the browser must not keep old pictures.
+        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
     )
 
 

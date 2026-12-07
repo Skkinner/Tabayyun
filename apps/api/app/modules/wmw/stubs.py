@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import shutil
 import tempfile
 import uuid
@@ -121,17 +122,37 @@ def save(
     return f
 
 
+_FILE_ID = re.compile(r"file_[0-9a-f]{10}")
+
+
+def _on_disk(file_id: str) -> Path | None:
+    """Find a stored file by its id after an API restart (``_FILES`` is memory only).
+
+    Files live at ``<storage>/<workflow id or unscoped>/<file id>``; the id is checked first so
+    it can never point outside the storage folder.
+    """
+    if not _FILE_ID.fullmatch(file_id):
+        return None
+    return next((p for p in _storage_dir().glob(f"*/{file_id}") if p.is_file()), None)
+
+
 def open_for_module(file_id: str, module: str = "wmw") -> Path:
     f = _FILES.get(file_id)
-    if not f or f.scope.get("module") != module:
+    if f:
+        if f.scope.get("module") != module:
+            raise AppError("NOT_FOUND", "File not found", status=404)
+        return f.path
+    path = _on_disk(file_id) if module == "wmw" else None  # only this module writes here
+    if path is None:
         raise AppError("NOT_FOUND", "File not found", status=404)
-    return f.path
+    return path
 
 
 def delete(file_id: str) -> None:
     f = _FILES.pop(file_id, None)
-    if f:
-        f.path.unlink(missing_ok=True)
+    path = f.path if f else _on_disk(file_id)
+    if path:
+        path.unlink(missing_ok=True)
 
 
 def delete_for_workflow(workflow_id: str) -> None:
