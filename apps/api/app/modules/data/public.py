@@ -23,22 +23,55 @@ _OUT = Path(tempfile.gettempdir()) / "talia-data-clean"
 MASK = "[MASKED]"
 
 
+def _has_file(dataset_id: str) -> bool:
+    """The dataset's table is known (Demo A, or an upload found again in core storage)."""
+    from app.modules.data.services import profiling
+
+    if dataset_id in profiling.DATASET_FILES:
+        return True
+    try:
+        from app.modules.data.router import _has_file as router_has_file
+
+        return router_has_file(dataset_id)
+    except Exception:  # noqa: BLE001 — router not importable here (no FastAPI)
+        return False
+
+
 def _session(project_id: str):
-    """This project's cleaning session, the latest with a decision first; None when it has none."""
-    from app.modules.data.services import cleaning
+    """This project's cleaning session, the latest with a decision first; None when it has none.
+
+    Review fix: after an API restart nothing is in memory, so the project's saved session (decisions
+    on disk) is planned again here; the report and feasibility no longer wait for someone to open
+    the cleaning page.
+    """
+    from app.modules.data.services import cleaning, session_store
 
     mine = [s for (p, _), s in cleaning._SESSIONS.items() if p == project_id]
+    if not mine:
+        for state in session_store.saved("cleaning", project_id):   # newest first
+            dataset_id = state.get("dataset_id")
+            if dataset_id and _has_file(dataset_id):
+                return cleaning.session_for(dataset_id, project_id)
+        return None
     decided = [s for s in mine if any(step.decision != "pending" for step in s.steps)]
-    return (decided or mine or [None])[-1]
+    return (decided or mine)[-1]
 
 
 def _linked(project_id: str, dataset_id: str):
-    """The project's integration session for this dataset, unless it was skipped."""
-    from app.modules.data.services import matching
+    """The project's integration session for this dataset, unless it was skipped (a saved one is
+    built again after a restart)."""
+    from app.modules.data.services import matching, session_store
 
     for (p, left, _), s in matching._SESSIONS.items():
-        if p == project_id and left == dataset_id and not s.skipped:
-            return s
+        if p == project_id and left == dataset_id:
+            return None if s.skipped else s
+    for state in session_store.saved("matching", project_id):
+        if state.get("left_dataset_id") == dataset_id and not state.get("skipped"):
+            try:
+                s = matching.session_for(project_id, dataset_id, str(state.get("right_dataset_id")))
+            except (KeyError, ValueError):
+                continue
+            return None if s.skipped else s
     return None
 
 

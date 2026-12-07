@@ -21,6 +21,7 @@ Inputs are never modified.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -144,6 +145,7 @@ class Session:
     requests: dict[str, str] = field(default_factory=dict)   # match id → approval request id
     skipped: bool = False                  # the user chose Skip; kept on rebuilds, undone by set_skipped
     cleaning_key: tuple[str, ...] = ()     # approved cleaning operations the left side was built from
+    core_decisions: dict[str, str] = field(default_factory=dict)   # answers given while not in memory
 
 
 _SESSIONS: dict[tuple[str, str, str], Session] = {}
@@ -154,11 +156,13 @@ def integrate_frames(project_id: str, left: pd.DataFrame, right: pd.DataFrame, l
                      right_dataset_id: str = "right") -> Session:
     """Match every distinct value of `left[left_column]` to `right`. Inputs are not modified.
 
-    The pending review requests of an earlier run for the same files are closed first, so running
-    matching again never leaves old questions open.
+    A run made again reuses the open question of the same pair of values (same file value, same
+    reference record) and keeps an answer given in the approvals list meanwhile; every other
+    question of an earlier run for these files is closed, so old questions never stay open.
     """
-    stubs.close_open_requests(project_id, APPROVAL_HANDLER, left_dataset_id=left_dataset_id,
-                              right_dataset_id=right_dataset_id)
+    adopted = stubs.adopt_requests(project_id, APPROVAL_HANDLER, "left_value",
+                                   left_dataset_id=left_dataset_id, right_dataset_id=right_dataset_id)
+    keep: set[str] = set()
     counts = left[left_column][~left[left_column].map(is_blank)].astype(str).value_counts(sort=False)
     values = list(counts.index)
     if len(right) > SPLINK_MIN_ROWS:
@@ -176,19 +180,31 @@ def integrate_frames(project_id: str, left: pd.DataFrame, right: pd.DataFrame, l
                          confidence=link.confidence, method=link.method, status=status)
         session.matches.append(m)
         if status == "needs_review":
+            old = adopted.get(m.left_value)
+            if old is not None and old[2].get("right_key") == m.right_key and old[2].get("match_id") == m.id:
+                session.requests[m.id] = old[0]
+                keep.add(old[0])
+                if old[1] in ("approved", "rejected"):
+                    session.core_decisions[m.id] = "accepted" if old[1] == "approved" else "rejected"
+                continue
             question = f"Is '{m.left_value}' the same as '{m.right_value}' ({m.right_key})?"
             req = stubs.create_request(project_id, question, list(DECISIONS), agent="matching",
                                        on_decide=APPROVAL_HANDLER, match_id=m.id, confidence=m.confidence,
+                                       left_value=m.left_value, right_key=m.right_key,
                                        left_dataset_id=left_dataset_id, right_dataset_id=right_dataset_id)
             session.requests[m.id] = req.id
+            keep.add(req.id)
+    stubs.close_open_requests(project_id, APPROVAL_HANDLER, keep=frozenset(keep),
+                              left_dataset_id=left_dataset_id, right_dataset_id=right_dataset_id)
     stubs.emit(project_id, "matching", "integration ready", engine=engine, values=len(values),
                auto=sum(m.status == "auto" for m in session.matches),
                review=sum(m.status == "needs_review" for m in session.matches))
     return session
 
 
-def decide(session: Session, decisions: list[tuple[str, str]]) -> Session:
-    """accepted / rejected for needs_review matches. ValueError (nothing changed) on a bad id or value."""
+def decide(session: Session, decisions: list[tuple[str, str]], notify: bool = True) -> Session:
+    """accepted / rejected for needs_review matches. ValueError (nothing changed) on a bad id or value.
+    notify=False: the approval request already has this answer (replayed after a restart)."""
     by_id = {m.id: m for m in session.matches}
     for mid, decision in decisions:
         if mid not in by_id:
@@ -199,7 +215,7 @@ def decide(session: Session, decisions: list[tuple[str, str]]) -> Session:
             raise ValueError(f"match {mid!r} is {by_id[mid].status}, nothing to decide")
     for mid, decision in decisions:
         by_id[mid].status = decision
-        if mid in session.requests:
+        if notify and mid in session.requests:
             stubs.decide(session.requests[mid], decision)
     stubs.emit(session.project_id, "matching", "match decisions saved", count=len(decisions))
     save_state(session)
@@ -214,6 +230,8 @@ def save_state(session: Session) -> None:
     """Columns, skip and decisions (by the file's spelling) on disk, to survive a restart."""
     session_store.save("matching", _key(session), {
         "left_column": session.left_column, "right_column": session.right_name,
+        "project_id": session.project_id, "left_dataset_id": session.left_dataset_id,
+        "right_dataset_id": session.right_dataset_id, "at": datetime.now(UTC).isoformat(),
         "skipped": session.skipped, "cleaning_key": list(session.cleaning_key),
         "decisions": {m.left_value: m.status for m in session.matches if m.status in DECISIONS}})
 
@@ -225,7 +243,7 @@ def _restore(session: Session, state: dict) -> None:
         pairs = [(m.id, saved[m.left_value]) for m in session.matches
                  if m.status == "needs_review" and saved.get(m.left_value) in DECISIONS]
         if pairs:
-            decide(session, pairs)
+            decide(session, pairs, notify=False)   # core already has them
     session.skipped = bool(state.get("skipped"))
 
 
@@ -318,6 +336,11 @@ def session_for(project_id: str, left_dataset_id: str, right_dataset_id: str,
     same_columns = (session.left_column, session.right_name) == columns
     if saved and same_columns:
         _restore(session, saved)
+    if current is None:   # first build in this process: answers given in the approvals list meanwhile
+        late = [(mid, d) for mid, d in session.core_decisions.items()
+                if any(m.id == mid and m.status == "needs_review" for m in session.matches)]
+        if late:
+            decide(session, late, notify=False)
     _SESSIONS[key] = session
     save_state(session)
     return _SESSIONS[key]
