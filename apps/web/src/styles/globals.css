@@ -156,3 +156,22 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Theme-only content (e.g. the colour vs reversed logo). Same selectors as tokens.css, so the
+ * explicit theme cookie and the OS preference both work (Tailwind's dark: covers only the cookie).
+ */
+[data-theme="dark"] .theme-light-only,
+:root:not([data-theme="dark"]) .theme-dark-only {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-light-only {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .theme-dark-only {
+    display: inline-flex;
+  }
+}

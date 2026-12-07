@@ -76,10 +76,11 @@
  */
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { ThemeSwitch } from "@/components/layout/ThemeSwitch";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/brand";
 import { cn } from "@/lib/utils";
 import { landingSectionIds, landingSectionOrder } from "./sections";
 
@@ -90,24 +91,41 @@ export interface NavbarProps {
 /** Landing navbar: logo, section links, theme and AR/EN switch, Enter workspace. No login link by design. */
 export function Navbar({ className }: NavbarProps) {
   const t = useTranslations("platform");
+  const locale = useLocale();
 
   return (
-    <header className={cn("sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur", className)}>
+    <header className={cn("sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur", className)}>
       <a
         href="#content"
-        className="sr-only rounded-sm bg-surface px-4 py-2 text-sm font-medium text-text focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60]"
+        className="sr-only rounded-md bg-surface px-4 py-2 text-sm font-medium text-text focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60]"
       >
         {t("shell.skipToContent")}
       </a>
-      <div className="mx-auto flex h-16 max-w-content items-center gap-6 px-4 tablet:px-6">
-        <Link href="/" className="rounded-sm font-display text-xl font-extrabold text-primary [&:lang(ar)]:font-arabic">
-          {t("app.name")}
+      <div className="mx-auto flex h-20 max-w-content items-center gap-8 px-4 tablet:px-6">
+        <Link href="/" aria-label={t("landing.nav.home")} className="shrink-0 rounded-md">
+          {/* Latin lockup in English, Arabic lockup in Arabic; the reversed lockup on Ink (dark).
+              Below 768 px only the symbol, so the actions keep their room. */}
+          <span className="hidden tablet:contents">
+            <BrandLogo
+              variant={locale === "ar" ? "horizontal" : "latin"}
+              size={160}
+              clearSpace={false}
+              decorative
+              priority
+              className="theme-light-only"
+            />
+            <BrandLogo variant="horizontal" tone="reversed" size={160} clearSpace={false} decorative className="theme-dark-only" />
+          </span>
+          <span className="contents tablet:hidden">
+            <BrandLogo variant="symbol" size={40} clearSpace={false} decorative priority className="theme-light-only" />
+            <BrandLogo variant="symbol" tone="reversed" size={40} clearSpace={false} decorative className="theme-dark-only" />
+          </span>
         </Link>
         <nav aria-label={t("landing.nav.label")} className="hidden laptop:block">
           <ul className="flex items-center gap-6 text-sm font-medium">
             {landingSectionOrder.map((key) => (
               <li key={key}>
-                <a href={`#${landingSectionIds[key]}`} className="rounded-sm text-muted hover:text-text">
+                <a href={`#${landingSectionIds[key]}`} className="rounded-md text-muted transition-colors hover:text-text">
                   {t(`landing.nav.${key}`)}
                 </a>
               </li>

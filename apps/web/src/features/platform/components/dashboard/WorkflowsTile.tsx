@@ -100,7 +100,7 @@ export function WorkflowsTile({ summary, loading, unavailable, origin }: Workflo
   const format = useFormat();
 
   return (
-    <section aria-labelledby="dash-workflows" className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4">
+    <section aria-labelledby="dash-workflows" className="flex h-full flex-col gap-3 rounded-lg border border-border bg-surface p-5">
       <div className="flex items-center gap-2">
         <Workflow aria-hidden className="size-5 text-primary" />
         <h2 id="dash-workflows" className="text-lg font-semibold">{t("title")}</h2>

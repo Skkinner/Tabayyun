@@ -129,7 +129,7 @@ export function PendingReviews({ approvals, loading, error, onRetry, origin, lim
   }
 
   return (
-    <section aria-labelledby="dash-reviews" className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4">
+    <section aria-labelledby="dash-reviews" className="flex h-full flex-col gap-4 rounded-lg border border-border bg-surface p-5">
       <div className="flex items-center gap-2">
         <h2 id="dash-reviews" className="text-lg font-semibold">{t("dashboard.reviews.title")}</h2>
         {origin && <AiBadge origin={origin} />}

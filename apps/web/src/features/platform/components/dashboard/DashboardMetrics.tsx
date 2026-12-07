@@ -98,7 +98,12 @@ export interface DashboardMetricsProps {
 }
 
 /** Four key numbers: active projects, pending reviews, workflows, hours saved (est.). */
-export function DashboardMetrics({ activeProjects, pendingReviews, workflows, hoursSaved }: DashboardMetricsProps) {
+export function DashboardMetrics({
+  activeProjects,
+  pendingReviews,
+  workflows,
+  hoursSaved,
+}: DashboardMetricsProps) {
   const t = useTranslations("platform.dashboard.metrics");
   const format = useFormat();
   const cards = [
@@ -109,19 +114,27 @@ export function DashboardMetrics({ activeProjects, pendingReviews, workflows, ho
   ] as const;
 
   return (
-    <section aria-label={t("label")} className="grid grid-cols-2 gap-3 tablet:gap-4 laptop:grid-cols-4">
-      {cards.map(({ key, metric, href }) => {
-        const missing = metric.unavailable || metric.value === null || (!metric.loading && metric.value === undefined);
+    <section aria-label={t("label")} className="grid grid-cols-12 gap-4">
+      {cards.map(({ key, metric, href }, i) => {
+        const missing =
+          metric.unavailable ||
+          metric.value === null ||
+          (!metric.loading && metric.value === undefined);
         return (
-          <MetricCard
+          <div
             key={key}
-            label={t(key)}
-            value={metric.value == null ? "" : format.number(metric.value)}
-            loading={metric.loading}
-            error={missing}
-            origin={missing ? undefined : metric.origin}
-            href={href}
-          />
+            className="col-span-12 duration-500 animate-in fade-in fill-mode-both slide-in-from-bottom-2 tablet:col-span-6 laptop:col-span-3 [&>*]:h-full"
+            style={{ animationDelay: `${i * 40}ms` }}
+          >
+            <MetricCard
+              label={t(key)}
+              value={metric.value == null ? "" : format.number(metric.value)}
+              loading={metric.loading}
+              error={missing}
+              origin={missing ? undefined : metric.origin}
+              href={href}
+            />
+          </div>
         );
       })}
     </section>

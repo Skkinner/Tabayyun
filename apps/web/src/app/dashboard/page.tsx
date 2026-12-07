@@ -130,6 +130,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Button } from "@/components/ui/button";
 import { errorStateProps } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import {
   DashboardMetrics,
   PendingReviews,
@@ -142,6 +143,18 @@ import {
   useProjects,
   useRecentActivity,
 } from "@/features/platform";
+
+/** One dashboard grid cell; cells fade in one after another (40 ms apart). */
+function Tile({ index, className, children }: { index: number; className?: string; children: React.ReactNode }) {
+  return (
+    <div
+      className={cn("col-span-12 min-w-0 duration-500 animate-in fade-in fill-mode-both slide-in-from-bottom-2", className)}
+      style={{ animationDelay: `${index * 40}ms` }}
+    >
+      {children}
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const t = useTranslations("platform");
@@ -215,32 +228,38 @@ export default function DashboardPage() {
             }}
           />
 
-          <div className="grid grid-cols-1 gap-6 laptop:grid-cols-3">
-            <div className="flex flex-col gap-6 laptop:col-span-2">
-              <ProjectList
-                projects={projects.data}
-                loading={projects.status === "loading"}
-                error={projects.error}
-                onRetry={projects.reload}
-                origin={projects.origin}
-              />
+          <div className="grid grid-cols-12 items-start gap-6">
+            <div className="col-span-12 grid grid-cols-12 gap-6 laptop:col-span-8">
+              <Tile index={4}>
+                <ProjectList
+                  projects={projects.data}
+                  loading={projects.status === "loading"}
+                  error={projects.error}
+                  onRetry={projects.reload}
+                  origin={projects.origin}
+                />
+              </Tile>
+              <Tile index={6} className="tablet:col-span-6">
+                <PendingReviews
+                  approvals={approvals.data}
+                  loading={approvals.status === "loading"}
+                  error={approvals.error}
+                  onRetry={approvals.reload}
+                  origin={approvals.origin}
+                />
+              </Tile>
+              <Tile index={7} className="tablet:col-span-6">
+                <WorkflowsTile
+                  summary={wmw.data}
+                  loading={wmw.status === "loading"}
+                  unavailable={wmw.status === "error"}
+                  origin={wmw.origin}
+                />
+              </Tile>
+            </div>
+            <Tile index={5} className="laptop:col-span-4">
               <RecentActivity events={activity.events} status={activity.status} />
-            </div>
-            <div className="flex flex-col gap-6">
-              <PendingReviews
-                approvals={approvals.data}
-                loading={approvals.status === "loading"}
-                error={approvals.error}
-                onRetry={approvals.reload}
-                origin={approvals.origin}
-              />
-              <WorkflowsTile
-                summary={wmw.data}
-                loading={wmw.status === "loading"}
-                unavailable={wmw.status === "error"}
-                origin={wmw.origin}
-              />
-            </div>
+            </Tile>
           </div>
         </div>
       )}

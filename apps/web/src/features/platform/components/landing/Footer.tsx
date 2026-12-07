@@ -75,6 +75,7 @@
 
 import { useTranslations } from "next-intl";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
+import { BrandLogo } from "@/components/brand";
 import { cn } from "@/lib/utils";
 import { landingSectionIds, landingSectionOrder } from "./sections";
 
@@ -87,26 +88,26 @@ export function Footer({ className }: FooterProps) {
   const t = useTranslations("platform");
 
   return (
-    <footer className={cn("border-t border-border bg-surface", className)}>
+    <footer className={cn("bg-sidebar text-sidebar-foreground", className)}>
       <div className="mx-auto grid max-w-content gap-8 px-4 py-10 tablet:grid-cols-[2fr_1fr_auto] tablet:px-6">
         <div className="flex flex-col gap-2">
-          <p className="font-display text-lg font-extrabold text-primary [&:lang(ar)]:font-arabic">{t("app.name")}</p>
+          <BrandLogo variant="horizontal" tone="reversed" size={160} clearSpace={false} className="mb-2" />
           <p className="text-sm">{t("landing.footer.tagline")}</p>
-          <p className="text-sm text-muted">{t("landing.footer.credits")}</p>
-          <p className="text-xs text-muted">{t("landing.footer.prototype")}</p>
+          <p className="text-sm text-sidebar-foreground/70">{t("landing.footer.credits")}</p>
+          <p className="text-xs text-sidebar-foreground/60">{t("landing.footer.prototype")}</p>
         </div>
         <nav aria-label={t("landing.footer.sections")}>
           <ul className="flex flex-col gap-2 text-sm">
             {landingSectionOrder.map((key) => (
               <li key={key}>
-                <a href={`#${landingSectionIds[key]}`} className="rounded-sm text-muted hover:text-text">
+                <a href={`#${landingSectionIds[key]}`} className="rounded-md text-sidebar-foreground/70 transition-colors hover:text-sidebar-foreground">
                   {t(`landing.nav.${key}`)}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
-        <div>
+        <div className="[&_button]:border-sidebar-foreground/25 [&_button:hover]:bg-sidebar-foreground/10">
           <LanguageSwitch />
         </div>
       </div>
