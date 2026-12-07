@@ -1,6 +1,9 @@
 import os
 
-from app.modules.discovery import stubs
+from sqlmodel import Session, SQLModel
+
+from app.core.db import ProjectRow
+from app.modules.discovery import core_bridge, stubs
 
 
 class EnvSettings:
@@ -31,3 +34,24 @@ def recorded_gateway(seen=None):
         return GatewayResult(output, "discovery/" + route + ".v1")
 
     return gateway
+
+
+def store_core_project(project_id, demo):
+    engine = core_bridge.get_engine()
+    SQLModel.metadata.create_all(engine, tables=[ProjectRow.__table__])
+    with Session(engine) as session:
+        session.add(
+            ProjectRow(
+                id=project_id,
+                name="Hajj ER demand",
+                organization="Makkah Health Cluster",
+                industry="Healthcare",
+                initial_problem="Emergency rooms are overcrowded during Hajj",
+                desired_outcome="Plan ER shifts",
+                status="interviewing",
+                current_stage="interview",
+                stages={},
+                demo=demo,
+            )
+        )
+        session.commit()

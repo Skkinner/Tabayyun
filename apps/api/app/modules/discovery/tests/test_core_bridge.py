@@ -1,6 +1,7 @@
 from enum import StrEnum
 
 from app.modules.discovery import core_bridge, stubs
+from app.modules.discovery.tests.fakes import store_core_project
 
 
 class Mode(StrEnum):
@@ -103,3 +104,26 @@ def test_stub_handlers_get_request_and_context():
     )
     core_bridge.decide_approval(request_id, "approved")
     assert received == [{"projectId": "proj_demo_a"}]
+
+
+def test_after_a_restart_the_project_is_read_from_the_core_database():
+    store_core_project("prj_restart", "A")
+    stubs.PROJECTS.clear()
+    project = core_bridge.get_project("prj_restart")
+    assert project["demo"] == "A"
+    assert project["name"] == "Hajj ER demand"
+    assert project["initialProblem"] == "Emergency rooms are overcrowded during Hajj"
+
+
+def test_the_core_database_wins_over_memory_but_memory_extras_are_kept():
+    store_core_project("prj_both", "C")
+    stubs.save_project({"id": "prj_both", "demo": None, "extra": "from the request"})
+    project = core_bridge.get_project("prj_both")
+    assert project["demo"] == "C"
+    assert project["extra"] == "from the request"
+
+
+def test_a_project_only_in_memory_still_works():
+    stubs.save_project({"id": "prj_memory", "demo": "A"})
+    assert core_bridge.get_project("prj_memory")["demo"] == "A"
+    assert core_bridge.get_project("prj_missing") is None

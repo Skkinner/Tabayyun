@@ -200,7 +200,12 @@ def write_quality(bundle):
 
 def write_cleaning(bundle):
     writer = Writer(bundle)
-    if bundle.cleaning:
+    if bundle.cleaning == "summary":
+        writer.say("cleaning.summary", pending=writer.use("cleaning.pending"))
+    elif bundle.cleaning == "summary_done":
+        writer.use("cleaning.pending")
+        writer.say("cleaning.summary_done")
+    elif bundle.cleaning:
         writer.say(
             "cleaning.result",
             before=writer.use("cleaning.before"),
@@ -221,6 +226,11 @@ def write_integration(bundle):
     if bundle.integration == "skipped":
         writer.use("integration.status")
         writer.say("integration.skipped")
+    elif bundle.integration == "summary":
+        writer.say("integration.summary", matched=writer.use("integration.matched"))
+    elif bundle.integration == "summary_none":
+        writer.use("integration.matched")
+        writer.say("integration.summary_none")
     elif bundle.integration == "done":
         writer.say(
             "integration.result",

@@ -85,6 +85,7 @@ TEXT = {
         "label.changedCells": "Cells changed by cleaning",
         "label.integrationSkipped": "Integration",
         "label.matched": "Matched records",
+        "label.pendingOperations": "Cleaning operations waiting for a decision",
         "label.unmatched": "Unmatched records",
         "label.joinKeys": "Join keys",
         "label.governance": "Governance excerpt",
@@ -135,6 +136,17 @@ TEXT = {
             "Integration results are not connected yet; the assessment used a single dataset."
         ),
         "integration.skipped": "Integration was skipped because the project uses one dataset.",
+        "cleaning.summary": (
+            "The Data module's cleaning step has run; {pending} cleaning operations are still waiting for a "
+            "decision."
+        ),
+        "cleaning.summary_done": (
+            "The Data module's cleaning step has run and every cleaning operation has a decision."
+        ),
+        "integration.summary": "{matched} records were matched to the reference list in the Data module.",
+        "integration.summary_none": (
+            "No records were matched to a reference list, so the assessment used a single dataset."
+        ),
         "integration.result": "{matched} records matched and {unmatched} did not match, joined on {keys}.",
         "feasibility.decision": "Decision: {decision}. Suggested task: {task}.",
         "feasibility.criterion": "- {criterion} ({status}): {note}",
@@ -240,6 +252,7 @@ TEXT = {
         "label.changedCells": "الخلايا التي غيّرها التنظيف",
         "label.integrationSkipped": "الربط",
         "label.matched": "السجلات المتطابقة",
+        "label.pendingOperations": "عمليات التنظيف بانتظار قرار",
         "label.unmatched": "السجلات غير المتطابقة",
         "label.joinKeys": "مفاتيح الربط",
         "label.governance": "مقتطف من وثائق الحوكمة",
@@ -286,6 +299,14 @@ TEXT = {
         ),
         "integration.not_connected": "نتائج الربط غير مربوطة بعد، واستخدم التقييم مجموعة بيانات واحدة.",
         "integration.skipped": "لم يُنفَّذ الربط لأن المشروع يستخدم مجموعة بيانات واحدة.",
+        "cleaning.summary": (
+            "نُفِّذت خطوة التنظيف في وحدة البيانات، وما زالت {pending} من عمليات التنظيف بانتظار قرار."
+        ),
+        "cleaning.summary_done": "نُفِّذت خطوة التنظيف في وحدة البيانات، واتُّخذ قرار في كل عمليات التنظيف.",
+        "integration.summary": "طوبقت {matched} من السجلات مع القائمة المرجعية في وحدة البيانات.",
+        "integration.summary_none": (
+            "لم تُطابَق أي سجلات مع قائمة مرجعية، لذا استخدم التقييم مجموعة بيانات واحدة."
+        ),
         "integration.result": (
             "السجلات المتطابقة: {matched}، وغير المتطابقة: {unmatched}، عبر المفاتيح: {keys}."
         ),
