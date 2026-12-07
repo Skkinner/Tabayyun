@@ -1,8 +1,8 @@
 "use client";
 // useDatasets — upload list state for the Data sources page (WBS 3.3.1 · Member 3).
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import type { AgentEvent } from "@/contracts";
+import type { AgentEvent, Dataset } from "@/contracts";
 import { emitAgentEvent } from "@/lib/agent-events";
 
 import type { UploadItem } from "../components/sources/FileCard";
@@ -35,10 +35,34 @@ export function previewItem(items: UploadItem[], key: string | null): UploadItem
   return uploaded.find((i) => i.key === key) ?? uploaded[0];
 }
 
+/**
+ * The project's files already on the server, added to the list once (review fix: the page used to
+ * start empty, so Demo A looked empty and uploads disappeared after a refresh). Files uploaded in
+ * this visit are kept; a file already in the list is not added twice.
+ */
+export function mergeExisting(items: UploadItem[], datasets: Dataset[]): UploadItem[] {
+  const known = new Set(items.map((i) => i.dataset?.id).filter(Boolean));
+  const existing: UploadItem[] = datasets
+    .filter((d) => !known.has(d.id))
+    .map((d): UploadItem => ({ key: `ds-${d.id}`, fileName: d.fileName, sizeBytes: d.sizeBytes, status: "uploaded", progress: 100, dataset: d }));
+  return [...existing, ...items];
+}
+
 export function useDatasets(projectId: string) {
   const [items, setItems] = useState<UploadItem[]>([]);
   const [previewKey, setPreviewKey] = useState<string | null>(null);
   const service = getDataService();
+
+  useEffect(() => {
+    let alive = true;
+    void service.listDatasets(projectId).then((res) => {
+      if (alive && res.ok) setItems((prev) => mergeExisting(prev, res.data));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [projectId, service]); // service is the same object (mock or API) on every render
+
 
   const upload = useCallback(
     async (file: File, key = `${file.name}-${Date.now()}`) => {

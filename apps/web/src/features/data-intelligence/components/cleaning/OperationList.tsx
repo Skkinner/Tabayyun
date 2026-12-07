@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { CleaningOperation, CleaningResult } from "@/contracts/data";
 
 import { formatNumber } from "../quality/quality-utils";
-import { type Decision, canUndo, orderOperations } from "./cleaning-utils";
+import { type Decision, canUndo, orderOperations, questionParams } from "./cleaning-utils";
 
 const TONE: Record<Decision, string> = {
   pending: "bg-muted text-muted-foreground",
@@ -53,7 +53,10 @@ export function OperationList({
           </div>
           {op.question && (
             <p className="rounded bg-amber-100/60 p-2 text-xs" dir="auto">
-              {op.question}
+              {(() => {
+                const q = questionParams(op, result.changes);
+                return q ? t(`questions.${q.key}`, { columns: q.columns, sample: q.sample, count: q.count }) : op.question;
+              })()}
             </p>
           )}
           <div className="flex flex-wrap gap-2 text-sm">

@@ -30,7 +30,7 @@ from .. import stubs
 from ..rules import hospitals, missing_values, pii, regions, registry
 from ..rules.types import Change, apply_changes
 from ..schemas import CellChange, CleaningHistoryItem, CleaningOperation, CleaningResult
-from . import profiling
+from . import profiling, session_store
 
 # Order matters: rows that must go (totals, duplicates) first, then values, names, and privacy last.
 PIPELINE = ("drop_aggregate_row", "drop_duplicate", "text_to_null", "normalize_digits", "convert_hijri",
@@ -186,6 +186,8 @@ def plan_frame(df: pd.DataFrame, dataset_id: str, directory: pd.DataFrame | None
     session = Session(dataset_id, raw, steps, report.score, source_name, project_id=project_id,
                       pii_columns=frozenset(pii.pii_columns(raw)))
     _fill_previews(session)
+    # A new plan replaces any earlier one for this dataset (e.g. after a restart): close its questions.
+    stubs.close_open_requests(project_id, APPROVAL_HANDLER, dataset_id=dataset_id)
     for step in steps:
         if step.kind == "ambiguous":
             req = stubs.create_request(project_id, step.question or step.title, list(DECISIONS),
@@ -327,9 +329,28 @@ def session_for(dataset_id: str, project_id: str = DEFAULT_PROJECT) -> Session:
     key = (project_id, dataset_id)
     if key not in _SESSIONS:
         path = profiling.DATASET_FILES[dataset_id]
-        _SESSIONS[key] = plan_frame(profiling.read_table(path), dataset_id, source_name=Path(path).name,
-                                    project_id=project_id)
+        session = plan_frame(profiling.read_table(path), dataset_id, source_name=Path(path).name,
+                             project_id=project_id)
+        _restore(session, session_store.load("cleaning", key))   # decisions made before a restart
+        _SESSIONS[key] = session
     return _SESSIONS[key]
+
+
+def _restore(session: Session, state: dict | None) -> None:
+    if not state:
+        return
+    known = {s.id for s in session.steps}
+    pairs = [(op, d) for op, d in (state.get("decisions") or {}).items() if op in known and d in DECISIONS]
+    if pairs:
+        decide(session, pairs)
+    session.history = [CleaningHistoryItem.model_validate(h) for h in state.get("history") or []]
+    _save(session)
+
+
+def _save(session: Session) -> None:
+    session_store.save("cleaning", (session.project_id, session.dataset_id), {
+        "decisions": {s.id: s.decision for s in session.steps if s.decision != UNDO},
+        "history": [h.model_dump(mode="json", by_alias=True) for h in session.history]})
 
 
 def decide(session: Session, decisions: list[tuple[str, str]]) -> Session:
@@ -353,6 +374,7 @@ def decide(session: Session, decisions: list[tuple[str, str]]) -> Session:
         if step.request_id and decision != UNDO:
             stubs.decide(step.request_id, decision)
     stubs.emit(session.project_id, "cleaning", "decisions saved", count=len(decisions))
+    _save(session)
     return session
 
 

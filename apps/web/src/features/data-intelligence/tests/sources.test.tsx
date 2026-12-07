@@ -8,7 +8,7 @@ import { MASK, PREVIEW_ROWS, previewRows } from "../components/sources/FilePrevi
 import { showsOcr } from "../components/sources/OcrStatus";
 import { clampPercent } from "../components/sources/UploadProgress";
 import { MAX_BYTES, validateFile } from "../components/sources/UploadZone";
-import { canStartAnalysis, previewItem, uploadEvent } from "../hooks/useDatasets";
+import { canStartAnalysis, mergeExisting, previewItem, uploadEvent } from "../hooks/useDatasets";
 import datasets from "../mocks/datasets.demo_a.json";
 
 const item = (status: UploadItem["status"]): UploadItem => ({ key: status, fileName: "f.csv", sizeBytes: 1, status });
@@ -116,5 +116,24 @@ describe("previewItem", () => {
     expect(previewItem(items, null)?.key).toBe("a");
     expect(previewItem(items, "gone")?.key).toBe("a");
     expect(previewItem([item("failed")], null)).toBeUndefined();
+  });
+});
+
+describe("mergeExisting (review fix: the page loads the project's files)", () => {
+  const all = datasets as unknown as Dataset[];
+
+  it("lists the files already on the server as uploaded", () => {
+    const items = mergeExisting([], all);
+    expect(items).toHaveLength(all.length);
+    expect(items.every((i) => i.status === "uploaded" && i.dataset)).toBe(true);
+    expect(canStartAnalysis(items)).toBe(true);
+  });
+
+  it("keeps this visit's uploads and never adds a file twice", () => {
+    const first = all[0]!;
+    const mine: UploadItem = { key: "mine", fileName: first.fileName, sizeBytes: 1, status: "uploaded", dataset: first };
+    const items = mergeExisting([mine], all);
+    expect(items.filter((i) => i.dataset?.id === first.id)).toHaveLength(1);
+    expect(items).toHaveLength(all.length);
   });
 });

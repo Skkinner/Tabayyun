@@ -215,7 +215,11 @@
       "mask_pii": "Mask names and mobile numbers",
       "drop_duplicate": "Remove duplicate rows"
     },
-    "retry": "Try again"
+    "retry": "Try again",
+    "questions": {
+      "zero": "Does 0 in {columns} mean “missing” (empty) or a real zero? Approve = empty.",
+      "match": "{count} values in {columns} match with 70–90% confidence: {sample}. Approve these matches?"
+    }
   },
   "integration": {
     "subtitle": "Link a file to a reference list (e.g. ER visits to the hospital directory). Decide the uncertain matches before you continue, or skip this step.",

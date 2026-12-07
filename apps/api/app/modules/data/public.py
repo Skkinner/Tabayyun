@@ -2,7 +2,9 @@
 
 Signatures frozen on Day 1. A project that went through the data pages gets its own data: the
 cleaned table (approved fixes only, linked to the reference list when integration ran), and a
-summary computed from it. A project with no cleaning session yet gets the Demo A files, as before.
+summary computed from it. A project with no cleaning session yet: the Demo A files only when it is a
+Demo A project (ProjectRow.demo == "A"); any other project, or one that is not found, gets None
+(Discovery reports needs_more_data / its own rule for that project).
 """
 from __future__ import annotations
 
@@ -48,6 +50,12 @@ def _masked(df):
     return out
 
 
+def _demo_a(project_id: str) -> bool:
+    from app.modules.data.services import project_link
+
+    return project_link.is_demo_a(project_id)
+
+
 def get_clean_dataset(project_id: str) -> Path | None:
     """Path of the cleaned dataset, ready for modeling (CSV, UTF-8). None when there is none yet,
     in which case Discovery reports needs_more_data.
@@ -55,13 +63,14 @@ def get_clean_dataset(project_id: str) -> Path | None:
     A project with a cleaning session: its own table with the approved fixes; when integration ran
     (not skipped), the reference columns are added (`hospital_id`, `ref_*`). Personal data is
     always masked. The file is written fresh on every call.
-    A project with none: the Demo A model-ready file (visit_date, region_code, region, hospital_id,
-    shift, er_visits, admitted, staff_on_shift, supervisor_name, supervisor_mobile).
+    A Demo A project with none: the Demo A model-ready file (visit_date, region_code, region,
+    hospital_id, shift, er_visits, admitted, staff_on_shift, supervisor_name, supervisor_mobile).
+    Any other project with none (Demo C, a new project, an unknown id): None.
     """
     session = _session(project_id)
     if session is None:
         path = _DEMO_A / "er_visits_model_ready.csv"
-        return path if path.exists() else None
+        return path if _demo_a(project_id) and path.exists() else None
     from app.modules.data.services import cleaning, matching
 
     link = _linked(project_id, session.dataset_id)
@@ -73,14 +82,16 @@ def get_clean_dataset(project_id: str) -> Path | None:
     return path
 
 
-def get_summary(project_id: str) -> DataSummary:
+def get_summary(project_id: str) -> DataSummary | None:
     """Quality score, main issues, pending cleaning decisions and matching result.
 
-    Computed from the project's cleaning and integration sessions; the Demo A fixture when the
-    project has none yet.
+    Computed from the project's cleaning and integration sessions. With none yet: the Demo A
+    fixture for a Demo A project, None for any other project.
     """
     session = _session(project_id)
     if session is None:
+        if not _demo_a(project_id):
+            return None
         data = json.loads((_FIXTURES / "summary.json").read_text(encoding="utf-8"))
         return DataSummary.model_validate(dict(data, projectId=project_id))
     from app.modules.data.services import cleaning, matching, profiling

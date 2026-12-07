@@ -30,7 +30,7 @@ from ..rules import fuzzy, hospitals, pii
 from ..rules.arabic_normalization import normalize_arabic
 from ..rules.types import is_blank
 from ..schemas import DatasetMatch, IntegrationResult, JoinKey
-from . import cleaning
+from . import cleaning, session_store
 
 AUTO = 0.90
 REVIEW = 0.70
@@ -152,7 +152,13 @@ _SESSIONS: dict[tuple[str, str, str], Session] = {}
 def integrate_frames(project_id: str, left: pd.DataFrame, right: pd.DataFrame, left_column: str,
                      right_id: str, right_name: str, left_dataset_id: str = "left",
                      right_dataset_id: str = "right") -> Session:
-    """Match every distinct value of `left[left_column]` to `right`. Inputs are not modified."""
+    """Match every distinct value of `left[left_column]` to `right`. Inputs are not modified.
+
+    The pending review requests of an earlier run for the same files are closed first, so running
+    matching again never leaves old questions open.
+    """
+    stubs.close_open_requests(project_id, APPROVAL_HANDLER, left_dataset_id=left_dataset_id,
+                              right_dataset_id=right_dataset_id)
     counts = left[left_column][~left[left_column].map(is_blank)].astype(str).value_counts(sort=False)
     values = list(counts.index)
     if len(right) > SPLINK_MIN_ROWS:
@@ -196,7 +202,31 @@ def decide(session: Session, decisions: list[tuple[str, str]]) -> Session:
         if mid in session.requests:
             stubs.decide(session.requests[mid], decision)
     stubs.emit(session.project_id, "matching", "match decisions saved", count=len(decisions))
+    save_state(session)
     return session
+
+
+def _key(session: Session) -> tuple[str, str, str]:
+    return (session.project_id, session.left_dataset_id, session.right_dataset_id)
+
+
+def save_state(session: Session) -> None:
+    """Columns, skip and decisions (by the file's spelling) on disk, to survive a restart."""
+    session_store.save("matching", _key(session), {
+        "left_column": session.left_column, "right_column": session.right_name,
+        "skipped": session.skipped, "cleaning_key": list(session.cleaning_key),
+        "decisions": {m.left_value: m.status for m in session.matches if m.status in DECISIONS}})
+
+
+def _restore(session: Session, state: dict) -> None:
+    """Replay saved decisions after a restart (only when the cleaning they were made on is the same)."""
+    if list(session.cleaning_key) == state.get("cleaning_key"):
+        saved = state.get("decisions") or {}
+        pairs = [(m.id, saved[m.left_value]) for m in session.matches
+                 if m.status == "needs_review" and saved.get(m.left_value) in DECISIONS]
+        if pairs:
+            decide(session, pairs)
+    session.skipped = bool(state.get("skipped"))
 
 
 MASK = "[MASKED]"
@@ -222,6 +252,7 @@ def set_skipped(session: Session, skipped: bool) -> Session:
         session.skipped = skipped
         action = "integration skipped" if skipped else "integration resumed"
         stubs.emit(session.project_id, "matching", action)
+        save_state(session)
     return session
 
 
@@ -265,6 +296,9 @@ def session_for(project_id: str, left_dataset_id: str, right_dataset_id: str,
     key = (project_id, left_dataset_id, right_dataset_id)
     current = _SESSIONS.get(key)
     column, rid, rname = REFERENCE_KEY[right_dataset_id]
+    saved = session_store.load("matching", key) if current is None else None   # after a restart
+    if saved and not (left_column or right_column):
+        column, rname = saved.get("left_column") or column, saved.get("right_column") or rname
     want_left = left_column or (current.left_column if current else column)
     want_right = right_column or (current.right_name if current else rname)
     clean = cleaning.session_for(left_dataset_id, project_id)
@@ -279,7 +313,13 @@ def session_for(project_id: str, left_dataset_id: str, right_dataset_id: str,
                                left_dataset_id, right_dataset_id)
     session.cleaning_key = cleaning_key
     session.skipped = current.skipped if current is not None else False
+    state = saved or {}
+    columns = (state.get("left_column"), state.get("right_column"))
+    same_columns = (session.left_column, session.right_name) == columns
+    if saved and same_columns:
+        _restore(session, saved)
     _SESSIONS[key] = session
+    save_state(session)
     return _SESSIONS[key]
 
 

@@ -8,6 +8,7 @@ import {
   countByDecision,
   orderOperations,
   pendingDeterministic,
+  questionParams,
   scaledQuality,
   scriptWithDecisions,
   visibleChanges,
@@ -116,5 +117,27 @@ describe("quality before and after", () => {
     const masked = fixture.changes.filter((c) => c.operationId === pii.id);
     expect(masked.length).toBeGreaterThan(0);
     expect(masked.every((c) => c.before === "•••")).toBe(true);
+  });
+});
+
+describe("questions in the page's language (review fix)", () => {
+  const result = cleaning as unknown as CleaningResult;
+  const op = (id: string) => result.operations.find((o) => o.id === id)!;
+
+  it("asks about zeros with the columns, not the API's English text", () => {
+    const q = questionParams(op("op_04"), result.changes);
+    expect(q?.key).toBe("zero");
+    expect(q?.columns.length).toBeGreaterThan(0);
+  });
+
+  it("asks about uncertain matches with a sample and the count", () => {
+    const q = questionParams(op("op_09"), result.changes);
+    expect(q?.key).toBe("match");
+    expect(q?.sample).toContain("→");
+    expect(q?.count).toBe(op("op_09").affectedCells);
+  });
+
+  it("has no question of its own for other rules", () => {
+    expect(questionParams(op("op_05"), result.changes)).toBeNull();
   });
 });
