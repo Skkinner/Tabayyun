@@ -14,9 +14,9 @@
   Purpose: Design tokens as CSS custom properties for light and dark themes (section 11).
 
   Responsibilities:
-    - Light: primary #0E6B5A, primary-dark #142B25, text #14211F, background #F3F6F5, surface
-      #FFFFFF, accent #DCEFE9, muted #56645F, border #D5DEDA, warning #A5520F, error #B3261E.
-    - Dark: same token names remapped (e.g. primary → #5CC9B0, surface → #16201E).
+    - Tabayyun brand palette (brand guide §5): Ink #17191C, Copper #C0733F, Deep Copper #9A5428,
+      Paper #F6F1E8, Sand #E9DCC6, Verdigris #3CC6B0 (Verdigris only on Ink).
+    - Light: primary Deep Copper on Paper; dark: primary Verdigris, background and surface Ink.
     - Spacing 4-px scale (4, 8, 12, 16, 24, 32, 48); radius 6 / 10 / 12; one shadow level (dialogs
       and drawer only).
     - Layout: sidebar 264 px, content max 1280 px, 12-column grid, split panels 60/40.

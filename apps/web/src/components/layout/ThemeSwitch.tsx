@@ -53,7 +53,7 @@
  *   through their public.py / index.ts only.
  *
  * Edge Cases:
- *   - Dark theme maps the same tokens (primary → #5CC9B0, surface → #16201E).
+ *   - Dark theme maps the same tokens (primary → Verdigris #3CC6B0, surface → Ink #17191C).
  *
  * Acceptance Criteria:
  *   - [WBS 1.3.1] Swap needs zero module changes; keyboard reachable; RTL correct.

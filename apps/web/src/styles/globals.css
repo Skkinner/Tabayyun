@@ -182,3 +182,11 @@
     display: inline-flex;
   }
 }
+
+/*
+ * A table's sr-only text (absolute) must stay inside its horizontal scroll container, or it widens
+ * the page on narrow screens.
+ */
+:where(.overflow-x-auto, .overflow-auto):has(> table) {
+  position: relative;
+}
