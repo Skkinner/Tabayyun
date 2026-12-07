@@ -120,7 +120,9 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
-        NEXT_PUBLIC_DATA_SOURCE: mock
+        NEXT_PUBLIC_DATA_SOURCE: api
+        # Watch Me Work stays on mock until its router is mounted (PR #5).
+        NEXT_PUBLIC_DATA_SOURCE_WMW: mock
     ports:
       - "3000:3000"
     depends_on:

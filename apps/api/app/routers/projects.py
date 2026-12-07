@@ -71,7 +71,7 @@ back where it was. Modules update only their own stages via PATCH (stages merge;
 """
 
 import uuid
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import field_validator
@@ -142,8 +142,10 @@ class ProjectPatch(CamelModel):
     status: ProjectStatus | None = None
     current_stage: DiscoveryStage | None = None
     stages: dict[DiscoveryStage, StageState] | None = None
+    # Set right after create by the "Demo A" / "Demo C" buttons on /projects/new.
+    demo: Literal["A", "C"] | None = None
 
-    # Only notes may be cleared with null; every other field is required on Project.
+    # Only notes and demo may be cleared with null; every other field is required on Project.
     @field_validator(*_REQUIRED_TEXT)
     @classmethod
     def _not_blank(cls, value: str | None) -> str:
@@ -273,7 +275,7 @@ def update_project(
     if not changes:
         raise AppError("VALIDATION", "Nothing to update.")
     row = _load(session, project_id)
-    for field in (*_REQUIRED_TEXT, "notes", "current_stage"):
+    for field in (*_REQUIRED_TEXT, "notes", "current_stage", "demo"):
         if field in changes:
             setattr(row, field, changes[field])
     if "stages" in changes:

@@ -63,7 +63,7 @@
 
 # syntax=docker/dockerfile:1
 # Build: docker build -t talia-api apps/api   (or `docker compose build api`)
-ARG EXTRAS=""
+ARG EXTRAS="--extra modules"
 
 FROM python:3.12-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
@@ -71,9 +71,12 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 ARG EXTRAS
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-# EXTRAS="--extra modules" once the module routers are wired (Day 6).
+# The module routers need the "modules" extra (pandas, scikit-learn, FAISS, CPU-only torch).
 RUN uv sync --frozen --no-dev ${EXTRAS}
 COPY app ./app
+# Demo files, hospital directory, governance PDFs and benchmark results the modules read.
+COPY data ./data
+COPY bench/results.json ./bench/results.json
 
 FROM python:3.12-slim AS runtime
 RUN useradd --create-home --uid 1000 talia
