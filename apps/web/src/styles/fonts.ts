@@ -56,24 +56,14 @@
  *   modules plug in through their own routers, features and public APIs.
  */
 
-import { Bricolage_Grotesque, IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 
 // Fonts are downloaded at build time by next/font. If an offline build is ever needed,
 // switch these to next/font/local with the same `variable` names.
-
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["800"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const sans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
+//
+// Tabayyun brand guide §6: live text on the web uses IBM Plex Sans Arabic for both Arabic and
+// Latin (one family, as the guide asks). Thmanyah Sans is never embedded (its licence forbids it).
+// --font-display and --font-sans are aliases of --font-arabic, set in globals.css.
 
 const arabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
@@ -89,5 +79,5 @@ const mono = IBM_Plex_Mono({
   display: "swap",
 });
 
-/** Class names that expose the four font CSS variables; applied on <html>. */
-export const fontVariables = [display.variable, sans.variable, arabic.variable, mono.variable].join(" ");
+/** Class names that expose the font CSS variables; applied on <html>. */
+export const fontVariables = [arabic.variable, mono.variable].join(" ");

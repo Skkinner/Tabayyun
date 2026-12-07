@@ -68,6 +68,12 @@
 @tailwind utilities;
 
 @layer base {
+  /* One family for EN and AR (brand guide §6). */
+  :root {
+    --font-sans: var(--font-arabic);
+    --font-display: var(--font-arabic);
+  }
+
   html {
     background-color: rgb(var(--color-background));
     color: rgb(var(--color-text));
@@ -86,12 +92,13 @@
     line-height: 28px;
   }
 
-  /* Display EN: Bricolage Grotesque 32/40 800 */
+  /* Display EN: IBM Plex Sans Arabic 32/40 700 */
   .text-display {
     font-family: var(--font-display), var(--font-sans), sans-serif;
     font-size: 32px;
     line-height: 40px;
-    font-weight: 800;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
   /* Heading AR: IBM Plex Sans Arabic 28/40 700 */
@@ -100,6 +107,10 @@
     font-size: 28px;
     line-height: 40px;
     font-weight: 700;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 
   code,

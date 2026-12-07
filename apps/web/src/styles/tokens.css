@@ -65,24 +65,29 @@
 /* Colours are stored as space-separated RGB channels so Tailwind can apply opacity:
    rgb(var(--color-primary) / 0.5). */
 :root {
-  --color-primary: 14 107 90;        /* #0E6B5A */
-  --color-primary-dark: 20 43 37;    /* #142B25 */
+  /* Tabayyun palette (brand guide §5). Ink #17191C, Copper #C0733F, Deep copper #9A5428,
+     Paper #F6F1E8, Sand #E9DCC6, Verdigris #3CC6B0 (on Ink only). */
+  --color-primary: 154 84 40;        /* Deep copper #9A5428 — buttons, links, active */
+  --color-primary-dark: 23 25 28;    /* Ink #17191C — inverse fill */
   --color-on-primary: 255 255 255;
-  --color-text: 20 33 31;            /* #14211F */
-  --color-background: 243 246 245;   /* #F3F6F5 */
+  --color-text: 23 25 28;            /* Ink #17191C */
+  --color-background: 246 241 232;   /* Paper #F6F1E8 */
   --color-surface: 255 255 255;      /* #FFFFFF */
-  --color-accent: 220 239 233;       /* #DCEFE9 */
-  --color-on-accent: 20 43 37;
-  --color-muted: 86 100 95;          /* #56645F */
-  --color-border: 213 222 218;       /* #D5DEDA */
-  --color-warning: 165 82 15;        /* #A5520F */
+  --color-accent: 233 220 198;       /* Sand #E9DCC6 — never with copper on top */
+  --color-on-accent: 23 25 28;
+  --color-muted: 95 90 82;           /* #5F5A52 */
+  --color-border: 221 211 194;       /* #DDD3C2 */
+  --color-warning: 122 91 0;         /* #7A5B00 */
   --color-error: 179 38 30;          /* #B3261E */
-  /* Status colours (1.3.2): semantic only, never decoration. AA on surface and background. */
-  --color-success: 30 122 70;        /* #1E7A46 */
+  /* Status colours: semantic only, never decoration. AA on surface and background. */
+  --color-success: 31 122 61;        /* #1F7A3D */
   --color-info: 29 95 160;           /* #1D5FA0 */
-  /* Sidebar (1.3.1): always a dark surface with light text, in both themes. */
-  --color-sidebar: 20 43 37;         /* #142B25 */
-  --color-on-sidebar: 255 255 255;
+  /* Sidebar: always Ink with Paper text, in both themes. */
+  --color-sidebar: 23 25 28;         /* Ink #17191C */
+  --color-on-sidebar: 246 241 232;   /* Paper */
+  /* Brand graphics (additive). Copper: dots, graphics, text >= 18pt only. Verdigris: on Ink only. */
+  --color-copper: 192 115 63;        /* #C0733F */
+  --color-verdigris: 60 198 176;     /* #3CC6B0 */
 
   /* 4-px spacing scale */
   --space-1: 4px;
@@ -98,7 +103,9 @@
   --radius-lg: 12px;
 
   /* The only shadow level: dialogs and the agent drawer. */
-  --shadow-overlay: 0 8px 32px rgb(20 33 31 / 0.16);
+  --shadow-overlay: 0 8px 32px rgb(23 25 28 / 0.16);
+  /* Card shadow (Mosaic-like, one soft level). */
+  --shadow-card: 0 1px 2px rgb(23 25 28 / 0.06), 0 1px 3px rgb(23 25 28 / 0.04);
 
   --layout-sidebar: 264px;
   --layout-content-max: 1280px;
@@ -112,45 +119,51 @@
 /* Dark tokens: same names, remapped values. Applied when the user picks dark,
    or when no theme is stored and the OS prefers dark. Keep both blocks in sync. */
 [data-theme="dark"] {
-  --color-primary: 92 201 176;       /* #5CC9B0 */
-  --color-primary-dark: 168 229 214; /* #A8E5D6 */
-  --color-on-primary: 11 31 26;
-  --color-text: 230 238 235;         /* #E6EEEB */
-  --color-background: 14 21 19;      /* #0E1513 */
-  --color-surface: 22 32 30;         /* #16201E */
-  --color-accent: 31 58 51;          /* #1F3A33 */
-  --color-on-accent: 220 239 233;
-  --color-muted: 154 171 165;        /* #9AABA5 */
-  --color-border: 42 55 51;          /* #2A3733 */
-  --color-warning: 240 163 94;       /* #F0A35E */
-  --color-error: 242 184 181;        /* #F2B8B5 */
-  --color-success: 125 211 160;      /* #7DD3A0 */
+  --color-primary: 60 198 176;       /* Verdigris #3CC6B0 — on Ink only */
+  --color-primary-dark: 246 241 232; /* Paper — inverse fill */
+  --color-on-primary: 23 25 28;
+  --color-text: 246 241 232;         /* Paper */
+  --color-background: 23 25 28;      /* Ink — so Verdigris always sits on Ink */
+  --color-surface: 23 25 28;         /* Ink — cards separated by borders */
+  --color-accent: 43 46 51;          /* #2B2E33 */
+  --color-on-accent: 246 241 232;
+  --color-muted: 168 161 150;        /* #A8A196 */
+  --color-border: 56 59 64;          /* #383B40 */
+  --color-warning: 232 184 74;       /* #E8B84A */
+  --color-error: 242 139 130;        /* #F28B82 */
+  --color-success: 123 211 154;      /* #7BD39A */
   --color-info: 140 190 240;         /* #8CBEF0 */
-  --color-sidebar: 11 31 26;         /* #0B1F1A */
-  --color-on-sidebar: 230 238 235;
+  --color-sidebar: 23 25 28;         /* Ink */
+  --color-on-sidebar: 246 241 232;
+  --color-copper: 192 115 63;
+  --color-verdigris: 60 198 176;
   --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.5);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-primary: 92 201 176;
-    --color-primary-dark: 168 229 214;
-    --color-on-primary: 11 31 26;
-    --color-text: 230 238 235;
-    --color-background: 14 21 19;
-    --color-surface: 22 32 30;
-    --color-accent: 31 58 51;
-    --color-on-accent: 220 239 233;
-    --color-muted: 154 171 165;
-    --color-border: 42 55 51;
-    --color-warning: 240 163 94;
-    --color-error: 242 184 181;
-    --color-success: 125 211 160;
-    --color-info: 140 190 240;
-    --color-sidebar: 11 31 26;
-    --color-on-sidebar: 230 238 235;
+    --color-primary: 60 198 176;       /* Verdigris #3CC6B0 — on Ink only */
+    --color-primary-dark: 246 241 232; /* Paper — inverse fill */
+    --color-on-primary: 23 25 28;
+    --color-text: 246 241 232;         /* Paper */
+    --color-background: 23 25 28;      /* Ink — so Verdigris always sits on Ink */
+    --color-surface: 23 25 28;         /* Ink — cards separated by borders */
+    --color-accent: 43 46 51;          /* #2B2E33 */
+    --color-on-accent: 246 241 232;
+    --color-muted: 168 161 150;        /* #A8A196 */
+    --color-border: 56 59 64;          /* #383B40 */
+    --color-warning: 232 184 74;       /* #E8B84A */
+    --color-error: 242 139 130;        /* #F28B82 */
+    --color-success: 123 211 154;      /* #7BD39A */
+    --color-info: 140 190 240;         /* #8CBEF0 */
+    --color-sidebar: 23 25 28;         /* Ink */
+    --color-on-sidebar: 246 241 232;
+    --color-copper: 192 115 63;
+    --color-verdigris: 60 198 176;
     --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.5);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
     color-scheme: dark;
   }
 }
