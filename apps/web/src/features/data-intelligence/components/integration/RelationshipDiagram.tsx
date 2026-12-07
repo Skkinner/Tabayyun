@@ -22,9 +22,9 @@ export function RelationshipDiagram({ left, right, keys }: { left: Dataset; righ
   const y = (i: number) => HEAD_H + i * ROW_H + ROW_H / 2 + 6;
   const box = (x: number, title: string, cols: string[], keyed: Set<string>) => (
     <g>
-      <rect x={x} y={6} width={BOX_W} height={HEAD_H + cols.length * ROW_H} rx={8} className="fill-background stroke-border" />
-      <rect x={x} y={6} width={BOX_W} height={HEAD_H - 4} rx={8} className="fill-muted" />
-      <text x={x + BOX_W / 2} y={6 + 18} textAnchor="middle" direction="ltr" className="fill-foreground text-[12px] font-semibold">
+      <rect x={x} y={6} width={BOX_W} height={HEAD_H + cols.length * ROW_H} rx={8} className="fill-surface stroke-border" />
+      <rect x={x} y={6} width={BOX_W} height={HEAD_H - 4} rx={8} className="fill-sidebar" />
+      <text x={x + BOX_W / 2} y={6 + 18} textAnchor="middle" direction="ltr" className="fill-sidebar-foreground text-[12px] font-semibold">
         {title}
       </text>
       {cols.map((c, i) => (

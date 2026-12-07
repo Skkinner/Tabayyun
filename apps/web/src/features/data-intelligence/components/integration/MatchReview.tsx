@@ -24,7 +24,14 @@ function Row({ m, children }: { m: DatasetMatch; children?: ReactNode }) {
       <td className="p-2" dir="auto">
         {m.rightValue ?? "—"} {m.rightKey && <code dir="ltr" className="text-xs text-muted">({m.rightKey})</code>}
       </td>
-      <td className="p-2 tabular-nums">{percent(m.confidence)}</td>
+      <td className="p-2 tabular-nums">
+        <span className="flex items-center gap-2">
+          {percent(m.confidence)}
+          <span aria-hidden="true" className="h-1.5 w-14 overflow-hidden rounded-full bg-border/60">
+            <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(Math.min(1, Math.max(0, m.confidence)) * 100)}%` }} />
+          </span>
+        </span>
+      </td>
       <td className="p-2 text-xs">{t(`method.${m.method}`)}</td>
       <td className="p-2">
         <span className={`rounded px-2 py-0.5 text-xs ${TONE[m.status]}`}>{t(`status.${m.status}`)}</span>
