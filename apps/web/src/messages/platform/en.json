@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Tali'a",
+    "name": "Tabayyun",
     "description": "The first week of every AI project, done by an agent."
   },
   "language": {
@@ -42,12 +42,12 @@
       "capabilities": "Capabilities",
       "howItWorks": "How it works",
       "saudiData": "Saudi data rules",
-      "home": "Tali'a home",
+      "home": "Tabayyun home",
       "preview": "Preview"
     },
     "hero": {
       "eyebrow": "AI project discovery for Saudi organizations",
-      "lead": "Tali'a interviews your team, checks your data and tells you whether an AI project is feasible — before anyone writes a line of model code.",
+      "lead": "Tabayyun interviews your team, checks your data and tells you whether an AI project is feasible — before anyone writes a line of model code.",
       "secondary": "See how it works",
       "noAccount": "No account or sign-up. Your work stays in this browser.",
       "previewTitle": "Week one, in one workspace",
@@ -60,8 +60,8 @@
       }
     },
     "explanation": {
-      "title": "Why Tali'a",
-      "body": "Most AI projects stall in their first weeks: unclear problem statements, messy spreadsheets and no honest answer about whether the data can support a model. Tali'a gives that week to agents that ask, check and measure — and keeps a person approving every decision."
+      "title": "Why Tabayyun",
+      "body": "Most AI projects stall in their first weeks: unclear problem statements, messy spreadsheets and no honest answer about whether the data can support a model. Tabayyun gives that week to agents that ask, check and measure — and keeps a person approving every decision."
     },
     "capabilities": {
       "title": "Two capabilities, one workspace",
@@ -141,7 +141,7 @@
     },
     "footer": {
       "tagline": "The first week of every AI project, done by an agent.",
-      "credits": "A prototype built by the Tali'a team, 2026.",
+      "credits": "A prototype built by the Tabayyun team, 2026.",
       "prototype": "Scores and recommendations are a prototype aid, not NDMO certification.",
       "sections": "Sections"
     },
@@ -397,8 +397,8 @@
       "open": "Open"
     },
     "empty": {
-      "title": "Welcome to Tali'a",
-      "description": "Start your first AI project, or show Tali'a a task you want to automate."
+      "title": "Welcome to Tabayyun",
+      "description": "Start your first AI project, or show Tabayyun a task you want to automate."
     }
   },
   "projects": {

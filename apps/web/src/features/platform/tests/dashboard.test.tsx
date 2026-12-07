@@ -236,7 +236,7 @@ describe("dashboard on the API", () => {
     installFakeApi({ projects: [], summaries: { wmw: { module: "wmw", active: 0, pendingReviews: 0 } } });
     renderIn("en", <DashboardPage />);
 
-    const empty = (await screen.findByRole("heading", { name: "Welcome to Tali'a" })).parentElement!;
+    const empty = (await screen.findByRole("heading", { name: "Welcome to Tabayyun" })).parentElement!;
     expect(within(empty).getByRole("link", { name: "New AI project" })).toHaveAttribute("href", "/projects/new");
     expect(within(empty).getByRole("link", { name: "Watch Me Work" })).toHaveAttribute("href", "/automations/new");
   });

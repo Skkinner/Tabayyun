@@ -42,7 +42,7 @@
   },
   "workspace": {
     "heading": "Watch Me Work",
-    "intro": "Show Tali'a a routine task and get an automation you can test and approve.",
+    "intro": "Show Tabayyun a routine task and get an automation you can test and approve.",
     "newWorkflow": "New workflow",
     "kpiWorkflows": "Workflows",
     "kpiHoursSaved": "Hours saved / week (est.)",
@@ -57,7 +57,7 @@
     "open": "Open",
     "progressLabel": "{percent}% complete",
     "emptyTitle": "No workflows yet",
-    "emptyBody": "Describe, screenshot or record a task you repeat every day. Tali'a will map the steps.",
+    "emptyBody": "Describe, screenshot or record a task you repeat every day. Tabayyun will map the steps.",
     "emptyFiltered": "No workflows with this status.",
     "noSavings": "—"
   },
@@ -494,11 +494,11 @@
     },
     "desktop": {
       "title": "Desktop-only apps",
-      "body": "If the routine uses a desktop program that has no files or web page to read, Tali'a can write a script that moves the mouse and types for you. You download it and run it on your own computer.",
+      "body": "If the routine uses a desktop program that has no files or web page to read, Tabayyun can write a script that moves the mouse and types for you. You download it and run it on your own computer.",
       "generate": "Write desktop script",
       "generating": "Writing the desktop script…",
       "warningTitle": "Run it only on your own computer, while you watch.",
-      "notTested": "Tali'a did not run or test this script: desktop scripts never run on the server or in the sandbox.",
+      "notTested": "Tabayyun did not run or test this script: desktop scripts never run on the server or in the sandbox.",
       "readFirst": "Read it first, save your work and close windows the routine does not use. It asks before it starts.",
       "stop": "To stop it at any time, move the mouse quickly into a corner of the screen.",
       "screens": "Screens differ: watch the first run closely.",
