@@ -22,6 +22,8 @@ def enabled() -> bool:
 
 
 def _folder() -> Path:
+    if os.environ.get("STORAGE_DIR"):   # read each time, so tests (and a changed setting) are honoured
+        return Path(os.environ["STORAGE_DIR"]) / "data-sessions"
     try:
         from app.core.config import get_settings
 
@@ -65,3 +67,22 @@ def forget(kind: str, key: tuple[str, ...]) -> None:
         _path(kind, *key).unlink(missing_ok=True)
     except OSError:
         pass
+
+
+def saved(kind: str, project_id: str) -> list[dict]:
+    """Every saved state of one kind for a project, newest first (each has its key fields and "at").
+    Used after a restart, when nothing is in memory yet."""
+    if not enabled():
+        return []
+    out = []
+    try:
+        for path in _folder().glob(f"{kind}_*.json"):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if data.get("project_id") == project_id:
+                out.append(data)
+    except OSError:
+        return []
+    return sorted(out, key=lambda d: d.get("at") or "", reverse=True)

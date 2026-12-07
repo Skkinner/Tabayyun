@@ -75,6 +75,7 @@ class Session:
     _after: dict = field(default_factory=dict)   # quality after, cached by the approved set
     project_id: str = DEFAULT_PROJECT
     pii_columns: frozenset[str] = frozenset()     # values in these columns never reach the browser
+    core_decisions: dict[str, str] = field(default_factory=dict)   # answers given while not in memory
 
 
 _SESSIONS: dict[tuple[str, str], Session] = {}   # (project_id, dataset_id)
@@ -186,14 +187,25 @@ def plan_frame(df: pd.DataFrame, dataset_id: str, directory: pd.DataFrame | None
     session = Session(dataset_id, raw, steps, report.score, source_name, project_id=project_id,
                       pii_columns=frozenset(pii.pii_columns(raw)))
     _fill_previews(session)
-    # A new plan replaces any earlier one for this dataset (e.g. after a restart): close its questions.
-    stubs.close_open_requests(project_id, APPROVAL_HANDLER, dataset_id=dataset_id)
+    # A plan made again (e.g. after a restart) reuses its open questions and keeps the answers given
+    # in the approvals list meanwhile; questions of operations that no longer exist are closed.
+    adopted = stubs.adopt_requests(project_id, APPROVAL_HANDLER, "operation_id", dataset_id=dataset_id)
+    keep: set[str] = set()
     for step in steps:
-        if step.kind == "ambiguous":
-            req = stubs.create_request(project_id, step.question or step.title, list(DECISIONS),
-                                       on_decide=APPROVAL_HANDLER, operation_id=step.id, rule=step.rule,
-                                       dataset_id=dataset_id)
-            step.request_id = req.id
+        if step.kind != "ambiguous":
+            continue
+        if step.id in adopted:
+            step.request_id, status, _ = adopted[step.id]
+            keep.add(step.request_id)
+            if status in DECISIONS:
+                session.core_decisions[step.id] = status
+            continue
+        req = stubs.create_request(project_id, step.question or step.title, list(DECISIONS),
+                                   on_decide=APPROVAL_HANDLER, operation_id=step.id, rule=step.rule,
+                                   dataset_id=dataset_id)
+        step.request_id = req.id
+        keep.add(req.id)
+    stubs.close_open_requests(project_id, APPROVAL_HANDLER, keep=frozenset(keep), dataset_id=dataset_id)
     stubs.emit(project_id, "cleaning", "cleaning plan ready", operations=len(steps),
                ambiguous=sum(s.kind == "ambiguous" for s in steps))
     return session
@@ -331,7 +343,16 @@ def session_for(dataset_id: str, project_id: str = DEFAULT_PROJECT) -> Session:
         path = profiling.DATASET_FILES[dataset_id]
         session = plan_frame(profiling.read_table(path), dataset_id, source_name=Path(path).name,
                              project_id=project_id)
-        _restore(session, session_store.load("cleaning", key))   # decisions made before a restart
+        state = session_store.load("cleaning", key)
+        _restore(session, state)   # decisions made on the page before a restart
+        # Answers given in the approvals list while the session was not in memory: applied unless the
+        # page decided (or undid) that operation itself.
+        touched = {h.get("operationId") for h in (state or {}).get("history") or []}
+        by_id = {s.id: s for s in session.steps}
+        late = [(op, d) for op, d in session.core_decisions.items()
+                if op not in touched and by_id[op].decision == UNDO]
+        if late:
+            decide(session, late, notify=False)
         _SESSIONS[key] = session
     return _SESSIONS[key]
 
@@ -342,19 +363,24 @@ def _restore(session: Session, state: dict | None) -> None:
     known = {s.id for s in session.steps}
     pairs = [(op, d) for op, d in (state.get("decisions") or {}).items() if op in known and d in DECISIONS]
     if pairs:
-        decide(session, pairs)
+        decide(session, pairs, notify=False)   # core already has them
     session.history = [CleaningHistoryItem.model_validate(h) for h in state.get("history") or []]
     _save(session)
 
 
 def _save(session: Session) -> None:
     session_store.save("cleaning", (session.project_id, session.dataset_id), {
+        "project_id": session.project_id, "dataset_id": session.dataset_id,
+        "at": datetime.now(timezone.utc).isoformat(),
         "decisions": {s.id: s.decision for s in session.steps if s.decision != UNDO},
         "history": [h.model_dump(mode="json", by_alias=True) for h in session.history]})
 
 
-def decide(session: Session, decisions: list[tuple[str, str]]) -> Session:
+def decide(session: Session, decisions: list[tuple[str, str]], notify: bool = True) -> Session:
     """Record decisions. ValueError for an unknown operation or decision (nothing is changed then).
+
+    notify=False: the approval request already has this answer (replayed after a restart), so core
+    is not told again.
 
     "pending" is the undo (cleaning studio, 3.4.2): the operation goes back to pending and the
     history records "undone".
@@ -371,7 +397,7 @@ def decide(session: Session, decisions: list[tuple[str, str]]) -> Session:
         step.decision = decision
         logged = "undone" if decision == UNDO else decision
         session.history.append(CleaningHistoryItem(at=now, operation_id=op_id, decision=logged))
-        if step.request_id and decision != UNDO:
+        if notify and step.request_id and decision != UNDO:
             stubs.decide(step.request_id, decision)
     stubs.emit(session.project_id, "cleaning", "decisions saved", count=len(decisions))
     _save(session)
