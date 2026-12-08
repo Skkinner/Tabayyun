@@ -2,7 +2,7 @@
 
 | Owner | Branch | WBS | Status |
 |---|---|---|---|
-| Member 1 — Fahad | `feature/platform-foundation` | 5.1.3 | Skeleton documentation — implementation not started |
+| Member 1 — Fahad | `feature/platform-foundation` | 5.1.3 | Template from Day 1; not filled in |
 
 Daily 09:30, 15 min, online (not Friday).
 

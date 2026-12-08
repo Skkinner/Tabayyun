@@ -2,7 +2,7 @@
 
 | Owner | Branch | WBS | Status |
 |---|---|---|---|
-| Member 1 — Fahad | `feature/platform-foundation` | 1.1.2 | Skeleton documentation — implementation not started |
+| Member 1 — Fahad | `feature/platform-foundation` | 1.1.2 | Planning notes from Day 1 (1 Dec 2026) |
 
 Generated from the skeleton. `[M1]`…`[M4]` marks the owner of each file. Follows section 14 of the plan, expanded to every file required by the WBS.
 

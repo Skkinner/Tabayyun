@@ -2,7 +2,7 @@
 
 | Owner | Branch | WBS | Status |
 |---|---|---|---|
-| Member 1 — Fahad | `feature/platform-foundation` | 1.1.3 | Skeleton documentation — implementation not started |
+| Member 1 — Fahad | `feature/platform-foundation` | 1.1.3 | Planning notes from Day 1 (1 Dec 2026) |
 
 Version 1, frozen at 13:00 on Day 1 (Tue 1 Dec). `?` marks optional fields. The TS files in `apps/web/src/contracts/` are the spec; each owner writes the Pydantic model for their module on Day 1 plus a test that validates the shared JSON fixture on both sides. Field names are camelCase on the wire.
 

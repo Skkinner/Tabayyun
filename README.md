@@ -11,7 +11,7 @@ Tabayyun does the first week of an AI project. It interviews the client to find 
 cleans their data, tests whether AI beats a simple rule, and writes a report with a clear answer: Go, No-Go or
 Needs more data. It works in Arabic and English.
 
-This is a bootcamp prototype, built in December 2026. The repository and some package names still use the old
+This is a bootcamp prototype, built in December 2026. Some package and Docker names still use the old
 project name, `talia`.
 
 ## What it does
@@ -39,7 +39,7 @@ You need Git and Docker Desktop. The first build can take 10 to 20 minutes.
 
 ```bash
 git clone https://github.com/Skkinner/Tabayyun.git
-cd talia
+cd Tabayyun
 docker compose up --build
 ```
 

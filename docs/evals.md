@@ -2,7 +2,7 @@
 
 | Owner | Branch | WBS | Status |
 |---|---|---|---|
-| Member 1 — Fahad | `feature/platform-foundation` | 5.2.2, 5.2.5, 5.2.6, 5.4.2 | Skeleton documentation — implementation not started |
+| Member 1 — Fahad | `feature/platform-foundation` | 5.2.2, 5.2.5, 5.2.6, 5.4.2 | Planning notes from Day 1 (1 Dec 2026) |
 
 All evaluations from section 13.4. Each owner records results in the linked document. Same evals run on both LLM providers (Claude and Ollama) where applicable (risk R17).
 
