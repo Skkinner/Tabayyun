@@ -2,7 +2,7 @@
 
 | Owner | Branch | WBS | Status |
 |---|---|---|---|
-| Member 1 — Fahad | `feature/platform-foundation` | 1.1.1 | Skeleton documentation — implementation not started |
+| Member 1 — Fahad | `feature/platform-foundation` | 1.1.1 | Planning notes from Day 1 (1 Dec 2026) |
 
 Found while turning the plan into the repository skeleton. They are documented, not silently resolved. Resolve at kickoff or via a `contracts` / `integration-request` PR.
 
