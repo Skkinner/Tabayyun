@@ -38,7 +38,7 @@ There is no login, by design. Share a deployed address only with people who need
 You need Git and Docker Desktop. The first build can take 10 to 20 minutes.
 
 ```bash
-git clone https://github.com/Skkinner/talia.git
+git clone https://github.com/Skkinner/Tabayyun.git
 cd talia
 docker compose up --build
 ```
