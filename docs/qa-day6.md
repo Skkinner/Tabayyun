@@ -2,7 +2,7 @@
 
 | Owner | Branch | WBS | Status |
 |---|---|---|---|
-| Member 1 — Fahad | `feature/platform-foundation` | 5.1.2 | Skeleton documentation — implementation not started |
+| Member 1 — Fahad | `feature/platform-foundation` | 5.1.2 | Template from Day 1; not filled in |
 
 Problem → data → feasibility → report on one real project; dashboard tiles; drawer scopes; Demos A, B, C in EN and AR. Every bug has an owner; no P0 bug open by 19:00.
 

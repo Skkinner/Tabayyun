@@ -2,7 +2,7 @@
 
 | Owner | Branch | WBS | Status |
 |---|---|---|---|
-| Member 1 — Fahad | `feature/platform-foundation` | 1.1.1 | Skeleton documentation — implementation not started |
+| Member 1 — Fahad | `feature/platform-foundation` | 1.1.1 | Planning notes from Day 1 (1 Dec 2026) |
 
 Kickoff Tue 1 Dec 09:30 (30 min): walk through the plan, contracts draft, folder ownership, branches, API conventions, stand-up time, API-key handling. Acceptance: all four confirm folders, branch, contract draft and the rule that the Anthropic API key lives only in `apps/api/.env`.
 

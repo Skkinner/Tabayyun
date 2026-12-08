@@ -2,7 +2,7 @@
 
 | Owner | Branch | WBS | Status |
 |---|---|---|---|
-| Member 1 — Fahad | `feature/platform-foundation` | 1.1.1 | Skeleton documentation — implementation not started |
+| Member 1 — Fahad | `feature/platform-foundation` | 1.1.1 | Planning notes from Day 1 (1 Dec 2026) |
 
 Nothing on this list stops a member from starting. "Integration-only" means the link is made on Sunday by Member 1 without rewriting module code.
 

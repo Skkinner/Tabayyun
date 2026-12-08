@@ -2,7 +2,7 @@
 
 | Owner | Branch | WBS | Status |
 |---|---|---|---|
-| Member 1 — Fahad | `feature/platform-foundation` | 1.1.1 | Skeleton documentation — implementation not started |
+| Member 1 — Fahad | `feature/platform-foundation` | 1.1.1 | Planning notes from Day 1 (1 Dec 2026) |
 
 Enforced with `.github/CODEOWNERS` and branch protection. "PR to M1" means the change is proposed in a PR and only Member 1 merges it. **No file is owned by two people.**
 
