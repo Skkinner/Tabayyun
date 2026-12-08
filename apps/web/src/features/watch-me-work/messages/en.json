@@ -1,3 +1,592 @@
 {
-  "_placeholder": "NOT IMPLEMENTED — watch-me-work English messages (namespace \"wmw\"). See messages/README.md."
+  "title": "Watch Me Work",
+  "common": {
+    "simulated": "Simulated",
+    "aiGenerated": "AI-generated",
+    "estimate": "est.",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "back": "Back",
+    "hoursPerWeek": "{hours} h/week"
+  },
+  "status": {
+    "draft": "Draft",
+    "input_ready": "Inputs ready",
+    "analyzing": "Analyzing",
+    "analyzed": "Analyzed",
+    "needs_info": "Needs information",
+    "automation_proposed": "Automation proposed",
+    "testing": "Testing",
+    "approved": "Approved",
+    "not_feasible": "Not feasible",
+    "rejected": "Rejected"
+  },
+  "category": {
+    "data_entry": "Data entry",
+    "reporting": "Reporting",
+    "consolidation": "Consolidation",
+    "form_filling": "Form filling",
+    "file_management": "File management",
+    "other": "Other"
+  },
+  "errors": {
+    "VALIDATION": "Some fields need attention.",
+    "NOT_FOUND": "We couldn't find this workflow.",
+    "INSUFFICIENT_DATA": "There isn't enough information yet.",
+    "FILE_TOO_LARGE": "A file is too large.",
+    "UNSUPPORTED_FILE": "A file type isn't supported.",
+    "UPLOAD_FAILED": "The upload failed.",
+    "SANDBOX_FAILED": "The test run failed.",
+    "MISSING_TARGET": "Required information is missing.",
+    "UNKNOWN": "Something went wrong. Please try again."
+  },
+  "workspace": {
+    "heading": "Watch Me Work",
+    "intro": "Show Tabayyun a routine task and get an automation you can test and approve.",
+    "newWorkflow": "New workflow",
+    "kpiWorkflows": "Workflows",
+    "kpiHoursSaved": "Hours saved / week (est.)",
+    "kpiApproved": "Approved automations",
+    "filterLabel": "Status",
+    "filterAll": "All statuses",
+    "colName": "Workflow",
+    "colCategory": "Category",
+    "colStatus": "Status",
+    "colProgress": "Progress",
+    "colSavings": "Est. savings",
+    "open": "Open",
+    "progressLabel": "{percent}% complete",
+    "emptyTitle": "No workflows yet",
+    "emptyBody": "Describe, screenshot or record a task you repeat every day. Tabayyun will map the steps.",
+    "emptyFiltered": "No workflows with this status.",
+    "noSavings": "—"
+  },
+  "new": {
+    "heading": "Create workflow",
+    "intro": "Start with the basics. You will add a description, screenshots or a recording next.",
+    "name": "Task name",
+    "namePlaceholder": "e.g. Copy invoice details into Excel",
+    "category": "Category",
+    "categoryPlaceholder": "Choose a category",
+    "applications": "Applications used",
+    "applicationsHint": "Press Enter or comma after each one.",
+    "applicationsPlaceholder": "Outlook, Excel…",
+    "removeTag": "Remove {tag}",
+    "perDay": "Times per day",
+    "workingDays": "Working days per week",
+    "expectedOutcome": "Expected outcome",
+    "expectedOutcomePlaceholder": "What should exist when the task is done?",
+    "optional": "optional",
+    "continue": "Continue",
+    "saving": "Saving…",
+    "prefill": "Use the invoice example",
+    "validation": {
+      "nameRequired": "Enter a task name (at least 3 characters).",
+      "nameTooLong": "Keep the name under 120 characters.",
+      "categoryRequired": "Choose a category.",
+      "perDayInvalid": "Enter how many times a day, from 1 to 10,000.",
+      "workingDaysInvalid": "Enter working days from 1 to 7.",
+      "tooManyApps": "Add at most 12 applications.",
+      "outcomeTooLong": "Keep the expected outcome under 500 characters."
+    }
+  },
+  "routes": {
+    "input": "Inputs",
+    "analysis": "Workflow analysis",
+    "opportunities": "Automation opportunities",
+    "test": "Automation lab",
+    "results": "Automation results"
+  },
+  "input": {
+    "heading": "Show how you do the task",
+    "intro": "Use any mix of a written description, screenshots and a screen recording. More sources give a more accurate map of the steps.",
+    "breadcrumb": "Breadcrumb",
+    "perDay": "{count, plural, one {# time a day} other {# times a day}}",
+    "prefill": "Use the invoice example",
+    "analyze": "Analyze workflow",
+    "saving": "Uploading…",
+    "modes": {
+      "legend": "How will you show the task?",
+      "hint": "Choose one or more.",
+      "text": "Text",
+      "screenshots": "Screenshots",
+      "video": "Video"
+    },
+    "text": {
+      "title": "Describe the task",
+      "hint": "Write the steps as you would explain them to a new colleague.",
+      "description": "Description",
+      "descriptionPlaceholder": "Every day I open … then I copy … into …",
+      "minChars": "{count} of at least {min} characters",
+      "chars": "{count} characters",
+      "tools": "Tools used",
+      "toolsHint": "Press Enter or comma after each one.",
+      "toolsPlaceholder": "Outlook, Excel…",
+      "inputs": "Inputs",
+      "inputsPlaceholder": "e.g. PDF invoices from email",
+      "expectedOutput": "Expected output",
+      "expectedOutputPlaceholder": "e.g. one row per invoice in Excel"
+    },
+    "screenshots": {
+      "title": "Screenshots",
+      "hint": "Add them in the order the steps happen. PNG, JPEG or WebP.",
+      "pick": "Choose screenshots or drop them here",
+      "limits": "{count} of {max} · up to 10 MB each",
+      "empty": "No screenshots yet.",
+      "galleryLabel": "Screenshots in step order",
+      "alt": "Screenshot {n}",
+      "stored": "Saved screenshot",
+      "describe": "Description of screenshot {n}",
+      "describePlaceholder": "What happens on this screen?",
+      "moveEarlier": "Move screenshot {n} earlier",
+      "moveLater": "Move screenshot {n} later",
+      "replace": "Replace screenshot {n}",
+      "remove": "Remove screenshot {n}",
+      "overall": "What do these screenshots show together?",
+      "overallPlaceholder": "Optional, but it helps when there are only a few screenshots.",
+      "annotate": "Mark areas on screenshot {n}",
+      "annotateNeedsImage": "Add the image again to draw on it"
+    },
+    "video": {
+      "title": "Screen recording",
+      "hint": "Record yourself doing the task a few times. The recording is deleted after the steps are extracted.",
+      "preview": "Recording preview",
+      "stored": "Saved recording (no preview after saving)",
+      "readingDuration": "Reading duration…",
+      "noPreview": "This browser can't play this recording's format, so there's no preview. It will still be analyzed on the server.",
+      "durationUnknown": "Duration read on the server",
+      "duration": "Duration {time}",
+      "remove": "Remove",
+      "replace": "Choose another recording",
+      "pick": "Choose a recording or drop it here",
+      "limits": "One MP4 or WebM file, up to 200 MB."
+    },
+    "supporting": {
+      "title": "Sample files",
+      "hint": "Optional. Example inputs or the expected result, used later to test the automation.",
+      "remove": "Remove {name}",
+      "pick": "Add sample files",
+      "limits": "Up to {max} files · PDF, Excel, CSV, Word or text · 10 MB each"
+    },
+    "frequency": {
+      "title": "How often and how long",
+      "hint": "Used to estimate the time you could save.",
+      "perDay": "Times per day",
+      "secondsPerRun": "Seconds per time (manual)"
+    },
+    "privacy": {
+      "title": "Screens may show personal data",
+      "point1": "Blur or crop names, ID numbers and phone numbers before uploading when you can.",
+      "point2": "Files stay on this server and are only used to map this task.",
+      "point3": "The screen recording is deleted automatically once the steps are extracted.",
+      "acknowledge": "I understand and have permission to share these screens."
+    },
+    "summary": {
+      "title": "Input summary",
+      "textDetail": "{count} characters",
+      "screenshotsDetail": "{count, plural, one {# screenshot} other {# screenshots}}",
+      "videoDetail": "recording {time}",
+      "videoNone": "no recording yet",
+      "supportingDetail": "{count, plural, one {# sample file} other {# sample files}}",
+      "off": "not used",
+      "mode": {
+        "text": "Text",
+        "screenshots": "Screenshots",
+        "video": "Video"
+      },
+      "state": {
+        "off": "not used",
+        "empty": "empty",
+        "tooShort": "too short",
+        "ready": "ready"
+      },
+      "blockedTitle": "Before you can analyze:",
+      "blocked": {
+        "noMode": "Choose at least one way to show the task.",
+        "modeEmpty": "Add content to every method you chose, or switch it off.",
+        "textTooShort": "Write at least 40 characters in the description.",
+        "videoDuration": "Wait until the recording's duration is read.",
+        "privacy": "Acknowledge the privacy notice.",
+        "frequency": "Enter times per day as a number.",
+        "duration": "Enter seconds per time as a number."
+      },
+      "ready": "Ready to analyze."
+    },
+    "rejected": {
+      "notImage": "not a PNG, JPEG or WebP image",
+      "notVideo": "not an MP4 or WebM video",
+      "notSupporting": "use PDF, Excel, CSV, Word or text",
+      "tooLarge": "file is too large",
+      "tooMany": "limit reached"
+    },
+    "annotate": {
+      "title": "Mark areas on screenshot {n}",
+      "hint": "Drag on the image to draw a box around what matters, then write a short note, for example \"the invoice number is copied from here\". The notes help the analysis; they are not instructions.",
+      "imageAlt": "Screenshot {n} for marking",
+      "listLabel": "Boxes on screenshot {n}",
+      "noteLabel": "Note for box {i}",
+      "notePlaceholder": "What is in this box and why it matters",
+      "remove": "Remove box {i}",
+      "add": "Add a box",
+      "done": "Done",
+      "count": "{count, plural, =0 {No boxes yet} one {# box} other {# boxes}}",
+      "limit": "Up to {max} boxes per screenshot.",
+      "emptyNote": "Boxes without a note are not sent."
+    }
+  },
+  "analysis": {
+    "heading": "Workflow analysis",
+    "intro": "Check each step against its evidence. Fix anything that is wrong, confirm the guessed steps, then continue.",
+    "analyzing": "Analysing your inputs…",
+    "combination": {
+      "C1": "Text only",
+      "C2": "Screenshots only",
+      "C3": "Video only",
+      "C4": "Text + screenshots",
+      "C5": "Text + video",
+      "C6": "Screenshots + video",
+      "C7": "Text + screenshots + video"
+    },
+    "empty": {
+      "title": "Nothing to analyse yet",
+      "body": "Add a description, screenshots or a screen recording first.",
+      "action": "Add inputs"
+    },
+    "summary": "{count, plural, one {# step} other {# steps}} · about {sec} s per run",
+    "unsaved": "Unsaved changes",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Changes saved.",
+    "continue": "Continue to opportunities",
+    "blockers": {
+      "title": "Before you continue",
+      "noSteps": "Add at least one step.",
+      "inferred": "{count, plural, one {Confirm # guessed step.} other {Confirm # guessed steps.}}",
+      "incomplete": "{count, plural, one {# step needs a description and an application.} other {# steps need a description and an application.}}",
+      "conflict": "Confirm the conflicting numbers."
+    },
+    "editor": {
+      "title": "Steps ({count})",
+      "add": "Add step",
+      "certainty": {
+        "observed": "Observed",
+        "inferred": "Guessed — confirm",
+        "user_confirmed": "Confirmed by you"
+      },
+      "repeated": "Repeats",
+      "repeatedTimes": "Repeats ×{count}",
+      "confirm": "Confirm",
+      "up": "Move step {n} up",
+      "down": "Move step {n} down",
+      "delete": "Delete step {n}",
+      "description": "Step",
+      "application": "Application",
+      "seconds": "Seconds",
+      "input": "Input",
+      "output": "Output"
+    },
+    "evidence": {
+      "title": "Evidence",
+      "pick": "Select a step to see where it came from.",
+      "untitled": "(no description)",
+      "certainty": {
+        "observed": "Observed",
+        "inferred": "Guessed",
+        "user_confirmed": "Confirmed by you"
+      },
+      "confidence": "Confidence {pct}%",
+      "none": "No evidence — this step was added by you.",
+      "source": {
+        "text": "Description",
+        "screenshots": "Screenshot",
+        "video": "Recording"
+      },
+      "screenshotAlt": "Screenshot {name}",
+      "noPreview": "Preview not available",
+      "videoDeleted": "The recording was deleted after analysis to protect your privacy."
+    },
+    "timeline": {
+      "title": "Step timeline",
+      "loopTitle": "One repetition of the routine",
+      "repeats": "{count, plural, one {Repeats # time} other {Repeats # times}}",
+      "perRepetition": "{sec} s each",
+      "barLabel": "Steps by duration",
+      "recording": "Recording {time}"
+    },
+    "conflict": {
+      "title": "Your inputs disagree",
+      "field": {
+        "frequencyPerDay": "Times per day",
+        "manualSecondsPerRun": "Seconds per run"
+      },
+      "values": "description says {text}, observed {observed}.",
+      "confirm": "I have checked this and want to continue"
+    },
+    "questions": {
+      "title": "A few questions would make the map more accurate",
+      "blockingTitle": "We need more information",
+      "body": "Optional. Your answers are added to the description and the analysis runs again.",
+      "blockingBody": "The inputs were not enough to map the steps. Answer below or add more inputs.",
+      "submit": "Send answers and analyse again",
+      "submitting": "Analysing…",
+      "editInputs": "Edit inputs"
+    },
+    "progress": {
+      "label": "Analysis progress",
+      "waiting": "Starting…",
+      "done": "{count, plural, one {# stage done} other {# stages done}} · {percent}%"
+    },
+    "recording": {
+      "title": "Recording",
+      "player": "Screen recording",
+      "deleted": "The recording was deleted once its steps were extracted, as promised. Its key moments are kept below.",
+      "cantPlay": "This browser can't play the recording's format. Its key moments are below."
+    },
+    "keyframes": {
+      "title": "{count, plural, one {# key moment} other {# key moments}}",
+      "moment": "Key moment at {time}"
+    },
+    "sequence": {
+      "title": "{count, plural, one {Screenshot in step order} other {# screenshots in step order}}",
+      "shot": "Screenshot {n} · steps {steps}",
+      "inferred": "Inferred step {n}:"
+    }
+  },
+  "opportunities": {
+    "heading": "Automation opportunities",
+    "intro": "How much time the repeated work takes, and what an automation would do. All hours are estimates until the script is tested.",
+    "choose": "Choose an opportunity",
+    "stepsCovered": "{count, plural, one {Covers # step} other {Covers # steps}}",
+    "feasibility": {
+      "high": "High feasibility",
+      "medium": "Medium feasibility",
+      "low": "Low feasibility",
+      "not_feasible": "Not feasible"
+    },
+    "empty": {
+      "title": "No steps to estimate yet",
+      "body": "Analyse the workflow and confirm its steps first.",
+      "action": "Go to the analysis"
+    },
+    "notFeasible": {
+      "title": "Not worth automating right now",
+      "body": "The reasons are listed under risks. If the task runs more often than recorded, change the numbers and check again."
+    },
+    "calculator": {
+      "title": "Time-saving calculator",
+      "reset": "Reset",
+      "field": {
+        "seconds": "Seconds per run",
+        "perDay": "Runs per day",
+        "days": "Working days per week",
+        "reductionPct": "Time removed (%)"
+      },
+      "error": {
+        "seconds": "Enter a number above 0",
+        "perDay": "Enter a number above 0",
+        "days": "Between 1 and 7",
+        "reductionPct": "Between 0 and 100"
+      },
+      "formula": "Weekly hours = seconds × runs per day × days ÷ 3600. Saved = weekly hours × time removed."
+    },
+    "chart": {
+      "title": "Manual time and estimated savings",
+      "estimate": "Estimate",
+      "hours": "{h} h",
+      "saved": "{h} h saved",
+      "period": {
+        "daily": "Per day",
+        "weekly": "Per week",
+        "monthly": "Per month",
+        "annual": "Per year"
+      },
+      "barCaption": "One week of this task",
+      "barLabel": "Per week: {saved} hours saved, {left} hours still manual",
+      "legendSaved": "Saved by automation",
+      "legendLeft": "Still manual (checking)"
+    },
+    "tech": {
+      "title": "How it would work",
+      "technology": "Technology",
+      "requiredInputs": "You provide",
+      "expectedOutputs": "It produces"
+    },
+    "risks": {
+      "title": "Check before trusting it"
+    },
+    "frequencyWillSave": "The new runs per day and working days will be saved on this workflow.",
+    "editSteps": "Edit steps",
+    "generate": "Generate script",
+    "generating": "Writing the script…",
+    "recheck": "Save numbers and check again",
+    "rechecking": "Checking…"
+  },
+  "lab": {
+    "heading": "Automation lab",
+    "intro": "Read the script, run it on the sample files and compare the result with the expected output. Approve it only when the test passes.",
+    "notRunYet": "Run the test to see the comparison.",
+    "banner": {
+      "sandboxTitle": "Runs in a locked container.",
+      "sandboxBody": "No network, 512 MB memory, 1 CPU, 30 seconds, input files read-only. Your browser never runs the code.",
+      "simulatedTitle": "Simulated run.",
+      "simulatedBody": "The sandbox is not available here, so the results below are sample results; the code was not executed."
+    },
+    "code": {
+      "version": "v{v}",
+      "download": "Download script",
+      "label": "Script {name}"
+    },
+    "libraries": {
+      "title": "Libraries",
+      "allowlisted": "Only libraries on the sandbox allow-list can be used."
+    },
+    "samples": {
+      "title": "Sample files",
+      "uploaded": "{count, plural, one {# uploaded file} other {# uploaded files}}",
+      "demo": "{count} synthetic Demo B invoices",
+      "none": "No sample files yet. Upload a few input files (and an Excel named expected….xlsx) on the input page.",
+      "expected": "Compared with",
+      "noExpected": "No expected file: the output will not be checked.",
+      "change": "Change sample files"
+    },
+    "run": {
+      "run": "Run test",
+      "retry": "Run again",
+      "running": "Running…"
+    },
+    "logs": {
+      "title": "Log",
+      "running": "Running in the sandbox…",
+      "empty": "No run yet."
+    },
+    "compare": {
+      "title": "Automated vs expected output",
+      "simulated": "Simulated",
+      "measured": "Measured in the sandbox",
+      "passed": "Test passed",
+      "failed": "Test failed",
+      "rowsCompared": "Rows compared",
+      "matched": "Rows matching",
+      "mismatches": "Rows different",
+      "manualTime": "Time by hand (sample batch)",
+      "automatedTime": "Time by script",
+      "seconds": "{s} s",
+      "faster": "About {x}× faster on this batch. The weekly hours on the opportunities page are still an estimate."
+    },
+    "noScript": {
+      "title": "No script yet",
+      "body": "Write the automation script from the confirmed steps.",
+      "noSteps": "Analyse the workflow and confirm its steps first.",
+      "generate": "Generate script",
+      "generating": "Writing the script…",
+      "toAnalysis": "Go to the analysis"
+    },
+    "decision": {
+      "ready": "The test passed. Approve the automation, or reject it if it should not be used.",
+      "needsPass": "You can approve after a test run passes on this version.",
+      "note": "Note (optional)",
+      "approve": "Approve automation",
+      "reject": "Reject",
+      "saving": "Saving…",
+      "approvedAlready": "You approved this version.",
+      "rejectedAlready": "You rejected this version.",
+      "toResults": "See results"
+    },
+    "desktop": {
+      "title": "Desktop-only apps",
+      "body": "If the routine uses a desktop program that has no files or web page to read, Tabayyun can write a script that moves the mouse and types for you. You download it and run it on your own computer.",
+      "generate": "Write desktop script",
+      "generating": "Writing the desktop script…",
+      "warningTitle": "Run it only on your own computer, while you watch.",
+      "notTested": "Tabayyun did not run or test this script: desktop scripts never run on the server or in the sandbox.",
+      "readFirst": "Read it first, save your work and close windows the routine does not use. It asks before it starts.",
+      "stop": "To stop it at any time, move the mouse quickly into a corner of the screen.",
+      "screens": "Screens differ: watch the first run closely.",
+      "download": "Download {name}",
+      "preview": "Show the script"
+    },
+    "stale": {
+      "inputs_changed": {
+        "title": "This script is out of date.",
+        "body": "You changed the inputs after it was written. Analyze the workflow again, then write a new script."
+      },
+      "reanalyzed": {
+        "title": "This script is out of date.",
+        "body": "The workflow was analyzed again after it was written. Write a new script from the new steps."
+      },
+      "toAnalysis": "Analyze again",
+      "regenerate": "Write a new script",
+      "decision": "Approve or reject the new script once it is written and tested."
+    }
+  },
+  "results": {
+    "heading": "Automation results",
+    "backToWorkspace": "Back to workspace",
+    "pending": {
+      "title": "No decision yet",
+      "body": "Test the script in the lab and approve or reject it to see the results.",
+      "action": "Open the lab"
+    },
+    "summary": {
+      "verdict": "Script v{version}: {matched} of {total} rows matched the expected output.",
+      "noRun": "Script v{version} was not tested."
+    },
+    "duration": {
+      "manual": "By hand",
+      "automated": "By the script",
+      "validated": "Rows validated",
+      "minPerDay": "{m} min/day",
+      "manualNote": "{s} s per item, from your inputs",
+      "perItem": "{s} s per item",
+      "measured": "Measured",
+      "simulated": "Simulated",
+      "rowsMatched": "matched the expected output"
+    },
+    "beforeAfter": {
+      "title": "Before and after",
+      "before": "Before: {count, plural, one {# manual step} other {# manual steps}}",
+      "after": "After: {count, plural, one {# step} other {# steps}}",
+      "provide": "Put in place: {x}",
+      "scriptDoes": "{name} does {count, plural, one {# step} other {# steps}} automatically",
+      "check": "Check: {x}",
+      "script": "Automated",
+      "you": "You"
+    },
+    "validation": {
+      "title": "Validation",
+      "check": "Check",
+      "result": "Result",
+      "rows": "Rows compared",
+      "matched": "Rows matching",
+      "mismatches": "Rows different",
+      "simulated": "Simulated run: these are sample numbers, not a real comparison."
+    },
+    "savings": {
+      "title": "Weekly time saved",
+      "estimated": "Estimated",
+      "estimatedNote": "From the calculator (time removed %).",
+      "measuredLabel": "From the test run",
+      "simulatedLabel": "From the simulated run",
+      "measuredNote": "Manual time minus the script's time, at your daily volume.",
+      "hoursPerWeek": "{h} h/week"
+    },
+    "next": {
+      "title": "What to do next",
+      "runReal": "Run the test in the real sandbox before relying on these numbers.",
+      "fixMismatches": "Fix the rows that did not match, then test again.",
+      "copyFirst": "Use the script on a copy of your files for the first week and compare with your manual work.",
+      "keepScript": "Keep the downloaded script with your team's files so others can reuse it."
+    },
+    "history": {
+      "title": "Approval history",
+      "empty": "No decisions yet.",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "downloads": {
+      "title": "Downloads",
+      "script": "Script ({name})",
+      "results": "Results (.json)"
+    }
+  }
 }

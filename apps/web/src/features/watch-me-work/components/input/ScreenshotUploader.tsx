@@ -1,75 +1,103 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/input/ScreenshotUploader.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.3.1 Input studio UI (P0, 5.5 h)
- * Priority: P0
- * Scheduled Date: Wed 2 Dec – Thu 3 Dec 2026 (Days 2–3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: ScreenshotUploader — PNG/JPEG/WebP only, ≤ 10 MB each, ≤ 20 images; rejected files show
- *   reason inline. Used on /automations/[id]/input (Watch Me Work input studio).
- *
- * Responsibilities:
- *   - PNG/JPEG/WebP only, ≤ 10 MB each, ≤ 20 images; rejected files show reason inline.
- *   - Page context (P14): Collect any combination of text, screenshots and video for one task.
- *
- * Implementation Steps:
- *   1. Define ScreenshotUploaderProps using types from contracts/watch-me-work.ts; do not
- *      redefine contract types locally.
- *   2. Render: PNG/JPEG/WebP only, ≤ 10 MB each, ≤ 20 images; rejected files show reason inline.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function ScreenshotUploader(props: ScreenshotUploaderProps)
- *
- * Dependencies:
- *   - [WBS 4.3.1 depends on] 4.2.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.3.1] All 7 combinations can be submitted; invalid files rejected with reason; object
- *     URLs revoked.
- *   - [Page spec P14] Any combination allowed; Analyze rules; validation; summary accurate;
- *     privacy acknowledged.
- *
- * Testing Instructions:
- *   - [WBS 4.3.1] Validation + combo tests.
- *   - Component test for ScreenshotUploader: renders with fixture data in EN and AR; key
- *     interactions fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * ScreenshotUploader — drop zone + file picker. PNG/JPEG/WebP only, ≤ 10 MB each, ≤ 20 images;
+ * rejected files are listed with their reason. WBS 4.3.1. Owner: Member 4.
  */
+import { Upload } from 'lucide-react';
+import { useId, useState, type DragEvent } from 'react';
+import { useTranslations } from 'next-intl';
+import { IMAGE_TYPES, MAX_SCREENSHOTS, type Rejected } from '../../services/inputDraft';
+
+export interface DropZoneProps {
+  label: string;
+  hint: string;
+  accept: string;
+  multiple?: boolean;
+  disabled?: boolean;
+  onFiles(files: File[]): void;
+}
+
+/** Shared drop zone (screenshots, video, supporting files). Keyboard: the label opens the picker. */
+export function DropZone({ label, hint, accept, multiple, disabled, onFiles }: DropZoneProps) {
+  const id = useId();
+  const [over, setOver] = useState(false);
+  const drop = (e: DragEvent) => {
+    e.preventDefault();
+    setOver(false);
+    if (!disabled) onFiles(Array.from(e.dataTransfer.files));
+  };
+  return (
+    <div
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={drop}
+      className={`flex flex-col items-center gap-1 rounded-lg border-2 border-dashed px-4 py-6 text-center ${
+        over ? 'border-primary bg-primary/5' : 'border-border'
+      } ${disabled ? 'opacity-60' : ''}`}
+    >
+      <Upload aria-hidden className="size-5 text-muted" />
+      <label
+        htmlFor={id}
+        className="cursor-pointer text-sm font-semibold text-primary underline-offset-2 hover:underline focus-within:underline"
+      >
+        {label}
+      </label>
+      <input
+        id={id}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        disabled={disabled}
+        className="sr-only"
+        onChange={(e) => {
+          onFiles(Array.from(e.target.files ?? []));
+          e.target.value = ''; // allow picking the same file again
+        }}
+      />
+      <p className="text-xs text-muted">{hint}</p>
+    </div>
+  );
+}
+
+export function RejectedList({ items }: { items: Rejected[] }) {
+  const t = useTranslations('wmw.input.rejected');
+  if (!items.length) return null;
+  return (
+    <ul role="alert" className="flex flex-col gap-1 rounded-lg border bg-surface border-error px-3 py-2 text-xs text-error">
+      {items.map((r, i) => (
+        <li key={`${r.name}-${i}`}>
+          <span dir="auto" className="font-semibold">
+            {r.name}
+          </span>
+          : {t(r.reason)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export interface ScreenshotUploaderProps {
+  count: number;
+  rejected: Rejected[];
+  onFiles(files: File[]): void;
+}
+
+export function ScreenshotUploader({ count, rejected, onFiles }: ScreenshotUploaderProps) {
+  const t = useTranslations('wmw.input.screenshots');
+  return (
+    <div className="flex flex-col gap-2">
+      <DropZone
+        label={t('pick')}
+        hint={t('limits', { count, max: MAX_SCREENSHOTS })}
+        accept={IMAGE_TYPES.join(',')}
+        multiple
+        disabled={count >= MAX_SCREENSHOTS}
+        onFiles={onFiles}
+      />
+      <RejectedList items={rejected} />
+    </div>
+  );
+}

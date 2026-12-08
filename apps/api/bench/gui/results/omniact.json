@@ -1,0 +1,31 @@
+{
+  "suite": "omniact",
+  "ranAt": "2026-12-04T23:08:03+00:00",
+  "dataset": "Writer/omniact",
+  "taskIds": [
+    "642",
+    "689",
+    "712",
+    "969",
+    "970",
+    "999",
+    "1004",
+    "1214",
+    "1223",
+    "1260",
+    "1315",
+    "1552",
+    "1622",
+    "1756",
+    "1816",
+    "1846",
+    "1905",
+    "1961",
+    "1972",
+    "2002"
+  ],
+  "metric": "sequence match and action score (simplified OmniACT)",
+  "scorerSelfCheck": true,
+  "status": "pending",
+  "reason": "Needs LLM_MODE=live with the gateway key."
+}

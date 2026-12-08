@@ -1,0 +1,147 @@
+{
+  "dataset": "Writer/omniact",
+  "split": "test (desktop)",
+  "selection": "desktop tasks, random.Random(545).sample(·, 20)",
+  "tasks": [
+    {
+      "id": "642",
+      "task": "data/tasks/desktop/windows_store/task_3.69.txt",
+      "image": "data/data/desktop/windows_store/screen_3.png",
+      "request": "Launch Applications",
+      "goldActions": 1
+    },
+    {
+      "id": "689",
+      "task": "data/tasks/desktop/ibooks/task_3.50.txt",
+      "image": "data/data/desktop/ibooks/screen_3.png",
+      "request": "Adjust the font dimensions to be 14",
+      "goldActions": 3
+    },
+    {
+      "id": "712",
+      "task": "data/tasks/desktop/ibooks/task_5.8.txt",
+      "image": "data/data/desktop/ibooks/screen_5.png",
+      "request": "Click on the \"Read\" button for the book \"1811 Dictionary\" to start reading it",
+      "goldActions": 1
+    },
+    {
+      "id": "969",
+      "task": "data/tasks/desktop/calculator/task_1.55.txt",
+      "image": "data/data/desktop/calculator/screen_1.png",
+      "request": "Find out factorial of number 5",
+      "goldActions": 2
+    },
+    {
+      "id": "970",
+      "task": "data/tasks/desktop/calculator/task_1.56.txt",
+      "image": "data/data/desktop/calculator/screen_1.png",
+      "request": "Perform factorial calculation for the number 5",
+      "goldActions": 2
+    },
+    {
+      "id": "999",
+      "task": "data/tasks/desktop/app_store/task_2.5.txt",
+      "image": "data/data/desktop/app_store/screen_2.png",
+      "request": "Click on the \"See All\" button to view all available options.",
+      "goldActions": 1
+    },
+    {
+      "id": "1004",
+      "task": "data/tasks/desktop/app_store/task_2.36.txt",
+      "image": "data/data/desktop/app_store/screen_2.png",
+      "request": "Navigate to the \"Playrix\" developer\"s page by clicking on it.",
+      "goldActions": 1
+    },
+    {
+      "id": "1214",
+      "task": "data/tasks/desktop/camera/task_2.73.txt",
+      "image": "data/data/desktop/camera/screen_2.png",
+      "request": "Navigate to all available effects",
+      "goldActions": 1
+    },
+    {
+      "id": "1223",
+      "task": "data/tasks/desktop/camera/task_2.3.txt",
+      "image": "data/data/desktop/camera/screen_2.png",
+      "request": "Explore all effects possible",
+      "goldActions": 1
+    },
+    {
+      "id": "1260",
+      "task": "data/tasks/desktop/spotify/task_3.51.txt",
+      "image": "data/data/desktop/spotify/screen_3.png",
+      "request": "Sort the tracks in the playlist by their names",
+      "goldActions": 1
+    },
+    {
+      "id": "1315",
+      "task": "data/tasks/desktop/linux_settings/task_2.14.txt",
+      "image": "data/data/desktop/linux_settings/screen_2.png",
+      "request": "Reduce window size",
+      "goldActions": 1
+    },
+    {
+      "id": "1552",
+      "task": "data/tasks/desktop/zoom/task_1.37.txt",
+      "image": "data/data/desktop/zoom/screen_1.png",
+      "request": "Enter \"John Doe\" into the search area on the top left and press enter.",
+      "goldActions": 3
+    },
+    {
+      "id": "1622",
+      "task": "data/tasks/desktop/zoom/task_3.75.txt",
+      "image": "data/data/desktop/zoom/screen_3.png",
+      "request": "Launch the music application",
+      "goldActions": 1
+    },
+    {
+      "id": "1756",
+      "task": "data/tasks/desktop/weather/task_2.70.txt",
+      "image": "data/data/desktop/weather/screen_2.png",
+      "request": "Look up the weather report for Chicago",
+      "goldActions": 1
+    },
+    {
+      "id": "1816",
+      "task": "data/tasks/desktop/text_editor/task_1.23.txt",
+      "image": "data/data/desktop/text_editor/screen_1.png",
+      "request": "\"Close the tools menu using the button on the right panel\"",
+      "goldActions": 1
+    },
+    {
+      "id": "1846",
+      "task": "data/tasks/desktop/text_editor/task_2.64.txt",
+      "image": "data/data/desktop/text_editor/screen_2.png",
+      "request": "\"Locate the term \"computer\" within the file and substitute it with \"laptop\"",
+      "goldActions": 5
+    },
+    {
+      "id": "1905",
+      "task": "data/tasks/desktop/linux_desktop/task_2.33.txt",
+      "image": "data/data/desktop/linux_desktop/screen_2.png",
+      "request": "Reveal last month\"s calendar activities.",
+      "goldActions": 1
+    },
+    {
+      "id": "1961",
+      "task": "data/tasks/desktop/clock/task_1.7.txt",
+      "image": "data/data/desktop/clock/screen_1.png",
+      "request": "Resume the stopwatch",
+      "goldActions": 1
+    },
+    {
+      "id": "1972",
+      "task": "data/tasks/desktop/clock/task_2.55.txt",
+      "image": "data/data/desktop/clock/screen_2.png",
+      "request": "Set the timer\"s minute counter to 30.",
+      "goldActions": 2
+    },
+    {
+      "id": "2002",
+      "task": "data/tasks/desktop/outlook/task_2.46.txt",
+      "image": "data/data/desktop/outlook/screen_2.png",
+      "request": "Implement a list with bullet points in the email content",
+      "goldActions": 3
+    }
+  ]
+}

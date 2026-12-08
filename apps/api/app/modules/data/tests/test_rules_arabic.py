@@ -1,54 +1,54 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/tests/test_rules_arabic.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.2.1 Saudi data rules library (Python) (P0, 7 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Wed 2 Dec 2026 (Days 1–2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Data test placeholder: CAMeL normalization cases.
-#
-# Responsibilities:
-#   - CAMeL normalization cases.
-#
-# Implementation Steps:
-#   1. Write pytest tests (Arabic cases included).
-#   2. Run in CI.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - None beyond the shared contracts.
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Heavy OCR tests marked slow / worker-only.
-#
-# Acceptance Criteria:
-#   - [WBS 3.2.1] ≥ 40 unit tests; each rule returns changes with row, column, before, after, rule
-#     id; never mutates input.
-#
-# Testing Instructions:
-#   - [WBS 3.2.1] pytest (≥ 40 cases incl. Arabic).
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""WBS 3.2.1 · rule normalize_arabic: matching keys and display spellings."""
+import pandas as pd
+import pytest
+
+from app.modules.data.rules.arabic_normalization import (
+    RULE_ID,
+    clean_display,
+    normalize_arabic,
+    normalize_column,
+    same_text,
+)
+
+
+@pytest.mark.parametrize("a, b", [
+    ("الإرهاق", "الارهاق"),                       # real portal titles (open.data.gov.sa)
+    ("مستشفى الملك فهد", "مستشفي الملك فهد"),    # ى / ي
+    ("مكة المكرمة", "مكه المكرمه"),              # ة / ه
+    ("أبها", "ابها"),
+    ("آمنة", "امنه"),
+    ("مُستشفى", "مستشفى"),                        # diacritics
+    ("مستشفــى", "مستشفى"),                       # tatweel
+    ("مستشفى  النور ", "مستشفى النور"),          # spaces
+    ("King Fahd", "king fahd"),
+    ("مستشفى ٣", "مستشفى 3"),
+])
+def test_spelling_variants_share_a_key(a, b):
+    assert same_text(a, b)
+
+
+def test_different_words_keep_different_keys():
+    assert not same_text("مستشفى الملك فهد", "مستشفى الملك فيصل")
+
+
+def test_key_is_not_a_display_value():
+    assert normalize_arabic("مكة") == "مكه"          # used for matching only
+    assert clean_display("مكة ") == "مكة"           # display keeps ة
+
+
+def test_column_variants_become_the_most_common_spelling():
+    df = pd.DataFrame({"h": ["مستشفى الملك فهد"] * 3 + ["مستشفي الملك فهد", "مستشفى الملك فهد ", "مستشفى النور"]})
+    changes = normalize_column(df, "h")
+    assert [(c.row, c.after) for c in changes] == [(3, "مستشفى الملك فهد"), (4, "مستشفى الملك فهد")]
+    assert all(c.rule_id == RULE_ID and c.column == "h" for c in changes)
+
+
+def test_tie_prefers_the_marked_spelling():
+    df = pd.DataFrame({"t": ["الارهاق", "الإرهاق"]})
+    assert [(c.before, c.after) for c in normalize_column(df, "t")] == [("الارهاق", "الإرهاق")]
+
+
+def test_input_is_not_modified_and_blanks_skipped():
+    df = pd.DataFrame({"t": ["مستشفي", "مستشفى", "مستشفى", None, ""]})
+    normalize_column(df, "t")
+    assert df["t"].tolist()[:3] == ["مستشفي", "مستشفى", "مستشفى"]

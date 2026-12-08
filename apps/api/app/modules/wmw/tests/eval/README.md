@@ -1,62 +1,35 @@
-# Watch Me Work evaluation
+# Watch Me Work evaluation (WBS 5.4.2)
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+Owner: Member 4. Results and their limits: [docs/eval-wmw.md](../../../../../../../docs/eval-wmw.md).
 
-**File:** `apps/api/app/modules/wmw/tests/eval/README.md`  
-**Module:** Watch Me Work  
-**Owner:** Member 4 — Watch Me Work · role: Watch Me Work (full stack)  
-**Branch:** feature/watch-me-work  
-**WBS Task ID:** 5.4.2 Watch Me Work tests and AI evaluation (P0, 2 h)  
-**Priority:** P0  
-**Scheduled Date:** Sun 6 Dec 2026 (Day 6)  
-**Status:** Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)  
+| File | What it does |
+|---|---|
+| `routines.py` | 10 synthetic routine recordings + labels (written before any scan) |
+| `scoring.py` | boundary P/R/F1 (±1 s), loop check, step accuracy (app + word overlap, order), helpers |
+| `run_eval.py` | runs video, analysis (7 combinations) and sandbox script parts; prints tables; writes `results.json` |
+| `../test_eval.py` | unit tests for the scoring + the video numbers as a CI regression gate |
 
-## Purpose
+```bash
+cd apps/api
+.venv/Scripts/python.exe -m app.modules.wmw.tests.eval.run_eval              # mock analysis
+LLM_MODE=live .venv/Scripts/python.exe -m app.modules.wmw.tests.eval.run_eval # with a model key
+```
 
-10 recorded routine tasks with hand-labeled steps → step accuracy and loop detection; script success rate; sandbox security tests. Results → docs/eval-wmw.md.
+## Labelling guide
 
-## Responsibilities
+- One label per step: the application on screen and what the user does, in a short sentence
+  starting with a verb ("Copy the invoice number").
+- A step starts at the first frame of its screen and ends when the next step's screen appears.
+- Loops are counted only when every step of the iteration is present; an unfinished last
+  iteration is labelled `loop = -1`; anything before the routine is `loop = 0`.
+- Labels are written before the agent or the video pipeline runs, and never edited after
+  seeing the output.
 
-- Labeling guide.
-- Scoring method.
+## Scoring
 
-## Implementation Steps
-
-1. Record tasks (data/demo_b/routines).
-2. Run and record numbers.
-
-## Required Technologies
-
-- pytest
-
-## Expected Interfaces
-
-- —
-
-## Dependencies
-
-- None beyond the shared contracts.
-
-## Independent Development Strategy
-
-Watch Me Work is fully independent of Discovery and Data. Use LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1 releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it to Compose on D3.
-
-## Edge Cases
-
-- Labels created before running the agent.
-
-## Acceptance Criteria
-
-- [WBS 5.4.2] Eval numbers recorded; security tests pass.
-
-## Testing Instructions
-
-- Covered by the owner's module test suite; see docs/testing-strategy.md.
-
-## Integration Notes
-
-Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-
-## Ownership Boundary
-
-Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no dependency on Discovery or Data at any point (section 25); it must not import their internals. Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as integration requests; sandbox/** changes need an M1 security review.
+- **Boundaries:** predicted screen changes vs labelled step starts, one-to-one within ±1 s.
+- **Loop:** correct when loop length and full repetitions both match (no loop for one-off tasks).
+- **Steps:** a predicted step matches a labelled one when the application matches and the
+  descriptions share ≥ 30 % of their words (stop words removed; Arabic supported).
+- **Script success:** the sandbox run passes (≥ 90 % of expected rows match), before and after
+  the single automatic repair.

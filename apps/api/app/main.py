@@ -11,7 +11,7 @@
 # Priority: P0
 # Scheduled Date: Tue 1 Dec – Sun 6 Dec 2026 (Days 1–6) · includes Friday 4 Dec half day (~4 h at
 #   own time, no meetings)
-# Status: In progress — 1.1.2 and 1.2.1 done; 1.2.4 core routers and 5.1.1 module routers pending
+# Status: In progress — core and all three module routers mounted (5.1.1)
 #
 # Purpose: FastAPI application factory: mounts the core routers (projects, files, events,
 #   approvals) and the three module routers (discovery, data, wmw), CORS, error handlers, request
@@ -82,8 +82,9 @@
 #   docs/integration-guide.md. It must stay free of discovery, data or Watch Me Work business logic;
 #   modules plug in through their own routers, features and public APIs.
 
-"""FastAPI application factory: CORS, request ids, ApiError handlers, database startup, /health
-and the core routers (projects, files, events, approvals); 5.1.1 adds the module routers.
+"""FastAPI application factory: CORS, request ids, ApiError handlers, database startup, /health,
+the core routers (projects, files, events, approvals) and the module routers (data, discovery,
+Watch Me Work).
 There is no auth middleware by design.
 """
 
@@ -95,10 +96,16 @@ from typing import Literal
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from sqlmodel import Session
 
 from app.core import db
 from app.core.config import get_settings
 from app.core.errors import REQUEST_ID_HEADER, register_error_handlers, unhandled_error
+from app.modules.data.router import router as data_router
+from app.modules.discovery.router import router as discovery_router
+from app.modules.wmw import stubs as wmw_store
+from app.modules.wmw.router import router as wmw_router
+from app.modules.wmw.services.workflows import seed_demo
 from app.routers import approvals, events, files, projects
 
 
@@ -112,6 +119,10 @@ class Health(BaseModel):
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     db.create_all()
+    # Watch Me Work keeps its own database (WMW_DB_URL); Demo B and the samples are added when empty.
+    wmw_store.create_all()
+    with Session(wmw_store.engine) as session:
+        seed_demo(session)
     yield
 
 
@@ -158,6 +169,9 @@ def create_app() -> FastAPI:
     app.include_router(files.router)
     app.include_router(events.router)
     app.include_router(approvals.router)
+    app.include_router(data_router, prefix="/api")  # its paths leave the /api prefix to the app
+    app.include_router(discovery_router)
+    app.include_router(wmw_router)
     return app
 
 

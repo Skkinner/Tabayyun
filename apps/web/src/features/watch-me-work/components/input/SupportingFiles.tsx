@@ -1,75 +1,56 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/input/SupportingFiles.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.3.1 Input studio UI (P0, 5.5 h)
- * Priority: P0
- * Scheduled Date: Wed 2 Dec – Thu 3 Dec 2026 (Days 2–3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: SupportingFiles — Optional supporting files (≤ 5, ≤ 10 MB each). Used on
- *   /automations/[id]/input (Watch Me Work input studio).
- *
- * Responsibilities:
- *   - Optional supporting files (≤ 5, ≤ 10 MB each).
- *   - Page context (P14): Collect any combination of text, screenshots and video for one task.
- *
- * Implementation Steps:
- *   1. Define SupportingFilesProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Optional supporting files (≤ 5, ≤ 10 MB each).
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function SupportingFiles(props: SupportingFilesProps)
- *
- * Dependencies:
- *   - [WBS 4.3.1 depends on] 4.2.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.3.1] All 7 combinations can be submitted; invalid files rejected with reason; object
- *     URLs revoked.
- *   - [Page spec P14] Any combination allowed; Analyze rules; validation; summary accurate;
- *     privacy acknowledged.
- *
- * Testing Instructions:
- *   - [WBS 4.3.1] Validation + combo tests.
- *   - Component test for SupportingFiles: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * SupportingFiles — up to 5 sample files (PDF, Excel, CSV, Word, text) used later to test the
+ * generated script. WBS 4.3.1. Owner: Member 4.
  */
+import { Paperclip, Trash2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { formatBytes, MAX_SUPPORTING_FILES, SUPPORTING_KINDS, type Rejected, type SupportingDraft } from '../../services/inputDraft';
+import { DropZone, RejectedList } from './ScreenshotUploader';
+
+export interface SupportingFilesProps {
+  items: SupportingDraft[];
+  rejected: Rejected[];
+  onFiles(files: File[]): void;
+  onRemove(key: string): void;
+}
+
+export function SupportingFiles({ items, rejected, onFiles, onRemove }: SupportingFilesProps) {
+  const t = useTranslations('wmw.input.supporting');
+  return (
+    <div className="flex flex-col gap-2">
+      {items.length > 0 && (
+        <ul className="flex flex-col gap-1">
+          {items.map((f) => (
+            <li key={f.key} className="flex items-center gap-2 rounded-lg border bg-surface border-border px-3 py-1.5 text-sm">
+              <Paperclip aria-hidden className="size-4 text-muted" />
+              <span dir="auto" className="truncate">
+                {f.name}
+              </span>
+              <span className="text-xs text-muted" dir="ltr">
+                {formatBytes(f.sizeBytes)}
+              </span>
+              <button
+                type="button"
+                onClick={() => onRemove(f.key)}
+                aria-label={t('remove', { name: f.name })}
+                className="ms-auto rounded-md p-1 hover:text-error"
+              >
+                <Trash2 aria-hidden className="size-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <DropZone
+        label={t('pick')}
+        hint={t('limits', { max: MAX_SUPPORTING_FILES })}
+        accept={SUPPORTING_KINDS.map((k) => `.${k}`).join(',')}
+        multiple
+        disabled={items.length >= MAX_SUPPORTING_FILES}
+        onFiles={onFiles}
+      />
+      <RejectedList items={rejected} />
+    </div>
+  );
+}

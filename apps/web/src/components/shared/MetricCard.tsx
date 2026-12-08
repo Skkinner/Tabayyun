@@ -128,8 +128,8 @@ export function MetricCard({ label, value, delta, origin, href, loading, error, 
   const DeltaIcon = delta ? deltaIcon[delta.direction] : null;
   const body = (
     <dl className="flex flex-col gap-1">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="font-display text-[26px] font-extrabold leading-8 ltr-isolate">
+      <dt className="flex items-center gap-2 text-sm font-medium text-muted"><span aria-hidden className="size-1.5 shrink-0 rotate-45 bg-copper" />{label}</dt>
+      <dd className="tabular font-display text-[28px] font-semibold leading-9 ltr-isolate">
         {error ? (
           <span title={t("states.unavailable")} aria-label={t("states.unavailable")}>
             —
@@ -154,7 +154,7 @@ export function MetricCard({ label, value, delta, origin, href, loading, error, 
   );
 
   return (
-    <div className={cn("relative flex flex-col gap-3 rounded-md border border-border bg-surface p-4", className)}>
+    <div className={cn("relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-5 transition-shadow hover:shadow-[0_4px_12px_rgb(23_25_28/0.08)]", className)}>
       {origin && (
         <div className="flex">
           <AiBadge origin={origin} />

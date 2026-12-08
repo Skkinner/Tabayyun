@@ -1,52 +1,89 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/wmw/tests/test_workflows.py
-# Module: Watch Me Work
-# Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
-# Branch: feature/watch-me-work
-# WBS Task ID: 4.2.1 Workspace and create workflow (front + back) (P0, 2.5 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec 2026 (Day 1)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Watch Me Work test placeholder: CRUD persists; validation.
-#
-# Responsibilities:
-#   - CRUD persists; validation.
-#
-# Implementation Steps:
-#   1. Write pytest tests; container tests marked docker.
-#   2. Run in CI where Docker is available.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - [WBS 4.2.1 depends on] 1.1.3
-#
-# Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
-#   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
-#   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
-#   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
-#   to Compose on D3.
-#
-# Edge Cases:
-#   - CI without Docker → skip container tests with a clear reason.
-#
-# Acceptance Criteria:
-#   - [WBS 4.2.1] Workflows persist in DB; validation AR/EN.
-#
-# Testing Instructions:
-#   - [WBS 4.2.1] API + UI tests.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
-#   dependency on Discovery or Data at any point (section 25); it must not import their internals.
-#   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
-#   integration requests; sandbox/** changes need an M1 security review.
+"""WBS 4.2.1 — workflow CRUD persists; status machine; step edits flagged."""
+
+import pytest
+from pydantic import ValidationError
+
+from app.modules.wmw import stubs
+from app.modules.wmw.public import get_module_summary
+from app.modules.wmw.schemas import NewWorkflowInput, WorkflowPatch, WorkflowStep
+from app.modules.wmw.services import workflows as wf
+
+NEW = {
+    "name": "  Invoice   data entry ",
+    "category": "data_entry",
+    "applications": ["Outlook", "excel", "Excel", " "],
+    "frequency": {"perDay": 120, "workingDaysPerWeek": 5},
+}
+
+
+def test_create_and_get(session):
+    w = wf.create(session, NewWorkflowInput.model_validate(NEW))
+    assert w.status == "draft" and w.name == "Invoice data entry"
+    assert w.applications == ["Outlook", "excel"]
+    assert wf.get(session, w.id) == w
+    assert [x.id for x in wf.list_workflows(session)] == [w.id]
+
+
+def test_validation_rejects_short_name():
+    with pytest.raises(ValidationError):
+        NewWorkflowInput.model_validate({**NEW, "name": "ab"})
+
+
+def test_status_transitions(session):
+    w = wf.create(session, NewWorkflowInput.model_validate(NEW))
+    with pytest.raises(stubs.AppError) as e:
+        wf.set_status(session, w.id, "approved")
+    assert e.value.code == "VALIDATION" and "input_ready" in e.value.details["allowed"]
+    for s in ("input_ready", "analyzing", "analyzed"):
+        w = wf.set_status(session, w.id, s)
+    assert w.status == "analyzed"
+    assert wf.list_workflows(session, "analyzed")[0].id == w.id
+    assert wf.list_workflows(session, "draft") == []
+
+
+def test_update_steps_marks_user_edits(session):
+    w = wf.create(session, NewWorkflowInput.model_validate(NEW))
+    fixture = stubs.load_fixture("analysis.text.json")["steps"]
+    steps = [WorkflowStep.model_validate(s) for s in fixture]
+    w = wf.update_steps(session, w.id, steps, by_user=False)
+    assert not any(s.edited_by_user for s in w.steps)
+
+    edited = [s.model_copy() for s in w.steps]
+    edited[1] = edited[1].model_copy(
+        update={"description": "Copy the invoice number (Ctrl+C)", "certainty": "user_confirmed"}
+    )
+    edited.reverse()  # reorder
+    w = wf.update_steps(session, w.id, edited)
+    assert [s.order for s in w.steps] == list(range(1, 7))
+    changed = [s.id for s in w.steps if s.edited_by_user]
+    assert changed == ["step-2"]
+
+
+def test_duplicate_step_ids_rejected(session):
+    w = wf.create(session, NewWorkflowInput.model_validate(NEW))
+    s = WorkflowStep.model_validate(stubs.load_fixture("analysis.text.json")["steps"][0])
+    with pytest.raises(stubs.AppError):
+        wf.update_steps(session, w.id, [s, s])
+
+
+def test_patch_and_delete(session):
+    w = wf.create(session, NewWorkflowInput.model_validate(NEW))
+    w = wf.patch(
+        session,
+        w.id,
+        WorkflowPatch.model_validate(
+            {"name": "Invoices", "frequency": {"perDay": 100, "workingDaysPerWeek": 6}}
+        ),
+    )
+    assert w.name == "Invoices" and w.frequency.per_day == 100
+    wf.delete(session, w.id)
+    with pytest.raises(stubs.AppError) as e:
+        wf.get(session, w.id)
+    assert e.value.code == "NOT_FOUND"
+
+
+def test_seed_and_summary(session):
+    assert wf.seed_demo(session) == 4
+    assert wf.seed_demo(session) == 0
+    s = get_module_summary(session)
+    assert s.module == "wmw" and s.active == 3 and s.pending_reviews == 1

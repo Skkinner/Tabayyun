@@ -90,7 +90,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
     <textarea
       ref={ref}
       className={cn(
-        "flex min-h-20 w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-error",
+        "flex min-h-20 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text transition-colors placeholder:text-muted hover:border-muted/50 focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-error",
         className,
       )}
       {...props}

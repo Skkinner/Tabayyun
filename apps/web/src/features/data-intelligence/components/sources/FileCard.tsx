@@ -1,76 +1,82 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/data-intelligence/components/sources/FileCard.tsx
- * Module: Data Intelligence
- * Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
- * Branch: feature/data-intelligence
- * WBS Task ID: 3.3.1 Data sources UI (P0, 3 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec – Thu 3 Dec 2026 (Days 1–3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: FileCard — File card: name, size, type, progress, PII status, OCR status, remove,
- *   retry. Used on /projects/[id]/data (Data sources).
- *
- * Responsibilities:
- *   - File card: name, size, type, progress, PII status, OCR status, remove, retry.
- *   - Page context (P07): Collect the client’s files and show what is in them.
- *
- * Implementation Steps:
- *   1. Define FileCardProps using types from contracts/data.ts; do not redefine contract types
- *      locally.
- *   2. Render: File card: name, size, type, progress, PII status, OCR status, remove, retry.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "data" next-intl namespace
- *      (features/data-intelligence/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/data-intelligence/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function FileCard(props: FileCardProps)
- *
- * Dependencies:
- *   - [WBS 3.3.1 depends on] 1.2.3 (local mock until then)
- *   - features/data-intelligence/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: The rules library and profiling are pure Python and testable
- *   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
- *   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
- *   of the approved ProblemStatement from Discovery. The frontend reads
- *   features/data-intelligence/mocks until the API is live (per-module data-source switch in
- *   lib/api.ts).
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 3.3.1] Validation messages; preview from API in live mode.
- *   - [Page spec P07] Validation messages; progress; preview + schema; PII/OCR status; Start
- *     Analysis rules.
- *
- * Testing Instructions:
- *   - [WBS 3.3.1] Validation tests.
- *   - Component test for FileCard: renders with fixture data in EN and AR; key interactions fire
- *     callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
- *   import internals of modules/discovery or modules/wmw; other modules consume data results only
- *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
- *   (contracts, core, components, dependencies) go to M1 as integration requests.
- */
+// FileCard — one uploaded file: name, size, progress, PII and OCR status, preview / remove / retry (WBS 3.3.1 · Member 3).
+import { useTranslations } from "next-intl";
+import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
+
+import type { Dataset } from "@/contracts/data";
+import { OcrStatus } from "./OcrStatus";
+import { PiiBadge } from "./PiiBadge";
+import { UploadProgress } from "./UploadProgress";
+
+export type UploadItem = {
+  key: string;
+  fileName: string;
+  sizeBytes: number;
+  status: "uploading" | "uploaded" | "failed";
+  progress?: number; // 0–100 while uploading
+  dataset?: Dataset;
+  errorCode?: string;
+  file?: File;
+};
+
+const KNOWN_ERRORS = ["UNSUPPORTED_FILE", "FILE_TOO_LARGE", "UPLOAD_FAILED", "NOT_FOUND"];
+
+function formatSize(bytes: number): string {
+  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+export function FileCard({
+  item,
+  onRemove,
+  onRetry,
+  onPreview,
+  selected = false,
+}: {
+  item: UploadItem;
+  onRemove: () => void;
+  onRetry: () => void;
+  onPreview?: () => void;
+  selected?: boolean;
+}) {
+  const t = useTranslations("data.sources");
+  const d = item.dataset;
+  return (
+    <li
+      className={`space-y-2 rounded-lg border bg-surface p-4 transition-colors ${selected ? "border-primary ring-1 ring-primary" : item.status === "failed" ? "border-error/50" : "border-border hover:border-muted/50"}`}
+      aria-busy={item.status === "uploading"}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-2">
+          {/* State icon; the state itself is in the text below (progress, rows or the error). */}
+          {item.status === "uploading" && <LoaderCircle aria-hidden="true" className="size-4 shrink-0 animate-spin text-info motion-reduce:animate-none" />}
+          {item.status === "uploaded" && <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success" />}
+          {item.status === "failed" && <CircleAlert aria-hidden="true" className="size-4 shrink-0 text-error" />}
+          <span className="truncate font-medium" dir="ltr">{item.fileName}</span>
+        </span>
+        {d?.origin === "simulated" && <span className="rounded-full border border-dashed border-border px-2 py-0.5 text-xs text-muted">{t("simulated")}</span>}
+      </div>
+      <p className="text-sm text-muted" dir="ltr">{formatSize(item.sizeBytes)}</p>
+      {item.status === "uploading" && <UploadProgress percent={item.progress} fileName={item.fileName} />}
+      {item.status === "failed" && (
+        <p role="alert" className="text-sm text-error">{t(`errors.${KNOWN_ERRORS.includes(item.errorCode ?? "") ? item.errorCode : "UNKNOWN"}`)}</p>
+      )}
+      {d && item.status === "uploaded" && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span>{t("rows", { rows: d.rowCount, columns: d.columnCount })}</span>
+          <PiiBadge status={d.piiStatus} />
+          <OcrStatus status={d.ocrStatus} kind={d.kind} />
+        </div>
+      )}
+      <div className="flex gap-3 text-sm">
+        {d && item.status === "uploaded" && onPreview && (
+          <button type="button" className="underline" aria-pressed={selected} onClick={onPreview}>
+            {t("showPreview")}
+          </button>
+        )}
+        {item.status === "failed" && item.file && (
+          <button type="button" className="underline" onClick={onRetry}>{t("retry")}</button>
+        )}
+        <button type="button" className="text-muted underline" onClick={onRemove}>{t("remove")}</button>
+      </div>
+    </li>
+  );
+}

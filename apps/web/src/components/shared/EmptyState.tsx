@@ -81,6 +81,7 @@
 import type { LucideIcon } from "lucide-react";
 import { Inbox, SearchX, TriangleAlert } from "lucide-react";
 import type * as React from "react";
+import { BrandPattern } from "@/components/brand";
 import { cn } from "@/lib/utils";
 
 export type EmptyStateVariant = "first-time" | "filtered" | "error";
@@ -120,15 +121,16 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-3 rounded-md border border-border bg-surface px-6 py-12 text-center",
+        "relative flex flex-col items-center gap-3 overflow-hidden rounded-lg border border-border bg-surface px-6 py-12 text-center",
         className,
       )}
     >
+      {variant === "first-time" && <BrandPattern className="inset-x-0 top-0 h-10 border-b border-border" />}
       <span
         aria-hidden
         className={cn(
-          "flex size-12 items-center justify-center rounded-full",
-          variant === "error" ? "bg-warning/10 text-warning" : "bg-accent text-accent-foreground",
+          "relative mt-4 flex size-12 items-center justify-center rounded-full",
+          variant === "error" ? "bg-warning/10 text-warning" : "bg-text/5 text-text",
         )}
       >
         <Icon className="size-6" />

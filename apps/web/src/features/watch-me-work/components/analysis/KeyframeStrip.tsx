@@ -1,76 +1,69 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/analysis/KeyframeStrip.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.4.3 Workflow analysis UI (P0, 4.5 h)
- * Priority: P0
- * Scheduled Date: Fri 4 Dec – Sat 5 Dec 2026 (Days 4–5) · includes Friday 4 Dec half day (~4 h at
- *   own time, no meetings)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: KeyframeStrip — Keyframe thumbnails (≤ 30) with timestamps. Used on
- *   /automations/[id]/analysis (Workflow analysis).
- *
- * Responsibilities:
- *   - Keyframe thumbnails (≤ 30) with timestamps.
- *   - Page context (P15): Show the extracted workflow with its evidence and let the user correct
- *     it.
- *
- * Implementation Steps:
- *   1. Define KeyframeStripProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Keyframe thumbnails (≤ 30) with timestamps.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function KeyframeStrip(props: KeyframeStripProps)
- *
- * Dependencies:
- *   - [WBS 4.4.3 depends on] 4.4.1, 4.4.2 (fixtures until then)
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.4.3] Inferred steps need confirmation; edits saved through the API.
- *   - [Page spec P15] Layout adapts per combo; every step shows evidence and certainty; conflicts
- *     need confirmation.
- *
- * Testing Instructions:
- *   - [WBS 4.4.3] 7 combo render tests.
- *   - Component test for KeyframeStrip: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * KeyframeStrip — the recording's key moments (≤ 30, one loop when there is one) as thumbnails
+ * with timestamps. Choosing one seeks the player and selects the step it belongs to. Thumbnails
+ * are kept on the server after the recording is deleted. WBS 4.4.3. Owner: Member 4.
  */
+import { useTranslations } from 'next-intl';
+import type { Keyframe } from '../../services/wmw.service';
+import { clock } from '../../services/stepsEdit';
+
+export interface KeyframeStripProps {
+  keyframes: Keyframe[];
+  urlFor(index: number): string | null;
+  /** Start of the selected step in the recording, to mark the key moment it falls in. */
+  activeSec: number | null;
+  onSelect(keyframe: Keyframe): void;
+}
+
+/** The key moment that contains ``sec`` (or the last one starting before it). */
+export function keyframeAt(keyframes: Keyframe[], sec: number | null): Keyframe | null {
+  if (sec == null) return null;
+  return keyframes.filter((k) => k.startSec <= sec + 0.01).at(-1) ?? null;
+}
+
+export function KeyframeStrip({ keyframes, urlFor, activeSec, onSelect }: KeyframeStripProps) {
+  const t = useTranslations('wmw.analysis.keyframes');
+  if (!keyframes.length) return null;
+  const active = keyframeAt(keyframes, activeSec);
+
+  return (
+    <section aria-labelledby="wmw-keyframes" className="flex flex-col gap-2">
+      <h3 id="wmw-keyframes" className="text-sm font-semibold">
+        {t('title', { count: keyframes.length })}
+      </h3>
+      <ol className="flex gap-2 overflow-x-auto pb-2">
+        {keyframes.map((k) => {
+          const url = urlFor(k.index);
+          const time = clock(k.startSec);
+          return (
+            <li key={k.index} className="shrink-0">
+              <button
+                type="button"
+                aria-pressed={active?.index === k.index}
+                aria-label={t('moment', { time })}
+                onClick={() => onSelect(k)}
+                className={`flex w-32 flex-col gap-1 rounded-lg border p-1 text-start text-xs ${
+                  active?.index === k.index ? 'border-primary ring-2 ring-primary/40' : 'border-border hover:border-primary'
+                }`}
+              >
+                {url ? (
+                  // Small server thumbnails (≤ 320 px), not worth next/image optimisation.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={url} alt="" loading="lazy" className="aspect-video w-full rounded object-cover" />
+                ) : (
+                  <span aria-hidden className="flex aspect-video w-full items-center justify-center rounded bg-muted/20 text-muted">
+                    {time}
+                  </span>
+                )}
+                <span dir="ltr" className="self-start font-mono text-muted">
+                  {time}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}

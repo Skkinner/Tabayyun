@@ -1,0 +1,234 @@
+[
+  {
+    "id": "wf_demo_b",
+    "name": "Invoice data entry",
+    "category": "data_entry",
+    "applications": [
+      "Outlook",
+      "Adobe Reader",
+      "Excel"
+    ],
+    "frequency": {
+      "perDay": 120,
+      "workingDaysPerWeek": 5
+    },
+    "steps": [
+      {
+        "id": "step-1",
+        "order": 1,
+        "description": "Open next invoice PDF attachment",
+        "application": "Outlook",
+        "input": "Email with PDF invoice",
+        "output": "Invoice open in Adobe Reader",
+        "evidence": [
+          {
+            "source": "text",
+            "ref": "span-2",
+            "excerpt": "manually copies the invoice date, invoice number, and total amount into Excel"
+          },
+          {
+            "source": "screenshots",
+            "ref": "shot-01"
+          },
+          {
+            "source": "video",
+            "ref": "t=00:00",
+            "startSec": 0,
+            "endSec": 4.0
+          }
+        ],
+        "confidence": 0.9,
+        "certainty": "observed",
+        "repeated": true,
+        "estimatedSeconds": 4.0,
+        "repetitionGroup": "rep-1"
+      },
+      {
+        "id": "step-2",
+        "order": 2,
+        "description": "Copy invoice number",
+        "application": "Adobe Reader",
+        "input": "Invoice PDF",
+        "output": "Invoice number on clipboard",
+        "evidence": [
+          {
+            "source": "text",
+            "ref": "span-1",
+            "excerpt": "manually copies the invoice date, invoice number, and total amount into Excel"
+          },
+          {
+            "source": "screenshots",
+            "ref": "shot-03"
+          },
+          {
+            "source": "video",
+            "ref": "t=00:04",
+            "startSec": 4.0,
+            "endSec": 8.5
+          }
+        ],
+        "confidence": 0.9,
+        "certainty": "observed",
+        "repeated": true,
+        "estimatedSeconds": 4.5,
+        "repetitionGroup": "rep-1"
+      },
+      {
+        "id": "step-3",
+        "order": 3,
+        "description": "Paste invoice number into column B",
+        "application": "Excel",
+        "input": "Invoice number",
+        "output": "Column B filled",
+        "evidence": [
+          {
+            "source": "screenshots",
+            "ref": "shot-04"
+          },
+          {
+            "source": "video",
+            "ref": "t=00:08",
+            "startSec": 8.5,
+            "endSec": 12.5
+          }
+        ],
+        "confidence": 0.9,
+        "certainty": "observed",
+        "repeated": true,
+        "estimatedSeconds": 4.0,
+        "repetitionGroup": "rep-1"
+      },
+      {
+        "id": "step-4",
+        "order": 4,
+        "description": "Copy invoice date (Hijri)",
+        "application": "Adobe Reader",
+        "input": "Invoice PDF",
+        "output": "Invoice date on clipboard",
+        "evidence": [
+          {
+            "source": "text",
+            "ref": "span-1",
+            "excerpt": "manually copies the invoice date, invoice number, and total amount into Excel"
+          },
+          {
+            "source": "video",
+            "ref": "t=00:12",
+            "startSec": 12.5,
+            "endSec": 17.5
+          }
+        ],
+        "confidence": 0.9,
+        "certainty": "observed",
+        "repeated": true,
+        "estimatedSeconds": 5.0,
+        "repetitionGroup": "rep-1"
+      },
+      {
+        "id": "step-5",
+        "order": 5,
+        "description": "Copy total and paste into column D",
+        "application": "Excel",
+        "input": "Invoice total",
+        "output": "Column D filled",
+        "evidence": [
+          {
+            "source": "text",
+            "ref": "span-1",
+            "excerpt": "manually copies the invoice date, invoice number, and total amount into Excel"
+          },
+          {
+            "source": "screenshots",
+            "ref": "shot-05"
+          },
+          {
+            "source": "video",
+            "ref": "t=00:17",
+            "startSec": 17.5,
+            "endSec": 23.5
+          }
+        ],
+        "confidence": 0.9,
+        "certainty": "observed",
+        "repeated": true,
+        "estimatedSeconds": 6.0,
+        "repetitionGroup": "rep-1"
+      },
+      {
+        "id": "step-6",
+        "order": 6,
+        "description": "Save and close the PDF",
+        "application": "Adobe Reader",
+        "input": "Invoice PDF",
+        "output": "PDF closed",
+        "evidence": [
+          {
+            "source": "video",
+            "ref": "t=00:23",
+            "startSec": 23.5,
+            "endSec": 27.5
+          }
+        ],
+        "confidence": 0.9,
+        "certainty": "observed",
+        "repeated": true,
+        "estimatedSeconds": 4.0,
+        "repetitionGroup": "rep-1"
+      }
+    ],
+    "status": "analyzed",
+    "createdAt": "2026-12-01T09:00:00Z",
+    "updatedAt": "2026-12-01T09:00:00Z",
+    "demo": "B"
+  },
+  {
+    "id": "wf_weekly_report",
+    "name": "Weekly attendance report",
+    "category": "reporting",
+    "applications": [
+      "Excel",
+      "Outlook"
+    ],
+    "frequency": {
+      "perDay": 1,
+      "workingDaysPerWeek": 5
+    },
+    "steps": [],
+    "status": "input_ready",
+    "createdAt": "2026-12-01T09:00:00Z",
+    "updatedAt": "2026-12-01T09:00:00Z"
+  },
+  {
+    "id": "wf_permit_forms",
+    "name": "Permit request form filling",
+    "category": "form_filling",
+    "applications": [
+      "Chrome",
+      "Excel"
+    ],
+    "frequency": {
+      "perDay": 35,
+      "workingDaysPerWeek": 5
+    },
+    "steps": [],
+    "status": "draft",
+    "createdAt": "2026-12-01T09:00:00Z",
+    "updatedAt": "2026-12-01T09:00:00Z"
+  },
+  {
+    "id": "wf_branch_merge",
+    "name": "Merge branch sales sheets",
+    "category": "consolidation",
+    "applications": [
+      "Excel"
+    ],
+    "frequency": {
+      "perDay": 2,
+      "workingDaysPerWeek": 5
+    },
+    "steps": [],
+    "status": "not_feasible",
+    "createdAt": "2026-12-01T09:00:00Z",
+    "updatedAt": "2026-12-01T09:00:00Z"
+  }
+]

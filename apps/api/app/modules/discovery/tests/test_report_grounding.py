@@ -1,58 +1,109 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/discovery/tests/test_report_grounding.py
-# Module: AI Discovery & Feasibility
-# Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
-# Branch: feature/ai-discovery
-# WBS Task ID: 2.6.1 Report writer agent (backend) (P0, 3 h); 5.2.2 Discovery tests and AI
-#   evaluation (P0, 2 h)
-# Priority: P0
-# Scheduled Date: Sat 5 Dec – Sun 6 Dec 2026 (Days 5–6)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Discovery test placeholder: No number in the report that is not in the inputs; both
-#   languages generated.
-#
-# Responsibilities:
-#   - No number in the report that is not in the inputs; both languages generated.
-#
-# Implementation Steps:
-#   1. Write pytest tests with recorded LLM responses (no live calls in CI).
-#   2. Use fixtures from ../fixtures.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - [WBS 2.6.1 depends on] 2.5.1, 2.6.0
-#
-# Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
-#   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
-#   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
-#   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
-#   change only. Train and test on apps/api/data/demo_a clean fixture until
-#   data.public.get_clean_dataset() is wired on Day 6.
-#
-# Edge Cases:
-#   - Flaky LLM output is avoided by recorded responses.
-#
-# Acceptance Criteria:
-#   - [WBS 2.6.1] No number appears that is not in the input JSON (automatic check); both
-#     languages generated.
-#   - [WBS 5.2.2] Rubric average recorded; all tests pass in CI.
-#
-# Testing Instructions:
-#   - [WBS 2.6.1] Grounding check test.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
-#   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
-#   cross-module data is read only through data.public (backend) or the other feature's index.ts
-#   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
-#   pyproject.toml) are requested from M1 as integration requests.
+import json
+from pathlib import Path
+
+import pytest
+
+from app.modules.discovery.agents import report as report_agent
+from app.modules.discovery.services import grounding
+
+FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
+PAIRS = [
+    ("report.en.json", "report_evidence.demo_a.en.json"),
+    ("report.ar.json", "report_evidence.demo_a.ar.json"),
+    ("report.demo_c.en.json", "report_evidence.demo_c.en.json"),
+    ("report.demo_c.ar.json", "report_evidence.demo_c.ar.json"),
+]
+
+
+def load(name):
+    with open(FIXTURES / name, encoding="utf-8") as file:
+        return json.load(file)
+
+
+def item(item_id, value, label="Label", source="Source"):
+    return {"id": item_id, "kind": "data", "label": label, "value": value, "source": source}
+
+
+def section(body, refs, key="executive_summary"):
+    return {"key": key, "title": "T", "body": body, "evidenceRefs": refs}
+
+
+def test_numbers_are_read_in_every_common_form():
+    assert grounding.numbers_in("10,579 rows") == ["10579"]
+    assert grounding.numbers_in("MAE 21.15 and 21.150") == ["21.15", "21.15"]
+    assert grounding.numbers_in("قبل ١٤ يومًا و٢٢٫٥٪") == ["14", "22.5"]
+    assert grounding.numbers_in("2024-01-09") == ["2024", "1", "9"]
+    assert grounding.numbers_in("-5.93 and 0.0%") == ["5.93", "0"]
+    assert grounding.numbers_in("no numbers here") == []
+
+
+@pytest.mark.parametrize("report_name,evidence_name", PAIRS)
+def test_recorded_reports_are_fully_grounded(report_name, evidence_name):
+    report = load(report_name)
+    evidence = load(evidence_name)
+    result = report_agent.check_grounding(report, evidence)
+    assert result["passed"] is True
+    assert result["numbersChecked"] > 20
+    assert result["groundedCount"] == result["numbersChecked"]
+    assert [part["key"] for part in report["sections"]] == report_agent.SECTION_KEYS
+
+
+def test_both_languages_are_recorded_for_both_demos():
+    assert load("report.en.json")["locale"] == "en"
+    assert load("report.ar.json")["locale"] == "ar"
+    assert load("report.demo_c.en.json")["locale"] == "en"
+    assert load("report.demo_c.ar.json")["locale"] == "ar"
+    arabic = load("report.ar.json")["sections"][0]
+    assert arabic["title"] == "الملخص التنفيذي"
+
+
+def test_an_injected_number_is_caught():
+    report = load("report.en.json")
+    evidence = load("report_evidence.demo_a.en.json")
+    report["sections"][0]["body"] += "\nThe model will cut overcrowded shifts by 37%."
+    result = report_agent.check_grounding(report, evidence)
+    assert result["passed"] is False
+    assert result["ungrounded"] == ["37"]
+
+
+def test_an_injected_arabic_number_is_caught():
+    report = load("report.ar.json")
+    evidence = load("report_evidence.demo_a.ar.json")
+    report["sections"][7]["body"] += "\nسيخفض النموذج الازدحام بنسبة ٤٣٪."
+    result = report_agent.check_grounding(report, evidence)
+    assert result["passed"] is False
+    assert result["ungrounded"] == ["43"]
+
+
+def test_a_rounded_number_is_not_accepted():
+    items = [item("model.xgboost.mae", "MAE 21.37")]
+    result = grounding.check_grounding([section("MAE about 21.4", ["model.xgboost.mae"])], items)
+    assert result["ungrounded"] == ["21.4"]
+
+
+def test_evidence_ids_inside_the_text_are_not_counted_as_numbers():
+    items = [item("limitation.3", "No staffing rules yet.")]
+    result = grounding.check_grounding([section("- limitation.3: Limitation", ["limitation.3"])], items)
+    assert result["passed"] is True
+    assert result["numbersChecked"] == 0
+
+
+def test_unknown_evidence_ids_fail_the_check():
+    items = [item("data.rows", "10,579")]
+    result = grounding.check_grounding([section("10,579 rows", ["data.rows", "data.invented"])], items)
+    assert result["passed"] is False
+    assert result["unknownRefs"] == ["data.invented"]
+
+
+def test_a_section_without_evidence_fails_the_check():
+    items = [item("data.rows", "10,579")]
+    result = grounding.check_grounding([section("Plain words only.", [], key="risks")], items)
+    assert result["passed"] is False
+    assert result["sectionsWithoutEvidence"] == ["risks"]
+
+
+def test_numbers_from_sources_and_labels_are_allowed():
+    items = [item("governance.1", "Personal data must stay in the Kingdom.", source="NDMO.pdf, page 12")]
+    body = "NDMO.pdf, page 12: personal data must stay in the Kingdom."
+    result = grounding.check_grounding([section(body, ["governance.1"], key="context")], items)
+    assert result["passed"] is True

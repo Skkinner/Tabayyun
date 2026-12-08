@@ -1,0 +1,40 @@
+{
+  "businessObjective": "Use AI to predict which building permits will be delayed",
+  "decisionMaker": "The permits office manager decides",
+  "decisionToImprove": "Which permits to escalate early each morning",
+  "currentProcess": "Staff check each file by hand and chase missing approvals by phone",
+  "constraints": [
+    "We only have 4 months of records",
+    "there is no budget for new systems"
+  ],
+  "decisionFrequency": "Every working day, for about 15 new permit applications",
+  "successCriteria": [
+    "Fewer permits delayed past 30 days",
+    "fewer status calls from applicants"
+  ],
+  "potentialAiTask": "classification",
+  "targetVariable": "Whether a permit will be delayed or not, yes or no",
+  "stakeholders": [
+    "Applicants",
+    "engineering offices",
+    "the civil defense liaison"
+  ],
+  "painPoints": [
+    "Applicants complain about delays",
+    "staff spend hours answering status calls"
+  ],
+  "businessImpact": "Delays hurt investor trust in the municipality",
+  "id": "prob_demo_c",
+  "projectId": "proj_demo_c",
+  "version": 1,
+  "summary": "Business objective: Use AI to predict which building permits will be delayed. Decision to improve: Which permits to escalate early each morning. Target variable: Whether a permit will be delayed or not, yes or no.",
+  "assumptions": [
+    "The people interviewed describe how the decision is really made today.",
+    "The data mentioned in the interview can be shared with the team for analysis."
+  ],
+  "missingInformation": [],
+  "initialRecommendation": "Check whether a simple rule explains most cases before training a classifier.",
+  "status": "draft",
+  "approvedAt": null,
+  "origin": "simulated"
+}

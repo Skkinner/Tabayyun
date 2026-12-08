@@ -1,0 +1,4 @@
+Every day, an employee receives PDF invoices and manually copies the invoice date, invoice number, and total amount into Excel.
+Tools: Outlook, Adobe Reader, Excel
+Frequency: 120 invoices per day, 5 working days per week
+Manual duration: about 25 seconds per invoice

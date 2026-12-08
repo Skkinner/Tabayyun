@@ -131,7 +131,7 @@ export function ProgressBar({ value, steps, tone = "default", label, showValue, 
             ))}
           </div>
         ) : (
-          <div className={cn("h-full rounded-full transition-[width]", fill)} style={{ width: `${percent}%` }} />
+          <div className={cn("h-full rounded-full transition-[width] duration-700 ease-out", fill)} style={{ width: `${percent}%` }} />
         )}
       </div>
       {showValue && text && <span className="shrink-0 text-sm text-muted">{text}</span>}

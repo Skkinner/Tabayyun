@@ -1,0 +1,20 @@
+{
+  "suite": "mind2web",
+  "ranAt": "2026-12-04T23:08:04+00:00",
+  "dataset": "osunlp/Mind2Web",
+  "taskIds": [
+    "15a0ffe5-8462-4a8e-8938-91b05a40756f",
+    "17fffbee-e41b-46e4-ab75-675b263ca7b7",
+    "2fc63250-ac9a-4cd4-a29d-6460f0652fa3",
+    "51221157-cb79-407e-95c8-b2c730e95e01",
+    "55631305-2957-4343-b4f7-73aa68acba47",
+    "9cd20dc6-d2a5-4e8f-9252-549f2c51413c",
+    "a11022ab-f733-4295-a2f2-0da19cccc1b4",
+    "ce34bc61-e3d2-40c8-b02b-b149efc4b115",
+    "e12f51f6-c8c5-4a68-9586-d77927bca79c",
+    "e2142cde-5bec-46ee-8d17-9b6ee52a66e8"
+  ],
+  "metric": "action-list F1",
+  "status": "pending",
+  "reason": "Needs LLM_MODE=live with the gateway key."
+}

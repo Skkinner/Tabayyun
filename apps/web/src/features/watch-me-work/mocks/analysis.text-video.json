@@ -1,0 +1,173 @@
+{
+  "workflowId": "wf_demo_b",
+  "combination": "C5",
+  "status": "analyzed",
+  "steps": [
+    {
+      "id": "step-1",
+      "order": 1,
+      "description": "Open next invoice PDF attachment",
+      "application": "Outlook",
+      "input": "Email with PDF invoice",
+      "output": "Invoice open in Adobe Reader",
+      "evidence": [
+        {
+          "source": "text",
+          "ref": "span-2",
+          "excerpt": "manually copies the invoice date, invoice number, and total amount into Excel"
+        },
+        {
+          "source": "video",
+          "ref": "t=00:00",
+          "startSec": 0,
+          "endSec": 4.0
+        }
+      ],
+      "confidence": 0.9,
+      "certainty": "observed",
+      "repeated": true,
+      "estimatedSeconds": 4.0,
+      "repetitionGroup": "rep-1"
+    },
+    {
+      "id": "step-2",
+      "order": 2,
+      "description": "Copy invoice number",
+      "application": "Adobe Reader",
+      "input": "Invoice PDF",
+      "output": "Invoice number on clipboard",
+      "evidence": [
+        {
+          "source": "text",
+          "ref": "span-1",
+          "excerpt": "manually copies the invoice date, invoice number, and total amount into Excel"
+        },
+        {
+          "source": "video",
+          "ref": "t=00:04",
+          "startSec": 4.0,
+          "endSec": 8.5
+        }
+      ],
+      "confidence": 0.9,
+      "certainty": "observed",
+      "repeated": true,
+      "estimatedSeconds": 4.5,
+      "repetitionGroup": "rep-1"
+    },
+    {
+      "id": "step-3",
+      "order": 3,
+      "description": "Paste invoice number into column B",
+      "application": "Excel",
+      "input": "Invoice number",
+      "output": "Column B filled",
+      "evidence": [
+        {
+          "source": "video",
+          "ref": "t=00:08",
+          "startSec": 8.5,
+          "endSec": 12.5
+        }
+      ],
+      "confidence": 0.9,
+      "certainty": "observed",
+      "repeated": true,
+      "estimatedSeconds": 4.0,
+      "repetitionGroup": "rep-1"
+    },
+    {
+      "id": "step-4",
+      "order": 4,
+      "description": "Copy invoice date (Hijri)",
+      "application": "Adobe Reader",
+      "input": "Invoice PDF",
+      "output": "Invoice date on clipboard",
+      "evidence": [
+        {
+          "source": "text",
+          "ref": "span-1",
+          "excerpt": "manually copies the invoice date, invoice number, and total amount into Excel"
+        },
+        {
+          "source": "video",
+          "ref": "t=00:12",
+          "startSec": 12.5,
+          "endSec": 17.5
+        }
+      ],
+      "confidence": 0.9,
+      "certainty": "observed",
+      "repeated": true,
+      "estimatedSeconds": 5.0,
+      "repetitionGroup": "rep-1"
+    },
+    {
+      "id": "step-5",
+      "order": 5,
+      "description": "Copy total and paste into column D",
+      "application": "Excel",
+      "input": "Invoice total",
+      "output": "Column D filled",
+      "evidence": [
+        {
+          "source": "text",
+          "ref": "span-1",
+          "excerpt": "manually copies the invoice date, invoice number, and total amount into Excel"
+        },
+        {
+          "source": "video",
+          "ref": "t=00:17",
+          "startSec": 17.5,
+          "endSec": 23.5
+        }
+      ],
+      "confidence": 0.9,
+      "certainty": "observed",
+      "repeated": true,
+      "estimatedSeconds": 6.0,
+      "repetitionGroup": "rep-1"
+    },
+    {
+      "id": "step-6",
+      "order": 6,
+      "description": "Save and close the PDF",
+      "application": "Adobe Reader",
+      "input": "Invoice PDF",
+      "output": "PDF closed",
+      "evidence": [
+        {
+          "source": "video",
+          "ref": "t=00:23",
+          "startSec": 23.5,
+          "endSec": 27.5
+        }
+      ],
+      "confidence": 0.9,
+      "certainty": "observed",
+      "repeated": true,
+      "estimatedSeconds": 4.0,
+      "repetitionGroup": "rep-1"
+    }
+  ],
+  "clarificationQuestions": [],
+  "conflicts": [],
+  "repetitions": [
+    {
+      "id": "rep-1",
+      "loopLength": 6,
+      "repeatCount": 11,
+      "stepIds": [
+        "step-1",
+        "step-2",
+        "step-3",
+        "step-4",
+        "step-5",
+        "step-6"
+      ],
+      "secondsPerRepetition": 27.5
+    }
+  ],
+  "promptVersion": "wmw/analysis.v1",
+  "origin": "simulated"
+}

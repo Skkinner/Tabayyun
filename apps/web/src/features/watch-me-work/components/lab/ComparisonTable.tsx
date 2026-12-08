@@ -1,73 +1,58 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/lab/ComparisonTable.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.6.2 Automation lab and results UI (P0, 3 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec – Sun 6 Dec 2026 (Days 5–6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: ComparisonTable — Manual vs automated output comparison (rows compared, mismatches).
- *   Used on /automations/[id]/test (Automation lab).
- *
- * Responsibilities:
- *   - Manual vs automated output comparison (rows compared, mismatches).
- *   - Page context (P17): Show the generated script and a simulated test against sample files.
- *
- * Implementation Steps:
- *   1. Define ComparisonTableProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Manual vs automated output comparison (rows compared, mismatches).
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function ComparisonTable(props: ComparisonTableProps)
- *
- * Dependencies:
- *   - [WBS 4.6.2 depends on] 4.6.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.6.2] Measured duration shown separately from estimate.
- *   - [Page spec P17] Never executes code; logs stream; retry; comparison; download.
- *
- * Testing Instructions:
- *   - [WBS 4.6.2] Component tests.
- *   - Component test for ComparisonTable: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * ComparisonTable — the automated output against the expected (manual) output: rows compared,
+ * matched, mismatched; and the time for the sample batch by hand vs by the script. These are
+ * measured in the sandbox (or simulated), shown apart from the calculator's estimate.
+ * WBS 4.6.2. Owner: Member 4.
  */
+import { CheckCircle2, XCircle } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import type { AutomationTestResult } from '@/contracts/watch-me-work';
+
+export function ComparisonTable({ run }: { run: AutomationTestResult }) {
+  const t = useTranslations('wmw.lab.compare');
+  const locale = useLocale();
+  const fmt = new Intl.NumberFormat(locale === 'ar' ? 'ar-SA-u-nu-latn' : 'en', { maximumFractionDigits: 1 });
+  const matched = Math.max(0, run.rowsCompared - run.mismatches);
+  const passed = run.status === 'passed';
+  const faster = run.automatedDurationSec > 0 ? run.manualDurationSec / run.automatedDurationSec : null;
+  const rows: [string, string, string][] = [
+    [t('rowsCompared'), fmt.format(run.rowsCompared), ''],
+    [t('matched'), fmt.format(matched), ''],
+    [t('mismatches'), fmt.format(run.mismatches), run.mismatches ? 'text-error' : ''],
+    [t('manualTime'), t('seconds', { s: fmt.format(run.manualDurationSec) }), ''],
+    [t('automatedTime'), t('seconds', { s: fmt.format(run.automatedDurationSec) }), ''],
+  ];
+  return (
+    <section aria-labelledby="wmw-compare-title" className="flex flex-col gap-2">
+      <h2 id="wmw-compare-title" className="flex flex-wrap items-center gap-2 font-semibold">
+        {t('title')}
+        <span className="rounded-full bg-muted/15 px-2 py-0.5 text-xs font-semibold text-muted">
+          {run.simulated ? t('simulated') : t('measured')}
+        </span>
+      </h2>
+      <p data-testid="run-status" className={`flex items-center gap-1.5 text-sm font-semibold ${passed ? 'text-success' : 'text-error'}`}>
+        {passed ? <CheckCircle2 aria-hidden className="size-4" /> : <XCircle aria-hidden className="size-4" />}
+        {passed ? t('passed') : t('failed')}
+      </p>
+      {run.error && (
+        <p dir="auto" className="text-sm text-error">
+          {run.error}
+        </p>
+      )}
+      <table className="w-full text-sm">
+        <tbody>
+          {rows.map(([label, value, cls]) => (
+            <tr key={label} className="border-b border-border last:border-0">
+              <th scope="row" className="py-1.5 text-start font-normal text-muted">
+                {label}
+              </th>
+              <td className={`py-1.5 text-end font-semibold tabular-nums ${cls}`}>{value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {faster && passed && <p className="text-xs text-muted">{t('faster', { x: fmt.format(faster) })}</p>}
+    </section>
+  );
+}

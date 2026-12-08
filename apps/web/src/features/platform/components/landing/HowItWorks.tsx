@@ -75,7 +75,6 @@
  */
 
 import { useTranslations } from "next-intl";
-import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { landingHeading, landingSection, landingSectionIds } from "./sections";
 
@@ -100,25 +99,24 @@ export function HowItWorks({ className }: HowItWorksProps) {
           {t("title")}
         </h2>
         <p className="mt-2 text-muted">{t("lead")}</p>
-        <ol className="mt-10 grid gap-6 tablet:grid-cols-2 laptop:grid-cols-5">
-          {howItWorksSteps.map((step, index) => (
-            <li key={step} className="flex flex-col gap-3">
-              <div className="flex items-center gap-3">
+        <div className="relative mt-12">
+          {/* The guide's baseline: horizontal from 1024 px, vertical below. */}
+          <span aria-hidden className="absolute inset-x-0 top-[15px] hidden h-0.5 bg-text laptop:block" />
+          <ol className="ms-4 grid gap-8 border-s-2 border-text ps-8 laptop:ms-0 laptop:grid-cols-5 laptop:gap-6 laptop:border-s-0 laptop:ps-0">
+            {howItWorksSteps.map((step, index) => (
+              <li key={step} className="relative flex flex-col gap-3">
                 <span
                   aria-hidden
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground"
+                  className="absolute -start-[49px] top-0 flex size-8 rotate-45 items-center justify-center bg-primary ring-4 ring-surface laptop:static"
                 >
-                  {index + 1}
+                  <span className="-rotate-45 text-sm font-semibold text-primary-foreground tabular">{index + 1}</span>
                 </span>
-                {index < howItWorksSteps.length - 1 && (
-                  <ArrowRight aria-hidden className="hidden size-5 text-muted laptop:block rtl:-scale-x-100" />
-                )}
-              </div>
-              <h3 className="text-lg font-semibold">{t(`steps.${step}.title`)}</h3>
-              <p className="text-sm text-muted">{t(`steps.${step}.body`)}</p>
-            </li>
-          ))}
-        </ol>
+                <h3 className="text-lg font-semibold laptop:mt-2">{t(`steps.${step}.title`)}</h3>
+                <p className="text-sm text-muted">{t(`steps.${step}.body`)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

@@ -1,73 +1,34 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/results/SavingsCompare.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.6.2 Automation lab and results UI (P0, 3 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec – Sun 6 Dec 2026 (Days 5–6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: SavingsCompare — Estimated vs measured savings. Used on /automations/[id]/results
- *   (Automation results).
- *
- * Responsibilities:
- *   - Estimated vs measured savings.
- *   - Page context (P18): Summarize what was automated, how well, and what to do next.
- *
- * Implementation Steps:
- *   1. Define SavingsCompareProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Estimated vs measured savings.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function SavingsCompare(props: SavingsCompareProps)
- *
- * Dependencies:
- *   - [WBS 4.6.2 depends on] 4.6.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.6.2] Measured duration shown separately from estimate.
- *   - [Page spec P18] Estimated vs measured (simulated) shown; approval history; recommendations.
- *
- * Testing Instructions:
- *   - [WBS 4.6.2] Component tests.
- *   - Component test for SavingsCompare: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * SavingsCompare — the weekly saving the calculator estimated next to the one the test run
+ * supports. Two separate figures, each labelled; never blended. WBS 4.6.2. Owner: Member 4.
  */
+import { useLocale, useTranslations } from 'next-intl';
+import type { ResultNumbers } from '../../services/results';
+
+export function SavingsCompare({ numbers: n }: { numbers: ResultNumbers }) {
+  const t = useTranslations('wmw.results.savings');
+  const locale = useLocale();
+  const fmt = new Intl.NumberFormat(locale === 'ar' ? 'ar-SA-u-nu-latn' : 'en', { maximumFractionDigits: 2 });
+  return (
+    <section aria-labelledby="wmw-savings-compare" className="flex flex-col gap-3 rounded-lg border bg-surface border-border p-4">
+      <h2 id="wmw-savings-compare" className="font-semibold">
+        {t('title')}
+      </h2>
+      <dl className="grid grid-cols-2 gap-3">
+        <div data-testid="savings-estimated">
+          <dt className="text-xs text-muted">{t('estimated')}</dt>
+          <dd className="text-xl font-bold tabular-nums">
+            {n.estimatedWeeklySavingsHours != null ? t('hoursPerWeek', { h: fmt.format(n.estimatedWeeklySavingsHours) }) : '—'}
+          </dd>
+          <dd className="text-xs text-muted">{t('estimatedNote')}</dd>
+        </div>
+        <div data-testid="savings-measured">
+          <dt className="text-xs text-muted">{n.simulated ? t('simulatedLabel') : t('measuredLabel')}</dt>
+          <dd className="text-xl font-bold tabular-nums">{t('hoursPerWeek', { h: fmt.format(n.measuredWeeklySavingsHours) })}</dd>
+          <dd className="text-xs text-muted">{t('measuredNote')}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}

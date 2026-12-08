@@ -117,7 +117,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Production Compose and Caddy files are valid
+        env:
+          DOMAIN: ci.example.com
+          POSTGRES_PASSWORD: ci
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q
+          docker run --rm -e DOMAIN -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+      # The API image has the AI packages; the runner's default free space is not enough to build it.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
       - run: docker compose build api web
+      - name: The API and its AI packages import inside the image
+        run: docker compose run --rm --no-deps api python -c "import app.main, cv2, faiss, sentence_transformers, xgboost"
+      - name: The stack starts and all modules answer
+        run: |
+          docker compose up -d --wait --wait-timeout 120 api
+          curl -fsS http://localhost:8000/api/workflows | grep -q wf_demo_b
+          curl -fsS -X POST http://localhost:8000/api/workflows/wf_demo_b/script | grep -q '"ok":true'
+      - run: docker compose logs api | tail -50
+        if: failure()
+      - run: df -h / && docker image ls
+        if: always()
 
   secret-scan:
     runs-on: ubuntu-latest

@@ -1,0 +1,310 @@
+{
+  "project": {
+    "id": "proj_demo_c",
+    "name": "Building permit delays",
+    "organization": "Municipal permits office",
+    "industry": "government",
+    "initialProblem": "Use AI to predict which building permits will be delayed.",
+    "desiredOutcome": "Fewer delayed permits and fewer status calls.",
+    "notes": "Demo C",
+    "status": "interviewing",
+    "currentStage": "interview",
+    "stages": {
+      "interview": "in_progress",
+      "problem": "not_started",
+      "data": "not_started",
+      "quality": "not_started",
+      "cleaning": "not_started",
+      "integration": "not_started",
+      "feasibility": "not_started",
+      "report": "not_started"
+    },
+    "createdAt": "2026-12-01T07:05:00Z",
+    "updatedAt": "2026-12-01T07:05:00Z",
+    "demo": "C"
+  },
+  "locale": "ar",
+  "answers": [
+    "نريد استخدام الذكاء الاصطناعي للتنبؤ بتراخيص البناء التي ستتأخر. المتقدمون يشتكون من التأخير، والموظفون يقضون ساعات في الرد على اتصالات الاستفسار.",
+    "أي التراخيص نصعّدها مبكرًا كل صباح. يقرر ذلك مدير مكتب التراخيص.",
+    "يراجع الموظفون كل ملف يدويًا ويتابعون الموافقات الناقصة بالهاتف.",
+    "كل يوم عمل، لنحو ١٥ طلب ترخيص جديد.",
+    "هل سيتأخر الترخيص أم لا.",
+    "تراخيص أقل تتأخر أكثر من ٣٠ يومًا، اتصالات استفسار أقل من المتقدمين.",
+    "لدينا سجلات أربعة أشهر فقط، لا توجد ميزانية لأنظمة جديدة.",
+    "المتقدمون، المكاتب الهندسية، منسق الدفاع المدني. التأخير يضعف ثقة المستثمرين في البلدية."
+  ],
+  "messages": [
+    {
+      "id": "msg_c_ar_01",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "ما المشكلة التي تريدون حلها، وما الذي يتعطل اليوم بسببها؟",
+      "suggestedAnswers": [
+        "نريد استخدام الذكاء الاصطناعي للتنبؤ بتراخيص البناء التي ستتأخر. المتقدمون يشتكون من التأخير، والموظفون يقضون ساعات في الرد على اتصالات الاستفسار."
+      ],
+      "fieldsUpdated": [],
+      "createdAt": "2026-12-01T07:01:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_ar_02",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "نريد استخدام الذكاء الاصطناعي للتنبؤ بتراخيص البناء التي ستتأخر. المتقدمون يشتكون من التأخير، والموظفون يقضون ساعات في الرد على اتصالات الاستفسار.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:02:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_ar_03",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "ما القرار الذي ستساعدكم إجابة أفضل في اتخاذه، ومن يتخذ هذا القرار؟",
+      "suggestedAnswers": [
+        "أي التراخيص نصعّدها مبكرًا كل صباح. يقرر ذلك مدير مكتب التراخيص."
+      ],
+      "fieldsUpdated": [
+        "businessObjective",
+        "painPoints"
+      ],
+      "createdAt": "2026-12-01T07:03:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_ar_04",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "أي التراخيص نصعّدها مبكرًا كل صباح. يقرر ذلك مدير مكتب التراخيص.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:04:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_ar_05",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "كيف يُتخذ هذا القرار اليوم، خطوة بخطوة؟",
+      "suggestedAnswers": [
+        "يراجع الموظفون كل ملف يدويًا ويتابعون الموافقات الناقصة بالهاتف."
+      ],
+      "fieldsUpdated": [
+        "decisionToImprove",
+        "decisionMaker"
+      ],
+      "createdAt": "2026-12-01T07:05:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_ar_06",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "يراجع الموظفون كل ملف يدويًا ويتابعون الموافقات الناقصة بالهاتف.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:06:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_ar_07",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "كم مرة يُتخذ هذا القرار، وكم من الوقت مسبقًا تحتاجون أن تعرفوا؟",
+      "suggestedAnswers": [
+        "كل يوم عمل، لنحو ١٥ طلب ترخيص جديد."
+      ],
+      "fieldsUpdated": [
+        "currentProcess"
+      ],
+      "createdAt": "2026-12-01T07:07:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_ar_08",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "كل يوم عمل، لنحو ١٥ طلب ترخيص جديد.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:08:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_ar_09",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "لو أمكنكم معرفة رقم أو نتيجة واحدة مسبقًا، فما هي بالضبط؟",
+      "suggestedAnswers": [
+        "هل سيتأخر الترخيص أم لا."
+      ],
+      "fieldsUpdated": [
+        "decisionFrequency"
+      ],
+      "createdAt": "2026-12-01T07:09:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_ar_10",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "هل سيتأخر الترخيص أم لا.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:10:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_ar_11",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "كيف ستعرفون أن الحل نجح؟ وما النتيجة التي تعدّونها نجاحًا؟",
+      "suggestedAnswers": [
+        "تراخيص أقل تتأخر أكثر من ٣٠ يومًا، اتصالات استفسار أقل من المتقدمين."
+      ],
+      "fieldsUpdated": [
+        "targetVariable",
+        "potentialAiTask"
+      ],
+      "createdAt": "2026-12-01T07:11:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_ar_12",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "تراخيص أقل تتأخر أكثر من ٣٠ يومًا، اتصالات استفسار أقل من المتقدمين.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:12:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_ar_13",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "ما القيود التي يجب أن يلتزم بها أي حل، مثل الخصوصية أو الأنظمة أو الميزانية أو المواعيد؟",
+      "suggestedAnswers": [
+        "لدينا سجلات أربعة أشهر فقط، لا توجد ميزانية لأنظمة جديدة."
+      ],
+      "fieldsUpdated": [
+        "successCriteria"
+      ],
+      "createdAt": "2026-12-01T07:13:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_ar_14",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "لدينا سجلات أربعة أشهر فقط، لا توجد ميزانية لأنظمة جديدة.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:14:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_ar_15",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "question",
+      "text": "من المتأثرون أيضًا، وماذا يحدث إن بقي الوضع كما هو؟",
+      "suggestedAnswers": [
+        "المتقدمون، المكاتب الهندسية، منسق الدفاع المدني. التأخير يضعف ثقة المستثمرين في البلدية."
+      ],
+      "fieldsUpdated": [
+        "constraints"
+      ],
+      "createdAt": "2026-12-01T07:15:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_c_ar_16",
+      "projectId": "proj_demo_c",
+      "role": "user",
+      "kind": "answer",
+      "text": "المتقدمون، المكاتب الهندسية، منسق الدفاع المدني. التأخير يضعف ثقة المستثمرين في البلدية.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:16:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_c_ar_17",
+      "projectId": "proj_demo_c",
+      "role": "agent",
+      "kind": "summary",
+      "text": "شكرًا لكم. هذا ما فهمته: الهدف من العمل: نريد استخدام الذكاء الاصطناعي للتنبؤ بتراخيص البناء التي ستتأخر. القرار المراد تحسينه: أي التراخيص نصعّدها مبكرًا كل صباح. المتغير المستهدف: هل سيتأخر الترخيص أم لا. يرجى مراجعة تعريف المشكلة واعتماده قبل أن ننتقل إلى البيانات.",
+      "suggestedAnswers": [],
+      "fieldsUpdated": [
+        "stakeholders",
+        "businessImpact"
+      ],
+      "createdAt": "2026-12-01T07:17:00Z",
+      "origin": "simulated"
+    }
+  ],
+  "problem": {
+    "businessObjective": "نريد استخدام الذكاء الاصطناعي للتنبؤ بتراخيص البناء التي ستتأخر",
+    "decisionMaker": "يقرر ذلك مدير مكتب التراخيص",
+    "decisionToImprove": "أي التراخيص نصعّدها مبكرًا كل صباح",
+    "currentProcess": "يراجع الموظفون كل ملف يدويًا ويتابعون الموافقات الناقصة بالهاتف",
+    "constraints": [
+      "لدينا سجلات أربعة أشهر فقط",
+      "لا توجد ميزانية لأنظمة جديدة"
+    ],
+    "decisionFrequency": "كل يوم عمل، لنحو ١٥ طلب ترخيص جديد",
+    "successCriteria": [
+      "تراخيص أقل تتأخر أكثر من ٣٠ يومًا",
+      "اتصالات استفسار أقل من المتقدمين"
+    ],
+    "potentialAiTask": "classification",
+    "targetVariable": "هل سيتأخر الترخيص أم لا",
+    "stakeholders": [
+      "المتقدمون",
+      "المكاتب الهندسية",
+      "منسق الدفاع المدني"
+    ],
+    "painPoints": [
+      "المتقدمون يشتكون من التأخير",
+      "والموظفون يقضون ساعات في الرد على اتصالات الاستفسار"
+    ],
+    "businessImpact": "التأخير يضعف ثقة المستثمرين في البلدية",
+    "id": "prob_demo_c",
+    "projectId": "proj_demo_c",
+    "version": 1,
+    "summary": "الهدف من العمل: نريد استخدام الذكاء الاصطناعي للتنبؤ بتراخيص البناء التي ستتأخر. القرار المراد تحسينه: أي التراخيص نصعّدها مبكرًا كل صباح. المتغير المستهدف: هل سيتأخر الترخيص أم لا.",
+    "assumptions": [
+      "الأشخاص الذين تمت مقابلتهم يصفون طريقة اتخاذ القرار فعليًا اليوم.",
+      "البيانات المذكورة في المقابلة يمكن مشاركتها مع الفريق للتحليل."
+    ],
+    "missingInformation": [],
+    "initialRecommendation": "تحقق مما إذا كانت قاعدة بسيطة تفسر معظم الحالات قبل تدريب نموذج تصنيف.",
+    "status": "draft",
+    "approvedAt": null,
+    "origin": "simulated"
+  },
+  "progress": {
+    "filled": 10,
+    "required": 10,
+    "missing": [],
+    "userTurns": 8,
+    "maxTurns": 8
+  },
+  "finished": true
+}

@@ -80,7 +80,7 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 export const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs font-medium [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -90,7 +90,7 @@ export const badgeVariants = cva(
         warning: "border-warning/30 bg-warning/10 text-warning",
         error: "border-error/30 bg-error/10 text-error",
         simulated: "border-dashed border-muted/60 bg-background text-muted",
-        ai: "border-primary/30 bg-accent text-accent-foreground",
+        ai: "border-primary/30 bg-primary/10 text-primary",
       },
     },
     defaultVariants: { variant: "neutral" },

@@ -1,0 +1,312 @@
+{
+  "project": {
+    "id": "proj_demo_a",
+    "name": "Hajj ER staffing 1446",
+    "organization": "Makkah Health Cluster",
+    "industry": "healthcare",
+    "initialProblem": "We want a dashboard to manage emergency departments during Hajj.",
+    "desiredOutcome": "Fewer overcrowded emergency departments during the Hajj season.",
+    "notes": "Demo A",
+    "status": "interviewing",
+    "currentStage": "interview",
+    "stages": {
+      "interview": "in_progress",
+      "problem": "not_started",
+      "data": "not_started",
+      "quality": "not_started",
+      "cleaning": "not_started",
+      "integration": "not_started",
+      "feasibility": "not_started",
+      "report": "not_started"
+    },
+    "createdAt": "2026-12-01T07:00:00Z",
+    "updatedAt": "2026-12-01T07:00:00Z",
+    "demo": "A"
+  },
+  "locale": "en",
+  "answers": [
+    "We want a dashboard to manage emergency departments during Hajj. Some hospitals are overwhelmed on peak days while others are quiet, and we only find out on the day.",
+    "How many nurses and doctors to put on each ER shift in each hospital. The Makkah health cluster operations director makes that call.",
+    "Each hospital sends last season's visit counts by email, and the operations team builds the shift roster in Excel two weeks before Hajj.",
+    "Rosters are set every day for the next 14 days during the Hajj season.",
+    "The number of ER visits per hospital per shift, 14 days ahead.",
+    "Forecast error low enough to plan shifts, fewer overcrowded shifts than last season, rosters ready 14 days ahead.",
+    "Patient data cannot leave the ministry, it must work with the Excel files we already have, results are needed before 1 Dhu al-Hijjah.",
+    "Hospital ER managers, nursing supervisors, and the cluster operations team. Overcrowded emergency rooms mean longer waits and exhausted staff during the busiest week of the year."
+  ],
+  "messages": [
+    {
+      "id": "msg_a_en_01",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "What business problem do you want to solve, and what goes wrong today because of it?",
+      "suggestedAnswers": [
+        "We want a dashboard to manage emergency departments during Hajj. Some hospitals are overwhelmed on peak days while others are quiet, and we only find out on the day."
+      ],
+      "fieldsUpdated": [],
+      "createdAt": "2026-12-01T07:01:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_en_02",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "We want a dashboard to manage emergency departments during Hajj. Some hospitals are overwhelmed on peak days while others are quiet, and we only find out on the day.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:02:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_en_03",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "Which decision would a better answer help you make, and who makes that decision?",
+      "suggestedAnswers": [
+        "How many nurses and doctors to put on each ER shift in each hospital. The Makkah health cluster operations director makes that call."
+      ],
+      "fieldsUpdated": [
+        "businessObjective",
+        "painPoints"
+      ],
+      "createdAt": "2026-12-01T07:03:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_en_04",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "How many nurses and doctors to put on each ER shift in each hospital. The Makkah health cluster operations director makes that call.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:04:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_en_05",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "How is that decision made today, step by step?",
+      "suggestedAnswers": [
+        "Each hospital sends last season's visit counts by email, and the operations team builds the shift roster in Excel two weeks before Hajj."
+      ],
+      "fieldsUpdated": [
+        "decisionToImprove",
+        "decisionMaker"
+      ],
+      "createdAt": "2026-12-01T07:05:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_en_06",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "Each hospital sends last season's visit counts by email, and the operations team builds the shift roster in Excel two weeks before Hajj.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:06:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_en_07",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "How often is this decision made, and how far ahead do you need to know?",
+      "suggestedAnswers": [
+        "Rosters are set every day for the next 14 days during the Hajj season."
+      ],
+      "fieldsUpdated": [
+        "currentProcess"
+      ],
+      "createdAt": "2026-12-01T07:07:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_en_08",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "Rosters are set every day for the next 14 days during the Hajj season.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:08:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_en_09",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "If you could know one number or outcome in advance, what exactly would it be?",
+      "suggestedAnswers": [
+        "The number of ER visits per hospital per shift, 14 days ahead."
+      ],
+      "fieldsUpdated": [
+        "decisionFrequency"
+      ],
+      "createdAt": "2026-12-01T07:09:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_en_10",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "The number of ER visits per hospital per shift, 14 days ahead.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:10:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_en_11",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "How will you know this worked? What result would count as success?",
+      "suggestedAnswers": [
+        "Forecast error low enough to plan shifts, fewer overcrowded shifts than last season, rosters ready 14 days ahead."
+      ],
+      "fieldsUpdated": [
+        "targetVariable",
+        "potentialAiTask"
+      ],
+      "createdAt": "2026-12-01T07:11:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_en_12",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "Forecast error low enough to plan shifts, fewer overcrowded shifts than last season, rosters ready 14 days ahead.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:12:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_en_13",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "What limits must any solution respect, such as privacy, systems, budget or deadlines?",
+      "suggestedAnswers": [
+        "Patient data cannot leave the ministry, it must work with the Excel files we already have, results are needed before 1 Dhu al-Hijjah."
+      ],
+      "fieldsUpdated": [
+        "successCriteria"
+      ],
+      "createdAt": "2026-12-01T07:13:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_en_14",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "Patient data cannot leave the ministry, it must work with the Excel files we already have, results are needed before 1 Dhu al-Hijjah.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:14:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_en_15",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "question",
+      "text": "Who else is affected, and what happens if nothing changes?",
+      "suggestedAnswers": [
+        "Hospital ER managers, nursing supervisors, and the cluster operations team. Overcrowded emergency rooms mean longer waits and exhausted staff during the busiest week of the year."
+      ],
+      "fieldsUpdated": [
+        "constraints"
+      ],
+      "createdAt": "2026-12-01T07:15:00Z",
+      "origin": "simulated"
+    },
+    {
+      "id": "msg_a_en_16",
+      "projectId": "proj_demo_a",
+      "role": "user",
+      "kind": "answer",
+      "text": "Hospital ER managers, nursing supervisors, and the cluster operations team. Overcrowded emergency rooms mean longer waits and exhausted staff during the busiest week of the year.",
+      "suggestedAnswers": null,
+      "fieldsUpdated": null,
+      "createdAt": "2026-12-01T07:16:00Z",
+      "origin": "user"
+    },
+    {
+      "id": "msg_a_en_17",
+      "projectId": "proj_demo_a",
+      "role": "agent",
+      "kind": "summary",
+      "text": "Thank you. Here is what I understood: Business objective: We want a dashboard to manage emergency departments during Hajj. Decision to improve: How many nurses and doctors to put on each ER shift in each hospital. Target variable: The number of ER visits per hospital per shift, 14 days ahead. Please review the problem statement and approve it before we look at the data.",
+      "suggestedAnswers": [],
+      "fieldsUpdated": [
+        "stakeholders",
+        "businessImpact"
+      ],
+      "createdAt": "2026-12-01T07:17:00Z",
+      "origin": "simulated"
+    }
+  ],
+  "problem": {
+    "businessObjective": "We want a dashboard to manage emergency departments during Hajj",
+    "decisionMaker": "The Makkah health cluster operations director makes that call",
+    "decisionToImprove": "How many nurses and doctors to put on each ER shift in each hospital",
+    "currentProcess": "Each hospital sends last season's visit counts by email, and the operations team builds the shift roster in Excel two weeks before Hajj",
+    "constraints": [
+      "Patient data cannot leave the ministry",
+      "it must work with the Excel files we already have",
+      "results are needed before 1 Dhu al-Hijjah"
+    ],
+    "decisionFrequency": "Rosters are set every day for the next 14 days during the Hajj season",
+    "successCriteria": [
+      "Forecast error low enough to plan shifts",
+      "fewer overcrowded shifts than last season",
+      "rosters ready 14 days ahead"
+    ],
+    "potentialAiTask": "forecasting",
+    "targetVariable": "The number of ER visits per hospital per shift, 14 days ahead",
+    "stakeholders": [
+      "Hospital ER managers",
+      "nursing supervisors",
+      "the cluster operations team"
+    ],
+    "painPoints": [
+      "Some hospitals are overwhelmed on peak days while others are quiet",
+      "we only find out on the day"
+    ],
+    "businessImpact": "Overcrowded emergency rooms mean longer waits and exhausted staff during the busiest week of the year",
+    "id": "prob_demo_a",
+    "projectId": "proj_demo_a",
+    "version": 1,
+    "summary": "Business objective: We want a dashboard to manage emergency departments during Hajj. Decision to improve: How many nurses and doctors to put on each ER shift in each hospital. Target variable: The number of ER visits per hospital per shift, 14 days ahead.",
+    "assumptions": [
+      "The people interviewed describe how the decision is really made today.",
+      "The data mentioned in the interview can be shared with the team for analysis."
+    ],
+    "missingInformation": [],
+    "initialRecommendation": "Compare a naive seasonal baseline with simple models on a time-ordered holdout before building anything else.",
+    "status": "draft",
+    "approvedAt": null,
+    "origin": "simulated"
+  },
+  "progress": {
+    "filled": 10,
+    "required": 10,
+    "missing": [],
+    "userTurns": 8,
+    "maxTurns": 8
+  },
+  "finished": true
+}

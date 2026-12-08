@@ -1,79 +1,74 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/discovery/components/problem/ListEditor.tsx
- * Module: AI Discovery & Feasibility
- * Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
- * Branch: feature/ai-discovery
- * WBS Task ID: 2.4.1 Problem statement review, edit, approve (front + back) (P0, 2.5 h)
- * Priority: P0
- * Scheduled Date: Thu 3 Dec 2026 (Day 3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: ListEditor — Add/remove items for list fields (constraints, success criteria,
- *   stakeholders, pain points, assumptions). Used on /projects/[id]/problem (Problem statement
- *   review).
- *
- * Responsibilities:
- *   - Add/remove items for list fields (constraints, success criteria, stakeholders, pain points,
- *     assumptions).
- *   - Page context (P06): Let the client correct and approve the problem before any data work.
- *
- * Implementation Steps:
- *   1. Define ListEditorProps using types from contracts/discovery.ts, contracts/feasibility.ts,
- *      contracts/project.ts; do not redefine contract types locally.
- *   2. Render: Add/remove items for list fields (constraints, success criteria, stakeholders,
- *      pain points, assumptions).
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "discovery" next-intl namespace (features/discovery/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/discovery/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function ListEditor(props: ListEditorProps)
- *
- * Dependencies:
- *   - [WBS 2.4.1 depends on] 2.3.1
- *   - features/discovery/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
- *   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
- *   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
- *   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
- *   change only. Train and test on apps/api/data/demo_a clean fixture until
- *   data.public.get_clean_dataset() is wired on Day 6.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 2.4.1] Approval required to continue; versions stored in DB.
- *   - [Page spec P06] Approval required to continue; editing after approval creates v2 and flags
- *     later stages.
- *
- * Testing Instructions:
- *   - [WBS 2.4.1] API + UI tests.
- *   - Component test for ListEditor: renders with fixture data in EN and AR; key interactions fire
- *     callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
- *   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
- *   cross-module data is read only through data.public (backend) or the other feature's index.ts
- *   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
- *   pyproject.toml) are requested from M1 as integration requests.
- */
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useState, type KeyboardEvent } from 'react';
+import { inputClass, secondaryButtonClass } from '../shared/styles';
+
+export interface ListEditorProps {
+  id: string;
+  label: string;
+  items: string[];
+  onChange: (items: string[]) => void;
+  disabled?: boolean;
+}
+
+export function ListEditor({ id, label, items, onChange, disabled }: ListEditorProps) {
+  const t = useTranslations('discovery.problem');
+  const [draft, setDraft] = useState('');
+
+  function add() {
+    const value = draft.trim();
+    if (!value || items.includes(value)) return;
+    onChange([...items, value]);
+    setDraft('');
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      add();
+    }
+  }
+
+  return (
+    <fieldset className="flex flex-col gap-2" disabled={disabled}>
+      <legend className="mb-1 text-sm font-semibold">{label}</legend>
+      <ul className="flex flex-col gap-1.5">
+        {items.map((item, index) => (
+          <li key={`${item}-${index}`} className="flex items-center gap-2">
+            <input
+              aria-label={`${label} ${index + 1}`}
+              className={inputClass}
+              dir="auto"
+              value={item}
+              onChange={(event) => onChange(items.map((current, position) => (position === index ? event.target.value : current)))}
+            />
+            <button
+              type="button"
+              className="rounded-md px-2 py-1 text-lg leading-none text-muted hover:bg-accent hover:text-error"
+              aria-label={t('removeItem', { item })}
+              onClick={() => onChange(items.filter((_, position) => position !== index))}
+            >
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-center gap-2">
+        <input
+          id={id}
+          aria-label={`${label}: ${t('addPlaceholder')}`}
+          className={inputClass}
+          dir="auto"
+          placeholder={t('addPlaceholder')}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={onKeyDown}
+        />
+        <button type="button" className={secondaryButtonClass} onClick={add} disabled={!draft.trim()}>
+          {t('addItem')}
+        </button>
+      </div>
+    </fieldset>
+  );
+}

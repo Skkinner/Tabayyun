@@ -1,60 +1,136 @@
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
+ * Watch Me Work service interface + factory (WBS 4.1.2). Owner: Member 4.
  *
- * File: apps/web/src/features/watch-me-work/services/wmw.service.ts
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.1.1 Watch Me Work fixtures (Demo B) (P0, 2 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
+ * Pages and hooks call `getWmwService()`; it returns the mock or the API implementation
+ * based on the data-source switch. Both return the same ApiResponse<T> envelope, and mock
+ * results carry origin "simulated".
  *
- * Purpose: wmw.service: Interface + factory choosing wmw.mock or wmw.api via dataSource("wmw").
- *
- * Responsibilities:
- *   - Interface + factory choosing wmw.mock or wmw.api via dataSource("wmw").
- *   - Return ApiResponse<T> envelopes in both mock and API mode so callers handle one shape.
- *   - Mock results carry origin "simulated".
- *
- * Implementation Steps:
- *   1. Define the service interface (one method per endpoint the feature uses).
- *   2. Implement it for this mode.
- *   3. Load fixtures from ../mocks (mock) or call lib/api.ts (API).
- *   4. Test that mock and API shapes are identical.
- *
- * Required Technologies:
- *   - TypeScript
- *   - lib/api.ts
- *
- * Expected Interfaces:
- *   - Named exports for the service interface/implementation (see Responsibilities).
- *
- * Dependencies:
- *   - lib/api.ts (M1)
- *   - contracts/watch-me-work.ts
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Fixture missing for a scenario → return ApiError NOT_FOUND, never throw.
- *
- * Acceptance Criteria:
- *   - [WBS 4.1.1] Assets contain no real personal data; expected Excel matches the PDFs.
- *
- * Testing Instructions:
- *   - [WBS 4.1.1] Fixture checks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * The switch is the shared `dataSource("wmw")` (lib/api.ts): NEXT_PUBLIC_DATA_SOURCE_WMW, else
+ * NEXT_PUBLIC_DATA_SOURCE, else mock.
  */
+import type { ApiResponse, ID } from '@/contracts/common';
+import type {
+  AutomationOpportunity,
+  AutomationScript,
+  AutomationTestResult,
+  Workflow,
+  WorkflowInput,
+} from '@/contracts/watch-me-work';
+import { dataSource, type DataSource } from '@/lib/api';
+import type { InputDraft } from './inputDraft';
+
+export type WorkflowStatus = Workflow['status'];
+export type WorkflowCategory = Workflow['category'];
+
+export interface NewWorkflow {
+  name: string;
+  category: WorkflowCategory;
+  applications: string[];
+  frequency: { perDay: number; workingDaysPerWeek: number };
+  expectedOutcome?: string;
+}
+
+export interface WorkflowPatch {
+  name?: string;
+  category?: WorkflowCategory;
+  applications?: string[];
+  frequency?: { perDay: number; workingDaysPerWeek: number };
+  steps?: Workflow['steps'];
+  status?: WorkflowStatus;
+}
+
+/** Response of POST /api/workflows/{id}/analyze (AnalysisResult in wmw/schemas.py). */
+export interface AnalysisResult {
+  workflowId: ID;
+  combination: 'C1' | 'C2' | 'C3' | 'C4' | 'C5' | 'C6' | 'C7';
+  status: 'analyzed' | 'needs_info';
+  steps: Workflow['steps'];
+  clarificationQuestions: string[];
+  conflicts: { field: string; textValue: number; observedValue: number; message: string }[];
+  repetitions: { id: string; loopLength: number; repeatCount: number; stepIds: ID[]; secondsPerRepetition?: number }[];
+  promptVersion: string;
+  origin: 'simulated' | 'computed' | 'user' | 'ai';
+}
+
+/** GET /api/workflows/{id}/lab (LabState in wmw/services/lab.py). */
+export interface LabSamples {
+  source: 'uploaded' | 'demo' | 'none';
+  inputs: string[];
+  expected?: string | null;
+}
+export interface ApprovalRecord {
+  id: ID;
+  scriptId: ID;
+  decision: 'approved' | 'rejected';
+  note?: string | null;
+  decidedAt: string;
+}
+export interface LabState {
+  script?: AutomationScript | null;
+  lastRun?: AutomationTestResult | null;
+  samples: LabSamples;
+  history: ApprovalRecord[];
+  /** Set when the script was written before the inputs changed or the workflow was re-analysed. */
+  stale?: LabStale | null;
+}
+
+export type LabStale = 'inputs_changed' | 'reanalyzed';
+
+/** One key moment of the recording, in seconds from its start. */
+export interface Keyframe {
+  index: number;
+  startSec: number;
+  endSec: number;
+}
+
+export interface WmwService {
+  listWorkflows(status?: WorkflowStatus): Promise<ApiResponse<Workflow[]>>;
+  getWorkflow(id: ID): Promise<ApiResponse<Workflow>>;
+  createWorkflow(input: NewWorkflow): Promise<ApiResponse<Workflow>>;
+  updateWorkflow(id: ID, patch: WorkflowPatch): Promise<ApiResponse<Workflow>>;
+  /** Metadata only (JSON). Kept for fixtures and tests; the studio uses uploadInputs. */
+  saveInputs(input: WorkflowInput): Promise<ApiResponse<WorkflowInput>>;
+  /** Multipart upload of the studio draft: new files + meta (WBS 4.3.1 / 4.3.2). */
+  /** `onProgress` gets 0..1 while the files are sent (API mode). */
+  uploadInputs(workflowId: ID, draft: InputDraft, onProgress?: (fraction: number) => void): Promise<ApiResponse<WorkflowInput>>;
+  /** Saved inputs; NOT_FOUND when nothing was saved yet. */
+  getInputs(workflowId: ID): Promise<ApiResponse<WorkflowInput>>;
+  analyze(id: ID): Promise<ApiResponse<AnalysisResult>>;
+  /** Latest analysis (steps include the user's edits); NOT_FOUND before the first run. */
+  getAnalysis(id: ID): Promise<ApiResponse<AnalysisResult>>;
+  /** Image URL of an uploaded screenshot, or null when it cannot be shown (mock fixtures). */
+  screenshotUrl(workflowId: ID, screenshotId: ID): string | null;
+  /** Key moments of the recording, kept as thumbnails after it is deleted (WBS 4.4.3). */
+  getKeyframes(workflowId: ID): Promise<ApiResponse<Keyframe[]>>;
+  /** Thumbnail URL of one keyframe, or null when there is no image (mock fixtures). */
+  keyframeUrl(workflowId: ID, index: number): string | null;
+  getOpportunities(id: ID): Promise<ApiResponse<AutomationOpportunity[]>>;
+  generateScript(id: ID): Promise<ApiResponse<AutomationScript>>;
+  testScript(scriptId: ID): Promise<ApiResponse<AutomationTestResult>>;
+  /** pyautogui script for desktop-only apps: download only, never run by Tali'a (WBS 4.6.5). */
+  generateDesktopScript(id: ID): Promise<ApiResponse<AutomationScript>>;
+  /** Latest script, its last run, the sample files and past decisions. */
+  getLab(workflowId: ID): Promise<ApiResponse<LabState>>;
+  getScript(scriptId: ID): Promise<ApiResponse<AutomationScript>>;
+  /** Approve (needs a passed run on this exact version) or reject. */
+  decideScript(scriptId: ID, decision: ApprovalRecord['decision'], note?: string): Promise<ApiResponse<ApprovalRecord>>;
+}
+
+export type { DataSource };
+
+export function wmwDataSource(): DataSource {
+  return dataSource('wmw');
+}
+
+let cached: { source: DataSource; service: WmwService } | null = null;
+
+export async function getWmwService(): Promise<WmwService> {
+  const source = wmwDataSource();
+  if (cached?.source === source) return cached.service;
+  const service =
+    source === 'api'
+      ? (await import('./wmw.api')).wmwApiService
+      : (await import('./wmw.mock')).wmwMockService;
+  cached = { source, service };
+  return service;
+}

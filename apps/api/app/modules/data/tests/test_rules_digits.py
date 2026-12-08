@@ -1,54 +1,71 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/tests/test_rules_digits.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.2.1 Saudi data rules library (Python) (P0, 7 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Wed 2 Dec 2026 (Days 1–2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Data test placeholder: Arabic-Indic digits and separators.
-#
-# Responsibilities:
-#   - Arabic-Indic digits and separators.
-#
-# Implementation Steps:
-#   1. Write pytest tests (Arabic cases included).
-#   2. Run in CI.
-#
-# Required Technologies:
-#   - pytest
-#
-# Expected Interfaces:
-#   - pytest functions only.
-#
-# Dependencies:
-#   - None beyond the shared contracts.
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Heavy OCR tests marked slow / worker-only.
-#
-# Acceptance Criteria:
-#   - [WBS 3.2.1] ≥ 40 unit tests; each rule returns changes with row, column, before, after, rule
-#     id; never mutates input.
-#
-# Testing Instructions:
-#   - [WBS 3.2.1] pytest (≥ 40 cases incl. Arabic).
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""WBS 3.2.1 · rule normalize_digits: Arabic-Indic digits and separators."""
+import pandas as pd
+import pytest
+
+from app.modules.data.rules.digits import RULE_ID, detect_arabic_digits, normalize_digits, to_western_digits
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("١٣٠٢", "1302"),
+    ("۱۲۳", "123"),                       # Eastern Arabic-Indic
+    ("٢٠٢٤-٠٦-١٥", "2024-06-15"),
+    ("١٢٫٥", "12.5"),                     # Arabic decimal separator
+    ("١٬٢٤٠", "1,240"),                   # Arabic thousands separator
+    ("١٢3", "123"),                       # mixed digits in one value
+    ("مستشفى ٣", "مستشفى 3"),             # Arabic text is kept
+    ("King Fahd 12", "King Fahd 12"),
+])
+def test_to_western_digits(text, expected):
+    assert to_western_digits(text) == expected
+
+
+def test_changes_have_row_column_before_after_rule():
+    df = pd.DataFrame({"er_visits": ["1240", "١٣٠٢", "", None, "٢٥"]})
+    changes = normalize_digits(df, "er_visits")
+    assert [(c.row, c.before, c.after) for c in changes] == [(1, "١٣٠٢", "1302"), (4, "٢٥", "25")]
+    assert all(c.column == "er_visits" and c.rule_id == RULE_ID for c in changes)
+
+
+def test_input_is_not_modified():
+    df = pd.DataFrame({"er_visits": ["١٣٠٢"]})
+    normalize_digits(df, "er_visits")
+    assert df["er_visits"].tolist() == ["١٣٠٢"]
+
+
+def test_non_string_cells_are_ignored():
+    df = pd.DataFrame({"er_visits": [1240, 3.5, None]})
+    assert normalize_digits(df, "er_visits") == []
+
+
+def test_detect_returns_rows_and_column():
+    df = pd.DataFrame({"x": ["12", "١٢", "abc"]}, index=[10, 11, 12])
+    found = detect_arabic_digits(df, "x")
+    assert [(f.row, f.column, f.value) for f in found] == [(11, "x", "١٢")]
+
+
+# ---- Day 2: numbers stored as text (real MOH files: "8,707") ----
+
+from app.modules.data.rules.digits import normalize_numbers, parse_number  # noqa: E402
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("8,707", 8707), ("45,180", 45180), ("١٬٢٤٠", 1240), ("١٢٫٥", 12.5), ("13", 13), (7, 7),
+    ("12 beds", None), ("1,24", None), ("", None), (None, None), (True, None),
+])
+def test_parse_number(value, expected):
+    assert parse_number(value) == expected
+
+
+def test_normalize_numbers_strips_thousands_only_in_numbers():
+    df = pd.DataFrame({"x": ["1,243", "١٬٢٤٠", "٢٠٢٤-٠٦-١٥", "Riyadh, Makkah", "12"]})
+    changes = normalize_numbers(df, "x")
+    assert [(c.row, c.after) for c in changes] == [(0, "1243"), (1, "1240"), (2, "2024-06-15")]
+    assert all(c.rule_id == RULE_ID for c in changes)
+
+
+from app.modules.data.rules.digits import parse_percent  # noqa: E402
+
+
+@pytest.mark.parametrize("value, expected", [("98.37%", 98.37), ("٩٨٫٣٧٪", 98.37), (" 5 % ", 5.0), ("98.37", None), (98.0, None)])
+def test_parse_percent(value, expected):
+    assert parse_percent(value) == expected

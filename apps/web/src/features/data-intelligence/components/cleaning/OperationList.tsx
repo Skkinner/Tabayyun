@@ -1,76 +1,84 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/data-intelligence/components/cleaning/OperationList.tsx
- * Module: Data Intelligence
- * Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
- * Branch: feature/data-intelligence
- * WBS Task ID: 3.4.2 Cleaning studio UI (P0, 3.5 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec 2026 (Day 5)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: OperationList — CleaningOperations with approve/reject per operation. Used on
- *   /projects/[id]/cleaning (Data cleaning studio).
- *
- * Responsibilities:
- *   - CleaningOperations with approve/reject per operation.
- *   - Page context (P09): Approve or reject each cleaning step and see exactly what changed.
- *
- * Implementation Steps:
- *   1. Define OperationListProps using types from contracts/data.ts; do not redefine contract
- *      types locally.
- *   2. Render: CleaningOperations with approve/reject per operation.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "data" next-intl namespace
- *      (features/data-intelligence/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/data-intelligence/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function OperationList(props: OperationListProps)
- *
- * Dependencies:
- *   - [WBS 3.4.2 depends on] 3.4.1
- *   - features/data-intelligence/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: The rules library and profiling are pure Python and testable
- *   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
- *   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
- *   of the approved ProblemStatement from Discovery. The frontend reads
- *   features/data-intelligence/mocks until the API is live (per-module data-source switch in
- *   lib/api.ts).
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 3.4.2] Rejected ops absent from cleaned view and script.
- *   - [Page spec P09] Original unchanged; bulk only deterministic; diff highlights; script
- *     reflects approvals; download works.
- *
- * Testing Instructions:
- *   - [WBS 3.4.2] Component tests.
- *   - Component test for OperationList: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
- *   import internals of modules/discovery or modules/wmw; other modules consume data results only
- *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
- *   (contracts, core, components, dependencies) go to M1 as integration requests.
- */
+"use client";
+// OperationList — every cleaning operation with its decision (WBS 3.4.2 · Member 3).
+// Deterministic operations can be approved all at once; ambiguous ones show their question and
+// are decided one by one.
+import { useLocale, useTranslations } from "next-intl";
+
+import type { CleaningOperation, CleaningResult } from "@/contracts/data";
+
+import { formatNumber } from "../quality/quality-utils";
+import { type Decision, canUndo, orderOperations, questionParams } from "./cleaning-utils";
+
+const TONE: Record<Decision, string> = {
+  pending: "bg-text/5 text-muted",
+  approved: "bg-success/10 text-success",
+  rejected: "bg-error/10 text-error",
+};
+
+export function OperationList({
+  result,
+  selected,
+  onSelect,
+  onDecide,
+  disabled,
+}: {
+  result: CleaningResult;
+  selected?: string;
+  onSelect: (id: string) => void;
+  onDecide: (id: string, decision: Decision) => void;
+  disabled: boolean;
+}) {
+  const t = useTranslations("data.cleaning");
+  const locale = useLocale();
+  return (
+    <ul className="space-y-2" aria-label={t("operations")}>
+      {orderOperations(result.operations).map((op: CleaningOperation) => (
+        <li
+          key={op.id}
+          className={`space-y-2 rounded-lg border p-3 ${selected === op.id ? "border-primary" : ""} ${op.kind === "ambiguous" ? "bg-warning/5" : "bg-surface"}`}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <button type="button" className="text-start" aria-pressed={selected === op.id} onClick={() => onSelect(op.id)}>
+              <span className="block text-sm font-medium">{t(`rules.${op.rule}`)}</span>
+              <span className="block text-xs text-muted">
+                <code dir="ltr">{op.rule}</code> · {t("cells", { count: formatNumber(op.affectedCells, locale) })}
+              </span>
+            </button>
+            <div className="flex items-center gap-1.5">
+              <span className={`rounded px-2 py-0.5 text-xs ${op.kind === "ambiguous" ? "bg-warning/10 text-warning" : "bg-info/10 text-info"}`}>
+                {t(`kind.${op.kind}`)}
+              </span>
+              <span className={`rounded px-2 py-0.5 text-xs ${TONE[op.decision]}`}>{t(`decision.${op.decision}`)}</span>
+            </div>
+          </div>
+          {op.question && (
+            <p className="rounded bg-warning/10 p-2 text-xs" dir="auto">
+              {(() => {
+                const q = questionParams(op, result.changes);
+                return q ? t(`questions.${q.key}`, { columns: q.columns, sample: q.sample, count: q.count }) : op.question;
+              })()}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2 text-sm">
+            {op.decision === "pending" ? (
+              <>
+                <button type="button" disabled={disabled} onClick={() => onDecide(op.id, "approved")} className="rounded-md bg-primary px-3 py-1 text-primary-foreground disabled:opacity-50">
+                  {t("approve")}
+                </button>
+                <button type="button" disabled={disabled} onClick={() => onDecide(op.id, "rejected")} className="rounded-md border px-3 py-1 disabled:opacity-50">
+                  {t("reject")}
+                </button>
+              </>
+            ) : (
+              canUndo(op, result.history) && (
+                <button type="button" disabled={disabled} onClick={() => onDecide(op.id, "pending")} className="underline disabled:opacity-50">
+                  {t("undo")}
+                </button>
+              )
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}

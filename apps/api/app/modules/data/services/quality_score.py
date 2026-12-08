@@ -1,59 +1,75 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/services/quality_score.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.2.2 Profiling and quality scoring service (P0, 5 h)
-# Priority: P0
-# Scheduled Date: Wed 2 Dec – Thu 3 Dec 2026 (Days 2–3)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Transparent quality score formula: weighted sum of the five dimension scores; weights
-#   returned in QualityReport.weights and shown on /quality.
-#
-# Responsibilities:
-#   - Single source for the formula used by profiling and cleaning (quality after).
-#
-# Implementation Steps:
-#   1. Define dimension score functions and weights.
-#   2. Unit-test on small frames.
-#
-# Required Technologies:
-#   - pandas
-#
-# Expected Interfaces:
-#   - score(df, issues) -> (score, dimensionScores, weights)
-#
-# Dependencies:
-#   - [WBS 3.2.2 depends on] 3.2.1, 3.1.3
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Empty dataset → score undefined, not 100.
-#
-# AI / ML Design Notes:
-#   - Agent / model purpose: Deterministic Python — no LLM is used in profiling, cleaning or
-#     matching (section 13.3), which keeps results testable.
-#
-# Acceptance Criteria:
-#   - [WBS 3.2.2] Demo A file produces all 8 Saudi issue types with correct counts; score formula
-#     documented and labeled prototype (not NDMO certification).
-#
-# Testing Instructions:
-#   - [WBS 3.2.2] pytest on Demo A.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""Quality score formula (WBS 3.2.2 · Member 3). PROTOTYPE — not NDMO certification.
+
+One place for the formula, used by profiling (quality before) and cleaning (quality after).
+Each dimension is 0–100; the score is their weighted sum. Weights are returned with the score
+and shown on /quality, so anyone can recompute it.
+
+  R = rows, C = columns
+  V = value columns (types date / hijri_date / mixed_date / number), at least 1
+  K = category columns (type category), at least 1
+
+  completeness = 100 × (1 − missing cells / (R × C))
+                 missing = empty cells + "no value" text ("-", "لا يوجد") + zeros asked about
+  validity     = 100 × (1 − invalid cells / (R × V))
+                 invalid = mixed calendars + Arabic-Indic digits + numbers as text + total rows
+  consistency  = 100 × (1 − variant cells / (R × K))
+                 variants = region spellings + hospital name variants + Arabic spelling variants
+  uniqueness   = 100 × (1 − duplicate rows / R)
+  timeliness   = 100 (no freshness requirement is known for the prototype; documented, not measured)
+
+  score = 0.25 completeness + 0.25 validity + 0.20 consistency + 0.15 uniqueness + 0.15 timeliness
+"""
+from __future__ import annotations
+
+from collections.abc import Iterable
+from typing import Protocol
+
+WEIGHTS: dict[str, float] = {"completeness": 0.25, "validity": 0.25, "consistency": 0.20,
+                             "uniqueness": 0.15, "timeliness": 0.15}
+
+COMPLETENESS = {"missing_as_text"}
+VALIDITY = {"mixed_calendar", "arabic_indic_digits", "type_mismatch", "aggregate_row"}
+CONSISTENCY = {"region_name_variant", "hospital_name_variant", "arabic_normalization"}
+UNIQUENESS = {"duplicate"}
+
+VALUE_TYPES = {"date", "hijri_date", "mixed_date", "number"}
+CATEGORY_TYPES = {"category"}
+
+
+class IssueCount(Protocol):
+    type: str
+    cells: int
+
+
+def _pct(bad: int, total: int) -> float:
+    if total <= 0:
+        return 100.0
+    return round(max(0.0, 100.0 * (1 - bad / total)), 1)
+
+
+def score(rows: int, columns: int, issues: Iterable[IssueCount], column_types: dict[str, str],
+          empty_cells: int = 0) -> tuple[float | None, dict[str, float], dict[str, float]]:
+    """(score, dimension scores, weights). The score is None for an empty dataset (undefined, not 100)."""
+    if rows == 0 or columns == 0:
+        return None, {}, dict(WEIGHTS)
+    cells = {"completeness": empty_cells, "validity": 0, "consistency": 0, "uniqueness": 0}
+    for issue in issues:
+        if issue.type in COMPLETENESS:
+            cells["completeness"] += issue.cells
+        elif issue.type in VALIDITY:
+            cells["validity"] += issue.cells
+        elif issue.type in CONSISTENCY:
+            cells["consistency"] += issue.cells
+        elif issue.type in UNIQUENESS:
+            cells["uniqueness"] += issue.cells
+    v = max(1, sum(t in VALUE_TYPES for t in column_types.values()))
+    k = max(1, sum(t in CATEGORY_TYPES for t in column_types.values()))
+    dims = {
+        "completeness": _pct(cells["completeness"], rows * columns),
+        "validity": _pct(cells["validity"], rows * v),
+        "consistency": _pct(cells["consistency"], rows * k),
+        "uniqueness": _pct(cells["uniqueness"], rows),
+        "timeliness": 100.0,
+    }
+    total = round(sum(dims[d] * w for d, w in WEIGHTS.items()), 1)
+    return total, dims, dict(WEIGHTS)

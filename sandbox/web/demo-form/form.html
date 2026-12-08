@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Tali'a demo form (WBS 4.6.3): the only site web scripts may open. Served by
+     sandbox/web/harness.py on 127.0.0.1:8080 inside the sandbox; not part of the product UI. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Orders portal</title>
+    <style>
+      body { font-family: sans-serif; margin: 2rem; max-width: 36rem; }
+      label { display: block; margin-top: 0.75rem; font-weight: 600; }
+      input, select, textarea { width: 100%; padding: 0.4rem; margin-top: 0.25rem; }
+      button { margin-top: 1rem; padding: 0.5rem 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>New customer order</h1>
+    <form method="post" action="/submit">
+      <label for="customer">Customer name</label>
+      <input id="customer" name="customer" required />
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required />
+
+      <label for="product">Product</label>
+      <select id="product" name="product" required>
+        <option value="">Choose…</option>
+        <option>A4 paper (box)</option>
+        <option>Printer toner</option>
+        <option>Office chair</option>
+        <option>Desk lamp</option>
+        <option>Whiteboard markers</option>
+      </select>
+
+      <label for="quantity">Quantity</label>
+      <input id="quantity" name="quantity" type="number" min="1" required />
+
+      <label for="delivery_date">Delivery date</label>
+      <input id="delivery_date" name="delivery_date" type="date" required />
+
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="2" dir="auto"></textarea>
+
+      <button type="submit">Submit order</button>
+    </form>
+  </body>
+</html>

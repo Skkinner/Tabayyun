@@ -1,0 +1,42 @@
+{
+  "businessObjective": "We want a dashboard to manage emergency departments during Hajj",
+  "decisionMaker": "The Makkah health cluster operations director makes that call",
+  "decisionToImprove": "How many nurses and doctors to put on each ER shift in each hospital",
+  "currentProcess": "Each hospital sends last season's visit counts by email, and the operations team builds the shift roster in Excel two weeks before Hajj",
+  "constraints": [
+    "Patient data cannot leave the ministry",
+    "it must work with the Excel files we already have",
+    "results are needed before 1 Dhu al-Hijjah"
+  ],
+  "decisionFrequency": "Rosters are set every day for the next 14 days during the Hajj season",
+  "successCriteria": [
+    "Forecast error low enough to plan shifts",
+    "fewer overcrowded shifts than last season",
+    "rosters ready 14 days ahead"
+  ],
+  "potentialAiTask": "forecasting",
+  "targetVariable": "The number of ER visits per hospital per shift, 14 days ahead",
+  "stakeholders": [
+    "Hospital ER managers",
+    "nursing supervisors",
+    "the cluster operations team"
+  ],
+  "painPoints": [
+    "Some hospitals are overwhelmed on peak days while others are quiet",
+    "we only find out on the day"
+  ],
+  "businessImpact": "Overcrowded emergency rooms mean longer waits and exhausted staff during the busiest week of the year",
+  "id": "prob_demo_a",
+  "projectId": "proj_demo_a",
+  "version": 1,
+  "summary": "Business objective: We want a dashboard to manage emergency departments during Hajj. Decision to improve: How many nurses and doctors to put on each ER shift in each hospital. Target variable: The number of ER visits per hospital per shift, 14 days ahead.",
+  "assumptions": [
+    "The people interviewed describe how the decision is really made today.",
+    "The data mentioned in the interview can be shared with the team for analysis."
+  ],
+  "missingInformation": [],
+  "initialRecommendation": "Compare a naive seasonal baseline with simple models on a time-ordered holdout before building anything else.",
+  "status": "draft",
+  "approvedAt": null,
+  "origin": "simulated"
+}

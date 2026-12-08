@@ -1,77 +1,117 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/data-intelligence/components/integration/ColumnMapping.tsx
- * Module: Data Intelligence
- * Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
- * Branch: feature/data-intelligence
- * WBS Task ID: 3.5.2 Integration UI (P0, 2 h)
- * Priority: P0
- * Scheduled Date: Sun 6 Dec 2026 (Day 6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: ColumnMapping — Map columns and confirm suggested join keys. Used on
- *   /projects/[id]/integration (Data integration).
- *
- * Responsibilities:
- *   - Map columns and confirm suggested join keys.
- *   - Page context (P10): Join datasets from different sources with human review of uncertain
- *     matches.
- *
- * Implementation Steps:
- *   1. Define ColumnMappingProps using types from contracts/data.ts; do not redefine contract
- *      types locally.
- *   2. Render: Map columns and confirm suggested join keys.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "data" next-intl namespace
- *      (features/data-intelligence/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/data-intelligence/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function ColumnMapping(props: ColumnMappingProps)
- *
- * Dependencies:
- *   - [WBS 3.5.2 depends on] 3.5.1
- *   - features/data-intelligence/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: The rules library and profiling are pure Python and testable
- *   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
- *   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
- *   of the approved ProblemStatement from Discovery. The frontend reads
- *   features/data-intelligence/mocks until the API is live (per-module data-source switch in
- *   lib/api.ts).
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 3.5.2] Uncertain matches must be decided before continue; skip works.
- *   - [Page spec P10] Confidence bands; review required for 0.7–0.9; unmatched list; merged
- *     counts; skip path.
- *
- * Testing Instructions:
- *   - [WBS 3.5.2] Component tests.
- *   - Component test for ColumnMapping: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
- *   import internals of modules/discovery or modules/wmw; other modules consume data results only
- *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
- *   (contracts, core, components, dependencies) go to M1 as integration requests.
- */
+"use client";
+// ColumnMapping — pick which file column is matched to which reference column, then match again
+// (WBS 3.5.2 · Member 3). Personal-data columns are never offered. Sample values help pick.
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+
+import type { Dataset } from "@/contracts/data";
+
+import type { ColumnPair } from "../../services/data.service";
+import { mappableColumns } from "./integration-utils";
+
+function ColumnSelect({
+  id,
+  label,
+  dataset,
+  value,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  label: string;
+  dataset: Dataset;
+  value: string;
+  onChange: (v: string) => void;
+  disabled: boolean;
+}) {
+  const t = useTranslations("data.integration");
+  const columns = mappableColumns(dataset);
+  const chosen = columns.find((c) => c.name === value);
+  return (
+    <div className="min-w-0 flex-1 space-y-1">
+      <label htmlFor={id} className="block text-xs text-muted">
+        {label} · <span dir="auto">{dataset.name}</span>
+      </label>
+      <select
+        id={id}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
+        dir="ltr"
+      >
+        {columns.map((c) => (
+          <option key={c.name} value={c.name}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+      {chosen && chosen.sample.length > 0 && (
+        <p className="truncate text-xs text-muted" dir="auto">
+          {t("mappingSample")}: {chosen.sample.slice(0, 3).join(" · ")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function ColumnMapping({
+  left,
+  right,
+  current,
+  onApply,
+  disabled,
+}: {
+  left: Dataset;
+  right: Dataset;
+  /** The pair the last matching used (result.joinKeys[0]). */
+  current: ColumnPair | undefined;
+  onApply: (pair: ColumnPair) => void;
+  disabled: boolean;
+}) {
+  const t = useTranslations("data.integration");
+  const first = (d: Dataset) => mappableColumns(d)[0]?.name ?? "";
+  const [pair, setPair] = useState<ColumnPair>({ left: current?.left ?? first(left), right: current?.right ?? first(right) });
+
+  useEffect(() => {
+    if (current) setPair(current);
+  }, [current]);
+
+  const changed = !current || pair.left !== current.left || pair.right !== current.right;
+  return (
+    <section className="space-y-3 rounded-lg border bg-surface p-4" aria-labelledby="column-mapping-title">
+      <div>
+        <h2 id="column-mapping-title" className="font-semibold">{t("mappingTitle")}</h2>
+        <p className="text-sm text-muted">{t("mappingNote")}</p>
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <ColumnSelect
+          id="map-left"
+          label={t("leftSource")}
+          dataset={left}
+          value={pair.left}
+          onChange={(v) => setPair((p) => ({ ...p, left: v }))}
+          disabled={disabled}
+        />
+        <span aria-hidden="true" className="pb-2 text-muted">↔</span>
+        <ColumnSelect
+          id="map-right"
+          label={t("rightSource")}
+          dataset={right}
+          value={pair.right}
+          onChange={(v) => setPair((p) => ({ ...p, right: v }))}
+          disabled={disabled}
+        />
+        <button
+          type="button"
+          onClick={() => onApply(pair)}
+          disabled={disabled || !changed || !pair.left || !pair.right}
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+        >
+          {t("mappingApply")}
+        </button>
+      </div>
+      {changed && current && <p className="text-xs text-warning">{t("mappingWarning")}</p>}
+    </section>
+  );
+}

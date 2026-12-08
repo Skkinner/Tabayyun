@@ -1,75 +1,75 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/opportunities/SavingsChart.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.5.1 Opportunities and time-saving calculator (P0, 2.5 h)
- * Priority: P0
- * Scheduled Date: Sat 5 Dec – Sun 6 Dec 2026 (Days 5–6)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: SavingsChart — Daily / weekly / monthly / annual hours (Demo B weekly 4.17 h), labelled
- *   estimate. Used on /automations/[id]/opportunities (Automation opportunities).
- *
- * Responsibilities:
- *   - Daily / weekly / monthly / annual hours (Demo B weekly 4.17 h), labelled estimate.
- *   - Page context (P16): Quantify the repeated work and propose what to automate.
- *
- * Implementation Steps:
- *   1. Define SavingsChartProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Daily / weekly / monthly / annual hours (Demo B weekly 4.17 h), labelled
- *      estimate.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *   - Recharts
- *
- * Expected Interfaces:
- *   - export function SavingsChart(props: SavingsChartProps)
- *
- * Dependencies:
- *   - [WBS 4.5.1 depends on] 4.4.1
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.5.1] Formula unit-tested (Demo B 4.17 h); estimates labeled until tested.
- *   - [Page spec P16] Formula exact; estimates labeled; not-feasible state.
- *
- * Testing Instructions:
- *   - [WBS 4.5.1] Calculator tests.
- *   - Component test for SavingsChart: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * SavingsChart — the estimate as stat tiles (daily · weekly · monthly · annual manual hours, and
+ * the hours saved) plus one weekly bar split into "saved" and "still manual". Every figure is
+ * labelled as an estimate until a sandbox run measures it. WBS 4.5.1. Owner: Member 4.
  */
+import { useLocale, useTranslations } from 'next-intl';
+import type { SavingsEstimate } from '../../services/savings';
+import { WEEKS_PER_MONTH } from '../../services/savings';
+
+export interface SavingsChartProps {
+  estimate: SavingsEstimate;
+  reductionPct: number;
+}
+
+export function SavingsChart({ estimate, reductionPct }: SavingsChartProps) {
+  const t = useTranslations('wmw.opportunities.chart');
+  const locale = useLocale();
+  const fmt = new Intl.NumberFormat(locale === 'ar' ? 'ar-SA-u-nu-latn' : 'en', { maximumFractionDigits: 2 });
+  const h = (x: number) => t('hours', { h: fmt.format(x) });
+  const share = reductionPct / 100;
+  const tiles = [
+    { key: 'daily', manual: estimate.dailyManualHours, saved: estimate.dailyManualHours * share },
+    { key: 'weekly', manual: estimate.weeklyManualHours, saved: estimate.weeklySavingsHours },
+    { key: 'monthly', manual: estimate.monthlyManualHours, saved: estimate.weeklySavingsHours * WEEKS_PER_MONTH },
+    { key: 'annual', manual: estimate.annualManualHours, saved: estimate.annualSavingsHours },
+  ] as const;
+  const saved = estimate.weeklySavingsHours;
+  const left = Math.max(0, estimate.weeklyManualHours - saved);
+  const savedPct = estimate.weeklyManualHours > 0 ? (saved / estimate.weeklyManualHours) * 100 : 0;
+
+  return (
+    <section aria-labelledby="wmw-savings-title" className="flex flex-col gap-3">
+      <h2 id="wmw-savings-title" className="flex flex-wrap items-center gap-2 font-semibold">
+        {t('title')}
+        <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning">{t('estimate')}</span>
+      </h2>
+      <dl className="grid grid-cols-2 gap-3 laptop:grid-cols-4">
+        {tiles.map((k) => (
+          <div
+            key={k.key}
+            data-testid={`kpi-${k.key}`}
+            className={`rounded-lg border px-4 py-3 ${k.key === 'weekly' ? 'border-primary' : 'border-border'}`}
+          >
+            <dt className="text-xs text-muted">{t(`period.${k.key}`)}</dt>
+            <dd className="text-2xl font-bold tabular-nums">{h(k.manual)}</dd>
+            <dd className="text-xs text-success">{t('saved', { h: fmt.format(Math.round(k.saved * 100) / 100) })}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <figure className="flex flex-col gap-2">
+        <figcaption className="text-sm text-muted">{t('barCaption')}</figcaption>
+        <div
+          role="img"
+          aria-label={t('barLabel', { saved: fmt.format(saved), left: fmt.format(Math.round(left * 100) / 100) })}
+          className="flex h-6 w-full gap-0.5 overflow-hidden rounded"
+        >
+          {saved > 0 && <div title={t('legendSaved')} style={{ width: `${savedPct}%` }} className="h-full rounded-s bg-primary" />}
+          {left > 0 && <div title={t('legendLeft')} style={{ width: `${100 - savedPct}%` }} className="h-full rounded-e bg-muted/30" />}
+        </div>
+        <ul className="flex flex-wrap gap-4 text-xs">
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden className="size-3 rounded-sm bg-primary" />
+            {t('legendSaved')}: <span className="font-semibold tabular-nums">{h(saved)}</span>
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden className="size-3 rounded-sm bg-muted/30" />
+            {t('legendLeft')}: <span className="font-semibold tabular-nums">{h(Math.round(left * 100) / 100)}</span>
+          </li>
+        </ul>
+      </figure>
+    </section>
+  );
+}

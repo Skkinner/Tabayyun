@@ -80,6 +80,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowRight, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandLogo, BrandPattern } from "@/components/brand";
 import { cn } from "@/lib/utils";
 import { landingHeading, landingSection, landingSectionIds } from "./sections";
 
@@ -94,32 +95,46 @@ export function Hero({ className }: HeroProps) {
   const t = useTranslations("platform.landing");
 
   return (
-    <section aria-labelledby="hero-title" className={cn("bg-gradient-to-b from-accent/70 to-background", className)}>
+    <section
+      aria-labelledby="hero-title"
+      className={cn("relative isolate overflow-hidden bg-sidebar text-sidebar-foreground", className)}
+    >
+      {/* Brand pattern on the end side only, never behind the headline. */}
+      <BrandPattern tone="dark" className="inset-y-0 end-0 -z-10 hidden w-2/5 opacity-40 laptop:block" />
       <div className={cn(landingSection, "grid items-center gap-12 py-16 laptop:grid-cols-[3fr_2fr] laptop:py-24")}>
-        <div className="flex flex-col items-start gap-6">
-          <p className="text-sm font-semibold text-primary">{t("hero.eyebrow")}</p>
+        <div className="flex flex-col items-start gap-6 duration-500 animate-in fade-in slide-in-from-bottom-2">
+          <BrandLogo variant="horizontal" tone="reversed" size={200} clearSpace={false} priority className="-ms-1" />
+          <p className="flex items-center gap-2 text-sm font-semibold text-copper">
+            <span aria-hidden className="size-1.5 rotate-45 bg-copper" />
+            {t("hero.eyebrow")}
+          </p>
           <h1
             id="hero-title"
             className={cn(landingHeading, "max-w-3xl text-4xl leading-tight tablet:text-5xl tablet:leading-tight")}
           >
             {t("headline")}
           </h1>
-          <p className="max-w-2xl text-lg text-muted">{t("hero.lead")}</p>
+          <p className="max-w-2xl text-lg text-sidebar-foreground/75">{t("hero.lead")}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <Button asChild size="lg">
+            <Button asChild size="lg" className="bg-verdigris text-sidebar hover:bg-verdigris/90">
               <Link href="/dashboard">
                 {t("enterWorkspace")}
                 <ArrowRight aria-hidden className="rtl:-scale-x-100" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="secondary">
+            <Button
+              asChild
+              size="lg"
+              variant="secondary"
+              className="border-sidebar-foreground/25 bg-transparent text-sidebar-foreground shadow-none hover:border-sidebar-foreground/50 hover:bg-sidebar-foreground/10"
+            >
               <a href={`#${landingSectionIds.howItWorks}`}>{t("hero.secondary")}</a>
             </Button>
           </div>
-          <p className="text-sm text-muted">{t("hero.noAccount")}</p>
+          <p className="text-sm text-sidebar-foreground/60">{t("hero.noAccount")}</p>
         </div>
 
-        <div className="rounded-lg border border-border bg-surface p-6">
+        <div className="rounded-xl border border-border bg-surface p-6 text-text shadow-overlay duration-700 animate-in fade-in slide-in-from-bottom-4">
           <p className="font-semibold">{t("hero.previewTitle")}</p>
           <ol className="mt-4 flex flex-col gap-3">
             {weekOne.map((key) => (

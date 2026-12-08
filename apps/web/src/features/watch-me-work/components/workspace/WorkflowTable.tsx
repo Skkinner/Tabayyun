@@ -1,73 +1,94 @@
+'use client';
 /**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/watch-me-work/components/workspace/WorkflowTable.tsx
- * Module: Watch Me Work
- * Owner: Member 4 — Watch Me Work · role: Watch Me Work (full stack)
- * Branch: feature/watch-me-work
- * WBS Task ID: 4.2.1 Workspace and create workflow (front + back) (P0, 2.5 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec 2026 (Day 1)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: WorkflowTable — Workflows: name · category · status · analysis progress · est. savings.
- *   Used on /automations (Watch Me Work workspace).
- *
- * Responsibilities:
- *   - Workflows: name · category · status · analysis progress · est. savings.
- *   - Page context (P13): See all workflows and their automation status.
- *
- * Implementation Steps:
- *   1. Define WorkflowTableProps using types from contracts/watch-me-work.ts; do not redefine
- *      contract types locally.
- *   2. Render: Workflows: name · category · status · analysis progress · est. savings.
- *   3. Compose shared components from src/components (Button, DataTable, StatusBadge, AiBadge,
- *      EmptyState, ErrorState, Skeleton) instead of re-creating them.
- *   4. Read all strings from the "wmw" next-intl namespace (features/watch-me-work/messages).
- *   5. Use logical CSS and tokens only; verify RTL, dark mode and 375 px width.
- *   6. Emit user actions through callbacks to the page/hook — no direct fetch calls inside the
- *      component.
- *   7. Add a component test in features/watch-me-work/tests.
- *
- * Required Technologies:
- *   - Next.js 15 App Router, TypeScript strict
- *   - Tailwind CSS with the design tokens in src/styles/tokens.css (logical properties
- *     ms-*\/me-*\/start/end only)
- *   - shadcn/ui primitives + Lucide icons (via src/components/ui)
- *   - next-intl (cookie locale, no locale routes)
- *
- * Expected Interfaces:
- *   - export function WorkflowTable(props: WorkflowTableProps)
- *
- * Dependencies:
- *   - [WBS 4.2.1 depends on] 1.1.3
- *   - features/watch-me-work/hooks and services
- *   - src/components/shared (M1)
- *
- * Independent Development Strategy: Watch Me Work is fully independent of Discovery and Data. Use
- *   LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1
- *   releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events
- *   and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it
- *   to Compose on D3.
- *
- * Edge Cases:
- *   - Empty data → EmptyState; loading → Skeleton; error → ErrorState with retry.
- *
- * Acceptance Criteria:
- *   - [WBS 4.2.1] Workflows persist in DB; validation AR/EN.
- *   - [Page spec P13] Status, category, savings, progress shown; empty state.
- *
- * Testing Instructions:
- *   - [WBS 4.2.1] API + UI tests.
- *   - Component test for WorkflowTable: renders with fixture data in EN and AR; key interactions
- *     fire callbacks.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no
- *   dependency on Discovery or Data at any point (section 25); it must not import their internals.
- *   Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as
- *   integration requests; sandbox/** changes need an M1 security review.
+ * WorkflowTable — P13 list: name · category · status · analysis progress · est. savings.
+ * Owner: Member 4. Row action "Open" goes to the step that matches the workflow status.
  */
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import type { Workflow } from '@/contracts/watch-me-work';
+import { estimateWeeklyHours, nextRoute, STATUS_PROGRESS } from '../../services/savings';
+import { SavingsChip } from './SavingsChip';
+
+const STATUS_TONE: Record<Workflow['status'], string> = {
+  draft: 'text-muted',
+  input_ready: 'text-primary',
+  analyzing: 'text-primary',
+  analyzed: 'text-primary',
+  needs_info: 'text-warning',
+  automation_proposed: 'text-warning',
+  testing: 'text-primary',
+  approved: 'text-success',
+  not_feasible: 'text-muted',
+  rejected: 'text-error',
+};
+
+export interface WorkflowTableProps {
+  workflows: Workflow[];
+}
+
+export function WorkflowTable({ workflows }: WorkflowTableProps) {
+  const t = useTranslations('wmw');
+  return (
+    <div className="overflow-x-auto rounded-lg border bg-surface border-border">
+      <table className="w-full min-w-[720px] border-collapse text-sm">
+        <thead className="bg-muted/15 text-xs text-muted">
+          <tr>
+            <th scope="col" className="px-3 py-2 text-start font-semibold">{t('workspace.colName')}</th>
+            <th scope="col" className="px-3 py-2 text-start font-semibold">{t('workspace.colCategory')}</th>
+            <th scope="col" className="px-3 py-2 text-start font-semibold">{t('workspace.colStatus')}</th>
+            <th scope="col" className="px-3 py-2 text-start font-semibold">{t('workspace.colProgress')}</th>
+            <th scope="col" className="px-3 py-2 text-start font-semibold">{t('workspace.colSavings')}</th>
+            <th scope="col" className="px-3 py-2"><span className="sr-only">{t('workspace.open')}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {workflows.map((w) => {
+            const pct = STATUS_PROGRESS[w.status];
+            return (
+              <tr key={w.id} className="border-t border-border align-middle">
+                <td className="px-3 py-2.5">
+                  <Link href={nextRoute(w)} className="font-medium hover:underline" dir="auto">
+                    {w.name}
+                  </Link>
+                  {w.applications.length > 0 && (
+                    <div className="text-xs text-muted" dir="auto">{w.applications.join(' · ')}</div>
+                  )}
+                </td>
+                <td className="px-3 py-2.5">{t(`category.${w.category}`)}</td>
+                <td className="px-3 py-2.5">
+                  <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-2 py-0.5 text-xs font-medium ${STATUS_TONE[w.status]}`}>
+                    <span aria-hidden className="size-2 rounded-full bg-current" />
+                    {t(`status.${w.status}`)}
+                  </span>
+                </td>
+                <td className="px-3 py-2.5">
+                  <div
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={pct}
+                    aria-label={t('workspace.progressLabel', { percent: pct })}
+                    className="h-2 w-28 overflow-hidden rounded-full bg-muted/15"
+                  >
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+                  </div>
+                </td>
+                <td className="px-3 py-2.5">
+                  <SavingsChip hours={estimateWeeklyHours(w)} />
+                </td>
+                <td className="px-3 py-2.5 text-end">
+                  <Link
+                    href={nextRoute(w)}
+                    className="rounded-md border border-border px-3 py-1 text-xs font-medium hover:border-primary focus-visible:outline focus-visible:outline-2"
+                  >
+                    {t('workspace.open')}
+                  </Link>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

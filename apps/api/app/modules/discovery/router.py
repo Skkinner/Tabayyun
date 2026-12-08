@@ -1,94 +1,191 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/discovery/router.py
-# Module: AI Discovery & Feasibility
-# Owner: Member 2 — AI Discovery & Feasibility · role: AI Discovery & Feasibility (full stack)
-# Branch: feature/ai-discovery
-# WBS Task ID: 2.1.2 Routes, router and schemas skeleton (P0, 1.5 h); 2.3.1 Interview agent
-#   (LangGraph + Claude) (P0, 5.5 h); 2.4.1 Problem statement review, edit, approve (front + back)
-#   (P0, 2.5 h); 2.5.1 Feasibility checks (backend) (P0, 3 h); 2.6.1 Report writer agent (backend)
-#   (P0, 3 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Sun 6 Dec 2026 (Days 1–6) · includes Friday 4 Dec half day (~4 h at
-#   own time, no meetings)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: FastAPI router for discovery endpoints. Day 1 returns fixtures; real services are wired
-#   as they land.
-#
-# Responsibilities:
-#   - POST /api/projects/{id}/interview/messages → { reply: InterviewMessage; problem:
-#     ProblemStatement }.
-#   - GET / PUT /api/projects/{id}/problem and POST /api/projects/{id}/problem/approve →
-#     ProblemStatement (versioned).
-#   - GET /api/projects/{id}/feasibility → FeasibilityResult with measured ModelEvaluation[].
-#   - POST / GET /api/projects/{id}/report?locale=ar|en → DiagnosticReport.
-#   - GET /api/discovery/summary → ModuleSummary for the dashboard (path to confirm with M1).
-#   - All responses use the ApiResponse envelope; long work runs as background tasks with
-#     events.emit().
-#
-# Implementation Steps:
-#   1. Create an APIRouter with prefix /api and tag "discovery".
-#   2. Day 1: each route returns the matching fixture with origin "simulated".
-#   3. Wire services: interview agent (2.3.1), problem service (2.4.1), feasibility (2.5.1),
-#      report agent (2.6.1).
-#   4. Register locally for development; M1 mounts it in main.py on Day 6.
-#   5. Smoke test that OpenAPI shows all discovery endpoints.
-#
-# Required Technologies:
-#   - Python 3.12
-#   - FastAPI
-#   - Pydantic v2
-#
-# Expected Interfaces:
-#   - router: APIRouter (imported by app/main.py)
-#
-# Dependencies:
-#   - [WBS 2.1.2 depends on] 1.1.2
-#   - [WBS 2.3.1 depends on] 1.2.2 (MOCK mode until then)
-#   - [WBS 2.4.1 depends on] 2.3.1
-#   - [WBS 2.5.1 depends on] Data summary fixture (real data at integration)
-#   - [WBS 2.6.1 depends on] 2.5.1, 2.6.0
-#   - schemas.py
-#   - services/*
-#   - agents/*
-#   - core/errors.py (AppError)
-#
-# Independent Development Strategy: Work in MOCK mode from Day 1: LLM_MODE=mock and the discovery
-#   fixtures (apps/api/app/modules/discovery/fixtures/) feed both backend and frontend. Use
-#   modules/discovery/stubs.py for core.llm.complete_structured(), core.events.emit() and approvals
-#   until M1 releases them (D2/D3) — same function names and signatures, so switching is an import
-#   change only. Train and test on apps/api/data/demo_a clean fixture until
-#   data.public.get_clean_dataset() is wired on Day 6.
-#
-# Edge Cases:
-#   - Unknown project id → NOT_FOUND.
-#   - Report requested before feasibility → INSUFFICIENT_DATA with a clear message.
-#
-# Acceptance Criteria:
-#   - [WBS 2.1.2] Routes reachable; OpenAPI shows discovery endpoints.
-#   - [WBS 2.3.1] Demo A conversation reaches the target need in ≤ 8 turns; every extracted field
-#     quotes or paraphrases the user; works in Arabic.
-#   - [WBS 2.4.1] Approval required to continue; versions stored in DB.
-#   - [WBS 2.5.1] Demo C returns no_go or needs_more_data; missing target returns needs_more_data;
-#     every criterion has a note.
-#   - [WBS 2.6.1] No number appears that is not in the input JSON (automatic check); both
-#     languages generated.
-#   - OpenAPI shows discovery endpoints.
-#
-# Testing Instructions:
-#   - [WBS 2.1.2] Render + API smoke tests.
-#   - [WBS 2.3.1] pytest with recorded responses; 5 role-play scripts (eval 5.2.2).
-#   - [WBS 2.4.1] API + UI tests.
-#   - [WBS 2.5.1] pytest per decision path.
-#   - [WBS 2.6.1] Grounding check test.
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 2 (feature/ai-discovery). It must not import
-#   internals of modules/data, modules/wmw or features/data-intelligence, features/watch-me-work;
-#   cross-module data is read only through data.public (backend) or the other feature's index.ts
-#   (frontend). Changes needed in shared files (contracts, core, components, lib, package.json,
-#   pyproject.toml) are requested from M1 as integration requests.
+from typing import Literal
+
+from fastapi import APIRouter, Request
+
+from app.modules.discovery import core_bridge, fixtures_store, public, responses
+from app.modules.discovery.agents import interview as interview_agent
+from app.modules.discovery.core_bridge import AppError
+from app.modules.discovery.schemas import (
+    FeasibilityResult,
+    InterviewRequest,
+    InterviewState,
+    InterviewTurnResult,
+    ModuleSummary,
+    ProblemPatch,
+    ProblemStatement,
+    ProblemVersion,
+)
+from app.modules.discovery.services import feasibility as feasibility_service
+from app.modules.discovery.services import problem as problem_service
+from app.modules.discovery.services import report as report_service
+
+router = APIRouter(prefix="/api", tags=["discovery"])
+
+core_bridge.register_approval_handler(
+    problem_service.APPROVAL_HANDLER_KEY, problem_service.on_approval_decided
+)
+
+
+def project_demo(project_id):
+    project = core_bridge.get_project(project_id)
+    if project is None:
+        return None
+    return project.get("demo")
+
+
+def run(request, work, origin):
+    try:
+        data = work()
+    except AppError as error:
+        return responses.failure(request, error)
+    if callable(origin):
+        origin = origin(data)
+    return responses.success(request, data, origin)
+
+
+def origin_of(data):
+    if data is None:
+        return "simulated"
+    if "origin" in data:
+        return data["origin"]
+    if "reply" in data:
+        return data["reply"]["origin"]
+    return "simulated"
+
+
+@router.get("/projects/{project_id}/interview", response_model=None, summary="Interview history for resume")
+def get_interview(project_id: str, request: Request):
+    def work():
+        return InterviewState.model_validate(interview_agent.get_state(project_id)).model_dump(by_alias=True)
+
+    return run(request, work, lambda data: origin_of(data["problem"]))
+
+
+@router.post(
+    "/projects/{project_id}/interview/messages",
+    response_model=None,
+    summary="Start, answer or finish the interview",
+)
+def post_interview_message(project_id: str, body: InterviewRequest, request: Request):
+    def work():
+        result = interview_agent.run_turn(project_id, body.text, body.locale, body.action, body.project)
+        return InterviewTurnResult.model_validate(result).model_dump(by_alias=True)
+
+    return run(request, work, origin_of)
+
+
+@router.get("/projects/{project_id}/problem", response_model=None, summary="Latest problem statement")
+def get_problem(project_id: str, request: Request):
+    def work():
+        return ProblemStatement.model_validate(problem_service.get_problem(project_id)).model_dump(
+            by_alias=True
+        )
+
+    return run(request, work, origin_of)
+
+
+@router.put(
+    "/projects/{project_id}/problem",
+    response_model=None,
+    summary="Edit fields of the problem statement (a new version after approval)",
+)
+def put_problem(project_id: str, body: ProblemPatch, request: Request):
+    def work():
+        return problem_service.update_problem(project_id, body)
+
+    return run(request, work, origin_of)
+
+
+@router.post(
+    "/projects/{project_id}/problem/approve",
+    response_model=None,
+    summary="Approve the latest problem statement",
+)
+def approve_problem(project_id: str, request: Request):
+    def work():
+        return problem_service.approve_problem(project_id)
+
+    return run(request, work, origin_of)
+
+
+@router.get("/projects/{project_id}/problem/versions", response_model=None, summary="All stored versions")
+def get_problem_versions(project_id: str, request: Request):
+    def work():
+        items = problem_service.list_versions(project_id)
+        for item in items:
+            ProblemVersion.model_validate(item)
+        return items
+
+    return run(request, work, "computed")
+
+
+@router.get("/projects/{project_id}/feasibility", response_model=None, summary="Assess AI feasibility")
+def get_feasibility(
+    project_id: str,
+    request: Request,
+    scenario: Literal["go", "no_go", "needs_more_data"] | None = None,
+    locale: Literal["en", "ar"] | None = None,
+    refresh: bool = False,
+):
+    if scenario is not None:
+
+        def fixture():
+            data = fixtures_store.feasibility_for(
+                project_id, scenario, project_demo(project_id), locale or "en"
+            )
+            return FeasibilityResult.model_validate(data).model_dump(by_alias=True)
+
+        return run(request, fixture, "simulated")
+
+    def work():
+        return feasibility_service.assess(project_id, locale=locale, refresh=refresh)
+
+    return run(request, work, lambda data: data["origin"])
+
+
+@router.get("/projects/{project_id}/report", response_model=None, summary="Diagnostic report")
+def get_report(project_id: str, request: Request, locale: Literal["en", "ar"] = "en"):
+    def work():
+        return report_service.get_report(project_id, locale)
+
+    return run(request, work, origin_of)
+
+
+@router.post("/projects/{project_id}/report", response_model=None, summary="Write the report in EN and AR")
+def post_report(project_id: str, request: Request, locale: Literal["en", "ar"] = "en"):
+    def work():
+        return report_service.generate(project_id, locale)
+
+    return run(request, work, origin_of)
+
+
+@router.get(
+    "/projects/{project_id}/report/evidence",
+    response_model=None,
+    summary="Evidence behind every report number and the grounding check",
+)
+def get_report_evidence(project_id: str, request: Request, locale: Literal["en", "ar"] = "en"):
+    def work():
+        return report_service.get_evidence(project_id, locale)
+
+    return run(request, work, "computed")
+
+
+@router.post(
+    "/projects/{project_id}/report/approve",
+    response_model=None,
+    summary="Approve the report (blocked if the grounding check failed)",
+)
+def approve_report(project_id: str, request: Request, locale: Literal["en", "ar"] = "en"):
+    def work():
+        return report_service.approve(project_id, locale)
+
+    return run(request, work, origin_of)
+
+
+@router.get("/discovery/summary", response_model=None, summary="Module summary for the dashboard")
+def get_summary(request: Request):
+    def work():
+        return ModuleSummary.model_validate(public.get_module_summary()).model_dump(by_alias=True)
+
+    return run(request, work, "computed")

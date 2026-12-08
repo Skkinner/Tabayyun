@@ -90,13 +90,13 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-        secondary: "border border-border bg-surface text-text hover:bg-accent",
-        ghost: "text-text hover:bg-accent",
+        primary: "bg-primary text-primary-foreground shadow-card hover:bg-primary/90",
+        secondary: "border border-border bg-surface text-text shadow-card hover:border-muted/50 hover:bg-text/5",
+        ghost: "text-text hover:bg-text/5",
         destructive: "bg-error text-surface hover:bg-error/90",
         link: "text-primary underline-offset-4 hover:underline",
       },

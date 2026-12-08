@@ -1,0 +1,952 @@
+{
+  "leftDatasetId": "ds_er_visits",
+  "rightDatasetId": "ds_hospitals",
+  "joinKeys": [
+    {
+      "left": "hospital",
+      "right": "name_en"
+    }
+  ],
+  "matches": [
+    {
+      "id": "m_01",
+      "leftValue": "Ajyad Emergency Hospital",
+      "rightValue": "Ajyad Emergency Hospital",
+      "rightKey": "H-0168",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_02",
+      "leftValue": "Al Ansar Hospital",
+      "rightValue": "Al Ansar Hospital",
+      "rightKey": "H-0423",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_03",
+      "leftValue": "Al Noor Specialist Hospital",
+      "rightValue": "Al Noor Specialist Hospital",
+      "rightKey": "H-0151",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_04",
+      "leftValue": "East Arafat Hospital",
+      "rightValue": "East Arafat Hospital",
+      "rightKey": "H-0236",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_05",
+      "leftValue": "Hera General Hospital",
+      "rightValue": "Hera General Hospital",
+      "rightKey": "H-0185",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_06",
+      "leftValue": "Jabal Al Rahma Hospital",
+      "rightValue": "Jabal Al Rahma Hospital",
+      "rightKey": "H-0253",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_07",
+      "leftValue": "King Abdulaziz Hospital",
+      "rightValue": "King Abdulaziz Hospital",
+      "rightKey": "H-0117",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_08",
+      "leftValue": "King Abdullah Medical City",
+      "rightValue": "King Abdullah Medical City",
+      "rightKey": "H-0219",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_09",
+      "leftValue": "King Fahd Hospital",
+      "rightValue": "King Fahd Hospital",
+      "rightKey": "H-0389",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_10",
+      "leftValue": "King Faisal Hospital",
+      "rightValue": "King Faisal Hospital",
+      "rightKey": "H-0134",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_11",
+      "leftValue": "Maternity and Children Hospital Makkah",
+      "rightValue": "Maternity and Children Hospital Makkah",
+      "rightKey": "H-0202",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_12",
+      "leftValue": "Mina Al Shamali Hospital",
+      "rightValue": "Mina Al Shamali Hospital",
+      "rightKey": "H-0304",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_13",
+      "leftValue": "Mina Al Wadi Hospital",
+      "rightValue": "Mina Al Wadi Hospital",
+      "rightKey": "H-0270",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_14",
+      "leftValue": "Mina Emergency Hospital Al Jisr",
+      "rightValue": "Mina Emergency Hospital Al Jisr",
+      "rightKey": "H-0287",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_15",
+      "leftValue": "Miqat Hospital",
+      "rightValue": "Miqat Hospital",
+      "rightKey": "H-0440",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_16",
+      "leftValue": "Ohud Hospital",
+      "rightValue": "Ohud Hospital",
+      "rightKey": "H-0406",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_17",
+      "leftValue": "مدينة الملك عبدالله الطبية",
+      "rightValue": "King Abdullah Medical City",
+      "rightKey": "H-0219",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_18",
+      "leftValue": "مدينه الملك عبدالله الطبيه",
+      "rightValue": "King Abdullah Medical City",
+      "rightKey": "H-0219",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_19",
+      "leftValue": "مستشفى أجياد للطوارئ",
+      "rightValue": "Ajyad Emergency Hospital",
+      "rightKey": "H-0168",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_20",
+      "leftValue": "مستشفى أجياد للطوارئ ",
+      "rightValue": "Ajyad Emergency Hospital",
+      "rightKey": "H-0168",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_21",
+      "leftValue": "مستشفى أحد",
+      "rightValue": "Ohud Hospital",
+      "rightKey": "H-0406",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_22",
+      "leftValue": "مستشفى أحد ",
+      "rightValue": "Ohud Hospital",
+      "rightKey": "H-0406",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_23",
+      "leftValue": "مستشفى اجياد للطوارئ",
+      "rightValue": "Ajyad Emergency Hospital",
+      "rightKey": "H-0168",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_24",
+      "leftValue": "مستشفى احد",
+      "rightValue": "Ohud Hospital",
+      "rightKey": "H-0406",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_25",
+      "leftValue": "مستشفى الأنصار",
+      "rightValue": "Al Ansar Hospital",
+      "rightKey": "H-0423",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_26",
+      "leftValue": "مستشفى الأنصار ",
+      "rightValue": "Al Ansar Hospital",
+      "rightKey": "H-0423",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_27",
+      "leftValue": "مستشفى الانصار",
+      "rightValue": "Al Ansar Hospital",
+      "rightKey": "H-0423",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_28",
+      "leftValue": "مستشفى الملك عبدالعزيز",
+      "rightValue": "King Abdulaziz Hospital",
+      "rightKey": "H-0117",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_29",
+      "leftValue": "مستشفى الملك عبدالعزيز ",
+      "rightValue": "King Abdulaziz Hospital",
+      "rightKey": "H-0117",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_30",
+      "leftValue": "مستشفى الملك فهد",
+      "rightValue": "King Fahd Hospital",
+      "rightKey": "H-0389",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_31",
+      "leftValue": "مستشفى الملك فهد ",
+      "rightValue": "King Fahd Hospital",
+      "rightKey": "H-0389",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_32",
+      "leftValue": "مستشفى الملك فيصل",
+      "rightValue": "King Faisal Hospital",
+      "rightKey": "H-0134",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_33",
+      "leftValue": "مستشفى الملك فيصل ",
+      "rightValue": "King Faisal Hospital",
+      "rightKey": "H-0134",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_34",
+      "leftValue": "مستشفى الميقات",
+      "rightValue": "Miqat Hospital",
+      "rightKey": "H-0440",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_35",
+      "leftValue": "مستشفى الميقات ",
+      "rightValue": "Miqat Hospital",
+      "rightKey": "H-0440",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_36",
+      "leftValue": "مستشفى النور التخصصي",
+      "rightValue": "Al Noor Specialist Hospital",
+      "rightKey": "H-0151",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_37",
+      "leftValue": "مستشفى النور التخصصي ",
+      "rightValue": "Al Noor Specialist Hospital",
+      "rightKey": "H-0151",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_38",
+      "leftValue": "مستشفى الولادة والأطفال بمكة",
+      "rightValue": "Maternity and Children Hospital Makkah",
+      "rightKey": "H-0202",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_39",
+      "leftValue": "مستشفى الولادة والاطفال بمكة",
+      "rightValue": "Maternity and Children Hospital Makkah",
+      "rightKey": "H-0202",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_40",
+      "leftValue": "مستشفى الولاده والأطفال بمكه",
+      "rightValue": "Maternity and Children Hospital Makkah",
+      "rightKey": "H-0202",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_41",
+      "leftValue": "مستشفى جبل الرحمة",
+      "rightValue": "Jabal Al Rahma Hospital",
+      "rightKey": "H-0253",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_42",
+      "leftValue": "مستشفى جبل الرحمه",
+      "rightValue": "Jabal Al Rahma Hospital",
+      "rightKey": "H-0253",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_43",
+      "leftValue": "مستشفى حراء العام",
+      "rightValue": "Hera General Hospital",
+      "rightKey": "H-0185",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_44",
+      "leftValue": "مستشفى حراء العام ",
+      "rightValue": "Hera General Hospital",
+      "rightKey": "H-0185",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_45",
+      "leftValue": "مستشفى شرق عرفات",
+      "rightValue": "East Arafat Hospital",
+      "rightKey": "H-0236",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_46",
+      "leftValue": "مستشفى شرق عرفات ",
+      "rightValue": "East Arafat Hospital",
+      "rightKey": "H-0236",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_47",
+      "leftValue": "مستشفى طوارئ منى الجسر",
+      "rightValue": "Mina Emergency Hospital Al Jisr",
+      "rightKey": "H-0287",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_48",
+      "leftValue": "مستشفى طوارئ منى الجسر ",
+      "rightValue": "Mina Emergency Hospital Al Jisr",
+      "rightKey": "H-0287",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_49",
+      "leftValue": "مستشفى منى الشمالي",
+      "rightValue": "Mina Al Shamali Hospital",
+      "rightKey": "H-0304",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_50",
+      "leftValue": "مستشفى منى الشمالي ",
+      "rightValue": "Mina Al Shamali Hospital",
+      "rightKey": "H-0304",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_51",
+      "leftValue": "مستشفى منى الوادي",
+      "rightValue": "Mina Al Wadi Hospital",
+      "rightKey": "H-0270",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_52",
+      "leftValue": "مستشفى منى الوادي ",
+      "rightValue": "Mina Al Wadi Hospital",
+      "rightKey": "H-0270",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_53",
+      "leftValue": "مستشفي أجياد للطوارئ",
+      "rightValue": "Ajyad Emergency Hospital",
+      "rightKey": "H-0168",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_54",
+      "leftValue": "مستشفي أحد",
+      "rightValue": "Ohud Hospital",
+      "rightKey": "H-0406",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_55",
+      "leftValue": "مستشفي الأنصار",
+      "rightValue": "Al Ansar Hospital",
+      "rightKey": "H-0423",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_56",
+      "leftValue": "مستشفي الملك عبدالعزيز",
+      "rightValue": "King Abdulaziz Hospital",
+      "rightKey": "H-0117",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_57",
+      "leftValue": "مستشفي الملك فهد",
+      "rightValue": "King Fahd Hospital",
+      "rightKey": "H-0389",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_58",
+      "leftValue": "مستشفي الملك فيصل",
+      "rightValue": "King Faisal Hospital",
+      "rightKey": "H-0134",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_59",
+      "leftValue": "مستشفي الميقات",
+      "rightValue": "Miqat Hospital",
+      "rightKey": "H-0440",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_60",
+      "leftValue": "مستشفي النور التخصصي",
+      "rightValue": "Al Noor Specialist Hospital",
+      "rightKey": "H-0151",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_61",
+      "leftValue": "مستشفي الولادة والأطفال بمكة",
+      "rightValue": "Maternity and Children Hospital Makkah",
+      "rightKey": "H-0202",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_62",
+      "leftValue": "مستشفي جبل الرحمة",
+      "rightValue": "Jabal Al Rahma Hospital",
+      "rightKey": "H-0253",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_63",
+      "leftValue": "مستشفي حراء العام",
+      "rightValue": "Hera General Hospital",
+      "rightKey": "H-0185",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_64",
+      "leftValue": "مستشفي شرق عرفات",
+      "rightValue": "East Arafat Hospital",
+      "rightKey": "H-0236",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_65",
+      "leftValue": "مستشفي طوارئ منى الجسر",
+      "rightValue": "Mina Emergency Hospital Al Jisr",
+      "rightKey": "H-0287",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_66",
+      "leftValue": "مستشفي طوارئ مني الجسر",
+      "rightValue": "Mina Emergency Hospital Al Jisr",
+      "rightKey": "H-0287",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_67",
+      "leftValue": "مستشفي منى الشمالي",
+      "rightValue": "Mina Al Shamali Hospital",
+      "rightKey": "H-0304",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_68",
+      "leftValue": "مستشفي منى الوادي",
+      "rightValue": "Mina Al Wadi Hospital",
+      "rightKey": "H-0270",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_69",
+      "leftValue": "مستشفي مني الشمالي",
+      "rightValue": "Mina Al Shamali Hospital",
+      "rightKey": "H-0304",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_70",
+      "leftValue": "مستشفي مني الوادي",
+      "rightValue": "Mina Al Wadi Hospital",
+      "rightKey": "H-0270",
+      "confidence": 1.0,
+      "method": "exact",
+      "status": "auto"
+    },
+    {
+      "id": "m_71",
+      "leftValue": "AEH - Makkah",
+      "rightValue": "Ajyad Emergency Hospital",
+      "rightKey": "H-0168",
+      "confidence": 0.85,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_72",
+      "leftValue": "EAH - Makkah",
+      "rightValue": "East Arafat Hospital",
+      "rightKey": "H-0236",
+      "confidence": 0.85,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_73",
+      "leftValue": "HGH - Makkah",
+      "rightValue": "Hera General Hospital",
+      "rightKey": "H-0185",
+      "confidence": 0.85,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_74",
+      "leftValue": "JRH - Makkah",
+      "rightValue": "Jabal Al Rahma Hospital",
+      "rightKey": "H-0253",
+      "confidence": 0.85,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_75",
+      "leftValue": "KAH - Makkah",
+      "rightValue": "King Abdulaziz Hospital",
+      "rightKey": "H-0117",
+      "confidence": 0.85,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_76",
+      "leftValue": "KAMC - Makkah",
+      "rightValue": "King Abdullah Medical City",
+      "rightKey": "H-0219",
+      "confidence": 0.85,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_77",
+      "leftValue": "KFH - Makkah",
+      "rightValue": "King Faisal Hospital",
+      "rightKey": "H-0134",
+      "confidence": 0.85,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_78",
+      "leftValue": "MCH - Makkah",
+      "rightValue": "Maternity and Children Hospital Makkah",
+      "rightKey": "H-0202",
+      "confidence": 0.85,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_79",
+      "leftValue": "MSH - Makkah",
+      "rightValue": "Mina Al Shamali Hospital",
+      "rightKey": "H-0304",
+      "confidence": 0.85,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_80",
+      "leftValue": "MWH - Makkah",
+      "rightValue": "Mina Al Wadi Hospital",
+      "rightKey": "H-0270",
+      "confidence": 0.85,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_81",
+      "leftValue": "NSH - Makkah",
+      "rightValue": "Al Noor Specialist Hospital",
+      "rightKey": "H-0151",
+      "confidence": 0.85,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_82",
+      "leftValue": "ANS - Madinah",
+      "rightValue": "Al Ansar Hospital",
+      "rightKey": "H-0423",
+      "confidence": 0.8,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_83",
+      "leftValue": "MEJ - Makkah",
+      "rightValue": "Mina Emergency Hospital Al Jisr",
+      "rightKey": "H-0287",
+      "confidence": 0.8,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_84",
+      "leftValue": "MQT - Madinah",
+      "rightValue": "Miqat Hospital",
+      "rightKey": "H-0440",
+      "confidence": 0.8,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_85",
+      "leftValue": "OHD - Madinah",
+      "rightValue": "Ohud Hospital",
+      "rightKey": "H-0406",
+      "confidence": 0.8,
+      "method": "code",
+      "status": "needs_review"
+    },
+    {
+      "id": "m_86",
+      "leftValue": "KFHM - Madinah",
+      "rightValue": "King Fahd Hospital",
+      "rightKey": "H-0389",
+      "confidence": 0.73,
+      "method": "code",
+      "status": "needs_review"
+    }
+  ],
+  "matchedCount": 70,
+  "unmatchedCount": 0,
+  "skipped": false,
+  "mergedPreview": [
+    {
+      "visit_date": "2020-07-22",
+      "region": "Makkah",
+      "hospital": "مستشفى الملك عبدالعزيز",
+      "shift": "evening",
+      "er_visits": "47",
+      "admitted": "4",
+      "staff_on_shift": "4",
+      "supervisor_name": "[MASKED]",
+      "supervisor_mobile": "[MASKED]",
+      "hospital_id": "H-0117",
+      "ref_name_en": "King Abdulaziz Hospital",
+      "ref_name_ar": "مستشفى الملك عبدالعزيز",
+      "ref_region_code": "02",
+      "ref_beds": "430"
+    },
+    {
+      "visit_date": "22/7/2020",
+      "region": "مكة المكرمة",
+      "hospital": "مستشفي الملك عبدالعزيز",
+      "shift": "night",
+      "er_visits": "33",
+      "admitted": "2",
+      "staff_on_shift": "4",
+      "supervisor_name": "[MASKED]",
+      "supervisor_mobile": "[MASKED]",
+      "hospital_id": "H-0117",
+      "ref_name_en": "King Abdulaziz Hospital",
+      "ref_name_ar": "مستشفى الملك عبدالعزيز",
+      "ref_region_code": "02",
+      "ref_beds": "430"
+    },
+    {
+      "visit_date": "2020-07-22",
+      "region": "Makkah",
+      "hospital": "مستشفى الملك فيصل",
+      "shift": "night",
+      "er_visits": "٢٥",
+      "admitted": "2",
+      "staff_on_shift": "4",
+      "supervisor_name": "[MASKED]",
+      "supervisor_mobile": "[MASKED]",
+      "hospital_id": "H-0134",
+      "ref_name_en": "King Faisal Hospital",
+      "ref_name_ar": "مستشفى الملك فيصل",
+      "ref_region_code": "02",
+      "ref_beds": "340"
+    },
+    {
+      "visit_date": "2020-07-22",
+      "region": "Makkah",
+      "hospital": "Al Noor Specialist Hospital",
+      "shift": "morning",
+      "er_visits": "18",
+      "admitted": "2",
+      "staff_on_shift": "6",
+      "supervisor_name": "[MASKED]",
+      "supervisor_mobile": "[MASKED]",
+      "hospital_id": "H-0151",
+      "ref_name_en": "Al Noor Specialist Hospital",
+      "ref_name_ar": "مستشفى النور التخصصي",
+      "ref_region_code": "02",
+      "ref_beds": "140"
+    },
+    {
+      "visit_date": "2020-07-22",
+      "region": "مكة",
+      "hospital": "Al Noor Specialist Hospital",
+      "shift": "evening",
+      "er_visits": "13",
+      "admitted": "1",
+      "staff_on_shift": "0",
+      "supervisor_name": "[MASKED]",
+      "supervisor_mobile": "[MASKED]",
+      "hospital_id": "H-0151",
+      "ref_name_en": "Al Noor Specialist Hospital",
+      "ref_name_ar": "مستشفى النور التخصصي",
+      "ref_region_code": "02",
+      "ref_beds": "140"
+    },
+    {
+      "visit_date": "1441/12/01",
+      "region": "Makkah",
+      "hospital": "Al Noor Specialist Hospital",
+      "shift": "night",
+      "er_visits": "11",
+      "admitted": "1",
+      "staff_on_shift": "4",
+      "supervisor_name": "[MASKED]",
+      "supervisor_mobile": "[MASKED]",
+      "hospital_id": "H-0151",
+      "ref_name_en": "Al Noor Specialist Hospital",
+      "ref_name_ar": "مستشفى النور التخصصي",
+      "ref_region_code": "02",
+      "ref_beds": "140"
+    },
+    {
+      "visit_date": "2020-07-22",
+      "region": "Makkah",
+      "hospital": "Ajyad Emergency Hospital",
+      "shift": "morning",
+      "er_visits": "105",
+      "admitted": "10",
+      "staff_on_shift": "9",
+      "supervisor_name": "[MASKED]",
+      "supervisor_mobile": "[MASKED]",
+      "hospital_id": "H-0168",
+      "ref_name_en": "Ajyad Emergency Hospital",
+      "ref_name_ar": "مستشفى أجياد للطوارئ",
+      "ref_region_code": "02",
+      "ref_beds": "820"
+    },
+    {
+      "visit_date": "2020-07-22",
+      "region": "Mecca",
+      "hospital": "مستشفى أجياد للطوارئ",
+      "shift": "evening",
+      "er_visits": "84",
+      "admitted": "10",
+      "staff_on_shift": "7",
+      "supervisor_name": "[MASKED]",
+      "supervisor_mobile": "[MASKED]",
+      "hospital_id": "H-0168",
+      "ref_name_en": "Ajyad Emergency Hospital",
+      "ref_name_ar": "مستشفى أجياد للطوارئ",
+      "ref_region_code": "02",
+      "ref_beds": "820"
+    },
+    {
+      "visit_date": "22/7/2020",
+      "region": "Makka",
+      "hospital": "Ajyad Emergency Hospital",
+      "shift": "night",
+      "er_visits": "78",
+      "admitted": "9",
+      "staff_on_shift": "5",
+      "supervisor_name": "[MASKED]",
+      "supervisor_mobile": "[MASKED]",
+      "hospital_id": "H-0168",
+      "ref_name_en": "Ajyad Emergency Hospital",
+      "ref_name_ar": "مستشفى أجياد للطوارئ",
+      "ref_region_code": "02",
+      "ref_beds": "820"
+    },
+    {
+      "visit_date": "1441/12/01",
+      "region": "Makkah",
+      "hospital": "مستشفى حراء العام",
+      "shift": "morning",
+      "er_visits": "78",
+      "admitted": "9",
+      "staff_on_shift": "4",
+      "supervisor_name": "[MASKED]",
+      "supervisor_mobile": "[MASKED]",
+      "hospital_id": "H-0185",
+      "ref_name_en": "Hera General Hospital",
+      "ref_name_ar": "مستشفى حراء العام",
+      "ref_region_code": "02",
+      "ref_beds": "580"
+    }
+  ],
+  "origin": "simulated"
+}

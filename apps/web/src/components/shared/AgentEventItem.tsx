@@ -96,6 +96,16 @@ const statusVariant: Record<AgentEvent["status"], StatusVariant> = {
   awaiting_approval: "warning",
 };
 
+/** Timeline marker colour per status (the status text and badge stay; colour is never the only cue). */
+const markerColour: Record<StatusVariant, string> = {
+  neutral: "bg-muted",
+  info: "bg-info",
+  success: "bg-success",
+  warning: "bg-warning",
+  error: "bg-error",
+  simulated: "bg-muted",
+};
+
 export interface AgentEventItemProps {
   event: AgentEvent;
   /** Hide the agent name (e.g. when the list is already filtered to one agent). */
@@ -120,11 +130,15 @@ export function AgentEventItem({ event, hideAgent, onNavigate, className }: Agen
     <article
       aria-label={`${t(`agents.${event.agent}`)}: ${event.action}`}
       className={cn(
-        "flex flex-col gap-1.5 border-s-2 ps-3",
+        "relative flex flex-col gap-1.5 border-s-2 ps-3",
         failed ? "border-error" : warning || event.status === "awaiting_approval" ? "border-warning" : "border-transparent",
         className,
       )}
     >
+      <span
+        aria-hidden
+        className={cn("absolute -start-[1.4rem] top-1.5 size-2 rotate-45 ring-4 ring-surface", markerColour[statusVariant[event.status]])}
+      />
       <div className="flex items-start justify-between gap-2">
         <span className="min-w-0 text-sm font-medium" dir="auto">
           {event.action}
@@ -157,7 +171,7 @@ export function AgentEventItem({ event, hideAgent, onNavigate, className }: Agen
             <Link
               href={event.artifact.href}
               onClick={onNavigate}
-              className="inline-flex items-center gap-1 rounded-sm text-primary underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-1 rounded-md text-primary underline-offset-4 hover:underline"
             >
               <ExternalLink aria-hidden className="size-3.5" />
               <span dir="auto">{event.artifact.label}</span>
@@ -167,7 +181,7 @@ export function AgentEventItem({ event, hideAgent, onNavigate, className }: Agen
             <Link
               href={approvalRoute(event)}
               onClick={onNavigate}
-              className="inline-flex items-center gap-1 rounded-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-1 rounded-md font-medium text-primary underline-offset-4 hover:underline"
             >
               {t("activity.openApproval")}
               <ArrowRight aria-hidden className="size-3.5 rtl:-scale-x-100" />

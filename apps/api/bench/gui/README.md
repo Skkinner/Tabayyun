@@ -1,60 +1,27 @@
-# GUI benchmarks (subsets) — P1
+# GUI benchmarks (subsets) — WBS 5.4.5 (P1)
 
-> **Placeholder — not implemented.** Implementation brief derived from `talia-full-stack-plan-wbs.html`.
+Owner: Member 4 (Watch Me Work), branch `feature/watch-me-work`. Results and discussion:
+[docs/gui-benchmarks.md](../../../../docs/gui-benchmarks.md).
 
-**File:** `apps/api/bench/gui/README.md`  
-**Module:** Watch Me Work  
-**Owner:** Member 4 — Watch Me Work · role: Watch Me Work (full stack)  
-**Branch:** feature/watch-me-work  
-**WBS Task ID:** 5.4.5 GUI benchmarks (subsets) (P1, 4 h)  
-**Priority:** P1  
-**Scheduled Date:** Sun 6 Dec 2026 (Day 6)  
-**Status:** Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)  
+```bash
+cd apps/api
+python -m bench.gui.run_gui --suite guiworld|videogui|omniact|mind2web|all [--limit N] [--make-subset]
+```
 
-## Purpose
+| File | Purpose |
+|---|---|
+| `run_gui.py` | CLI; writes `results/<suite>.json` and prints the summary table |
+| `guiworld.py` | GUI-World `software`: Watch Me Work video scan vs labelled action keyframes (no model) |
+| `videogui.py` | VideoGUI Mid-Plan: action planning from before/after screenshots (model) |
+| `omniact.py` | OmniACT desktop: pyautogui generation, parsed and scored, never run (model) |
+| `mind2web.py` | Mind2Web form flows: action planning from the task (model) |
+| `common.py` | cache folder, downloads, subset/result files |
+| `subsets/*.json` | fixed task ids (seed 545) |
+| `results/*.json` | scores per task, with the task ids |
 
-Step extraction on 20 GUI-World videos and 10 VideoGUI tasks; script generation on 20 OmniACT tasks; 10 Mind2Web form flows; OSWorld documented as future work (needs VMs, P2). Results → docs/gui-benchmarks.md.
-
-## Responsibilities
-
-- Task id lists and scores.
-
-## Implementation Steps
-
-1. Only after P0.
-
-## Required Technologies
-
-- Benchmark datasets
-
-## Expected Interfaces
-
-- —
-
-## Dependencies
-
-- [WBS 5.4.5 depends on] 4.4.1, 4.6.1
-
-## Independent Development Strategy
-
-Watch Me Work is fully independent of Discovery and Data. Use LLM_MODE=mock and the Demo B analysis fixtures (one per input combination C1–C7) until M1 releases the LLM gateway (D2). Use modules/wmw/stubs.py for storage (local temp folder), events and approvals. The sandbox image is built and tested locally with Docker from Day 2; M1 adds it to Compose on D3.
-
-## Edge Cases
-
-- Folder under bench/ (M3) — ownership exception documented in docs/open-questions.md.
-
-## Acceptance Criteria
-
-- [WBS 5.4.5] Subset scores recorded with task ids.
-
-## Testing Instructions
-
-- Covered by the owner's module test suite; see docs/testing-strategy.md.
-
-## Integration Notes
-
-Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-
-## Ownership Boundary
-
-Owned exclusively by Member 4 (feature/watch-me-work). Watch Me Work has no dependency on Discovery or Data at any point (section 25); it must not import their internals. Shared-file changes (contracts, core, components, dependencies, compose files) go to M1 as integration requests; sandbox/** changes need an M1 security review.
+- **Cache:** datasets are cached in `TALIA_BENCH_CACHE` (default `~/.cache/talia-bench`),
+  about 1.2 GB in total, never in the repository.
+- **Without a model key:** the model suites record `status: "pending"` with their task ids.
+  They never record mock fixtures as scores.
+- **Needs `pyarrow`:** `videogui.py` cannot run without it. It is not a project dependency yet
+  (integration request to Member 1).

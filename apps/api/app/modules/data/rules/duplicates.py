@@ -1,65 +1,76 @@
-# TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
-# This file intentionally contains no executable code. It is the implementation
-# brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
-#
-# File: apps/api/app/modules/data/rules/duplicates.py
-# Module: Data Intelligence
-# Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
-# Branch: feature/data-intelligence
-# WBS Task ID: 3.2.1 Saudi data rules library (Python) (P0, 7 h)
-# Priority: P0
-# Scheduled Date: Tue 1 Dec – Wed 2 Dec 2026 (Days 1–2)
-# Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
-#
-# Purpose: Duplicate and near-duplicate row detection (after normalization of dates, digits and
-#   names). Part of the Saudi data rules library: pure functions that return changes (row, column,
-#   before, after, rule id) and never mutate their input.
-#
-# Responsibilities:
-#   - Detect exact and normalized duplicates.
-#   - Possible duplicates (idea example: same hospital, same day, different counts 1240 vs 1302
-#     after cleaning) become ambiguous operations that ask the client — never dropped
-#     automatically.
-#
-# Implementation Steps:
-#   1. Normalize key columns first using other rules.
-#   2. Group and report duplicates.
-#   3. Unit tests.
-#
-# Required Technologies:
-#   - pandas
-#
-# Expected Interfaces:
-#   - detect_duplicates(df) -> groups
-#
-# Dependencies:
-#   - None beyond the shared contracts.
-#
-# Independent Development Strategy: The rules library and profiling are pure Python and testable
-#   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
-#   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
-#   of the approved ProblemStatement from Discovery. The frontend reads
-#   features/data-intelligence/mocks until the API is live (per-module data-source switch in
-#   lib/api.ts).
-#
-# Edge Cases:
-#   - Same values on purpose (two shifts) — require key columns.
-#
-# AI / ML Design Notes:
-#   - Agent / model purpose: Deterministic Python — no LLM is used in profiling, cleaning or
-#     matching (section 13.3), which keeps results testable.
-#   - Privacy and security: Runs locally; no data leaves the server.
-#
-# Acceptance Criteria:
-#   - [WBS 3.2.1] ≥ 40 unit tests; each rule returns changes with row, column, before, after, rule
-#     id; never mutates input.
-#
-# Testing Instructions:
-#   - [WBS 3.2.1] pytest (≥ 40 cases incl. Arabic).
-#
-# Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
-#
-# Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
-#   import internals of modules/discovery or modules/wmw; other modules consume data results only
-#   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
-#   (contracts, core, components, dependencies) go to M1 as integration requests.
+"""Rule drop_duplicate (WBS 3.2.1 · Member 3).
+
+Exact and normalized duplicate rows. Before comparing, every cell is normalized the same way the
+other rules do, so these count as the same row:
+  "1445/12/09" = "2024-06-15"      "١٣٠٢" = "1302" = "1,302"      "مكه المكرمه" = "مكة المكرمة"
+The first row of each group is kept; the others become row-level Changes (column "*").
+
+Possible duplicates are different: same key columns (e.g. same hospital, same day, same shift)
+but different counts (1240 vs 1302). They are only reported, never dropped: the client decides.
+Rows that repeat on purpose (two shifts with the same numbers) are kept apart by `key_columns`.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+
+import pandas as pd
+
+from .arabic_normalization import normalize_arabic
+from .digits import parse_number
+from .hijri import to_iso
+from .types import ROW, Change, is_blank
+
+RULE_ID = "drop_duplicate"
+
+
+def normalize_cell(value: object) -> str:
+    """Comparison form of one cell."""
+    if is_blank(value):
+        return ""
+    text = str(value)
+    iso, status = to_iso(text)
+    if status == "ok":
+        return iso
+    n = parse_number(text)
+    if n is not None:
+        return repr(float(n))
+    return normalize_arabic(text)
+
+
+def _keys(df: pd.DataFrame, columns: list[str]) -> dict[int, tuple[str, ...]]:
+    return {int(i): tuple(normalize_cell(row[c]) for c in columns) for i, row in df.iterrows()}
+
+
+def detect_duplicates(df: pd.DataFrame, key_columns: list[str] | None = None) -> list[list[int]]:
+    """Groups of row labels that are the same row after normalization (first = the one kept)."""
+    columns = key_columns or list(df.columns)
+    groups: dict[tuple[str, ...], list[int]] = defaultdict(list)
+    for i, key in _keys(df, columns).items():
+        if any(key):
+            groups[key].append(i)
+    return [g for g in groups.values() if len(g) > 1]
+
+
+def possible_duplicates(df: pd.DataFrame, key_columns: list[str]) -> list[list[int]]:
+    """Groups that share `key_columns` but differ in another column (to ask the client about)."""
+    exact = {i for g in detect_duplicates(df) for i in g[1:]}
+    others = [c for c in df.columns if c not in key_columns]
+    out = []
+    for group in detect_duplicates(df.drop(index=list(exact)), key_columns):
+        full = _keys(df.loc[group], others)
+        if len(set(full.values())) > 1:
+            out.append(group)
+    return out
+
+
+def drop_duplicate(df: pd.DataFrame, column: str | None = None, key_columns: list[str] | None = None) -> list[Change]:
+    """Row-level Changes for every repeated row (the first of each group stays). `df` is not modified.
+
+    `column` is accepted for the common rule signature and ignored: duplicates are whole rows.
+    """
+    changes = []
+    for group in detect_duplicates(df, key_columns):
+        first = group[0]
+        for i in group[1:]:
+            changes.append(Change(i, ROW, f"duplicate of row {first}", None, RULE_ID))
+    return sorted(changes, key=lambda c: c.row)

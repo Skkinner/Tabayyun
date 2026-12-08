@@ -1,64 +1,59 @@
-/**
- * TALI'A (طليعة) — REPOSITORY SKELETON PLACEHOLDER. NOT IMPLEMENTED.
- * This file intentionally contains no executable code. It is the implementation
- * brief for its owner, derived from talia-full-stack-plan-wbs.html (single source of truth).
- *
- * File: apps/web/src/features/data-intelligence/services/data.api.ts
- * Module: Data Intelligence
- * Owner: Member 3 — Data Intelligence · role: Data Intelligence (full stack)
- * Branch: feature/data-intelligence
- * WBS Task ID: 3.3.1 Data sources UI (P0, 3 h)
- * Priority: P0
- * Scheduled Date: Tue 1 Dec – Thu 3 Dec 2026 (Days 1–3)
- * Status: Not started — PLACEHOLDER, NOT IMPLEMENTED (contains documentation only)
- *
- * Purpose: data.api: API implementation calling /api/projects/{id}/datasets,
- *   /api/datasets/{id}/quality|cleaning, /api/projects/{id}/integration, /api/bench/results.
- *
- * Responsibilities:
- *   - API implementation calling /api/projects/{id}/datasets, /api/datasets/{id}/quality|cleaning,
- *     /api/projects/{id}/integration, /api/bench/results.
- *   - Return ApiResponse<T> envelopes in both mock and API mode so callers handle one shape.
- *   - Mock results carry origin "simulated".
- *
- * Implementation Steps:
- *   1. Define the service interface (one method per endpoint the feature uses).
- *   2. Implement it for this mode.
- *   3. Load fixtures from ../mocks (mock) or call lib/api.ts (API).
- *   4. Test that mock and API shapes are identical.
- *
- * Required Technologies:
- *   - TypeScript
- *   - lib/api.ts
- *
- * Expected Interfaces:
- *   - Named exports for the service interface/implementation (see Responsibilities).
- *
- * Dependencies:
- *   - [WBS 3.3.1 depends on] 1.2.3 (local mock until then)
- *   - lib/api.ts (M1)
- *   - contracts/data.ts
- *
- * Independent Development Strategy: The rules library and profiling are pure Python and testable
- *   from Day 1 with no other member. Use modules/data/stubs.py for core.storage (temp folder),
- *   core.events.emit() and approvals until M1 releases them (D3). Use a local mock project instead
- *   of the approved ProblemStatement from Discovery. The frontend reads
- *   features/data-intelligence/mocks until the API is live (per-module data-source switch in
- *   lib/api.ts).
- *
- * Edge Cases:
- *   - Fixture missing for a scenario → return ApiError NOT_FOUND, never throw.
- *
- * Acceptance Criteria:
- *   - [WBS 3.3.1] Validation messages; preview from API in live mode.
- *
- * Testing Instructions:
- *   - [WBS 3.3.1] Validation tests.
- *
- * Integration Notes: Integrated on Day 6 (Sun 6 Dec) by M1 following docs/integration-guide.md.
- *
- * Ownership Boundary: Owned exclusively by Member 3 (feature/data-intelligence). It must not
- *   import internals of modules/discovery or modules/wmw; other modules consume data results only
- *   through modules/data/public.py and features/data-intelligence/index.ts. Shared-file changes
- *   (contracts, core, components, dependencies) go to M1 as integration requests.
- */
+// data.api — API mode: calls the FastAPI data endpoints (WBS 3.3.1 · Member 3).
+// Uses Member 1's shared client (WBS 1.3.3): apiFetch / apiUpload build URLs from
+// NEXT_PUBLIC_API_BASE_URL, parse the envelope and map errors; nothing here reads env directly.
+import type { CleaningResult, Dataset, IntegrationResult, QualityReport } from "@/contracts/data";
+import { apiFetch, apiUpload, apiUrl } from "@/lib/api";
+
+import type { EdaStats } from "../components/quality/quality-utils";
+import type { BenchResults, DataService } from "./data.service";
+
+/** Every data endpoint lives under /api (FastAPI router prefix). */
+const API = "/api";
+
+/** Adds ?projectId= (cleaning sessions are per project); unchanged when no project is given. */
+function withProject(path: string, projectId?: string): string {
+  return projectId ? `${path}?projectId=${encodeURIComponent(projectId)}` : path;
+}
+
+export const dataApi: DataService = {
+  listDatasets: (projectId) => apiFetch<Dataset[]>(`${API}/projects/${projectId}/datasets`),
+
+  uploadDataset(projectId, file, onProgress) {
+    const body = new FormData();
+    body.append("file", file);
+    // apiUpload reports 0..1; the page shows 0–100.
+    return apiUpload<Dataset>(`${API}/projects/${projectId}/datasets`, body, {
+      onProgress: onProgress ? (fraction) => onProgress(fraction * 100) : undefined,
+    });
+  },
+
+  getQuality: (datasetId, projectId) =>
+    apiFetch<QualityReport>(withProject(`${API}/datasets/${datasetId}/quality`, projectId)),
+  getEda: (datasetId) => apiFetch<EdaStats>(`${API}/datasets/${datasetId}/quality/eda`),
+  reportUrl: (datasetId) => apiUrl(`${API}/datasets/${datasetId}/quality/report`),
+  getCleaning: (datasetId, projectId) =>
+    apiFetch<CleaningResult>(withProject(`${API}/datasets/${datasetId}/cleaning`, projectId)),
+  decide: (datasetId, decisions, projectId) =>
+    apiFetch<CleaningResult>(withProject(`${API}/datasets/${datasetId}/cleaning/decisions`, projectId), {
+      method: "POST",
+      json: decisions,
+    }),
+  integrate: (projectId, leftDatasetId, rightDatasetId, skip = false, columns, resume = false) =>
+    apiFetch<IntegrationResult>(`${API}/projects/${projectId}/integration`, {
+      method: "POST",
+      json: {
+        leftDatasetId,
+        rightDatasetId,
+        skip,
+        ...(columns ? { leftColumn: columns.left, rightColumn: columns.right } : {}),
+        ...(resume ? { resume: true } : {}),
+      },
+    }),
+  decideMatches: (projectId, leftDatasetId, rightDatasetId, decisions) =>
+    apiFetch<IntegrationResult>(`${API}/projects/${projectId}/integration/decisions`, {
+      method: "POST",
+      json: { leftDatasetId, rightDatasetId, decisions },
+    }),
+  getBenchResults: () => apiFetch<BenchResults>(`${API}/bench/results`),
+  exportUrl: (datasetId, projectId) => apiUrl(withProject(`${API}/datasets/${datasetId}/cleaning/export`, projectId)),
+};
