@@ -1,4 +1,5 @@
 import json
+import os
 import random
 from pathlib import Path
 
@@ -406,3 +407,34 @@ def test_demo_a_data_is_found_after_a_restart():
     project = core_bridge.get_project(project_id)
     dataset = data_bridge.load_dataset(project_id, project["demo"])
     assert dataset is not None and dataset.source == "stand_in"
+
+
+def test_rewriting_the_same_data_keeps_the_cached_result(monkeypatch, tmp_path):
+    project_id = approved_project("A")
+    path = tmp_path / "clean.csv"
+    frame = pd.read_csv(demo_data.DEMO_A_FILE)
+    frame = frame[frame["hospital_id"].isin(["H01", "H02"])].reset_index(drop=True)
+    stamp = [1_700_000_000]
+
+    def rewrite(_project_id):
+        frame.to_csv(path, index=False)
+        stamp[0] += 60
+        os.utime(path, (stamp[0], stamp[0]))
+        return path
+
+    trained = []
+    train = feasibility.train_models
+
+    def counted(*args):
+        trained.append(1)
+        return train(*args)
+
+    monkeypatch.setattr(data_bridge, "data_get_clean_dataset", rewrite)
+    monkeypatch.setattr(feasibility, "train_models", counted)
+    first = feasibility.assess(project_id, locale="en")
+    assert feasibility.assess(project_id, locale="en") == first
+    feasibility.assess(project_id, locale="ar")
+    assert len(trained) == 1
+    frame.loc[0, "er_visits"] += 1
+    feasibility.assess(project_id, locale="en")
+    assert len(trained) == 2

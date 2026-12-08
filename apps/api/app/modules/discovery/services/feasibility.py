@@ -376,6 +376,12 @@ def unique(items):
     return result
 
 
+def data_fingerprint(dataset):
+    """Changes only when the data does. The data module rewrites its file on every call, so the
+    file's time would make every result look out of date."""
+    return hashlib.sha256(dataset.frame.to_csv(index=False).encode("utf-8")).hexdigest()
+
+
 def cache_key(problem, dataset, locale, models):
     parts = [
         str(problem.get("version")),
@@ -389,11 +395,7 @@ def cache_key(problem, dataset, locale, models):
     else:
         parts.append(dataset.source)
         parts.append(str(dataset.path))
-        try:
-            parts.append(str(dataset.path.stat().st_mtime))
-        except OSError:
-            parts.append("unknown")
-        parts.append(str(len(dataset.frame)))
+        parts.append(data_fingerprint(dataset))
     return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:24]
 
 
@@ -402,12 +404,8 @@ def emit(project_id, action, status, progress=None, simulated=True):
 
 
 def model_cache_key(dataset, prof, task, models):
-    parts = [str(dataset.path), str(len(dataset.frame)), task, ",".join(models)]
+    parts = [str(dataset.path), data_fingerprint(dataset), task, ",".join(models)]
     parts = parts + [str(prof.date_col), str(prof.target_col), str(prof.group_col), str(prof.horizon)]
-    try:
-        parts.append(str(dataset.path.stat().st_mtime))
-    except OSError:
-        parts.append("unknown")
     return "|".join(parts)
 
 
