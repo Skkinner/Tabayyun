@@ -1,11 +1,17 @@
 import json
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import pytest
 
 from app.modules.discovery import core_bridge, data_bridge, repository, stubs
 from app.modules.discovery.agents import report as report_agent
 from app.modules.discovery.rag.retrieve import Snippet
 from app.modules.discovery.schemas import ReportDraft
 from app.modules.discovery.services import feasibility, report_evidence
+from app.modules.discovery.services import report as report_service
 from app.modules.discovery.tests.fakes import GatewayResult, recorded_gateway
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
@@ -337,3 +343,38 @@ def test_no_governance_documents_means_no_index_is_built(client, monkeypatch):
     assessed_project("A")
     report = client.post("/api/projects/proj_demo_a/report?locale=en").json()["data"]
     assert "No governance documents are indexed yet" in report["sections"][2]["body"]
+
+
+def test_a_second_request_waits_for_the_running_report(monkeypatch):
+    started, release = threading.Event(), threading.Event()
+    calls = []
+
+    def slow(project_id):
+        calls.append(project_id)
+        started.set()
+        assert release.wait(10)
+        return {"en": "english", "ar": "arabic"}
+
+    monkeypatch.setattr(report_service, "write_reports", slow)
+    with ThreadPoolExecutor(2) as pool:
+        first = pool.submit(report_service.generate, "p1", "en")
+        assert started.wait(10)
+        second = pool.submit(report_service.generate, "p1", "ar")
+        time.sleep(0.2)
+        assert not second.done()
+        release.set()
+        assert (first.result(10), second.result(10)) == ("english", "arabic")
+    assert calls == ["p1"]
+    report_service.generate("p1")
+    assert calls == ["p1", "p1"]
+
+
+def test_a_failed_report_can_be_tried_again(monkeypatch):
+    def fail(project_id):
+        raise core_bridge.AppError("UNKNOWN", "The AI service did not answer.")
+
+    monkeypatch.setattr(report_service, "write_reports", fail)
+    for _ in range(2):
+        with pytest.raises(core_bridge.AppError):
+            report_service.generate("p1")
+    assert report_service.RUNNING == {}

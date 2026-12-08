@@ -51,3 +51,17 @@ def test_demo_a_quality_is_computed_by_the_profiler():
     body = client.get("/api/datasets/ds_er_visits/quality").json()
     assert body["ok"] and body["origin"] == "computed"
     assert len(body["data"]["issues"]) == 10
+
+
+def test_a_file_without_a_hospital_column_can_skip_integration():
+    """Demo C: building permits have nothing to link to the hospital directory."""
+    permits = b"permit_id,district,status\nP-1,Al Malaz,approved\nP-2,Al Nakheel,on_hold\n"
+    r = client.post("/api/projects/p_permits/datasets", files={"file": ("permits.csv", permits, "text/csv")})
+    pair = {"leftDatasetId": r.json()["data"]["id"], "rightDatasetId": "ds_hospitals"}
+    url = "/api/projects/p_permits/integration"
+    r = client.post(url, json=pair)
+    assert r.status_code == 404 and r.json()["error"]["code"] == "NOT_FOUND"   # the page offers Skip
+    r = client.post(url, json=dict(pair, leftColumn="nope"))
+    assert r.status_code == 422 and r.json()["error"]["code"] == "VALIDATION"
+    r = client.post(url, json=dict(pair, skip=True))
+    assert r.status_code == 200 and r.json()["data"]["skipped"] is True and r.json()["data"]["matches"] == []
