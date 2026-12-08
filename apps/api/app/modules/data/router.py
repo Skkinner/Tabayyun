@@ -387,12 +387,16 @@ def _computed_pair(req: IntegrationRequest | IntegrationDecisions) -> bool:
 
 @router.post("/projects/{project_id}/integration")
 def post_integration(project_id: str, req: IntegrationRequest):
+    session = None
     if _computed_pair(req):
         try:
             session = matching.session_for(project_id, req.left_dataset_id, req.right_dataset_id,
                                            req.left_column, req.right_column)
-        except ValueError as exc:   # column mapping: unknown or personal-data column
-            return error(422, "VALIDATION", str(exc))
+        except ValueError as exc:
+            if not req.skip and (req.left_column or req.right_column):   # column mapping: unknown or personal-data column
+                return error(422, "VALIDATION", str(exc))
+            # The file has no column for this reference list (building permits ↔ hospitals): answered below.
+    if session is not None:
         if req.skip:   # kept on the session: a reload or a later call still answers "skipped"
             matching.set_skipped(session, True)
         elif req.resume or req.left_column or req.right_column:   # the way back: undo Skip, or map columns

@@ -1,3 +1,6 @@
+import threading
+from concurrent.futures import Future
+
 from app.modules.discovery import core_bridge, repository
 from app.modules.discovery.agents import report as report_agent
 from app.modules.discovery.core_bridge import AppError
@@ -7,6 +10,8 @@ from app.modules.discovery.services import grounding, report_evidence
 from app.modules.discovery.services import problem as problem_service
 
 LOCALES = ["en", "ar"]
+RUNNING = {}
+RUNNING_LOCK = threading.Lock()
 
 
 def emit(project_id, action, status, progress=None, simulated=True):
@@ -59,6 +64,27 @@ def check_ready(project_id):
 
 
 def generate(project_id, locale="en"):
+    """Write both reports. A second request for the same project (another click, a reload) waits for
+    the one already running instead of paying for another."""
+    with RUNNING_LOCK:
+        running = RUNNING.get(project_id)
+        if running is None:
+            mine = RUNNING[project_id] = Future()
+    if running is not None:
+        return running.result()[locale]
+    try:
+        results = write_reports(project_id)
+        mine.set_result(results)
+    except BaseException as error:
+        mine.set_exception(error)
+        raise
+    finally:
+        with RUNNING_LOCK:
+            del RUNNING[project_id]
+    return results[locale]
+
+
+def write_reports(project_id):
     problem = check_ready(project_id)
     live = core_bridge.is_live()
     simulated = not live
@@ -96,7 +122,7 @@ def generate(project_id, locale="en"):
         results[each] = clean
     emit(project_id, "Checked every number against the evidence", "succeeded", 1.0, simulated)
     core_bridge.update_project(project_id, {"status": "reporting", "currentStage": "report"})
-    return results[locale]
+    return results
 
 
 def approve(project_id, locale="en"):
